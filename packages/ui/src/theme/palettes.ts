@@ -5,14 +5,17 @@
  *    AntD 的 seed 算法只派生**主色**的 10 档色阶。
  *    但一套能用的主题还需要：
  *      · 成功 / 警告 / 错误 / 信息 —— 语义色
+ *      · 链接色三档（正常 / hover / active）
  *      · 浅色模式的背景层次（页面底 / 容器 / 浮层）
  *      · 暗色模式的背景层次
  *      · 边框（分强 / 弱两档）
  *      · 文本（分 2 档）
  *    这些**不派生，手工定** —— 因为它们是「设计决策」不是「数学结果」。
  *
- * ⚠️ **⚠️ 6 个色相各一套 —— 不是 6 套紫** ——
- *    紫 / 蓝 / 绿 / 粉 / 橙 / 青 各一套，覆盖面广。
+ * ⚠️ **⚠️ 6 个色相各一套** —— 紫 / 蓝 / 粉 / 橙 / 青 / 灰蓝。
+ *    ⚠️ **原本的绿色（翠微）被去掉了** ——
+ *    它的主色 `#1C8256` 和 success 色 `#34845C` 太像，
+ *    绿色的「成功提示」和自己的主色分不清。
  *
  * ⚠️ **⚠️ 踩过的最大坑：AntD 的算法在绿/青/橙上会派生出「脏」的浅色阶**
  *
@@ -22,8 +25,8 @@
  *    if (light && i === lightColorCount && saturation > 0.1) saturation = 0.1;
  *    ```
  *
- *    于是绿色 seed `#1F8A5C` 派生的 1~2 档是：
- *      `#bdc9c2` / `#a2bdae`   ← **灰绿，不是薄荷绿**
+ *    于是绿色 seed 派生出的 1~2 档是：
+ *      `#b6c2bb` / `#9cb5a7`   ← **灰绿，不是薄荷绿**
  *
  *    青色更糟：`#b4bfbd` / `#a8b2b1` —— **灰青色**。
  *    橙色 `#f7efdf` —— **土黄色**。
@@ -32,12 +35,11 @@
  *    选中态背景、Tag 底色、Table 选中行都用它。
  *    灰绿底配绿字 = 整个页面发脏。
  *
- *    **修法**：每套方案**显式指定浅色档**（`lightPrimaryBg` 等），
+ *    **修法**：每套方案**显式指定浅色档**（`primaryBg` 等），
  *    不用 AntD 派生的。深色档（6~10）仍然用派生的 —— 那几档本来就该深。
  *
  * ⚠️ **所有 seed 都过 WCAG AA** ——
  *    主按钮上的白字对比度必须 ≥ 4.5:1。
- *    第一版 6 套里有 4 套不达标（见 `docs/04-主题与设计系统.md`）。
  */
 
 /** 一套完整配色方案。 */
@@ -49,13 +51,28 @@ export interface ColorScheme {
   /** 一句话说明。 */
   readonly summary: string;
   /** 色相标签。 */
-  readonly hue: '紫' | '蓝' | '绿' | '粉' | '橙' | '青';
+  readonly hue: '紫' | '蓝' | '粉' | '橙' | '青' | '灰';
 
   // ── 主色（AntD seed）→ AntD 自动派生 10 档 ─────────
   /** 主色。 */
   readonly colorPrimary: string;
-  /** 链接色。 */
+
+  // ── ⚠️ 链接色三档 ─────────────────────────────────
+  // ⚠️ **AntD 的默认行为和需求相反** ——
+  //    `genColorMapToken.js`：
+  //      colorLinkHover:  linkColors[4]  ← 比主色**浅**
+  //      colorLink:       linkColors[6]  ← = 主色
+  //      colorLinkActive: linkColors[7]  ← 比主色**深**
+  //    所以默认 hover 是变浅的，必须显式覆盖。
+  //
+  // ⚠️ **本方案的三档都比主色深，且逐级加深** ——
+  //    链接在白底上，hover 变浅会更难读。
+  /** 链接色（正常）—— 比主色深一档。 */
   readonly colorLink: string;
+  /** 链接 hover —— 再深一档。 */
+  readonly colorLinkHover: string;
+  /** 链接 active（按下）—— 再深一档。 */
+  readonly colorLinkActive: string;
 
   // ── ⚠️ 手动覆盖的浅色档 ────────────────────────────
   // ⚠️ AntD 派生出来的这几档在绿/青/橙上会发灰发脏，
@@ -74,7 +91,7 @@ export interface ColorScheme {
   readonly colorWarning: string;
   /** 错误色。 */
   readonly colorError: string;
-  /** 信息色。 */
+  /** 信息色 —— 带方案自己的色相（偏移 ≤ 10°）。 */
   readonly colorInfo: string;
 
   // ── 结构 ──────────────────────────────────────────
@@ -127,8 +144,9 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
     summary: '蓝紫渐变感。饱和度最高、最有记忆点 —— 学术产品的主力色。',
     hue: '紫',
     colorPrimary: '#6A57E0',
-    colorLink: '#5D4BCC',
-    // ⚠️ AntD 派生的浅档本来就干净（紫的 hue 在 60~240 区间，饱和度控制生效）
+    colorLink: '#5D4DC5',
+    colorLinkHover: '#5344AF',
+    colorLinkActive: '#483B98',
     primaryBg: '#F0ECFF',
     primaryBgHover: '#E5DFFF',
     primaryBorder: '#C0B1FA',
@@ -159,7 +177,9 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
     summary: '天蓝主调。最清爽、最接近 DeepSeek 的观感 —— 长时间阅读不累。',
     hue: '蓝',
     colorPrimary: '#3D6FD9',
-    colorLink: '#3363C6',
+    colorLink: '#3662BF',
+    colorLinkHover: '#3057A9',
+    colorLinkActive: '#294B94',
     primaryBg: '#EDF4FF',
     primaryBgHover: '#DCE9FF',
     primaryBorder: '#91B6F2',
@@ -185,45 +205,14 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
   },
 
   {
-    id: 'emerald',
-    name: '翠微',
-    summary: '清新绿。学术工具的「可靠」暗示 —— 比默认绿更透气。',
-    hue: '绿',
-    colorPrimary: '#1C8256',
-    colorLink: '#187A50',
-    // ⚠️ **这三个必须手动给** ——
-    // AntD 派生出来是 `#bdc9c2`（灰绿），不是薄荷绿。
-    primaryBg: '#E8F6EE',
-    primaryBgHover: '#D6F0E2',
-    primaryBorder: '#8FCBA9',
-    colorSuccess: '#34845C',
-    colorWarning: '#A8681D',
-    colorError: '#A32931',
-    colorInfo: '#26826A',
-    borderRadius: 8,
-    lightBgBase: '#F4FAF6',
-    lightBgContainer: '#FFFFFF',
-    lightBgElevated: '#FFFFFF',
-    lightBorder: 'rgba(28, 130, 86, 0.12)',
-    lightBorderStrong: 'rgba(28, 130, 86, 0.22)',
-    lightText: '#22332C',
-    lightTextSecondary: '#667C72',
-    darkBgBase: '#0F1A15',
-    darkBgContainer: '#17231D',
-    darkBgElevated: '#1F2D26',
-    darkBorder: 'rgba(255, 255, 255, 0.09)',
-    darkBorderStrong: 'rgba(255, 255, 255, 0.16)',
-    darkText: '#E4F0E9',
-    darkTextSecondary: '#93A79D',
-  },
-
-  {
     id: 'sakura',
     name: '樱粉',
     summary: '柔和的粉。审阅 / 批注 / 社区场景的好搭档。',
     hue: '粉',
     colorPrimary: '#C7447E',
-    colorLink: '#B93E74',
+    colorLink: '#AF3C6F',
+    colorLinkHover: '#9B3562',
+    colorLinkActive: '#872E56',
     primaryBg: '#FDEFF4',
     primaryBgHover: '#FBE0EA',
     primaryBorder: '#E094B1',
@@ -254,8 +243,9 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
     summary: '琥珀橙。提醒 / 配额 / 消耗类场景的天然色。',
     hue: '橙',
     colorPrimary: '#B85B03',
-    colorLink: '#A85203',
-    // ⚠️ **AntD 派生是 `#f7efdf`（土黄）** —— 必须手动给。
+    colorLink: '#A25003',
+    colorLinkHover: '#904702',
+    colorLinkActive: '#7D3E02',
     primaryBg: '#FDF2E3',
     primaryBgHover: '#FAE6CB',
     primaryBorder: '#D19347',
@@ -283,11 +273,12 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
   {
     id: 'teal',
     name: '青碧',
-    summary: '蓝绿过渡。冷静克制，工具感强 —— 长表格、数据密集页不刺眼。',
+    summary: '鲜亮的青。提亮后少了沉灰感 —— 数据密集页不刺眼。',
     hue: '青',
-    colorPrimary: '#1F7A7A',
-    colorLink: '#1A7171',
-    // ⚠️ **AntD 派生是 `#b4bfbd`（灰青）** —— 必须手动给。
+    colorPrimary: '#1C8180',
+    colorLink: '#187372',
+    colorLinkHover: '#146563',
+    colorLinkActive: '#105755',
     primaryBg: '#E6F4F4',
     primaryBgHover: '#D4EDED',
     primaryBorder: '#7FB8B6',
@@ -299,8 +290,8 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
     lightBgBase: '#F3F9F9',
     lightBgContainer: '#FFFFFF',
     lightBgElevated: '#FFFFFF',
-    lightBorder: 'rgba(31, 122, 122, 0.12)',
-    lightBorderStrong: 'rgba(31, 122, 122, 0.22)',
+    lightBorder: 'rgba(28, 129, 128, 0.12)',
+    lightBorderStrong: 'rgba(28, 129, 128, 0.22)',
     lightText: '#203130',
     lightTextSecondary: '#647B7A',
     darkBgBase: '#0E1A1A',
@@ -310,6 +301,39 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
     darkBorderStrong: 'rgba(255, 255, 255, 0.16)',
     darkText: '#E4F0EF',
     darkTextSecondary: '#93A8A6',
+  },
+
+  {
+    id: 'slate',
+    name: '雾岩',
+    summary: '偏蓝的灰。克制中性 —— 长时间阅读论文最不累。',
+    hue: '灰',
+    colorPrimary: '#4A5A78',
+    colorLink: '#414F6A',
+    colorLinkHover: '#3A465E',
+    colorLinkActive: '#323D52',
+    primaryBg: '#EEF1F6',
+    primaryBgHover: '#E3E8F0',
+    primaryBorder: '#A8B2C6',
+    colorSuccess: '#35845C',
+    colorWarning: '#A8681D',
+    colorError: '#A32A32',
+    colorInfo: '#4A6E9E',
+    borderRadius: 8,
+    lightBgBase: '#F6F7FA',
+    lightBgContainer: '#FFFFFF',
+    lightBgElevated: '#FFFFFF',
+    lightBorder: 'rgba(74, 90, 120, 0.12)',
+    lightBorderStrong: 'rgba(74, 90, 120, 0.22)',
+    lightText: '#2A3040',
+    lightTextSecondary: '#6B7488',
+    darkBgBase: '#14171D',
+    darkBgContainer: '#1C2027',
+    darkBgElevated: '#242932',
+    darkBorder: 'rgba(255, 255, 255, 0.09)',
+    darkBorderStrong: 'rgba(255, 255, 255, 0.16)',
+    darkText: '#E8EBF0',
+    darkTextSecondary: '#98A0AE',
   },
 ] as const;
 

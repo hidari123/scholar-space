@@ -152,6 +152,14 @@ function buildComponentTokens(
       headerPadding: '0 24px',
     },
 
+    // ⚠️ **链接色三档** ——
+    //    AntD 的组件级 token 优先级最高，能覆盖 `genColorMapToken` 的派生值。
+    //    AntD 默认 `colorLinkHover` 是**变浅**的（linkColors[4]），
+    //    这里改成逐级加深。
+    ...(brand.colorLink !== undefined ? { colorLink: brand.colorLink } : {}),
+    ...(brand.colorLinkHover !== undefined ? { colorLinkHover: brand.colorLinkHover } : {}),
+    ...(brand.colorLinkActive !== undefined ? { colorLinkActive: brand.colorLinkActive } : {}),
+
     Menu: {
       itemBg: 'transparent',
       // ⚠️ **选中项用主色淡底** —— 比实心块清爽。
@@ -218,6 +226,11 @@ export function schemeToBrand(scheme: ColorScheme, isDark: boolean): BrandConfig
     primaryBg: scheme.primaryBg,
     primaryBgHover: scheme.primaryBgHover,
     primaryBorder: scheme.primaryBorder,
+    // ⚠️ **链接三档** ——
+    //    AntD 默认 hover 是变浅的，必须显式给。
+    colorLink: scheme.colorLink,
+    colorLinkHover: scheme.colorLinkHover,
+    colorLinkActive: scheme.colorLinkActive,
     colors: {
       success: scheme.colorSuccess,
       warning: scheme.colorWarning,

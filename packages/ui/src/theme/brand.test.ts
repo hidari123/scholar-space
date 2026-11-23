@@ -246,6 +246,62 @@ describe('COLOR_SCHEMES', () => {
     }
   });
 
+  it('链接色三档逐级加深 —— 比主色深，hover 再深', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      const primary = lightness(scheme.colorPrimary);
+      const link = lightness(scheme.colorLink);
+      const hover = lightness(scheme.colorLinkHover);
+      const active = lightness(scheme.colorLinkActive);
+
+      // ⚠️ **链接比主色深** ——
+      expect(link).toBeLessThan(primary);
+
+      // ⚠️ **hover 比链接深，active 比 hover 深** ——
+      expect(hover).toBeLessThan(link);
+      expect(active).toBeLessThan(hover);
+    }
+  });
+
+  it('链接色和主色色相一致 —— 链接不是另一种颜色', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      const primaryHue = hueOf(scheme.colorPrimary);
+      const linkHue = hueOf(scheme.colorLink);
+
+      const distance = Math.min(
+        Math.abs(primaryHue - linkHue),
+        360 - Math.abs(primaryHue - linkHue),
+      );
+
+      // ⚠️ **色相偏移 ≤ 5°** —— 只是深浅不同，不是换了个色
+      expect(distance).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it('链接色都过 WCAG AA（实底 + 白字）', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      for (const color of [scheme.colorLink, scheme.colorLinkHover, scheme.colorLinkActive]) {
+        expect(contrastRatio('#ffffff', color)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('没有绿色的方案 —— 主色不能和 success 太像', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      const primaryHue = hueOf(scheme.colorPrimary);
+      const successHue = hueOf(scheme.colorSuccess);
+
+      const distance = Math.min(
+        Math.abs(primaryHue - successHue),
+        360 - Math.abs(primaryHue - successHue),
+      );
+
+      // ⚠️ **主色色相离 success 至少 25°** ——
+      //    绿色的主色和绿色的 success 只差 4°，
+      //    「成功提示」和自己的品牌色分不清。
+      expect(distance).toBeGreaterThanOrEqual(25);
+    }
+  });
+
   it('方案能转成 AntD 认识的主题', () => {
     const scheme = COLOR_SCHEMES[0];
     if (!scheme) throw new Error('没有方案');
@@ -269,6 +325,21 @@ describe('COLOR_SCHEMES', () => {
     }
   });
 });
+
+/**
+ * 感知亮度（0~1）。
+ *
+ * ⚠️ **用于比较「谁更深」** ——
+ *    链接色三档要「逐级加深」，
+ *    用亮度比用 hex 字符串比较可靠。
+ */
+function lightness(color: string): number {
+  const rgb = color.slice(1);
+  const r = parseInt(rgb.slice(0, 2), 16);
+  const g = parseInt(rgb.slice(2, 4), 16);
+  const b = parseInt(rgb.slice(4, 6), 16);
+  return (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+}
 
 /**
  * 取色相（HSV 的 H，0~360）。

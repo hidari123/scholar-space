@@ -47,6 +47,26 @@ export interface BrandConfig {
   primaryBgHover?: string | undefined;
 
   /**
+   * 链接色（正常）—— 比主色深一档。
+   *
+   * ⚠️ **AntD 默认的 link 就是主色本身**，
+   *    且 hover 反而**变浅**（`genColorMapToken.js` 里
+   *    `colorLinkHover: linkColors[4]`）。
+   *    链接在白底上，hover 变浅会更难读，所以要显式覆盖。
+   */
+  colorLink?: string | undefined;
+
+  /**
+   * 链接 hover 色 —— 比链接色再深一档。
+   */
+  colorLinkHover?: string | undefined;
+
+  /**
+   * 链接 active（按下）色 —— 再深一档。
+   */
+  colorLinkActive?: string | undefined;
+
+  /**
    * 主色边框覆盖（AntD 的 `colorPrimaryBorder`）。
    */
   primaryBorder?: string | undefined;

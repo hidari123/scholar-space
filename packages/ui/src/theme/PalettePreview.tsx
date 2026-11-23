@@ -71,6 +71,14 @@ function buildPreviewTheme(scheme: ColorScheme, isDark: boolean) {
 }
 
 /**
+ * 链接色四档的「全部值」—— 给 `uniqueKey` 用。
+ *
+ * ⚠️ **实际值随方案变** —— 但这四个色相+明度不同，
+ *    不会重复，所以用固定的占位长度就够。
+ */
+const LINK_COLORS = ['a', 'b', 'c', 'd'];
+
+/**
  * 生成列表项的唯一 key。
  *
  * ⚠️ **不能用数组下标** —— biome 的 `noArrayIndexKey` 会拦，
@@ -128,6 +136,9 @@ function ColorScale({
     </Flex>
   );
 }
+
+/** ⚠️ **链接色四档的标签** —— 主色 + 正常 + hover + active */
+const LINK_LABELS = ['主', 'link', 'hover', 'active'] as const;
 
 /**
  * 取色相（HSV 的 H，0~360）。
@@ -293,6 +304,41 @@ function SchemeCard({
             <HueRing primary={scheme.colorPrimary} info={scheme.colorInfo} />
           </div>
 
+          {/* ── 链接色三档 ── */}
+          <div>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              链接色三档（正常 → hover → active，逐级加深）
+            </Typography.Text>
+            <Flex gap={4} wrap>
+              {[
+                scheme.colorPrimary,
+                scheme.colorLink,
+                scheme.colorLinkHover,
+                scheme.colorLinkActive,
+              ].map((color, index) => (
+                <div
+                  // ⚠️ **key 不能只带下标** —— biome 会拦。
+                  key={uniqueKey(color, LINK_COLORS, index)}
+                  title={`${LINK_LABELS[index]} ${color}`}
+                  style={{
+                    width: 48,
+                    height: 24,
+                    borderRadius: 4,
+                    background: color,
+                    border: '1px solid rgba(0,0,0,0.06)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 10,
+                    color: '#fff',
+                  }}
+                >
+                  {LINK_LABELS[index]}
+                </div>
+              ))}
+            </Flex>
+          </div>
+
           {/* ── 背景层次 ── */}
           <div>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
@@ -329,6 +375,8 @@ function SchemeCard({
             <Button type="primary">主按钮</Button>
             <Button>次按钮</Button>
             <Button type="text">文字按钮</Button>
+            {/* ⚠️ **真的链接** —— 看 hover 是不是变深 */}
+            <Typography.Link href="#preview">这是链接（hover 看颜色变深）</Typography.Link>
           </Space>
 
           <Space wrap>
