@@ -164,7 +164,7 @@ export function SiteSidebar({
       collapsed={collapsed}
       {...(onCollapse ? { onCollapse } : {})}
       theme="light"
-      style={{ borderRight: '1px solid #f0f0f0' }}
+      style={{ borderRight: '1px solid var(--ant-color-border-secondary)' }}
     >
       <Menu mode="inline" selectedKeys={selectedKeys ?? []} items={items} />
       {footer ? <div style={{ padding: 16, fontSize: 12, opacity: 0.5 }}>{footer}</div> : null}
@@ -198,7 +198,7 @@ export function SiteFooter({ copyright, version, extra }: SiteFooterProps) {
         justifyContent: 'space-between',
         paddingInline: 24,
         height: FOOTER_HEIGHT,
-        borderTop: '1px solid #f0f0f0',
+        borderTop: '1px solid var(--ant-color-border-secondary)',
         fontSize: 12,
         opacity: 0.75,
       }}

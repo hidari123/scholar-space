@@ -22,8 +22,13 @@ export type UiLocale =
   | 'es-ES'
   | 'ar-EG';
 
-/** 主题预设。 */
-export type ThemePreset = 'scholar' | 'academic' | 'emerald' | 'graphite' | 'lab';
+/**
+ * 配色方案 ID。
+ *
+ * ⚠️ **对应 `packages/ui` 的 `PALETTE_OPTIONS`** ——
+ *    新方案是「清新蓝紫」系列，取代旧的 5 套学术预设。
+ */
+export type ThemePreset = 'mist' | 'sky' | 'indigo' | 'aurora' | 'periwinkle';
 
 /** 颜色模式。 */
 export type ColorMode = 'light' | 'dark' | 'system';
@@ -35,9 +40,9 @@ export type Density = 'comfortable' | 'compact';
 export interface PreferencesState {
   /** 界面语言。 */
   locale: UiLocale;
-  /** 主题预设。 */
+  /** 配色方案。 */
   preset: ThemePreset;
-  /** 品牌主色（十六进制）。 */
+  /** 品牌主色（十六进制）—— 覆盖预设。 */
   brandColor: string | null;
   /** 颜色模式。 */
   colorMode: ColorMode;
@@ -46,10 +51,10 @@ export interface PreferencesState {
 
   /** 切语言。 */
   setLocale: (locale: UiLocale) => void;
-  /** 切主题预设。 */
+  /** 切配色方案。 */
   setPreset: (preset: ThemePreset) => void;
   /** 改品牌色。 */
-  setBrandColor: (color: string | null) => void;
+  setBrandColor: (brandColor: string | null) => void;
   /** 改颜色模式。 */
   setColorMode: (mode: ColorMode) => void;
   /** 改密度。 */
@@ -67,7 +72,8 @@ export const usePreferences = create<PreferencesState>()(
   persist(
     (set) => ({
       locale: 'zh-CN',
-      preset: 'scholar',
+      // ⚠️ **默认「空青」** —— 天蓝主色，最清爽
+      preset: 'sky',
       brandColor: null,
       colorMode: 'system',
       density: 'comfortable',

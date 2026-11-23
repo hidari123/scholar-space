@@ -1,0 +1,218 @@
+/**
+ * AntD 主题构造 —— 从品牌配置生成完整主题。
+ *
+ * ⚠️ **为什么要单独一个文件** ——
+ *    `provider.tsx` 是 React 组件，
+ *    这个是纯函数（无 React 依赖）——
+ *    拆开才能给「主题预览」工具和测试复用。
+ */
+
+import { theme as antdTheme, type ThemeConfig } from 'antd';
+
+import type { BrandConfig } from './brand';
+
+/**
+ * 默认圆角。
+ *
+ * ⚠️ **从 6 提到 8** —— 1440px 宽屏上 6px 显得小气。
+ */
+const DEFAULT_RADIUS = 8;
+
+/**
+ * 构造 AntD 主题。
+ *
+ * @param brand 品牌配置
+ * @param isDark 是否暗色模式
+ */
+export function buildAntdTheme(brand: BrandConfig, isDark: boolean): ThemeConfig {
+  const radius = brand.borderRadius ?? DEFAULT_RADIUS;
+
+  // ⚠️ exactOptionalPropertyTypes: true
+  //    → 可选属性不能显式传 undefined，必须条件展开。
+  const seed: ThemeConfig['token'] = {
+    colorPrimary: brand.colorPrimary,
+    colorLink: brand.colorPrimary,
+    borderRadius: radius,
+    fontSize: 14,
+    sizeUnit: 4,
+    sizeStep: 4,
+    motionUnit: 0.1,
+    motionBase: 0,
+    wireframe: false,
+  };
+
+  if (brand.colors?.info !== undefined) seed.colorInfo = brand.colors.info;
+  if (brand.colors?.success !== undefined) seed.colorSuccess = brand.colors.success;
+  if (brand.colors?.warning !== undefined) seed.colorWarning = brand.colors.warning;
+  if (brand.colors?.error !== undefined) seed.colorError = brand.colors.error;
+  if (brand.fontFamily !== undefined) seed.fontFamily = brand.fontFamily;
+
+  return {
+    // ① 算法：暗色 + 可选紧凑（可组合）
+    algorithm: [
+      isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+      ...(brand.density === 'compact' ? [antdTheme.compactAlgorithm] : []),
+    ],
+
+    // ② 种子令牌
+    token: seed,
+
+    // ③ 组件级
+    // ⚠️ **「好看」的关键在这里** ——
+    //    组件级调的是「结构 + 质感」，
+    //    不是颜色（颜色交给 AntD 算法派生）。
+    components: buildComponentTokens(brand, radius, isDark),
+  };
+}
+
+/**
+ * 组件级令牌 —— 「结构 + 质感」，不含颜色。
+ *
+ * ⚠️ **为什么单独抽出来** ——
+ *    biome 的 `noExcessiveCognitiveComplexity` 限制 15，
+ *    全塞在一个函数里会超。
+ *
+ * @param brand 品牌配置
+ * @param radius 圆角基准
+ * @param isDark 是否暗色
+ */
+function buildComponentTokens(
+  brand: BrandConfig,
+  radius: number,
+  isDark: boolean,
+): NonNullable<ThemeConfig['components']> {
+  const primary = brand.colorPrimary;
+
+  return {
+    Button: {
+      controlHeight: 36,
+      fontWeight: 500,
+      borderRadius: radius,
+      paddingContentHorizontal: 16,
+      // ⚠️ **去掉阴影** —— 默认阴影在密集按钮栏里很脏
+      primaryShadow: 'none',
+      defaultShadow: 'none',
+      dangerShadow: 'none',
+    },
+
+    Input: {
+      controlHeight: 36,
+      borderRadius: radius,
+      // ⚠️ **聚焦时的阴影用主色淡影** ——
+      //    默认是灰影，看不出焦点在哪
+      activeShadow: `0 0 0 3px ${primary}1f`,
+    },
+
+    Select: {
+      controlHeight: 36,
+      borderRadius: radius,
+    },
+
+    Card: {
+      borderRadiusLG: radius,
+      // ⚠️ **轻阴影** —— AntD 默认 `0 6px 16px rgba(0,0,0,0.08)` 偏重
+      boxShadow: isDark
+        ? '0 1px 2px rgba(0, 0, 0, 0.3)'
+        : '0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06)',
+    },
+
+    Table: {
+      headerBg: isDark ? 'transparent' : 'rgba(16, 24, 40, 0.02)',
+      headerColor: isDark ? 'rgba(255,255,255,0.65)' : 'rgba(16, 24, 40, 0.72)',
+      cellPaddingBlockSM: 10,
+      cellPaddingBlockMD: 14,
+      borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(16, 24, 40, 0.06)',
+    },
+
+    Layout: {
+      headerHeight: 56,
+      // ⚠️ **不能是 transparent** ——
+      //    transparent = 页面继承浏览器默认白底，
+      //    卡片也是白的 → 没有层次，看着像没做完。
+      //    `colorBgLayout` 是「比容器色深一档」的底色，
+      //    卡片浮在上面才有层次。
+      bodyBg: 'var(--ant-color-bg-layout)',
+      headerBg: isDark ? '#11121a' : '#ffffff',
+      siderBg: isDark ? '#11121a' : '#ffffff',
+      footerBg: isDark ? '#11121a' : '#ffffff',
+      headerPadding: '0 24px',
+    },
+
+    Menu: {
+      itemBg: 'transparent',
+      // ⚠️ **选中项用主色淡底** —— 比实心块清爽
+      itemSelectedBg: `${primary}14`,
+      itemSelectedColor: primary,
+      itemHeight: 38,
+      itemMarginInline: 8,
+      itemBorderRadius: radius,
+    },
+
+    Tabs: {
+      horizontalItemGutter: 24,
+      titleFontSize: 15,
+    },
+
+    Tag: {
+      borderRadiusSM: Math.max(radius - 2, 2),
+    },
+
+    Modal: {
+      borderRadiusLG: radius + 4,
+    },
+
+    Drawer: {
+      borderRadiusLG: 0,
+    },
+
+    Alert: {
+      borderRadiusLG: radius,
+      // ⚠️ **淡化底色** —— AntD 默认底色偏浓，显脏
+      withDescriptionPadding: '12px 16px',
+    },
+
+    Segmented: {
+      borderRadius: radius,
+    },
+
+    Progress: {
+      defaultColor: primary,
+      remainingColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(16, 24, 40, 0.06)',
+    },
+  };
+}
+
+/**
+ * 解析主题模式。
+ *
+ * @param mode 模式（`auto` 跟随系统）
+ * @param systemPrefersDark 系统是否深色
+ */
+export function resolveMode(
+  mode: BrandConfig['mode'],
+  systemPrefersDark: boolean,
+): 'light' | 'dark' {
+  if (mode === 'dark') return 'dark';
+  if (mode === 'light') return 'light';
+  return systemPrefersDark ? 'dark' : 'light';
+}
+
+/**
+ * 应用用户偏好到品牌配置。
+ *
+ * ⚠️ **偏好覆盖品牌** —— 用户在设置里选的模式
+ *    应该压过机构配的品牌默认值。
+ */
+export function applyPreferences(
+  brand: BrandConfig,
+  preferences: {
+    mode?: 'light' | 'dark' | 'auto' | undefined;
+    density?: 'default' | 'compact' | undefined;
+  },
+): BrandConfig {
+  return {
+    ...brand,
+    ...(preferences.mode !== undefined ? { mode: preferences.mode } : {}),
+    ...(preferences.density !== undefined ? { density: preferences.density } : {}),
+  };
+}

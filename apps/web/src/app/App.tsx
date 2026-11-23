@@ -7,9 +7,9 @@
  */
 
 import {
-  BRAND_PRESETS,
   type BrandConfig,
-  DEFAULT_BRAND,
+  getPaletteOption,
+  PalettePreview,
   ScholarSpaceProvider,
 } from '@scholarspace/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -27,8 +27,16 @@ import { DashboardPage } from './pages';
  * ⚠️ **主仓是「集成壳」** ——
  *    业务功能都在各自的独立仓里（各自独立部署）。
  *    这里只保留工作台，以及到各独立站的跳转入口。
+ *
+ * ⚠️ **`/palette` 是配色预览** ——
+ *    临时页面，选完配色就删。
+ *    它不走 `AppShell` —— 要的是「裸」的对比环境。
  */
 const router = createBrowserRouter([
+  {
+    path: '/palette',
+    element: <PalettePreview />,
+  },
   {
     path: '/',
     element: <AppShell />,
@@ -42,25 +50,23 @@ const router = createBrowserRouter([
 export function App() {
   const preferences = usePreferences();
 
-  // ⚠️ **预设 + 用户自定义色** ——
-  // 自定义色优先于预设的 colorPrimary。
-  //
-  // ⚠️ **索引访问可能是 undefined** ——
-  // `noUncheckedIndexedAccess` 开启后，
-  // `BRAND_PRESETS[xxx]` 的类型是 `BrandPreset | undefined`。
-  //
-  // ⚠️ **不用 `!` 断言** ——
-  // 断言只是骗过编译器，真出问题时反而更隐蔽。
-  // 这里显式处理 undefined。
-  const preset = BRAND_PRESETS[preferences.preset];
+  // ⚠️ **配色方案 → 品牌配置** ——
+  // 用户选的方案优先；
+  // 找不到（比如旧版本存的 ID）就退回默认方案。
+  const palette = getPaletteOption(preferences.preset);
 
-  // ⚠️ **BrandConfig.colorPrimary 是必填** ——
-  // 预设里的 `brand` 是 Partial，
-  // 所以要么用预设的值，要么用默认品牌的值。
   const brand: BrandConfig = {
-    ...DEFAULT_BRAND,
-    ...preset?.brand,
-    ...(preferences.brandColor ? { colorPrimary: preferences.brandColor } : {}),
+    colorPrimary: preferences.brandColor ?? palette?.colorPrimary ?? '#5B8DEF',
+    borderRadius: palette?.borderRadius ?? 8,
+    mode: 'auto',
+    colors: palette
+      ? {
+          info: palette.colorInfo,
+          success: palette.colorSuccess,
+          warning: palette.colorWarning,
+          error: palette.colorError,
+        }
+      : undefined,
   };
 
   return (

@@ -108,7 +108,9 @@ export function ProgressBanner({
   if (!active) return null;
 
   return (
-    <div style={{ padding: '8px 24px', borderBottom: '1px solid #f0f0f0' }}>
+    <div
+      style={{ padding: '8px 24px', borderBottom: '1px solid var(--ant-color-border-secondary)' }}
+    >
       <Flex align="center" justify="space-between" gap="middle">
         <Space direction="vertical" size={0}>
           <Typography.Text strong>{title}</Typography.Text>

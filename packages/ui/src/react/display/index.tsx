@@ -284,7 +284,7 @@ export function StatTile({ label, value, suffix, trend, onClick }: StatTileProps
         value={value}
         {...(suffix ? { suffix } : {})}
         {...(trend !== undefined
-          ? { valueStyle: { color: trend >= 0 ? '#3f8600' : '#cf1322' } }
+          ? { valueStyle: { color: trend >= 0 ? '#52c41a' : '#ff4d4f' } }
           : {})}
       />
     </Card>
@@ -325,7 +325,7 @@ export function TimelineList({ items }: { items: TimelineItem[] }) {
               borderRadius: '50%',
               marginTop: 6,
               flexShrink: 0,
-              background: item.color ?? '#d9d9d9',
+              background: item.color ?? 'var(--ant-color-border)',
             }}
           />
           <Flex vertical gap={0} style={{ flex: 1, minWidth: 0 }}>
