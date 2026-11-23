@@ -11,9 +11,9 @@ export type { ApiResponse } from './core/api-client';
 export { ApiError, request, unwrap } from './core/api-client';
 export type {
   ColorMode,
+  ColorSchemeId,
   Density,
   PreferencesState,
-  ThemePreset,
   UiLocale,
 } from './core/preferences';
 export { usePreferences } from './core/preferences';

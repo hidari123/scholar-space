@@ -1,5 +1,5 @@
 /**
- * 配色预览 —— 5 套方案并排对比。
+ * 配色预览 —— 整套配色方案并排对比。
  *
  * ⚠️ **为什么要「预览页」而不是只给 hex** ——
  *    颜色好不好看是**看到才知道**的。
@@ -10,18 +10,20 @@
  * ⚠️ **预览要展示真实场景** ——
  *    所以这里渲染的是真的组件（Button / Card / Tag / Table），
  *    不是色块。色块好看但组件难看 = 白搭。
+ *
+ * ⚠️ **要展示「整套」** ——
+ *    主色阶（AntD 派生的 10 档）+ 语义色 + 背景层次 + 文本层次。
+ *    只看主色会漏掉「背景层次对不对」这个问题。
  */
 
 import { useMemo, useState } from 'react';
-// ⚠️ **不能用 `@scholarspace/ui` 自引用** ——
-//    esbuild 打包时解析不了自己的包名（exports 指向还没生成的 dist）。
-//    组件内部一律用相对路径。
 import {
   Alert,
   Avatar,
   Button,
   Card,
   ConfigProvider,
+  Divider,
   Flex,
   Progress,
   Segmented,
@@ -30,75 +32,112 @@ import {
   Table,
   Tag,
   Typography,
-  type theme,
+  theme,
 } from '../antd';
-import { PALETTE_OPTIONS, type PaletteOption } from './palettes';
-import { buildAntdTheme } from './provider';
+
+import { COLOR_SCHEMES, type ColorScheme } from './palettes';
+import { buildAntdTheme, schemeSurfaces, schemeToBrand } from './theme-builder';
 
 /**
- * 把方案转成 AntD 主题（含浅色/暗色）。
+ * 造预览主题。
+ *
+ * ⚠️ **用 AntD 的 `getDesignToken` 拿到派生的 10 档色阶** ——
+ *    这才是真实渲染用的值，不是我们自己算的。
  */
-function buildPreviewTheme(
-  option: PaletteOption,
-  isDark: boolean,
-): Parameters<typeof theme.getDesignToken>[0] {
-  const base = buildAntdTheme(
-    {
-      colorPrimary: option.colorPrimary,
-      borderRadius: option.borderRadius,
-      colors: {
-        info: option.colorInfo,
-        success: option.colorSuccess,
-        warning: option.colorWarning,
-        error: option.colorError,
-      },
-    },
-    isDark,
-  );
+function buildPreviewTheme(scheme: ColorScheme, isDark: boolean) {
+  const brand = schemeToBrand(scheme, isDark);
+  const base = buildAntdTheme(brand, isDark);
+  const surfaces = schemeSurfaces(scheme, isDark);
 
-  return {
+  const config = {
     ...base,
     token: {
       ...base.token,
-      // ⚠️ **链接色单独覆盖** ——
-      //   buildAntdTheme 里 colorLink = colorPrimary，
-      //   但方案里链接色是独立配的（要更沉一点）。
-      colorLink: option.colorLink,
-      ...(isDark
-        ? {
-            colorBgBase: option.darkColorBgBase,
-            colorBgContainer: option.darkColorBgContainer,
-            colorBgLayout: option.darkColorBgBase,
-            colorBorder: option.darkColorBorder,
-            colorText: option.darkColorText,
-          }
-        : {
-            colorBgBase: option.colorBgBase,
-            colorBgContainer: option.colorBgContainer,
-            colorBgLayout: option.colorBgBase,
-            colorBorder: option.colorBorder,
-            colorText: option.colorText,
-            colorTextSecondary: option.colorTextSecondary,
-          }),
+      colorBgBase: surfaces.bgBase,
+      colorBgContainer: surfaces.bgContainer,
+      colorBgElevated: surfaces.bgElevated,
+      colorBgLayout: surfaces.bgBase,
+      colorBorder: surfaces.border,
+      colorText: surfaces.text,
+      colorTextSecondary: surfaces.textSecondary,
+      colorLink: scheme.colorLink,
     },
   };
+
+  // ⚠️ **拿到 AntD 真正派生的色阶** ——
+  const tokens = theme.getDesignToken(config);
+
+  return { config, tokens, surfaces };
+}
+
+/**
+ * 生成列表项的唯一 key。
+ *
+ * ⚠️ **不能用数组下标** —— biome 的 `noArrayIndexKey` 会拦，
+ *    而且下标会随插入变化，React 会误认成同一项。
+ */
+function uniqueKey(text: string, all: string[], index: number): string {
+  const seen = all.slice(0, index + 1).filter((item) => item === text).length;
+  return `${text}#${seen}`;
+}
+
+/**
+ * 色阶条 —— 展示 AntD 派生的主色档位。
+ */
+function ColorScale({ tokens }: { tokens: ReturnType<typeof theme.getDesignToken> }) {
+  const scale = [
+    tokens.colorPrimaryBg,
+    tokens.colorPrimaryBgHover,
+    tokens.colorPrimaryBorder,
+    tokens.colorPrimaryBorderHover,
+    tokens.colorPrimaryTextHover,
+    tokens.colorPrimary,
+    tokens.colorPrimaryHover,
+    tokens.colorPrimaryActive,
+    tokens.colorPrimaryTextActive,
+    tokens.colorPrimaryText,
+  ];
+
+  return (
+    <Flex gap={2} style={{ width: '100%' }}>
+      {scale.map((color, index) => (
+        <div
+          // ⚠️ **key 不能只带下标** ——
+          // biome 的 `noArrayIndexKey` 会拦。
+          // 颜色本身可能重复（AntD 派生的浅色档偶尔撞色），
+          // 所以内容 + 出现次数。
+          key={uniqueKey(color, scale, index)}
+          title={`${index + 1}: ${color}`}
+          style={{
+            flex: 1,
+            height: 28,
+            background: color,
+            borderRadius: index === 0 || index === scale.length - 1 ? 4 : 0,
+          }}
+        />
+      ))}
+    </Flex>
+  );
 }
 
 /**
  * 单个方案的预览卡片。
  */
-function PaletteCard({
-  option,
+function SchemeCard({
+  scheme,
   isDark,
   onSelect,
   selected,
 }: {
-  option: PaletteOption;
+  scheme: ColorScheme;
   isDark: boolean;
   onSelect: () => void;
   selected: boolean;
 }) {
-  const config = useMemo(() => buildPreviewTheme(option, isDark), [option, isDark]);
+  const { config, tokens, surfaces } = useMemo(
+    () => buildPreviewTheme(scheme, isDark),
+    [scheme, isDark],
+  );
 
   const columns = [
     { title: '论文标题', dataIndex: 'title', key: 'title' },
@@ -110,12 +149,31 @@ function PaletteCard({
     { key: '2', title: 'Deep Residual Learning', status: 'draft' },
   ];
 
+  const semanticColors = [
+    { label: '主', color: scheme.colorPrimary },
+    { label: '链接', color: scheme.colorLink },
+    { label: '成功', color: scheme.colorSuccess },
+    { label: '警告', color: scheme.colorWarning },
+    { label: '错误', color: scheme.colorError },
+    { label: '信息', color: scheme.colorInfo },
+  ];
+
+  const surfaceColors = [
+    { label: '页面', color: surfaces.bgBase },
+    { label: '卡片', color: surfaces.bgContainer },
+    { label: '浮层', color: surfaces.bgElevated },
+    { label: '边框', color: surfaces.border },
+  ];
+
   return (
     <ConfigProvider theme={config ?? {}}>
       <Card
         title={
           <Flex justify="space-between" align="center">
-            <span>{option.name}</span>
+            <Space>
+              <span>{scheme.name}</span>
+              <Tag>{scheme.tone === 'fresh' ? '清新' : '冷静'}</Tag>
+            </Space>
             {selected ? <Tag color="processing">当前</Tag> : null}
           </Flex>
         }
@@ -127,33 +185,77 @@ function PaletteCard({
         style={{ width: '100%' }}
       >
         <Flex vertical gap="middle">
-          <Typography.Text type="secondary">{option.summary}</Typography.Text>
+          <Typography.Text type="secondary">{scheme.summary}</Typography.Text>
 
-          {/* 色板 */}
-          <Flex gap={4} wrap>
-            {[
-              option.colorPrimary,
-              option.colorLink,
-              option.colorInfo,
-              option.colorSuccess,
-              option.colorWarning,
-              option.colorError,
-            ].map((color) => (
-              <div
-                key={color}
-                title={color}
-                style={{
-                  width: 36,
-                  height: 24,
-                  borderRadius: 4,
-                  background: color,
-                  border: '1px solid rgba(0,0,0,0.06)',
-                }}
-              />
-            ))}
-          </Flex>
+          {/* ── 主色阶（AntD 真实派生）── */}
+          <div>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              主色阶（AntD 派生 10 档）
+            </Typography.Text>
+            <ColorScale tokens={tokens} />
+          </div>
 
-          {/* 真实组件 */}
+          {/* ── 语义色 ── */}
+          <div>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              语义色
+            </Typography.Text>
+            <Flex gap={4} wrap>
+              {semanticColors.map((item) => (
+                <div
+                  key={item.label}
+                  title={`${item.label} ${item.color}`}
+                  style={{
+                    width: 48,
+                    height: 28,
+                    borderRadius: 4,
+                    background: item.color,
+                    border: '1px solid rgba(0,0,0,0.06)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 11,
+                    color: '#fff',
+                  }}
+                >
+                  {item.label}
+                </div>
+              ))}
+            </Flex>
+          </div>
+
+          {/* ── 背景层次 ── */}
+          <div>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              背景层次（页面 / 卡片 / 浮层 / 边框）
+            </Typography.Text>
+            <Flex gap={4}>
+              {surfaceColors.map((item) => (
+                <div
+                  key={item.label}
+                  title={item.color}
+                  style={{
+                    flex: 1,
+                    height: 28,
+                    borderRadius: 4,
+                    background: item.color,
+                    border: `1px solid ${surfaces.borderStrong}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 11,
+                    color: surfaces.text,
+                  }}
+                >
+                  {item.label}
+                </div>
+              ))}
+            </Flex>
+          </div>
+
+          <Divider style={{ margin: 0 }} />
+
+          {/* ── 真实组件 ── */}
           <Space wrap>
             <Button type="primary">主按钮</Button>
             <Button>次按钮</Button>
@@ -177,14 +279,12 @@ function PaletteCard({
 
           <Progress percent={62} />
 
-          <Row>
-            <Statistic title="论文总数" value={1250} />
-          </Row>
+          <Statistic title="论文总数" value={1250} />
 
           <Table size="small" columns={columns} dataSource={rows} pagination={false} />
 
           <Flex gap="middle" align="center">
-            <Avatar style={{ background: option.colorPrimary }}>SS</Avatar>
+            <Avatar style={{ background: scheme.colorPrimary }}>SS</Avatar>
             <Typography.Text type="secondary">次要文本的样子</Typography.Text>
           </Flex>
         </Flex>
@@ -194,18 +294,11 @@ function PaletteCard({
 }
 
 /**
- * 小工具 —— 避免直接依赖 Row 的导入顺序问题。
- */
-function Row({ children }: { children: React.ReactNode }) {
-  return <div style={{ width: '100%' }}>{children}</div>;
-}
-
-/**
  * 配色预览页。
  */
 export function PalettePreview() {
   const [isDark, setIsDark] = useState(false);
-  const [selected, setSelected] = useState<string>('sky');
+  const [selected, setSelected] = useState<string>('aurora');
 
   return (
     <Flex vertical gap="large" style={{ padding: 24, minHeight: '100vh' }}>
@@ -215,7 +308,7 @@ export function PalettePreview() {
             配色方案对比
           </Typography.Title>
           <Typography.Text type="secondary">
-            每张卡片里渲染的是真实组件（按钮 / 标签 / 表格 / 提示），不是色块。
+            每张卡片渲染真实组件 + AntD 真实派生的 10 档主色阶 + 背景层次。
           </Typography.Text>
         </Flex>
         <Segmented
@@ -229,13 +322,13 @@ export function PalettePreview() {
       </Flex>
 
       <Flex gap="middle" wrap>
-        {PALETTE_OPTIONS.map((option) => (
-          <div key={option.id} style={{ flex: '1 1 420px', minWidth: 380 }}>
-            <PaletteCard
-              option={option}
+        {COLOR_SCHEMES.map((scheme) => (
+          <div key={scheme.id} style={{ flex: '1 1 460px', minWidth: 400 }}>
+            <SchemeCard
+              scheme={scheme}
               isDark={isDark}
-              selected={selected === option.id}
-              onSelect={() => setSelected(option.id)}
+              selected={selected === scheme.id}
+              onSelect={() => setSelected(scheme.id)}
             />
           </div>
         ))}

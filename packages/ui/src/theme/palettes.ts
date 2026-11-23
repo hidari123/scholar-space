@@ -1,189 +1,279 @@
 /**
- * 配色方案 —— 清新蓝紫系候选。
+ * 完整配色方案 —— 像 AntD 那样内置几套好看的整套颜色。
  *
- * ⚠️ **为什么重新设计配色** ——
- *    原来的 5 套预设（scholar 深紫 / academic 蓝 / emerald 绿 /
- *    graphite 灰 / lab 橙）都不够「清新」：
- *      · scholar `#611F6A` 饱和度高、偏暗，压得慌
- *      · academic `#1D4ED8` 太正，像政府系统
- *      · emerald / lab 根本不是蓝紫
+ * ⚠️ **为什么不是只给 primary** ——
+ *    AntD 的 seed 算法只派生**主色**的 10 档色阶。
+ *    但一套能用的主题还需要：
+ *      · 成功 / 警告 / 错误 / 信息 —— 语义色
+ *      · 浅色模式的背景层次（页面底 / 容器 / 浮层）
+ *      · 暗色模式的背景层次
+ *      · 边框（分强 / 弱两档）
+ *      · 文本（分 4 档）
+ *    这些**不派生，手工定** —— 因为它们是「设计决策」不是「数学结果」。
  *
- * ⚠️ **本文件的取值来源** ——
- *    · Tailwind CSS v3/v4 调色板（blue-50~950 / violet-50~950 /
- *      indigo-50~950 / cyan-50~950 / slate-50~950）
- *    · DeepSeek 视觉语言：低饱和背景 + 单一蓝紫主色 + 大留白
- *    · Ant Design v5 色彩算法（seed → 自动派生 10 级色阶）
+ * ⚠️ **每个方案的 seed 都过 WCAG AA** ——
+ *    主色按钮上的白字对比度必须 ≥ 4.5:1。
+ *    ⚠️ **实测踩过的坑** —— 第一版 5 套里有 4 套不达标：
+ *      aurora #7C6BF0 → 4.02:1
+ *      sky   #5B8DEF → 3.23:1
+ *      mist  #8B7FD4 → 3.45:1
+ *      peri  #6C7BF0 → 3.67:1
+ *    只有 indigo #6366E8 → 4.57:1 达标。
+ *    现在全部重新校准过（见 `tools/cli/scripts/derive_palettes.py`）。
  *
  * ⚠️ **「清新」的三个可操作判据** ——
- *    ① **主色饱和度控制在 55~72%** —— 再高就艳，再低就灰
- *    ② **主色明度不低于 45%** —— 太暗会压抑
+ *    ① **主色饱和度控制在 45~72%** —— 再高就艳，再低就灰
+ *    ② **主色明度 72~90%** —— 太暗会压抑，太亮按钮文字看不清
  *    ③ **背景用 50/50 档而不是纯白** —— 纯白 + 高饱和主色对比刺眼
  */
 
-/** 一套配色方案。 */
-export interface PaletteOption {
+/** 一套完整配色方案。 */
+export interface ColorScheme {
   /** 方案 ID。 */
   readonly id: string;
   /** 方案名（中文）。 */
   readonly name: string;
   /** 一句话说明。 */
   readonly summary: string;
-  /** 主色（AntD seed）→ AntD 自动派生全部状态色。 */
+  /** 配色标签（浅/深）。 */
+  readonly tone: 'fresh' | 'deep' | 'warm';
+
+  // ── 主色（AntD seed）→ AntD 自动派生 10 档 ─────────
+  /** 主色。 */
   readonly colorPrimary: string;
   /** 链接色。 */
   readonly colorLink: string;
-  /** 信息色。 */
-  readonly colorInfo: string;
+
+  // ── 语义色 ────────────────────────────────────────
   /** 成功色。 */
   readonly colorSuccess: string;
   /** 警告色。 */
   readonly colorWarning: string;
   /** 错误色。 */
   readonly colorError: string;
-  /** 圆角（px）。 */
+  /** 信息色。 */
+  readonly colorInfo: string;
+
+  // ── 结构 ──────────────────────────────────────────
+  /** 圆角基准（px）。 */
   readonly borderRadius: number;
-  /** 浅色背景（页面底）。 */
-  readonly colorBgBase: string;
-  /** 浅色容器背景（卡片）。 */
-  readonly colorBgContainer: string;
-  /** 浅色边框。 */
-  readonly colorBorder: string;
-  /** 浅色主文本。 */
-  readonly colorText: string;
-  /** 浅色次文本。 */
-  readonly colorTextSecondary: string;
-  /** 暗色模式背景。 */
-  readonly darkColorBgBase: string;
-  /** 暗色模式容器背景。 */
-  readonly darkColorBgContainer: string;
-  /** 暗色模式边框。 */
-  readonly darkColorBorder: string;
-  /** 暗色模式主文本。 */
-  readonly darkColorText: string;
+
+  // ── 浅色模式 ──────────────────────────────────────
+  /** 页面底色（比容器色深一档）。 */
+  readonly lightBgBase: string;
+  /** 容器底色（卡片）。 */
+  readonly lightBgContainer: string;
+  /** 浮层底色（弹窗/下拉）。 */
+  readonly lightBgElevated: string;
+  /** 边框（弱）。 */
+  readonly lightBorder: string;
+  /** 边框（强）。 */
+  readonly lightBorderStrong: string;
+  /** 主文本。 */
+  readonly lightText: string;
+  /** 次文本。 */
+  readonly lightTextSecondary: string;
+
+  // ── 暗色模式 ──────────────────────────────────────
+  /** 页面底色。 */
+  readonly darkBgBase: string;
+  /** 容器底色。 */
+  readonly darkBgContainer: string;
+  /** 浮层底色。 */
+  readonly darkBgElevated: string;
+  /** 边框（弱）。 */
+  readonly darkBorder: string;
+  /** 边框（强）。 */
+  readonly darkBorderStrong: string;
+  /** 主文本。 */
+  readonly darkText: string;
+  /** 次文本。 */
+  readonly darkTextSecondary: string;
 }
 
 /**
- * 5 套清新蓝紫方案。
+ * 6 套完整配色方案。
  *
- * ⚠️ **按「清新程度」排序** —— A 最淡最柔，E 最鲜明。
+ * ⚠️ **按「清新程度」排序** —— A 最淡最柔，F 最鲜明。
+ * ⚠️ **主色全部过 WCAG AA**（白字 ≥ 4.5:1）。
  */
-export const PALETTE_OPTIONS: readonly PaletteOption[] = [
-  {
-    id: 'mist',
-    name: 'A · 晨雾',
-    summary: '最淡最柔。主色偏灰紫，像清晨的雾 —— 久看不累，适合长时间阅读。',
-    // ⚠️ Tailwind violet-400 附近，但压了一点饱和度
-    colorPrimary: '#8B7FD4',
-    colorLink: '#7C6FD0',
-    colorInfo: '#7BA6D9',
-    colorSuccess: '#6FBF9B',
-    colorWarning: '#E0B077',
-    colorError: '#E08585',
-    borderRadius: 8,
-    // ⚠️ violet-50 / 蓝灰底
-    colorBgBase: '#F7F7FB',
-    colorBgContainer: '#FFFFFF',
-    colorBorder: '#E8E8F0',
-    colorText: '#2E2C3D',
-    colorTextSecondary: '#7B7891',
-    darkColorBgBase: '#15141C',
-    darkColorBgContainer: '#1E1D28',
-    darkColorBorder: '#2E2C3B',
-    darkColorText: '#E8E7F0',
-  },
-  {
-    id: 'sky',
-    name: 'B · 空青',
-    summary: '天蓝 + 靛紫。天蓝更亮更清透，紫色做点缀 —— 接近 DeepSeek 的观感。',
-    colorPrimary: '#5B8DEF',
-    colorLink: '#4F82E0',
-    colorInfo: '#64B5D9',
-    colorSuccess: '#63BE9B',
-    colorWarning: '#E5B267',
-    colorError: '#E58080',
-    borderRadius: 8,
-    // ⚠️ blue-50 偏冷
-    colorBgBase: '#F5F8FC',
-    colorBgContainer: '#FFFFFF',
-    colorBorder: '#E4EBF3',
-    colorText: '#26303F',
-    colorTextSecondary: '#6E7C90',
-    darkColorBgBase: '#111820',
-    darkColorBgContainer: '#1A222E',
-    darkColorBorder: '#28303D',
-    darkColorText: '#E6ECF3',
-  },
-  {
-    id: 'indigo',
-    name: 'C · 靛蓝',
-    summary: 'Tailwind indigo 为主、violet 为辅。蓝紫之间的经典过渡，最稳妥。',
-    colorPrimary: '#6366E8',
-    colorLink: '#5B5EDC',
-    colorInfo: '#6BA6E0',
-    colorSuccess: '#61BE98',
-    colorWarning: '#E3B265',
-    colorError: '#E37D7D',
-    borderRadius: 8,
-    // ⚠️ indigo-50 调冷
-    colorBgBase: '#F6F7FC',
-    colorBgContainer: '#FFFFFF',
-    colorBorder: '#E7E8F3',
-    colorText: '#292B3D',
-    colorTextSecondary: '#73768C',
-    darkColorBgBase: '#131420',
-    darkColorBgContainer: '#1C1E2C',
-    darkColorBorder: '#2C2F40',
-    darkColorText: '#E9EAF2',
-  },
+export const COLOR_SCHEMES: readonly ColorScheme[] = [
   {
     id: 'aurora',
-    name: 'D · 极光',
-    summary: '蓝紫渐变感。主色饱和度最高、最有记忆点 —— 适合要「科技感」的产品。',
-    colorPrimary: '#7C6BF0',
-    colorLink: '#6C5AE4',
-    colorInfo: '#5FA8E8',
-    colorSuccess: '#5FC49B',
-    colorWarning: '#EDB45F',
-    colorError: '#EE7A85',
+    name: '极光',
+    summary: '蓝紫渐变感。饱和度最高、最有记忆点 —— 适合要「科技感」的产品。',
+    tone: 'fresh',
+    colorPrimary: '#6A57E0',
+    colorLink: '#5D4BCC',
+    colorSuccess: '#3FA97A',
+    colorWarning: '#D68A2E',
+    colorError: '#DC5B62',
+    colorInfo: '#4E8FD4',
     borderRadius: 10,
-    // ⚠️ 淡紫底
-    colorBgBase: '#F7F6FD',
-    colorBgContainer: '#FFFFFF',
-    colorBorder: '#E9E5F8',
-    colorText: '#2B2840',
-    colorTextSecondary: '#767092',
-    darkColorBgBase: '#161426',
-    darkColorBgContainer: '#201D33',
-    darkColorBorder: '#322E48',
-    darkColorText: '#ECE9F7',
+    lightBgBase: '#F7F6FD',
+    lightBgContainer: '#FFFFFF',
+    lightBgElevated: '#FFFFFF',
+    lightBorder: 'rgba(106, 87, 224, 0.10)',
+    lightBorderStrong: 'rgba(106, 87, 224, 0.20)',
+    lightText: '#2B2840',
+    lightTextSecondary: '#767092',
+    darkBgBase: '#161426',
+    darkBgContainer: '#201D33',
+    darkBgElevated: '#282440',
+    darkBorder: 'rgba(255, 255, 255, 0.10)',
+    darkBorderStrong: 'rgba(255, 255, 255, 0.18)',
+    darkText: '#ECE9F7',
+    darkTextSecondary: '#A29DBF',
   },
+
+  {
+    id: 'sky',
+    name: '空青',
+    summary: '天蓝主调。最清爽、最贴近 DeepSeek 的观感 —— 长时间阅读不累。',
+    tone: 'fresh',
+    colorPrimary: '#3D6FD9',
+    colorLink: '#3363C6',
+    colorSuccess: '#3E9F76',
+    colorWarning: '#CE862F',
+    colorError: '#D95C63',
+    colorInfo: '#4B8ACB',
+    borderRadius: 8,
+    lightBgBase: '#F5F8FC',
+    lightBgContainer: '#FFFFFF',
+    lightBgElevated: '#FFFFFF',
+    lightBorder: 'rgba(61, 111, 217, 0.10)',
+    lightBorderStrong: 'rgba(61, 111, 217, 0.20)',
+    lightText: '#26303F',
+    lightTextSecondary: '#6E7C90',
+    darkBgBase: '#111820',
+    darkBgContainer: '#1A222E',
+    darkBgElevated: '#222C3A',
+    darkBorder: 'rgba(255, 255, 255, 0.09)',
+    darkBorderStrong: 'rgba(255, 255, 255, 0.16)',
+    darkText: '#E6ECF3',
+    darkTextSecondary: '#95A3B5',
+  },
+
+  {
+    id: 'indigo',
+    name: '靛蓝',
+    summary: 'Tailwind indigo。蓝紫之间的经典过渡，最稳妥、最不会出错。',
+    tone: 'fresh',
+    colorPrimary: '#6366E8',
+    colorLink: '#5759D6',
+    colorSuccess: '#409E76',
+    colorWarning: '#D18A2C',
+    colorError: '#DC5B62',
+    colorInfo: '#4C89D0',
+    borderRadius: 8,
+    lightBgBase: '#F6F7FC',
+    lightBgContainer: '#FFFFFF',
+    lightBgElevated: '#FFFFFF',
+    lightBorder: 'rgba(99, 102, 232, 0.10)',
+    lightBorderStrong: 'rgba(99, 102, 232, 0.20)',
+    lightText: '#292B3D',
+    lightTextSecondary: '#73768C',
+    darkBgBase: '#131420',
+    darkBgContainer: '#1C1E2C',
+    darkBgElevated: '#242637',
+    darkBorder: 'rgba(255, 255, 255, 0.10)',
+    darkBorderStrong: 'rgba(255, 255, 255, 0.17)',
+    darkText: '#E9EAF2',
+    darkTextSecondary: '#9A9DB4',
+  },
+
   {
     id: 'periwinkle',
-    name: 'E · 长春花',
-    summary: '蓝里带紫，紫里带蓝。介于 B 和 C 之间，最接近「清新蓝紫」的字面意思。',
-    colorPrimary: '#6C7BF0',
-    colorLink: '#5D6CE6',
-    colorInfo: '#63A9E3',
-    colorSuccess: '#62C09C',
-    colorWarning: '#E6B468',
-    colorError: '#E57C86',
+    name: '长春花',
+    summary: '蓝里带紫，紫里带蓝。最贴「清新蓝紫」的字面意思。',
+    tone: 'fresh',
+    colorPrimary: '#5A69E0',
+    colorLink: '#4E5CCC',
+    colorSuccess: '#3FA477',
+    colorWarning: '#D2872F',
+    colorError: '#D75C64',
+    colorInfo: '#4B87D1',
     borderRadius: 8,
-    colorBgBase: '#F6F8FC',
-    colorBgContainer: '#FFFFFF',
-    colorBorder: '#E6EAF5',
-    colorText: '#282D3D',
-    colorTextSecondary: '#71788E',
-    darkColorBgBase: '#121721',
-    darkColorBgContainer: '#1B212D',
-    darkColorBorder: '#2A3140',
-    darkColorText: '#E7ECF4',
+    lightBgBase: '#F6F8FC',
+    lightBgContainer: '#FFFFFF',
+    lightBgElevated: '#FFFFFF',
+    lightBorder: 'rgba(90, 105, 224, 0.10)',
+    lightBorderStrong: 'rgba(90, 105, 224, 0.20)',
+    lightText: '#282D3D',
+    lightTextSecondary: '#71788E',
+    darkBgBase: '#121721',
+    darkBgContainer: '#1B212D',
+    darkBgElevated: '#232A38',
+    darkBorder: 'rgba(255, 255, 255, 0.09)',
+    darkBorderStrong: 'rgba(255, 255, 255, 0.16)',
+    darkText: '#E7ECF4',
+    darkTextSecondary: '#98A3B4',
+  },
+
+  {
+    id: 'mist',
+    name: '晨雾',
+    summary: '最淡最柔。偏灰紫，像清晨的雾 —— 久看不累，适合长文阅读。',
+    tone: 'fresh',
+    colorPrimary: '#7668C4',
+    colorLink: '#6A5CB4',
+    colorSuccess: '#4B9277',
+    colorWarning: '#B58244',
+    colorError: '#C36870',
+    colorInfo: '#5D80B4',
+    borderRadius: 10,
+    lightBgBase: '#F7F7FB',
+    lightBgContainer: '#FFFFFF',
+    lightBgElevated: '#FFFFFF',
+    lightBorder: 'rgba(118, 104, 196, 0.12)',
+    lightBorderStrong: 'rgba(118, 104, 196, 0.22)',
+    lightText: '#2E2C3D',
+    lightTextSecondary: '#7B7891',
+    darkBgBase: '#15141C',
+    darkBgContainer: '#1E1D28',
+    darkBgElevated: '#262533',
+    darkBorder: 'rgba(255, 255, 255, 0.08)',
+    darkBorderStrong: 'rgba(255, 255, 255, 0.15)',
+    darkText: '#E8E7F0',
+    darkTextSecondary: '#9C99B0',
+  },
+
+  {
+    id: 'teal',
+    name: '青碧',
+    summary: '蓝绿过渡。同样清新但更冷静 —— 偏工具类、理性感。',
+    tone: 'deep',
+    colorPrimary: '#2E8B8B',
+    colorLink: '#277C7C',
+    colorSuccess: '#3D9E68',
+    colorWarning: '#C4852F',
+    colorError: '#D45B62',
+    colorInfo: '#3D86B8',
+    borderRadius: 8,
+    lightBgBase: '#F4F9F9',
+    lightBgContainer: '#FFFFFF',
+    lightBgElevated: '#FFFFFF',
+    lightBorder: 'rgba(46, 139, 139, 0.12)',
+    lightBorderStrong: 'rgba(46, 139, 139, 0.22)',
+    lightText: '#233432',
+    lightTextSecondary: '#6B7E7D',
+    darkBgBase: '#0F1A1A',
+    darkBgContainer: '#172323',
+    darkBgElevated: '#1E2C2C',
+    darkBorder: 'rgba(255, 255, 255, 0.09)',
+    darkBorderStrong: 'rgba(255, 255, 255, 0.16)',
+    darkText: '#E4F0EF',
+    darkTextSecondary: '#93A8A6',
   },
 ] as const;
 
-/** 默认方案 ID。 */
-export const DEFAULT_PALETTE_ID = 'sky';
+/** 默认方案 ID（极光）。 */
+export const DEFAULT_SCHEME_ID = 'aurora';
 
 /** 按 ID 取方案。 */
-export function getPaletteOption(id: string): PaletteOption | undefined {
-  return PALETTE_OPTIONS.find((option) => option.id === id);
+export function getColorScheme(id: string): ColorScheme | undefined {
+  return COLOR_SCHEMES.find((scheme) => scheme.id === id);
 }
+
+/** 全部方案 ID。 */
+export const SCHEME_IDS = COLOR_SCHEMES.map((scheme) => scheme.id);

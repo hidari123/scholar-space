@@ -1,5 +1,5 @@
 /**
- * AntD 主题构造 —— 从品牌配置生成完整主题。
+ * AntD 主题构造 —— 从配色方案生成完整主题。
  *
  * ⚠️ **为什么要单独一个文件** ——
  *    `provider.tsx` 是 React 组件，
@@ -10,6 +10,7 @@
 import { theme as antdTheme, type ThemeConfig } from 'antd';
 
 import type { BrandConfig } from './brand';
+import type { ColorScheme } from './palettes';
 
 /**
  * 默认圆角。
@@ -132,9 +133,9 @@ function buildComponentTokens(
       //    `colorBgLayout` 是「比容器色深一档」的底色，
       //    卡片浮在上面才有层次。
       bodyBg: 'var(--ant-color-bg-layout)',
-      headerBg: isDark ? '#11121a' : '#ffffff',
-      siderBg: isDark ? '#11121a' : '#ffffff',
-      footerBg: isDark ? '#11121a' : '#ffffff',
+      headerBg: 'var(--ant-color-bg-container)',
+      siderBg: 'var(--ant-color-bg-container)',
+      footerBg: 'var(--ant-color-bg-container)',
       headerPadding: '0 24px',
     },
 
@@ -180,6 +181,61 @@ function buildComponentTokens(
       remainingColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(16, 24, 40, 0.06)',
     },
   };
+}
+
+/**
+ * 从配色方案生成品牌配置。
+ *
+ * ⚠️ **这是「方案 → 可用主题」的桥** ——
+ *    方案是纯数据，品牌配置是 AntD 认识的形状。
+ *
+ * @param scheme 配色方案
+ * @param isDark 是否暗色
+ */
+export function schemeToBrand(scheme: ColorScheme, isDark: boolean): BrandConfig {
+  return {
+    colorPrimary: scheme.colorPrimary,
+    borderRadius: scheme.borderRadius,
+    mode: isDark ? 'dark' : 'light',
+    colors: {
+      success: scheme.colorSuccess,
+      warning: scheme.colorWarning,
+      error: scheme.colorError,
+      info: scheme.colorInfo,
+    },
+  };
+}
+
+/**
+ * 方案的「表面色」—— 供 CSS 变量和预览用。
+ *
+ * ⚠️ **背景层次是三层** ——
+ *    `base`（页面）→ `container`（卡片）→ `elevated`（弹窗）。
+ *    三层必须能区分，否则浮层贴在卡片上看不出来。
+ *
+ * @param scheme 配色方案
+ * @param isDark 是否暗色
+ */
+export function schemeSurfaces(scheme: ColorScheme, isDark: boolean) {
+  return isDark
+    ? {
+        bgBase: scheme.darkBgBase,
+        bgContainer: scheme.darkBgContainer,
+        bgElevated: scheme.darkBgElevated,
+        border: scheme.darkBorder,
+        borderStrong: scheme.darkBorderStrong,
+        text: scheme.darkText,
+        textSecondary: scheme.darkTextSecondary,
+      }
+    : {
+        bgBase: scheme.lightBgBase,
+        bgContainer: scheme.lightBgContainer,
+        bgElevated: scheme.lightBgElevated,
+        border: scheme.lightBorder,
+        borderStrong: scheme.lightBorderStrong,
+        text: scheme.lightText,
+        textSecondary: scheme.lightTextSecondary,
+      };
 }
 
 /**

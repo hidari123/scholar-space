@@ -1,5 +1,5 @@
 /**
- * 用户偏好 —— 界面语言 + 主题 + 品牌色。
+ * 用户偏好 —— 界面语言 + 配色方案 + 品牌色。
  *
  * ⚠️ **偏好要持久化** ——
  * 用户切了语言，刷新页面不该弹回默认。
@@ -25,10 +25,10 @@ export type UiLocale =
 /**
  * 配色方案 ID。
  *
- * ⚠️ **对应 `packages/ui` 的 `PALETTE_OPTIONS`** ——
- *    新方案是「清新蓝紫」系列，取代旧的 5 套学术预设。
+ * ⚠️ **对应 `packages/ui` 的 `COLOR_SCHEMES`** ——
+ *    整套配色（主色 + 语义色 + 背景层次 + 文本层次）。
  */
-export type ThemePreset = 'mist' | 'sky' | 'indigo' | 'aurora' | 'periwinkle';
+export type ColorSchemeId = 'aurora' | 'sky' | 'indigo' | 'periwinkle' | 'mist' | 'teal';
 
 /** 颜色模式。 */
 export type ColorMode = 'light' | 'dark' | 'system';
@@ -41,8 +41,8 @@ export interface PreferencesState {
   /** 界面语言。 */
   locale: UiLocale;
   /** 配色方案。 */
-  preset: ThemePreset;
-  /** 品牌主色（十六进制）—— 覆盖预设。 */
+  scheme: ColorSchemeId;
+  /** 品牌主色（十六进制）—— 覆盖方案的主色。 */
   brandColor: string | null;
   /** 颜色模式。 */
   colorMode: ColorMode;
@@ -52,7 +52,7 @@ export interface PreferencesState {
   /** 切语言。 */
   setLocale: (locale: UiLocale) => void;
   /** 切配色方案。 */
-  setPreset: (preset: ThemePreset) => void;
+  setScheme: (scheme: ColorSchemeId) => void;
   /** 改品牌色。 */
   setBrandColor: (brandColor: string | null) => void;
   /** 改颜色模式。 */
@@ -72,14 +72,14 @@ export const usePreferences = create<PreferencesState>()(
   persist(
     (set) => ({
       locale: 'zh-CN',
-      // ⚠️ **默认「空青」** —— 天蓝主色，最清爽
-      preset: 'sky',
+      // ⚠️ **默认「极光」** —— 蓝紫渐变感，记忆点最强
+      scheme: 'aurora',
       brandColor: null,
       colorMode: 'system',
       density: 'comfortable',
 
       setLocale: (locale) => set({ locale }),
-      setPreset: (preset) => set({ preset }),
+      setScheme: (scheme) => set({ scheme }),
       setBrandColor: (brandColor) => set({ brandColor }),
       setColorMode: (colorMode) => set({ colorMode }),
       setDensity: (density) => set({ density }),
@@ -89,7 +89,7 @@ export const usePreferences = create<PreferencesState>()(
       // ⚠️ **存哪些字段** —— 函数不要存
       partialize: (state) => ({
         locale: state.locale,
-        preset: state.preset,
+        scheme: state.scheme,
         brandColor: state.brandColor,
         colorMode: state.colorMode,
         density: state.density,

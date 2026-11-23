@@ -142,12 +142,13 @@ export {
   mergeBrand,
 } from './theme/brand';
 export { PalettePreview } from './theme/PalettePreview';
-// ── 配色方案（待定稿）─────────────────────────────────
-export type { PaletteOption } from './theme/palettes';
+// ── 配色方案 ──────────────────────────────────────────
+export type { ColorScheme } from './theme/palettes';
 export {
-  DEFAULT_PALETTE_ID,
-  getPaletteOption,
-  PALETTE_OPTIONS,
+  COLOR_SCHEMES,
+  DEFAULT_SCHEME_ID,
+  getColorScheme,
+  SCHEME_IDS,
 } from './theme/palettes';
 export type { BrandPreset } from './theme/presets';
 export { BRAND_PRESETS, DEFAULT_PRESET_ID, PRESET_IDS } from './theme/presets';
@@ -158,3 +159,4 @@ export {
   ScholarThemeProvider,
   useSystemPrefersDark,
 } from './theme/provider';
+export { schemeSurfaces, schemeToBrand } from './theme/theme-builder';

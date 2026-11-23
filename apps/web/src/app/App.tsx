@@ -8,7 +8,7 @@
 
 import {
   type BrandConfig,
-  getPaletteOption,
+  getColorScheme,
   PalettePreview,
   ScholarSpaceProvider,
 } from '@scholarspace/ui';
@@ -53,18 +53,18 @@ export function App() {
   // ⚠️ **配色方案 → 品牌配置** ——
   // 用户选的方案优先；
   // 找不到（比如旧版本存的 ID）就退回默认方案。
-  const palette = getPaletteOption(preferences.preset);
+  const scheme = getColorScheme(preferences.scheme);
 
   const brand: BrandConfig = {
-    colorPrimary: preferences.brandColor ?? palette?.colorPrimary ?? '#5B8DEF',
-    borderRadius: palette?.borderRadius ?? 8,
+    colorPrimary: preferences.brandColor ?? scheme?.colorPrimary ?? '#6A57E0',
+    borderRadius: scheme?.borderRadius ?? 10,
     mode: 'auto',
-    colors: palette
+    colors: scheme
       ? {
-          info: palette.colorInfo,
-          success: palette.colorSuccess,
-          warning: palette.colorWarning,
-          error: palette.colorError,
+          success: scheme.colorSuccess,
+          warning: scheme.colorWarning,
+          error: scheme.colorError,
+          info: scheme.colorInfo,
         }
       : undefined,
   };

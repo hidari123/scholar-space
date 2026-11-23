@@ -1,5 +1,5 @@
 /**
- * 设置面板 —— 语言 / 配色 / 品牌色。
+ * 设置面板 —— 语言 / 配色方案 / 品牌色。
  *
  * ⚠️ **用 `@scholarspace/ui` 的组件** ——
  * 业务代码不直接 import antd（护栏 G7）。
@@ -7,10 +7,10 @@
 
 import {
   Button,
+  COLOR_SCHEMES,
   ColorPicker,
   Divider,
   Flex,
-  PALETTE_OPTIONS,
   Segmented,
   Select,
   Space,
@@ -19,7 +19,7 @@ import {
 } from '@scholarspace/ui';
 import { useMemo } from 'react';
 
-import { usePreferences } from '../core/preferences';
+import { type ColorSchemeId, usePreferences } from '../core/preferences';
 
 /** 可选界面语言。 */
 const LOCALES = [
@@ -51,70 +51,121 @@ export function SettingsPanel() {
     [],
   );
 
+  const currentScheme = COLOR_SCHEMES.find((scheme) => scheme.id === preferences.scheme);
+
   return (
-    <Flex vertical gap="middle" data-testid="settings-panel">
+    <Flex vertical gap="large" data-testid="settings-panel">
       <div>
         <Typography.Text strong>界面语言</Typography.Text>
-        <div>
-          <Select
-            value={preferences.locale}
-            options={localeOptions}
-            onChange={(value) => preferences.setLocale(value as typeof preferences.locale)}
-            style={{ width: '100%' }}
-            aria-label="界面语言"
-          />
-        </div>
+        <Select
+          value={preferences.locale}
+          options={localeOptions}
+          onChange={(value) => preferences.setLocale(value as typeof preferences.locale)}
+          style={{ width: '100%' }}
+          aria-label="界面语言"
+        />
       </div>
 
-      {/* ⚠️ **配色方案用下拉而不是 Segmented** ——
-          5 个方案各带一个色块，Segmented 塞不下也看不清。 */}
+      {/* ⚠️ **配色方案用「卡片列表」而不是下拉** ——
+          6 个方案各带一整套色，下拉里看不清。 */}
       <div>
         <Typography.Text strong>配色方案</Typography.Text>
-        <Select
-          value={preferences.preset}
-          onChange={(value) => preferences.setPreset(value as typeof preferences.preset)}
-          style={{ width: '100%' }}
-          aria-label="配色方案"
-          options={PALETTE_OPTIONS.map((option) => ({
-            value: option.id,
-            label: option.name,
-          }))}
-          optionRender={(option) => {
-            const palette = PALETTE_OPTIONS.find((item) => item.id === option.value);
-            if (!palette) return option.label;
+        <Flex vertical gap={8} style={{ marginTop: 8 }}>
+          {COLOR_SCHEMES.map((scheme) => {
+            const active = scheme.id === preferences.scheme;
 
             return (
-              <Space>
-                <span
-                  style={{
-                    width: 14,
-                    height: 14,
-                    borderRadius: 4,
-                    background: palette.colorPrimary,
-                    display: 'inline-block',
-                  }}
-                />
-                <span>{option.label}</span>
-              </Space>
+              <button
+                key={scheme.id}
+                type="button"
+                onClick={() => preferences.setScheme(scheme.id as ColorSchemeId)}
+                aria-pressed={active}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  border: active ? `2px solid ${scheme.colorPrimary}` : '1px solid #e8e8f0',
+                  background: active ? `${scheme.colorPrimary}0d` : 'transparent',
+                }}
+              >
+                {/* ⚠️ **色块展示整套** —— 主色 + 4 个语义色 */}
+                <Flex gap={2} style={{ flexShrink: 0 }}>
+                  <span
+                    style={{
+                      width: 14,
+                      height: 28,
+                      borderRadius: 4,
+                      background: scheme.colorPrimary,
+                    }}
+                  />
+                  <span
+                    style={{
+                      width: 8,
+                      height: 28,
+                      borderRadius: 4,
+                      background: scheme.colorSuccess,
+                    }}
+                  />
+                  <span
+                    style={{
+                      width: 8,
+                      height: 28,
+                      borderRadius: 4,
+                      background: scheme.colorWarning,
+                    }}
+                  />
+                  <span
+                    style={{
+                      width: 8,
+                      height: 28,
+                      borderRadius: 4,
+                      background: scheme.colorError,
+                    }}
+                  />
+                  <span
+                    style={{
+                      width: 8,
+                      height: 28,
+                      borderRadius: 4,
+                      background: scheme.colorInfo,
+                    }}
+                  />
+                </Flex>
+
+                <Flex vertical gap={0} style={{ flex: 1, minWidth: 0 }}>
+                  <Space size={6}>
+                    <Typography.Text strong style={{ fontSize: 13 }}>
+                      {scheme.name}
+                    </Typography.Text>
+                    {active ? <Tag color="processing">当前</Tag> : null}
+                  </Space>
+                  <Typography.Text type="secondary" style={{ fontSize: 11 }}>
+                    {scheme.summary}
+                  </Typography.Text>
+                </Flex>
+              </button>
             );
-          }}
-        />
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          {PALETTE_OPTIONS.find((option) => option.id === preferences.preset)?.summary ?? ''}
-        </Typography.Text>
+          })}
+        </Flex>
       </div>
 
       <div>
         <Typography.Text strong>颜色模式</Typography.Text>
-        <Segmented
-          options={COLOR_MODES.map((item) => ({
-            value: item.value,
-            label: item.label,
-          }))}
-          value={preferences.colorMode}
-          onChange={(value) => preferences.setColorMode(value as typeof preferences.colorMode)}
-          aria-label="颜色模式"
-        />
+        <div>
+          <Segmented
+            options={COLOR_MODES.map((item) => ({
+              value: item.value,
+              label: item.label,
+            }))}
+            value={preferences.colorMode}
+            onChange={(value) => preferences.setColorMode(value as typeof preferences.colorMode)}
+            aria-label="颜色模式"
+          />
+        </div>
       </div>
 
       <div>
@@ -143,7 +194,9 @@ export function SettingsPanel() {
             恢复默认
           </Button>
         </Space>
-        {preferences.brandColor ? <Tag color="processing">自定义色生效中</Tag> : null}
+        {preferences.brandColor ? (
+          <Tag color="processing">自定义色生效中（{currentScheme?.name} 的其余色不变）</Tag>
+        ) : null}
       </div>
 
       <Divider style={{ margin: 0 }} />
@@ -152,7 +205,7 @@ export function SettingsPanel() {
         danger
         onClick={() => {
           preferences.setLocale('zh-CN');
-          preferences.setPreset('sky');
+          preferences.setScheme('aurora');
           preferences.setBrandColor(null);
           preferences.setColorMode('system');
         }}
