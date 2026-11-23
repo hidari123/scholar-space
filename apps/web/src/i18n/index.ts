@@ -18,6 +18,7 @@ const zhCN = {
   'app.tagline': '学术工作空间',
 
   'app.nav.dashboard': '工作台',
+  'app.nav.subprojects': '子项目',
   'app.nav.papers': '论文库',
   'app.nav.slides': '演示文稿',
   'app.nav.orchestra': '编排',
@@ -27,10 +28,19 @@ const zhCN = {
   'app.page.dashboard.title': '工作台',
   'app.page.dashboard.description': '各子项目独立部署、独立运行，这里是统一入口。',
 
+  'app.dashboard.stat.online': '在线子项目',
+  'app.dashboard.stat.sites': '子项目总数',
+  'app.dashboard.stat.tests': '测试用例',
+
   'app.dashboard.site.online': '在线',
   'app.dashboard.site.offline': '离线',
   'app.dashboard.site.open': '打开',
   'app.dashboard.site.description': '{label} —— 独立部署的子项目。',
+  'app.dashboard.site.noneOnline': '没有子项目在线',
+  'app.dashboard.site.noneOnlineHint': '起一下本地服务：node scripts/dev-stack.mjs',
+
+  'app.dashboard.action.newProject': '新建演示文稿',
+  'app.dashboard.action.newFlow': '新建流程',
 
   'app.state.loading': '加载中…',
   'app.state.empty': '暂无数据',
@@ -43,6 +53,7 @@ const enUS = {
   'app.tagline': 'Academic workspace',
 
   'app.nav.dashboard': 'Dashboard',
+  'app.nav.subprojects': 'Sub-projects',
   'app.nav.papers': 'Papers',
   'app.nav.slides': 'Slides',
   'app.nav.orchestra': 'Orchestra',
@@ -53,10 +64,19 @@ const enUS = {
   'app.page.dashboard.description':
     'Each sub-project deploys and runs independently — this is the unified entry.',
 
+  'app.dashboard.stat.online': 'Online sub-projects',
+  'app.dashboard.stat.sites': 'Total sub-projects',
+  'app.dashboard.stat.tests': 'Test cases',
+
   'app.dashboard.site.online': 'Online',
   'app.dashboard.site.offline': 'Offline',
   'app.dashboard.site.open': 'Open',
   'app.dashboard.site.description': '{label} — an independently deployed sub-project.',
+  'app.dashboard.site.noneOnline': 'No sub-project is online',
+  'app.dashboard.site.noneOnlineHint': 'Start the local stack: node scripts/dev-stack.mjs',
+
+  'app.dashboard.action.newProject': 'New slides',
+  'app.dashboard.action.newFlow': 'New flow',
 
   'app.state.loading': 'Loading…',
   'app.state.empty': 'No data',

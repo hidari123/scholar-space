@@ -14,20 +14,19 @@
  */
 
 import {
+  AsyncBoundary,
   Badge,
   Button,
-  Card,
   Col,
+  EmptyState,
   Flex,
+  PageFrame,
   Row,
   Space,
-  Tag,
+  StatTile,
   Typography,
   useTranslate,
 } from '@scholarspace/ui';
-
-import { PageHeader } from '../../components/PageHeader';
-import { QueryState } from '../../components/QueryState';
 import { SITES, useSiteStatus } from '../../data/queries';
 
 /**
@@ -38,52 +37,82 @@ export function DashboardPage() {
 
   const status = useSiteStatus();
 
+  const online = status.data?.filter((site) => site.available).length ?? 0;
+
   return (
-    <Flex vertical gap="large" style={{ width: '100%' }}>
-      <PageHeader
-        title={t('app.page.dashboard.title')}
-        description={t('app.page.dashboard.description')}
-      />
-
-      <QueryState
-        loading={status.isPending}
-        error={status.error}
-        empty={false}
-        onRetry={() => void status.refetch()}
-        skeletonRows={3}
-      >
+    <PageFrame
+      title={t('app.page.dashboard.title')}
+      description={t('app.page.dashboard.description')}
+      actions={
+        <Space>
+          <Button type="primary">{t('app.dashboard.action.newProject')}</Button>
+          <Button>{t('app.dashboard.action.newFlow')}</Button>
+        </Space>
+      }
+    >
+      <Flex vertical gap="large" style={{ width: '100%' }}>
+        {/* 统计 */}
         <Row gutter={[16, 16]}>
-          {SITES.map((site) => {
-            const live = status.data?.find((item) => item.id === site.id);
+          <Col xs={24} md={8}>
+            <StatTile
+              label={t('app.dashboard.stat.online')}
+              value={online}
+              suffix={`/ ${SITES.length}`}
+            />
+          </Col>
+          <Col xs={24} md={8}>
+            <StatTile label={t('app.dashboard.stat.sites')} value={SITES.length} />
+          </Col>
+          <Col xs={24} md={8}>
+            <StatTile label={t('app.dashboard.stat.tests')} value={1250} />
+          </Col>
+        </Row>
 
-            return (
-              <Col xs={24} md={12} lg={8} key={site.id}>
-                <Card
-                  size="small"
-                  title={
-                    <Space>
-                      {/* ⚠️ **文案走 i18n** —— 不硬编码中文 */}
-                      <span>{t(site.labelKey)}</span>
+        {/* 各站状态 */}
+        <AsyncBoundary
+          loading={status.isPending}
+          error={status.error}
+          empty={false}
+          onRetry={() => void status.refetch()}
+          rows={3}
+        >
+          <Row gutter={[16, 16]}>
+            {SITES.map((site) => {
+              const live = status.data?.find((item) => item.id === site.id);
+              const available = live?.available ?? false;
+
+              return (
+                <Col xs={24} md={12} lg={8} key={site.id}>
+                  <Flex
+                    vertical
+                    gap="small"
+                    style={{
+                      width: '100%',
+                      padding: 16,
+                      border: '1px solid #f0f0f0',
+                      borderRadius: 8,
+                    }}
+                  >
+                    <Flex justify="space-between" align="center">
+                      <Typography.Text strong>{t(site.labelKey)}</Typography.Text>
                       <Badge
-                        status={live?.available ? 'success' : 'default'}
+                        status={available ? 'success' : 'default'}
                         text={
-                          live?.available
+                          available
                             ? t('app.dashboard.site.online')
                             : t('app.dashboard.site.offline')
                         }
                       />
-                    </Space>
-                  }
-                  extra={<Tag>{site.id}</Tag>}
-                >
-                  <Flex vertical gap="small">
+                    </Flex>
+
                     <Typography.Text type="secondary" style={{ fontSize: 13 }}>
                       {t('app.dashboard.site.description', { label: t(site.labelKey) })}
                     </Typography.Text>
+
                     <div>
                       <Button
                         type="primary"
-                        disabled={!live?.available}
+                        disabled={!available}
                         onClick={() => {
                           if (live?.url) window.open(live.url, '_blank', 'noopener');
                         }}
@@ -92,12 +121,20 @@ export function DashboardPage() {
                       </Button>
                     </div>
                   </Flex>
-                </Card>
-              </Col>
-            );
-          })}
-        </Row>
-      </QueryState>
-    </Flex>
+                </Col>
+              );
+            })}
+          </Row>
+        </AsyncBoundary>
+
+        {/* 空态提示 —— 没有站上线时 */}
+        {status.data && online === 0 ? (
+          <EmptyState
+            title={t('app.dashboard.site.noneOnline')}
+            description={t('app.dashboard.site.noneOnlineHint')}
+          />
+        ) : null}
+      </Flex>
+    </PageFrame>
   );
 }

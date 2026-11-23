@@ -1,34 +1,30 @@
 /**
- * 应用外壳 —— 顶栏 + 侧栏 + 内容区。
+ * 应用外壳 —— 主站（集成壳）。
  *
- * ⚠️ **主仓是「集成壳」** ——
- *    侧栏的导航项是**到各独立站的跳转**，
- *    不是主仓内部的路由。
+ * ⚠️ **用 `@scholarspace/ui` 的 `SiteShell`** ——
+ *    各站的外观必须完全一致，
+ *    所以外壳不能各站自己写。
  *
- * ⚠️ **为什么用跳转而不是 iframe** ——
- *    各站是独立部署的完整工具（不是页面片段），
- *    iframe 会带来跨域、主题同步、焦点管理一堆问题，
- *    反而把「独立上线」的优势全抵消了。
- *
- * ⚠️ **统一身份靠 token，不靠嵌入** ——
- *    各站自己验 identity 发的 JWT。
+ * ⚠️ **主站只有集成壳** ——
+ *    业务功能在各自的独立仓里（各自独立部署）。
+ *    这里只做导航跳转 + 工作台聚合。
  */
 
 import {
-  Avatar,
   Button,
   Drawer,
-  Layout,
-  Menu,
+  SiteBrand,
+  SiteShell,
+  SiteUserTrigger,
   Space,
-  Typography,
+  Tag,
   useTranslate,
 } from '@scholarspace/ui';
 import { useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { SettingsPanel } from '../components/SettingsPanel';
-import { SITES, siteUrl } from '../data/queries';
+import { SITES, type SiteId, siteUrl } from '../data/queries';
 
 /**
  * 应用外壳。
@@ -38,82 +34,86 @@ export function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
-  // ⚠️ **导航项来自 `SITES` 清单** ——
-  //    单一真相源，工作台和工作台用同一份。
-  //
-  // ⚠️ **文案走 i18n** —— `site.labelKey` 指向各站的文案表。
-  const navItems = [
-    { key: '/', label: t('app.nav.dashboard'), href: '' },
-    ...SITES.map((site) => ({
-      key: `/${site.id}`,
-      label: t(site.labelKey),
-      href: siteUrl(site.id),
-    })),
+  // ⚠️ **跳转独立站** ——
+  //   有地址就开新标签（各站是独立部署的完整工具），
+  //   没地址就留在主仓（还没部署）。
+  const openSite = (id: SiteId): void => {
+    const url = siteUrl(id);
+    if (!url) return;
+
+    window.open(url, '_blank', 'noopener');
+  };
+
+  const navGroups = [
+    {
+      items: [
+        {
+          key: '/',
+          label: t('app.nav.dashboard'),
+          onClick: () => navigate('/'),
+        },
+      ],
+    },
+    {
+      // ⚠️ **分组标题走 i18n** ——
+      // 「子项目」不是站点名，是分组概念。
+      title: t('app.nav.subprojects'),
+      items: SITES.map((site) => ({
+        key: `/${site.id}`,
+        label: t(site.labelKey),
+        onClick: () => openSite(site.id),
+      })),
+    },
   ];
 
   // ⚠️ **选中项按最长前缀匹配** ——
   // `/papers/123` 也要高亮 `/papers`。
   const selectedKey =
-    navItems.find((item) => item.key !== '/' && location.pathname.startsWith(item.key))?.key ??
+    navGroups
+      .flatMap((group) => group.items)
+      .find((item) => item.key !== '/' && location.pathname.startsWith(item.key))?.key ??
     (location.pathname === '/' ? '/' : '');
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Layout.Header
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingInline: 24,
-        }}
-      >
-        <Typography.Text strong style={{ fontSize: 18, color: 'inherit' }}>
-          {t('app.name')}
-        </Typography.Text>
-
-        <Space>
-          <Button type="text" onClick={() => setSettingsOpen(true)}>
-            {t('common.action.edit')}
-          </Button>
-          <Avatar size="small">SS</Avatar>
-        </Space>
-      </Layout.Header>
-
-      <Layout>
-        <Layout.Sider width={200}>
-          <Menu
-            mode="inline"
-            selectedKeys={selectedKey ? [selectedKey] : []}
-            items={navItems.map((item) => ({
-              key: item.key,
-              label: item.label,
-              onClick: () => {
-                // ⚠️ **有独立站地址就跳转，没有就留在主仓** ——
-                //    等各站部署好，填上环境变量即可。
-                if (item.href) {
-                  window.open(item.href, '_blank', 'noopener');
-                  return;
-                }
-                navigate(item.key);
-              },
-            }))}
-          />
-        </Layout.Sider>
-
-        <Layout.Content style={{ padding: 24 }}>
-          <Outlet />
-        </Layout.Content>
-      </Layout>
+    <SiteShell
+      header={{
+        left: (
+          <Space>
+            <SiteBrand label={t('app.name')} />
+            <Tag color="processing">{t('app.tagline')}</Tag>
+          </Space>
+        ),
+        actions: (
+          <Space>
+            <Button type="text" onClick={() => setSettingsOpen(true)}>
+              {t('common.action.edit')}
+            </Button>
+            <SiteUserTrigger />
+          </Space>
+        ),
+      }}
+      sidebar={{
+        groups: navGroups,
+        selectedKeys: selectedKey ? [selectedKey] : [],
+        collapsible: true,
+        collapsed,
+        onCollapse: setCollapsed,
+        footer: <span>v0.1.0</span>,
+      }}
+      footer={{ version: '0.1.0' }}
+    >
+      <Outlet />
 
       <Drawer
-        title={t('common.action.edit')}
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
+        title={t('common.action.edit')}
         width={360}
       >
         <SettingsPanel />
       </Drawer>
-    </Layout>
+    </SiteShell>
   );
 }
