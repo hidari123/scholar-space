@@ -74,6 +74,21 @@ export interface ColorScheme {
   /** 链接 active（按下）—— 再深一档。 */
   readonly colorLinkActive: string;
 
+  // ── ⚠️ 暗色模式的链接三档（逐级变**浅**）────────────
+  // ⚠️ **为什么暗色要反过来** ——
+  //    浅色模式是「深字浅底」，hover 变深 → 对比度↑。
+  //    暗色模式是「浅字深底」，hover 变深 → 对比度**↓**，链接几乎看不见。
+  //    实测：之前只用一套「变深」，暗色底上对比度掉到 1.5~2.4:1。
+  //
+  // ⚠️ **这三档都是按「≥ 4.5:1」反推出来的** ——
+  //    明度到顶还不够时降饱和度，确保三档都能达标且互相不同。
+  /** 暗色模式的链接色。 */
+  readonly colorLinkDark: string;
+  /** 暗色模式的链接 hover 色 —— 再浅一档。 */
+  readonly colorLinkHoverDark: string;
+  /** 暗色模式的链接 active 色 —— 再浅一档。 */
+  readonly colorLinkActiveDark: string;
+
   // ── ⚠️ 手动覆盖的浅色档 ────────────────────────────
   // ⚠️ AntD 派生出来的这几档在绿/青/橙上会发灰发脏，
   //    所以这里显式给「干净的淡色」。
@@ -147,6 +162,9 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
     colorLink: '#5D4DC5',
     colorLinkHover: '#5344AF',
     colorLinkActive: '#483B98',
+    colorLinkDark: '#8672FF',
+    colorLinkHoverDark: '#9787FF',
+    colorLinkActiveDark: '#A596FF',
     primaryBg: '#F0ECFF',
     primaryBgHover: '#E5DFFF',
     primaryBorder: '#C0B1FA',
@@ -180,6 +198,9 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
     colorLink: '#3662BF',
     colorLinkHover: '#3057A9',
     colorLinkActive: '#294B94',
+    colorLinkDark: '#4882FF',
+    colorLinkHoverDark: '#6495FF',
+    colorLinkActiveDark: '#7BA5FF',
     primaryBg: '#EDF4FF',
     primaryBgHover: '#DCE9FF',
     primaryBorder: '#91B6F2',
@@ -213,6 +234,9 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
     colorLink: '#AF3C6F',
     colorLinkHover: '#9B3562',
     colorLinkActive: '#872E56',
+    colorLinkDark: '#E64E91',
+    colorLinkHoverDark: '#FF57A1',
+    colorLinkActiveDark: '#FF71B0',
     primaryBg: '#FDEFF4',
     primaryBgHover: '#FBE0EA',
     primaryBorder: '#E094B1',
@@ -246,6 +270,9 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
     colorLink: '#A25003',
     colorLinkHover: '#904702',
     colorLinkActive: '#7D3E02',
+    colorLinkDark: '#D76A03',
+    colorLinkHoverDark: '#F07704',
+    colorLinkActiveDark: '#FF8109',
     primaryBg: '#FDF2E3',
     primaryBgHover: '#FAE6CB',
     primaryBorder: '#D19347',
@@ -279,6 +306,9 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
     colorLink: '#187372',
     colorLinkHover: '#146563',
     colorLinkActive: '#105755',
+    colorLinkDark: '#229A99',
+    colorLinkHoverDark: '#25AAA8',
+    colorLinkActiveDark: '#28B9B8',
     primaryBg: '#E6F4F4',
     primaryBgHover: '#D4EDED',
     primaryBorder: '#7FB8B6',
@@ -312,6 +342,9 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
     colorLink: '#414F6A',
     colorLinkHover: '#3A465E',
     colorLinkActive: '#323D52',
+    colorLinkDark: '#7088B5',
+    colorLinkHoverDark: '#7C97CA',
+    colorLinkActiveDark: '#89A6DE',
     primaryBg: '#EEF1F6',
     primaryBgHover: '#E3E8F0',
     primaryBorder: '#A8B2C6',

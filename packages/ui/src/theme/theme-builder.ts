@@ -69,13 +69,58 @@ export function buildAntdTheme(brand: BrandConfig, isDark: boolean): ThemeConfig
     ],
 
     // ② 种子令牌
-    token: seed,
+    // ⚠️ **链接色放在 token 层** ——
+    //    它是全局的（不是某个组件的属性）。
+    //    ⚠️ **但 token 层会被 AntD 的算法覆盖** ——
+    //    `genColorMapToken.js` 里 `colorLink = seed.colorLink || seed.colorInfo`，
+    //    然后从 seed 派生三档。所以真正生效的是**组件级**的覆盖。
+    //    两边都设：token 层保证 seed 正确，组件层保证渲染正确。
+    token: {
+      ...seed,
+      ...buildLinkTokens(brand, isDark),
+    },
 
     // ③ 组件级
     // ⚠️ **「好看」的关键在这里** ——
     //    组件级调的是「结构 + 质感」，
     //    不是颜色（颜色交给 AntD 算法派生）。
-    components: buildComponentTokens(brand, radius, isDark),
+    components: {
+      ...buildComponentTokens(brand, radius, isDark),
+      ...buildLinkTokens(brand, isDark),
+    },
+  };
+}
+
+/**
+ * 链接色令牌 —— 按模式选对应的三档。
+ *
+ * ⚠️ **按模式反向** ——
+ *   浅色模式（深字浅底）→ 逐级**变深**（对比度↑，更清楚）
+ *   暗色模式（浅字深底）→ 逐级**变浅**（对比度↑，更清楚）
+ *
+ * ⚠️ **实测踩过的坑** —— 之前只用一套「变深」，
+ *   暗色模式下链接的对比度掉到 1.5~2.4:1，几乎看不见。
+ *
+ * @param brand 品牌配置
+ * @param isDark 是否暗色
+ */
+function buildLinkTokens(brand: BrandConfig, isDark: boolean): Partial<ThemeConfig['token']> {
+  if (isDark) {
+    return {
+      ...(brand.colorLinkDark !== undefined ? { colorLink: brand.colorLinkDark } : {}),
+      ...(brand.colorLinkHoverDark !== undefined
+        ? { colorLinkHover: brand.colorLinkHoverDark }
+        : {}),
+      ...(brand.colorLinkActiveDark !== undefined
+        ? { colorLinkActive: brand.colorLinkActiveDark }
+        : {}),
+    };
+  }
+
+  return {
+    ...(brand.colorLink !== undefined ? { colorLink: brand.colorLink } : {}),
+    ...(brand.colorLinkHover !== undefined ? { colorLinkHover: brand.colorLinkHover } : {}),
+    ...(brand.colorLinkActive !== undefined ? { colorLinkActive: brand.colorLinkActive } : {}),
   };
 }
 
@@ -154,11 +199,15 @@ function buildComponentTokens(
 
     // ⚠️ **链接色三档** ——
     //    AntD 的组件级 token 优先级最高，能覆盖 `genColorMapToken` 的派生值。
-    //    AntD 默认 `colorLinkHover` 是**变浅**的（linkColors[4]），
-    //    这里改成逐级加深。
-    ...(brand.colorLink !== undefined ? { colorLink: brand.colorLink } : {}),
-    ...(brand.colorLinkHover !== undefined ? { colorLinkHover: brand.colorLinkHover } : {}),
-    ...(brand.colorLinkActive !== undefined ? { colorLinkActive: brand.colorLinkActive } : {}),
+    //
+    //    ⚠️ **按模式反向** ——
+    //      浅色模式（深字浅底）→ 逐级**变深**（对比度↑）
+    //      暗色模式（浅字深底）→ 逐级**变浅**（对比度↑）
+    //    之前只用一套「变深」，暗色模式下对比度掉到 1.5~2.4:1。
+    // ⚠️ **链接色三档** ——
+    //    浅色模式逐级变深，暗色模式逐级变浅。
+    //    详见 `buildLinkTokens`。
+    ...buildLinkTokens(brand, isDark),
 
     Menu: {
       itemBg: 'transparent',
@@ -231,6 +280,11 @@ export function schemeToBrand(scheme: ColorScheme, isDark: boolean): BrandConfig
     colorLink: scheme.colorLink,
     colorLinkHover: scheme.colorLinkHover,
     colorLinkActive: scheme.colorLinkActive,
+    // ⚠️ **暗色模式用「变浅」的一套** ——
+    //    浅色模式逐级变深，暗色模式逐级变浅。
+    colorLinkDark: scheme.colorLinkDark,
+    colorLinkHoverDark: scheme.colorLinkHoverDark,
+    colorLinkActiveDark: scheme.colorLinkActiveDark,
     colors: {
       success: scheme.colorSuccess,
       warning: scheme.colorWarning,

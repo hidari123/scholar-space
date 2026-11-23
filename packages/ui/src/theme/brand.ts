@@ -67,6 +67,29 @@ export interface BrandConfig {
   colorLinkActive?: string | undefined;
 
   /**
+   * 暗色模式的链接色 —— 比浅色模式**浅**。
+   *
+   * ⚠️ **为什么暗色要反过来** ——
+   *    浅色模式是「深字浅底」，hover 变深 → 对比度↑，更清楚。
+   *    暗色模式是「浅字深底」，hover 变深 → 对比度**↓**，更看不清。
+   *    实测 6 套全部：暗色模式「变浅」的对比度全面胜出。
+   *
+   * ⚠️ **实测踩过的坑** —— 之前只用一套「逐级变深」，
+   *    暗色模式下链接的对比度掉到 1.5~2.4:1，几乎看不见。
+   */
+  colorLinkDark?: string | undefined;
+
+  /**
+   * 暗色模式的链接 hover 色 —— 比 `colorLinkDark` 再浅一档。
+   */
+  colorLinkHoverDark?: string | undefined;
+
+  /**
+   * 暗色模式的链接 active 色 —— 再浅一档。
+   */
+  colorLinkActiveDark?: string | undefined;
+
+  /**
    * 主色边框覆盖（AntD 的 `colorPrimaryBorder`）。
    */
   primaryBorder?: string | undefined;

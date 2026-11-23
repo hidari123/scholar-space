@@ -307,35 +307,73 @@ function SchemeCard({
           {/* ── 链接色三档 ── */}
           <div>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              链接色三档（正常 → hover → active，逐级加深）
+              链接色三档 —— 浅色底**变深**，暗色底**变浅**
             </Typography.Text>
-            <Flex gap={4} wrap>
-              {[
-                scheme.colorPrimary,
-                scheme.colorLink,
-                scheme.colorLinkHover,
-                scheme.colorLinkActive,
-              ].map((color, index) => (
-                <div
-                  // ⚠️ **key 不能只带下标** —— biome 会拦。
-                  key={uniqueKey(color, LINK_COLORS, index)}
-                  title={`${LINK_LABELS[index]} ${color}`}
-                  style={{
-                    width: 48,
-                    height: 24,
-                    borderRadius: 4,
-                    background: color,
-                    border: '1px solid rgba(0,0,0,0.06)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 10,
-                    color: '#fff',
-                  }}
-                >
-                  {LINK_LABELS[index]}
-                </div>
-              ))}
+
+            {/* ⚠️ **两套都展示** —— 方向相反，要能对照看 */}
+            <Flex vertical gap={4}>
+              <Flex gap={4} wrap align="center">
+                <Typography.Text type="secondary" style={{ fontSize: 11 }}>
+                  浅
+                </Typography.Text>
+                {[
+                  scheme.colorPrimary,
+                  scheme.colorLink,
+                  scheme.colorLinkHover,
+                  scheme.colorLinkActive,
+                ].map((color, index) => (
+                  <div
+                    // ⚠️ **key 不能只带下标** —— biome 会拦。
+                    key={uniqueKey(color, LINK_COLORS, index)}
+                    title={`浅色 ${LINK_LABELS[index]} ${color}`}
+                    style={{
+                      width: 48,
+                      height: 24,
+                      borderRadius: 4,
+                      background: color,
+                      border: '1px solid rgba(0,0,0,0.06)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 10,
+                      color: '#fff',
+                    }}
+                  >
+                    {LINK_LABELS[index]}
+                  </div>
+                ))}
+              </Flex>
+
+              <Flex gap={4} wrap align="center">
+                <Typography.Text type="secondary" style={{ fontSize: 11 }}>
+                  暗
+                </Typography.Text>
+                {[
+                  scheme.colorPrimary,
+                  scheme.colorLinkDark,
+                  scheme.colorLinkHoverDark,
+                  scheme.colorLinkActiveDark,
+                ].map((color, index) => (
+                  <div
+                    key={uniqueKey(color, LINK_COLORS, index)}
+                    title={`暗色 ${LINK_LABELS[index]} ${color}`}
+                    style={{
+                      width: 48,
+                      height: 24,
+                      borderRadius: 4,
+                      background: color,
+                      border: '1px solid rgba(255,255,255,0.12)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 10,
+                      color: '#fff',
+                    }}
+                  >
+                    {LINK_LABELS[index]}
+                  </div>
+                ))}
+              </Flex>
             </Flex>
           </div>
 

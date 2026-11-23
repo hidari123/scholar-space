@@ -302,6 +302,91 @@ describe('COLOR_SCHEMES', () => {
     }
   });
 
+  it('暗色模式的链接色逐级变浅 —— 深底上变深会更看不见', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      const link = lightness(scheme.colorLinkDark);
+      const hover = lightness(scheme.colorLinkHoverDark);
+      const active = lightness(scheme.colorLinkActiveDark);
+
+      // ⚠️ **暗色底上是「浅字深底」，hover 变浅 → 对比度↑** ——
+      expect(hover).toBeGreaterThan(link);
+      expect(active).toBeGreaterThan(hover);
+    }
+  });
+
+  it('浅色模式的链接色逐级变深 —— 浅底上变浅会更看不清', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      const link = lightness(scheme.colorLink);
+      const hover = lightness(scheme.colorLinkHover);
+      const active = lightness(scheme.colorLinkActive);
+
+      // ⚠️ **浅色底上是「深字浅底」，hover 变深 → 对比度↑** ——
+      expect(hover).toBeLessThan(link);
+      expect(active).toBeLessThan(hover);
+    }
+  });
+
+  it('两种模式的链接方向相反', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      // ⚠️ **浅色模式 link 比主色深，暗色模式 link 比主色浅** ——
+      expect(lightness(scheme.colorLink)).toBeLessThan(lightness(scheme.colorPrimary));
+      expect(lightness(scheme.colorLinkDark)).toBeGreaterThan(lightness(scheme.colorPrimary));
+    }
+  });
+
+  it('暗色模式的三档互不相同 —— 不能被 clamp 成同一个颜色', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      const colors = [scheme.colorLinkDark, scheme.colorLinkHoverDark, scheme.colorLinkActiveDark];
+      expect(new Set(colors).size).toBe(3);
+    }
+  });
+
+  it('暗色模式的链接在深底上都过 AA（≥4.5:1）', () => {
+    // ⚠️ **这正是之前实现错的地方** ——
+    //    之前只用一套「变深」，暗色底上对比度掉到 1.5~2.4:1。
+    const DARK_BGS: Record<string, string> = {
+      aurora: '#201D33',
+      sky: '#1A222E',
+      sakura: '#271B22',
+      amber: '#261E16',
+      teal: '#162323',
+      slate: '#1C2027',
+    };
+
+    for (const scheme of COLOR_SCHEMES) {
+      const bg = DARK_BGS[scheme.id];
+      if (bg === undefined) throw new Error(`缺 ${scheme.id} 的底色`);
+
+      for (const color of [
+        scheme.colorLinkDark,
+        scheme.colorLinkHoverDark,
+        scheme.colorLinkActiveDark,
+      ]) {
+        expect(contrastRatio(color, bg)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('浅色模式的链接在浅底上都过 AA（≥4.5:1）', () => {
+    const LIGHT_BGS: Record<string, string> = {
+      aurora: '#F7F6FD',
+      sky: '#F5F8FC',
+      sakura: '#FCF6F8',
+      amber: '#FCF8F2',
+      teal: '#F3F9F9',
+      slate: '#F6F7FA',
+    };
+
+    for (const scheme of COLOR_SCHEMES) {
+      const bg = LIGHT_BGS[scheme.id];
+      if (bg === undefined) throw new Error(`缺 ${scheme.id} 的底色`);
+
+      for (const color of [scheme.colorLink, scheme.colorLinkHover, scheme.colorLinkActive]) {
+        expect(contrastRatio(color, bg)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it('方案能转成 AntD 认识的主题', () => {
     const scheme = COLOR_SCHEMES[0];
     if (!scheme) throw new Error('没有方案');
