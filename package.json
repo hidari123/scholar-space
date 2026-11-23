@@ -4,7 +4,7 @@
   "private": true,
   "description": "scholarspace — 平台级学术工作空间（组装主项目）",
   "license": "UNLICENSED",
-  "packageManager": "pnpm@10.32.1",
+  "packageManager": "pnpm@12.21.0",
   "engines": {
     "node": ">=22.13.0"
   },

@@ -11,6 +11,27 @@ allowBuilds:
   core-js: true
   esbuild: true
 
+# ⚠️ **必须用 hoisted linker** ——
+# Windows 默认禁止创建 symlink（要管理员权限），
+# pnpm 默认的 isolated linker 会报 `ERR_PNPM_SYMLINK_FAILED`。
+# hoisted 用 junction，不需要管理员权限。
+nodeLinker: hoisted
+
+# ⚠️ **不要让 pnpm 自己管自己** ——
+# `packageManager` 字段存在时，pnpm 12 默认（`pmOnFail: download`）会把 pnpm
+# 当成依赖装进 node_modules，而且是**所有平台**的二进制
+# （android / darwin / linux / win32 ...），实测会拉 1.7 GB 然后卡住。
+#
+# `pmOnFail: ignore` = 不检查版本、不下载，让开发者自己装 pnpm。
+# （pnpm 12 已移除 `managePackageManagerVersions`，用它会报配置不认。）
+pmOnFail: ignore
+
+# ⚠️ **走 npmmirror** ——
+# 实测从 registry.npmjs.org 拉 38 MB 的二进制包（@biomejs/cli-win32-x64）
+# 要 44 秒，而且**中途 TLS 断流直接失败**（ECONNRESET / ETIMEDOUT）；
+# npmmirror 同样的文件 **3.5 秒**。
+registry: https://registry.npmmirror.com/
+
 # 独立子项目（polyrepo）在各自仓内独立管理 workspace。
 # 本地联调时用 `scripts/dev-setup.mjs` 克隆到 ../scholarspace-<name>，
 # 各子包内用相对路径引用主项目的 packages/conventions。
