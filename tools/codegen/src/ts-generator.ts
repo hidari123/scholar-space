@@ -71,6 +71,25 @@ export function toCamelCase(text: string): string {
 }
 
 /**
+ * 把 `camelCase` 转成 `snake_case`（**线上格式名**）。
+ *
+ * ⚠️ **为什么需要** ——
+ *   我们的契约（OpenAPI）用 `snake_case`，
+ *   但 TS 侧习惯 `camelCase`。
+ *   生成器把类型转成了 camelCase，
+ *   **却没告诉请求层该怎么转回去** ——
+ *   于是客户端发 `dateFrom`，后端要 `date_from`，
+ *   后端 `extra="forbid"` → **422**。
+ *
+ * ⚠️ **实测踩过的坑** ——
+ *   `POST /api/v1/papers/search` 传 `{ query, limit, includeExternal }`
+ *   直接 422，因为 `includeExternal` 后端不认。
+ */
+export function toWireName(text: string): string {
+  return text.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+}
+
+/**
  * 提取 schema 的 TypeScript 类型。
  *
  * ⚠️ **只处理我们用到的 OpenAPI 子集** ——
@@ -307,12 +326,17 @@ function generateOperation(context: OperationContext): string[] {
     pathExpr = pathExpr.replace(`{${name}}`, `\${encodeURIComponent(${camel})}`);
   }
 
+  // ⚠️ **body 要转成线上格式名** ——
+  //   TS 侧是 camelCase，契约是 snake_case。
+  //   直接发出去后端会拒（extra="forbid" → 422）。
+  const wireBody = bodyType ? `toWireBody(body)` : '';
+
   return [
     `/** ${operation.summary ?? operationId} */`,
     `export async function ${fnName}(${params.join(', ')}): Promise<${responseType}> {`,
     `  return request<${responseType}>(\`${pathExpr}\`, {`,
     `    method: '${method.toUpperCase()}',`,
-    bodyType ? `    body,` : '',
+    wireBody ? `    body: ${wireBody},` : '',
     `    ...options,`,
     `  });`,
     `}`,
@@ -391,6 +415,11 @@ export function generateTsClient(
     }
   }
 
+  // ⚠️ **import 行按需生成** ——
+  //   `toWireBody` 只有在有请求体时才用得上。
+  //   无条件 import 会触发 TS 的「未使用导入」错误（noUnusedLocals）。
+  const needsWireBody = operationLines.some((line) => line.includes('toWireBody(body)'));
+
   const code = [
     '/**',
     ` * ${options.moduleName} 客户端 —— 由契约生成，不要手改。`,
@@ -400,7 +429,9 @@ export function generateTsClient(
     ' * ⚠️ **改了会被下次生成覆盖** —— 要定制行为，改生成器。',
     ' */',
     '',
-    "import { type RequestOptions, request } from '../core/api-client';",
+    needsWireBody
+      ? "import { type RequestOptions, request, toWireBody } from '../core/api-client';"
+      : "import { type RequestOptions, request } from '../core/api-client';",
     '',
     ...typeLines,
     ...operationLines,

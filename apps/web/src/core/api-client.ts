@@ -5,8 +5,57 @@
  * 网关负责路由映射（前端零改动切流）。
  */
 
-/** API 基础路径。 */
+/**
+ * API 基础路径。 */
 export const API_BASE = '/api';
+
+/**
+ * 把对象键从 `camelCase` 转成 `snake_case`（**线上格式**）。
+ *
+ * ⚠️ **为什么需要** ——
+ *   契约（OpenAPI）用 `snake_case`，TS 侧用 `camelCase`。
+ *   生成器把类型转成了 camelCase，但**请求体也要转回去** ——
+ *   否则后端 `extra="forbid"` 直接 422。
+ *
+ * ⚠️ **实测踩过的坑** ——
+ *   `POST /api/v1/papers/search` 传 `{ query, limit, includeExternal }`
+ *   → 422，因为后端要 `include_external`。
+ *
+ * ⚠️ **递归处理嵌套对象和数组** ——
+ *   请求体不止一层。
+ *
+ * ⚠️ **不动的键** —— `undefined` 的键直接丢掉
+ *   （发 `undefined` 在 JSON 里是 `null`，后端会当成「显式传 null」）。
+ */
+export function toWireBody<T>(body: T): T {
+  if (body === null || typeof body !== 'object') return body;
+
+  if (Array.isArray(body)) {
+    return body.map((item) => toWireBody(item)) as unknown as T;
+  }
+
+  const result: Record<string, unknown> = {};
+
+  for (const [key, value] of Object.entries(body as Record<string, unknown>)) {
+    // ⚠️ **undefined 的键不发** ——
+    //   JSON.stringify 会把它变成 null，
+    //   后端会当成「显式传了 null」而不是「没传」。
+    if (value === undefined) continue;
+
+    result[toWireName(key)] = toWireBody(value);
+  }
+
+  return result as unknown as T;
+}
+
+/**
+ * `camelCase` → `snake_case`。
+ *
+ * ⚠️ **只转键，不动值** —— 值可能是 URL 或邮箱，不能动。
+ */
+export function toWireName(text: string): string {
+  return text.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+}
 
 /** 统一响应信封 —— 见 `contracts/openapi/common.yaml`。 */
 export interface ApiResponse<T> {
