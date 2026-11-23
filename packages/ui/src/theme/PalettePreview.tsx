@@ -130,6 +130,64 @@ function ColorScale({
 }
 
 /**
+ * 取色相（HSV 的 H，0~360）。
+ */
+function hueOf(color: string): number {
+  const rgb = color.slice(1);
+  const r = parseInt(rgb.slice(0, 2), 16) / 255;
+  const g = parseInt(rgb.slice(2, 4), 16) / 255;
+  const b = parseInt(rgb.slice(4, 6), 16) / 255;
+
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+
+  if (delta === 0) return 0;
+
+  let hue = 0;
+  if (max === r) {
+    hue = ((g - b) / delta) % 6;
+  } else if (max === g) {
+    hue = (b - r) / delta + 2;
+  } else {
+    hue = (r - g) / delta + 4;
+  }
+
+  hue *= 60;
+  return hue < 0 ? hue + 360 : hue;
+}
+
+/**
+ * 色相环示意 —— 主色和 info 在环上的相对位置。
+ *
+ * ⚠️ **为什么要这个** ——
+ *    光看 6 个色块看不出「info 是紫的还是蓝的」。
+ *    环上一画就一目了然。
+ */
+function HueRing({ primary, info }: { primary: string; info: string }) {
+  const size = 52;
+  const radius = size / 2 - 6;
+
+  const point = (hue: number): { x: number; y: number } => {
+    const rad = (hue - 90) * (Math.PI / 180);
+    return { x: size / 2 + radius * Math.cos(rad), y: size / 2 + radius * Math.sin(rad) };
+  };
+
+  const primaryPoint = point(hueOf(primary));
+  const infoPoint = point(hueOf(info));
+
+  return (
+    <svg width={size} height={size} style={{ flexShrink: 0 }} aria-hidden>
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#e8e8f0" strokeWidth={2} />
+      {/* 主色 */}
+      <circle cx={primaryPoint.x} cy={primaryPoint.y} r={5} fill={primary} />
+      {/* info —— 用空心圈，表示「同一家但略偏」 */}
+      <circle cx={infoPoint.x} cy={infoPoint.y} r={4} fill="none" stroke={info} strokeWidth={2} />
+    </svg>
+  );
+}
+
+/**
  * 单个方案的预览卡片。
  */
 function SchemeCard({
@@ -207,13 +265,13 @@ function SchemeCard({
           {/* ── 语义色 ── */}
           <div>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              语义色
+              语义色（info 带主色相 {hueOf(scheme.colorPrimary)}°→{hueOf(scheme.colorInfo)}°）
             </Typography.Text>
             <Flex gap={4} wrap>
               {semanticColors.map((item) => (
                 <div
                   key={item.label}
-                  title={`${item.label} ${item.color}`}
+                  title={`${item.label} ${item.color}（色相 ${hueOf(item.color)}°）`}
                   style={{
                     width: 48,
                     height: 28,
@@ -231,6 +289,8 @@ function SchemeCard({
                 </div>
               ))}
             </Flex>
+            {/* ⚠️ **色相环示意** —— 一眼看出 info 和主色的关系 */}
+            <HueRing primary={scheme.colorPrimary} info={scheme.colorInfo} />
           </div>
 
           {/* ── 背景层次 ── */}

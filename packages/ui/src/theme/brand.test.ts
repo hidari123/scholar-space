@@ -193,6 +193,59 @@ describe('COLOR_SCHEMES', () => {
     }
   });
 
+  it('info 带方案自己的色相 —— 不是外挂的蓝', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      const primaryHue = hueOf(scheme.colorPrimary);
+      const infoHue = hueOf(scheme.colorInfo);
+
+      // ⚠️ **色相环上的最短距离** ——
+      // 色相是环形的，350° 和 10° 只差 20°，不是 340°。
+      const distance = Math.min(
+        Math.abs(primaryHue - infoHue),
+        360 - Math.abs(primaryHue - infoHue),
+      );
+
+      // ⚠️ **偏移 ≤ 30°** ——
+      // 超过就是「另一个颜色」而不是「带点这个色」。
+      expect(distance).toBeLessThanOrEqual(30);
+    }
+  });
+
+  it('info 和主色不是同一个颜色 —— 要能区分', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      expect(scheme.colorInfo).not.toBe(scheme.colorPrimary);
+    }
+  });
+
+  it('success / warning / error 的色相固定 —— 红就是红，绿就是绿', () => {
+    // ⚠️ **语义色不能因为换主题就变** ——
+    //   换了主题后「错误」变成橙色，用户会看不懂。
+    const successHues = COLOR_SCHEMES.map(
+      (scheme) => Math.round(hueOf(scheme.colorSuccess) / 5) * 5,
+    );
+    const warningHues = COLOR_SCHEMES.map(
+      (scheme) => Math.round(hueOf(scheme.colorWarning) / 5) * 5,
+    );
+    const errorHues = COLOR_SCHEMES.map((scheme) => Math.round(hueOf(scheme.colorError) / 5) * 5);
+
+    expect(new Set(successHues).size).toBe(1);
+    expect(new Set(warningHues).size).toBe(1);
+    expect(new Set(errorHues).size).toBe(1);
+  });
+
+  it('所有语义色都过 WCAG AA（实心底 + 白字）', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      for (const color of [
+        scheme.colorInfo,
+        scheme.colorSuccess,
+        scheme.colorWarning,
+        scheme.colorError,
+      ]) {
+        expect(contrastRatio('#ffffff', color)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it('方案能转成 AntD 认识的主题', () => {
     const scheme = COLOR_SCHEMES[0];
     if (!scheme) throw new Error('没有方案');
@@ -216,6 +269,38 @@ describe('COLOR_SCHEMES', () => {
     }
   });
 });
+
+/**
+ * 取色相（HSV 的 H，0~360）。
+ *
+ * ⚠️ **色相是环形的** ——
+ *   比较色相差异要用「最短距离」，
+ *   350° 和 10° 只差 20°，不是 340°。
+ */
+function hueOf(color: string): number {
+  const rgb = color.slice(1);
+  const r = parseInt(rgb.slice(0, 2), 16) / 255;
+  const g = parseInt(rgb.slice(2, 4), 16) / 255;
+  const b = parseInt(rgb.slice(4, 6), 16) / 255;
+
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+
+  if (delta === 0) return 0;
+
+  let hue = 0;
+  if (max === r) {
+    hue = ((g - b) / delta) % 6;
+  } else if (max === g) {
+    hue = (b - r) / delta + 2;
+  } else {
+    hue = (r - g) / delta + 4;
+  }
+
+  hue *= 60;
+  return hue < 0 ? hue + 360 : hue;
+}
 
 /**
  * WCAG 对比度。
