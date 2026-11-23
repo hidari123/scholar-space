@@ -141,6 +141,8 @@ export function SettingsPanel() {
                     <Typography.Text strong style={{ fontSize: 13 }}>
                       {scheme.name}
                     </Typography.Text>
+                    {/* ⚠️ **色相标签** —— 让用户一眼知道这是哪一系 */}
+                    <Tag style={{ marginInlineEnd: 0 }}>{scheme.hue}</Tag>
                     {active ? <Tag color="processing">当前</Tag> : null}
                   </Space>
                   <Typography.Text type="secondary" style={{ fontSize: 11 }}>

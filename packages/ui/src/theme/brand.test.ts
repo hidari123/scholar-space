@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { applyPreferences, brandFromSearchParams, DEFAULT_BRAND, mergeBrand } from './brand';
-import { BRAND_PRESETS, DEFAULT_PRESET_ID, PRESET_IDS } from './presets';
+import { COLOR_SCHEMES, DEFAULT_SCHEME_ID, getColorScheme, SCHEME_IDS } from './palettes';
 import { buildAntdTheme, resolveMode } from './provider';
+import { schemeSurfaces, schemeToBrand } from './theme-builder';
 
 describe('mergeBrand', () => {
   it('无参数返回默认配置', () => {
@@ -140,20 +141,104 @@ describe('buildAntdTheme — AntD Token 生成', () => {
   });
 });
 
-describe('BRAND_PRESETS', () => {
-  it('5 套预设', () => {
-    expect(PRESET_IDS).toHaveLength(5);
+describe('COLOR_SCHEMES', () => {
+  it('6 套方案 —— 每个色相一套', () => {
+    expect(SCHEME_IDS).toHaveLength(6);
   });
 
-  it('默认预设在注册表中', () => {
-    expect(BRAND_PRESETS[DEFAULT_PRESET_ID]).toBeDefined();
+  it('默认方案在注册表中', () => {
+    expect(getColorScheme(DEFAULT_SCHEME_ID)).toBeDefined();
   });
 
-  it('每套预设都有主色与 i18n label', () => {
-    for (const id of PRESET_IDS) {
-      const preset = BRAND_PRESETS[id];
-      expect(preset?.brand.colorPrimary).toMatch(/^#[0-9a-fA-F]{6}$/);
-      expect(preset?.labelKey).toMatch(/^theme\.preset\./);
+  it('色相不重复 —— 覆盖面广而不是同色系扎堆', () => {
+    const hues = COLOR_SCHEMES.map((scheme) => scheme.hue);
+    expect(new Set(hues).size).toBe(hues.length);
+  });
+
+  it('每套方案都有合法的主色和语义色', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      expect(scheme.colorPrimary).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(scheme.colorLink).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(scheme.colorSuccess).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(scheme.colorWarning).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(scheme.colorError).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(scheme.colorInfo).toMatch(/^#[0-9a-fA-F]{6}$/);
+    }
+  });
+
+  it('每套方案都显式指定了浅色档 —— 避开 AntD 在绿/青/橙上的脏灰', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      expect(scheme.primaryBg).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(scheme.primaryBgHover).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(scheme.primaryBorder).toMatch(/^#[0-9a-fA-F]{6}$/);
+    }
+  });
+
+  it('浅色档必须足够浅 —— 脏灰的选中态背景会让整个页面发脏', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      const rgb = scheme.primaryBg.slice(1);
+      const r = parseInt(rgb.slice(0, 2), 16);
+      const g = parseInt(rgb.slice(2, 4), 16);
+      const b = parseInt(rgb.slice(4, 6), 16);
+      const lightness = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+
+      // ⚠️ 低于 0.9 就是「灰底」而不是「淡色底」
+      expect(lightness).toBeGreaterThan(0.9);
+    }
+  });
+
+  it('主色上的白字对比度 ≥ 4.5:1（WCAG AA）', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      expect(contrastRatio('#ffffff', scheme.colorPrimary)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('方案能转成 AntD 认识的主题', () => {
+    const scheme = COLOR_SCHEMES[0];
+    if (!scheme) throw new Error('没有方案');
+
+    const brand = schemeToBrand(scheme, false);
+    const theme = buildAntdTheme(brand, false);
+
+    expect(theme.token?.colorPrimary).toBe(scheme.colorPrimary);
+    // ⚠️ **组件级必须用覆盖的浅档** ——
+    //    否则绿/青/橙的选中态会变回灰底
+    expect(theme.components?.Menu?.itemSelectedBg).toBe(scheme.primaryBg);
+  });
+
+  it('背景层次三层可区分', () => {
+    for (const scheme of COLOR_SCHEMES) {
+      for (const isDark of [false, true]) {
+        const surfaces = schemeSurfaces(scheme, isDark);
+        // ⚠️ 页面底 ≠ 容器底 —— 一样就没层次了
+        expect(surfaces.bgBase).not.toBe(surfaces.bgContainer);
+      }
     }
   });
 });
+
+/**
+ * WCAG 对比度。
+ *
+ * ⚠️ **为什么要自己算** ——
+ *    「清新」和「可读」是矛盾的，
+ *    seed 定稿时必须确认白字够清楚。
+ */
+function contrastRatio(fg: string, bg: string): number {
+  const luminance = (color: string): number => {
+    const rgb = color.slice(1);
+    // ⚠️ **解构而不是索引** ——
+    // `noUncheckedIndexedAccess` 下 `channels[0]` 是 `number | undefined`。
+    const channels = [0, 2, 4].map((offset) => {
+      const channel = parseInt(rgb.slice(offset, offset + 2), 16) / 255;
+      return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+
+    const [r = 0, g = 0, b = 0] = channels;
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+
+  const light = luminance(fg);
+  const dark = luminance(bg);
+  return light > dark ? (light + 0.05) / (dark + 0.05) : (dark + 0.05) / (light + 0.05);
+}

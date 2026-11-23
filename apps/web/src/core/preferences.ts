@@ -28,7 +28,7 @@ export type UiLocale =
  * ⚠️ **对应 `packages/ui` 的 `COLOR_SCHEMES`** ——
  *    整套配色（主色 + 语义色 + 背景层次 + 文本层次）。
  */
-export type ColorSchemeId = 'aurora' | 'sky' | 'indigo' | 'periwinkle' | 'mist' | 'teal';
+export type ColorSchemeId = 'aurora' | 'sky' | 'emerald' | 'sakura' | 'amber' | 'teal';
 
 /** 颜色模式。 */
 export type ColorMode = 'light' | 'dark' | 'system';

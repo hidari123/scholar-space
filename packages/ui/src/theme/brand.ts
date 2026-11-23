@@ -28,6 +28,29 @@ export interface BrandConfig {
       }
     | undefined;
 
+  /**
+   * 选中态背景色覆盖（AntD 的 `colorPrimaryBg`）。
+   *
+   * ⚠️ **为什么需要手动指定** ——
+   *    AntD 的 `getSaturation()` 对浅色档强制 `s ≤ 0.1`，
+   *    于是绿色/青色/橙色的 seed 派生出来的淡底是**灰绿/灰青/土黄**，
+   *    不是干净的淡色。选中态背景、Tag 底色、Table 选中行都用它 ——
+   *    脏了整个页面就脏了。
+   *
+   * 不传则用 AntD 派生的（紫色/蓝色等色相本来就干净）。
+   */
+  primaryBg?: string | undefined;
+
+  /**
+   * 选中态悬停背景覆盖（AntD 的 `colorPrimaryBgHover`）。
+   */
+  primaryBgHover?: string | undefined;
+
+  /**
+   * 主色边框覆盖（AntD 的 `colorPrimaryBorder`）。
+   */
+  primaryBorder?: string | undefined;
+
   /** 圆角基准（px）→ AntD `token.borderRadius` + 组件级结构。 */
   borderRadius?: number | undefined;
 

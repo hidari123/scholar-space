@@ -84,11 +84,20 @@ function uniqueKey(text: string, all: string[], index: number): string {
 /**
  * 色阶条 —— 展示 AntD 派生的主色档位。
  */
-function ColorScale({ tokens }: { tokens: ReturnType<typeof theme.getDesignToken> }) {
+function ColorScale({
+  tokens,
+  scheme,
+}: {
+  tokens: ReturnType<typeof theme.getDesignToken>;
+  scheme: ColorScheme;
+}) {
+  // ⚠️ **浅档用「覆盖后的实际值」** ——
+  //    AntD 派生的浅档在绿/青/橙上是脏灰，
+  //    方案里显式给了干净的值，要展示那个。
   const scale = [
-    tokens.colorPrimaryBg,
-    tokens.colorPrimaryBgHover,
-    tokens.colorPrimaryBorder,
+    scheme.primaryBg,
+    scheme.primaryBgHover,
+    scheme.primaryBorder,
     tokens.colorPrimaryBorderHover,
     tokens.colorPrimaryTextHover,
     tokens.colorPrimary,
@@ -172,7 +181,7 @@ function SchemeCard({
           <Flex justify="space-between" align="center">
             <Space>
               <span>{scheme.name}</span>
-              <Tag>{scheme.tone === 'fresh' ? '清新' : '冷静'}</Tag>
+              <Tag>{scheme.hue}</Tag>
             </Space>
             {selected ? <Tag color="processing">当前</Tag> : null}
           </Flex>
@@ -190,9 +199,9 @@ function SchemeCard({
           {/* ── 主色阶（AntD 真实派生）── */}
           <div>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              主色阶（AntD 派生 10 档）
+              主色阶（浅档为方案指定值，其余 AntD 派生）
             </Typography.Text>
-            <ColorScale tokens={tokens} />
+            <ColorScale tokens={tokens} scheme={scheme} />
           </div>
 
           {/* ── 语义色 ── */}

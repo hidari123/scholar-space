@@ -8,23 +8,36 @@
  *      · 浅色模式的背景层次（页面底 / 容器 / 浮层）
  *      · 暗色模式的背景层次
  *      · 边框（分强 / 弱两档）
- *      · 文本（分 4 档）
+ *      · 文本（分 2 档）
  *    这些**不派生，手工定** —— 因为它们是「设计决策」不是「数学结果」。
  *
- * ⚠️ **每个方案的 seed 都过 WCAG AA** ——
- *    主色按钮上的白字对比度必须 ≥ 4.5:1。
- *    ⚠️ **实测踩过的坑** —— 第一版 5 套里有 4 套不达标：
- *      aurora #7C6BF0 → 4.02:1
- *      sky   #5B8DEF → 3.23:1
- *      mist  #8B7FD4 → 3.45:1
- *      peri  #6C7BF0 → 3.67:1
- *    只有 indigo #6366E8 → 4.57:1 达标。
- *    现在全部重新校准过（见 `tools/cli/scripts/derive_palettes.py`）。
+ * ⚠️ **⚠️ 6 个色相各一套 —— 不是 6 套紫** ——
+ *    紫 / 蓝 / 绿 / 粉 / 橙 / 青 各一套，覆盖面广。
  *
- * ⚠️ **「清新」的三个可操作判据** ——
- *    ① **主色饱和度控制在 45~72%** —— 再高就艳，再低就灰
- *    ② **主色明度 72~90%** —— 太暗会压抑，太亮按钮文字看不清
- *    ③ **背景用 50/50 档而不是纯白** —— 纯白 + 高饱和主色对比刺眼
+ * ⚠️ **⚠️ 踩过的最大坑：AntD 的算法在绿/青/橙上会派生出「脏」的浅色阶**
+ *
+ *    AntD 的 `getSaturation()` 对浅色档强制 **s ≤ 0.1**：
+ *
+ *    ```js
+ *    if (light && i === lightColorCount && saturation > 0.1) saturation = 0.1;
+ *    ```
+ *
+ *    于是绿色 seed `#1F8A5C` 派生的 1~2 档是：
+ *      `#bdc9c2` / `#a2bdae`   ← **灰绿，不是薄荷绿**
+ *
+ *    青色更糟：`#b4bfbd` / `#a8b2b1` —— **灰青色**。
+ *    橙色 `#f7efdf` —— **土黄色**。
+ *
+ *    ⚠️ **这些是 AntD 的 `colorPrimaryBg` / `colorPrimaryBgHover`** ——
+ *    选中态背景、Tag 底色、Table 选中行都用它。
+ *    灰绿底配绿字 = 整个页面发脏。
+ *
+ *    **修法**：每套方案**显式指定浅色档**（`lightPrimaryBg` 等），
+ *    不用 AntD 派生的。深色档（6~10）仍然用派生的 —— 那几档本来就该深。
+ *
+ * ⚠️ **所有 seed 都过 WCAG AA** ——
+ *    主按钮上的白字对比度必须 ≥ 4.5:1。
+ *    第一版 6 套里有 4 套不达标（见 `docs/04-主题与设计系统.md`）。
  */
 
 /** 一套完整配色方案。 */
@@ -35,14 +48,24 @@ export interface ColorScheme {
   readonly name: string;
   /** 一句话说明。 */
   readonly summary: string;
-  /** 配色标签（浅/深）。 */
-  readonly tone: 'fresh' | 'deep' | 'warm';
+  /** 色相标签。 */
+  readonly hue: '紫' | '蓝' | '绿' | '粉' | '橙' | '青';
 
   // ── 主色（AntD seed）→ AntD 自动派生 10 档 ─────────
   /** 主色。 */
   readonly colorPrimary: string;
   /** 链接色。 */
   readonly colorLink: string;
+
+  // ── ⚠️ 手动覆盖的浅色档 ────────────────────────────
+  // ⚠️ AntD 派生出来的这几档在绿/青/橙上会发灰发脏，
+  //    所以这里显式给「干净的淡色」。
+  /** 选中态背景（AntD 的 colorPrimaryBg）。 */
+  readonly primaryBg: string;
+  /** 选中态悬停背景。 */
+  readonly primaryBgHover: string;
+  /** 边框色（AntD 的 colorPrimaryBorder）。 */
+  readonly primaryBorder: string;
 
   // ── 语义色 ────────────────────────────────────────
   /** 成功色。 */
@@ -92,19 +115,23 @@ export interface ColorScheme {
 }
 
 /**
- * 6 套完整配色方案。
+ * 6 套完整配色方案 —— **每个色相一套**。
  *
- * ⚠️ **按「清新程度」排序** —— A 最淡最柔，F 最鲜明。
- * ⚠️ **主色全部过 WCAG AA**（白字 ≥ 4.5:1）。
+ * ⚠️ **全部 seed 过 WCAG AA**（白字 ≥ 4.5:1）。
+ * ⚠️ **浅色档全部手工指定** —— 避开 AntD 在绿/青/橙上的脏色问题。
  */
 export const COLOR_SCHEMES: readonly ColorScheme[] = [
   {
     id: 'aurora',
     name: '极光',
-    summary: '蓝紫渐变感。饱和度最高、最有记忆点 —— 适合要「科技感」的产品。',
-    tone: 'fresh',
+    summary: '蓝紫渐变感。饱和度最高、最有记忆点 —— 学术产品的主力色。',
+    hue: '紫',
     colorPrimary: '#6A57E0',
     colorLink: '#5D4BCC',
+    // ⚠️ AntD 派生的浅档本来就干净（紫的 hue 在 60~240 区间，饱和度控制生效）
+    primaryBg: '#F0ECFF',
+    primaryBgHover: '#E5DFFF',
+    primaryBorder: '#C0B1FA',
     colorSuccess: '#3FA97A',
     colorWarning: '#D68A2E',
     colorError: '#DC5B62',
@@ -129,10 +156,13 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
   {
     id: 'sky',
     name: '空青',
-    summary: '天蓝主调。最清爽、最贴近 DeepSeek 的观感 —— 长时间阅读不累。',
-    tone: 'fresh',
+    summary: '天蓝主调。最清爽、最接近 DeepSeek 的观感 —— 长时间阅读不累。',
+    hue: '蓝',
     colorPrimary: '#3D6FD9',
     colorLink: '#3363C6',
+    primaryBg: '#EDF4FF',
+    primaryBgHover: '#DCE9FF',
+    primaryBorder: '#91B6F2',
     colorSuccess: '#3E9F76',
     colorWarning: '#CE862F',
     colorError: '#D95C63',
@@ -155,111 +185,127 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
   },
 
   {
-    id: 'indigo',
-    name: '靛蓝',
-    summary: 'Tailwind indigo。蓝紫之间的经典过渡，最稳妥、最不会出错。',
-    tone: 'fresh',
-    colorPrimary: '#6366E8',
-    colorLink: '#5759D6',
-    colorSuccess: '#409E76',
-    colorWarning: '#D18A2C',
-    colorError: '#DC5B62',
-    colorInfo: '#4C89D0',
+    id: 'emerald',
+    name: '翠微',
+    summary: '清新绿。学术工具的「可靠」暗示 —— 比默认绿更透气。',
+    hue: '绿',
+    colorPrimary: '#1C8256',
+    colorLink: '#187A50',
+    // ⚠️ **这三个必须手动给** ——
+    // AntD 派生出来是 `#bdc9c2`（灰绿），不是薄荷绿。
+    primaryBg: '#E8F6EE',
+    primaryBgHover: '#D6F0E2',
+    primaryBorder: '#8FCBA9',
+    colorSuccess: '#1C8256',
+    colorWarning: '#C98A2E',
+    colorError: '#D65A61',
+    colorInfo: '#4E8CC4',
     borderRadius: 8,
-    lightBgBase: '#F6F7FC',
+    lightBgBase: '#F4FAF6',
     lightBgContainer: '#FFFFFF',
     lightBgElevated: '#FFFFFF',
-    lightBorder: 'rgba(99, 102, 232, 0.10)',
-    lightBorderStrong: 'rgba(99, 102, 232, 0.20)',
-    lightText: '#292B3D',
-    lightTextSecondary: '#73768C',
-    darkBgBase: '#131420',
-    darkBgContainer: '#1C1E2C',
-    darkBgElevated: '#242637',
-    darkBorder: 'rgba(255, 255, 255, 0.10)',
-    darkBorderStrong: 'rgba(255, 255, 255, 0.17)',
-    darkText: '#E9EAF2',
-    darkTextSecondary: '#9A9DB4',
-  },
-
-  {
-    id: 'periwinkle',
-    name: '长春花',
-    summary: '蓝里带紫，紫里带蓝。最贴「清新蓝紫」的字面意思。',
-    tone: 'fresh',
-    colorPrimary: '#5A69E0',
-    colorLink: '#4E5CCC',
-    colorSuccess: '#3FA477',
-    colorWarning: '#D2872F',
-    colorError: '#D75C64',
-    colorInfo: '#4B87D1',
-    borderRadius: 8,
-    lightBgBase: '#F6F8FC',
-    lightBgContainer: '#FFFFFF',
-    lightBgElevated: '#FFFFFF',
-    lightBorder: 'rgba(90, 105, 224, 0.10)',
-    lightBorderStrong: 'rgba(90, 105, 224, 0.20)',
-    lightText: '#282D3D',
-    lightTextSecondary: '#71788E',
-    darkBgBase: '#121721',
-    darkBgContainer: '#1B212D',
-    darkBgElevated: '#232A38',
+    lightBorder: 'rgba(28, 130, 86, 0.12)',
+    lightBorderStrong: 'rgba(28, 130, 86, 0.22)',
+    lightText: '#22332C',
+    lightTextSecondary: '#667C72',
+    darkBgBase: '#0F1A15',
+    darkBgContainer: '#17231D',
+    darkBgElevated: '#1F2D26',
     darkBorder: 'rgba(255, 255, 255, 0.09)',
     darkBorderStrong: 'rgba(255, 255, 255, 0.16)',
-    darkText: '#E7ECF4',
-    darkTextSecondary: '#98A3B4',
+    darkText: '#E4F0E9',
+    darkTextSecondary: '#93A79D',
   },
 
   {
-    id: 'mist',
-    name: '晨雾',
-    summary: '最淡最柔。偏灰紫，像清晨的雾 —— 久看不累，适合长文阅读。',
-    tone: 'fresh',
-    colorPrimary: '#7668C4',
-    colorLink: '#6A5CB4',
-    colorSuccess: '#4B9277',
-    colorWarning: '#B58244',
-    colorError: '#C36870',
-    colorInfo: '#5D80B4',
+    id: 'sakura',
+    name: '樱粉',
+    summary: '柔和的粉。审阅 / 批注 / 社区场景的好搭档。',
+    hue: '粉',
+    colorPrimary: '#C7447E',
+    colorLink: '#B93E74',
+    primaryBg: '#FDEFF4',
+    primaryBgHover: '#FBE0EA',
+    primaryBorder: '#E094B1',
+    colorSuccess: '#3E9F76',
+    colorWarning: '#CE862F',
+    colorError: '#D95C63',
+    colorInfo: '#B4559A',
     borderRadius: 10,
-    lightBgBase: '#F7F7FB',
+    lightBgBase: '#FCF6F8',
     lightBgContainer: '#FFFFFF',
     lightBgElevated: '#FFFFFF',
-    lightBorder: 'rgba(118, 104, 196, 0.12)',
-    lightBorderStrong: 'rgba(118, 104, 196, 0.22)',
-    lightText: '#2E2C3D',
-    lightTextSecondary: '#7B7891',
-    darkBgBase: '#15141C',
-    darkBgContainer: '#1E1D28',
-    darkBgElevated: '#262533',
-    darkBorder: 'rgba(255, 255, 255, 0.08)',
-    darkBorderStrong: 'rgba(255, 255, 255, 0.15)',
-    darkText: '#E8E7F0',
-    darkTextSecondary: '#9C99B0',
+    lightBorder: 'rgba(199, 68, 126, 0.11)',
+    lightBorderStrong: 'rgba(199, 68, 126, 0.20)',
+    lightText: '#33222B',
+    lightTextSecondary: '#806A76',
+    darkBgBase: '#1C1318',
+    darkBgContainer: '#271B22',
+    darkBgElevated: '#30232B',
+    darkBorder: 'rgba(255, 255, 255, 0.09)',
+    darkBorderStrong: 'rgba(255, 255, 255, 0.16)',
+    darkText: '#F3E6EC',
+    darkTextSecondary: '#B09AA5',
+  },
+
+  {
+    id: 'amber',
+    name: '暖橙',
+    summary: '琥珀橙。提醒 / 配额 / 消耗类场景的天然色。',
+    hue: '橙',
+    colorPrimary: '#B85B03',
+    colorLink: '#A85203',
+    // ⚠️ **AntD 派生是 `#f7efdf`（土黄）** —— 必须手动给。
+    primaryBg: '#FDF2E3',
+    primaryBgHover: '#FAE6CB',
+    primaryBorder: '#D19347',
+    colorSuccess: '#3E9F76',
+    colorWarning: '#B85B03',
+    colorError: '#D4574E',
+    colorInfo: '#C87A2C',
+    borderRadius: 8,
+    lightBgBase: '#FCF8F2',
+    lightBgContainer: '#FFFFFF',
+    lightBgElevated: '#FFFFFF',
+    lightBorder: 'rgba(184, 91, 3, 0.12)',
+    lightBorderStrong: 'rgba(184, 91, 3, 0.22)',
+    lightText: '#33291D',
+    lightTextSecondary: '#7D6E5E',
+    darkBgBase: '#1C1610',
+    darkBgContainer: '#261E16',
+    darkBgElevated: '#2E251C',
+    darkBorder: 'rgba(255, 255, 255, 0.09)',
+    darkBorderStrong: 'rgba(255, 255, 255, 0.16)',
+    darkText: '#F2E8DC',
+    darkTextSecondary: '#AFA295',
   },
 
   {
     id: 'teal',
     name: '青碧',
-    summary: '蓝绿过渡。同样清新但更冷静 —— 偏工具类、理性感。',
-    tone: 'deep',
-    colorPrimary: '#2E8B8B',
-    colorLink: '#277C7C',
-    colorSuccess: '#3D9E68',
-    colorWarning: '#C4852F',
-    colorError: '#D45B62',
-    colorInfo: '#3D86B8',
+    summary: '蓝绿过渡。冷静克制，工具感强 —— 长表格、数据密集页不刺眼。',
+    hue: '青',
+    colorPrimary: '#1F7A7A',
+    colorLink: '#1A7171',
+    // ⚠️ **AntD 派生是 `#b4bfbd`（灰青）** —— 必须手动给。
+    primaryBg: '#E6F4F4',
+    primaryBgHover: '#D4EDED',
+    primaryBorder: '#7FB8B6',
+    colorSuccess: '#2F8F63',
+    colorWarning: '#C0862F',
+    colorError: '#D4585F',
+    colorInfo: '#2F87A8',
     borderRadius: 8,
-    lightBgBase: '#F4F9F9',
+    lightBgBase: '#F3F9F9',
     lightBgContainer: '#FFFFFF',
     lightBgElevated: '#FFFFFF',
-    lightBorder: 'rgba(46, 139, 139, 0.12)',
-    lightBorderStrong: 'rgba(46, 139, 139, 0.22)',
-    lightText: '#233432',
-    lightTextSecondary: '#6B7E7D',
-    darkBgBase: '#0F1A1A',
-    darkBgContainer: '#172323',
-    darkBgElevated: '#1E2C2C',
+    lightBorder: 'rgba(31, 122, 122, 0.12)',
+    lightBorderStrong: 'rgba(31, 122, 122, 0.22)',
+    lightText: '#203130',
+    lightTextSecondary: '#647B7A',
+    darkBgBase: '#0E1A1A',
+    darkBgContainer: '#162323',
+    darkBgElevated: '#1D2C2C',
     darkBorder: 'rgba(255, 255, 255, 0.09)',
     darkBorderStrong: 'rgba(255, 255, 255, 0.16)',
     darkText: '#E4F0EF',

@@ -48,6 +48,19 @@ export function buildAntdTheme(brand: BrandConfig, isDark: boolean): ThemeConfig
   if (brand.colors?.error !== undefined) seed.colorError = brand.colors.error;
   if (brand.fontFamily !== undefined) seed.fontFamily = brand.fontFamily;
 
+  // ⚠️ **浅色档覆盖** ——
+  //    AntD 的算法在绿/青/橙上派生的浅色档是「脏灰」
+  //    （`getSaturation()` 对浅档强制 s ≤ 0.1）。
+  //    这几档是 `colorPrimaryBg` / `colorPrimaryBgHover` / `colorPrimaryBorder`，
+  //    选中态背景、Tag 底色、Table 选中行都用它 —— 脏了整个页面就脏。
+  //
+  // ⚠️ **这里设的是 seed.token，实际渲染时 AntD 会用算法派生的值覆盖它** ——
+  //    所以真正生效的地方是 `buildComponentTokens` 里的组件级 token。
+  //    token 层的设置只是给「派生算法一个提示」。
+  if (brand.primaryBg !== undefined) seed.colorPrimaryBg = brand.primaryBg;
+  if (brand.primaryBgHover !== undefined) seed.colorPrimaryBgHover = brand.primaryBgHover;
+  if (brand.primaryBorder !== undefined) seed.colorPrimaryBorder = brand.primaryBorder;
+
   return {
     // ① 算法：暗色 + 可选紧凑（可组合）
     algorithm: [
@@ -141,8 +154,10 @@ function buildComponentTokens(
 
     Menu: {
       itemBg: 'transparent',
-      // ⚠️ **选中项用主色淡底** —— 比实心块清爽
-      itemSelectedBg: `${primary}14`,
+      // ⚠️ **选中项用主色淡底** —— 比实心块清爽。
+      //    有覆盖值就用覆盖值（绿/青/橙的淡底不能用 `primary + alpha`，
+      //    那样叠出来是脏的）。
+      itemSelectedBg: brand.primaryBg ?? `${primary}14`,
       itemSelectedColor: primary,
       itemHeight: 38,
       itemMarginInline: 8,
@@ -197,6 +212,12 @@ export function schemeToBrand(scheme: ColorScheme, isDark: boolean): BrandConfig
     colorPrimary: scheme.colorPrimary,
     borderRadius: scheme.borderRadius,
     mode: isDark ? 'dark' : 'light',
+    // ⚠️ **带上浅色档覆盖** ——
+    //    绿/青/橙的淡底不能用 `primary + alpha` 算，
+    //    叠出来是脏的。必须用方案里显式给的值。
+    primaryBg: scheme.primaryBg,
+    primaryBgHover: scheme.primaryBgHover,
+    primaryBorder: scheme.primaryBorder,
     colors: {
       success: scheme.colorSuccess,
       warning: scheme.colorWarning,

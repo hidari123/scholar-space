@@ -150,8 +150,6 @@ export {
   getColorScheme,
   SCHEME_IDS,
 } from './theme/palettes';
-export type { BrandPreset } from './theme/presets';
-export { BRAND_PRESETS, DEFAULT_PRESET_ID, PRESET_IDS } from './theme/presets';
 export type { ScholarThemeProviderProps } from './theme/provider';
 export {
   buildAntdTheme,
