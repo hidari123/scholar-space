@@ -1,0 +1,15 @@
+{
+  "$comment": "仓根 package.json 基座 — 规范唯一来源：scholarspace/packages/conventions/toolchain/package.root.base.json",
+
+  "name": "<REPO>",
+  "version": "0.1.0",
+  "private": true,
+  "description": "<DESCRIPTION>",
+  "license": "UNLICENSED",
+
+  "packageManager": "pnpm@12.21.0",
+
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

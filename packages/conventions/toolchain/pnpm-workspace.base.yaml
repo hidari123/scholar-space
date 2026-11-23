@@ -1,0 +1,47 @@
+# ⚠️ **pnpm workspace 基座** ——
+# 规范唯一来源：scholarspace/packages/conventions/toolchain/pnpm-workspace.base.yaml
+#
+# ⚠️ **每个仓的 `packages:` globs 不同** ——
+#    复制过去后要按本仓的目录结构改。
+#    `cli sync` 只复制内容，不改内容。
+
+packages:
+  - 'libs/*'
+
+allowBuilds:
+  core-js: true
+  esbuild: true
+
+# ⚠️ **必须用 hoisted linker** ——
+# Windows 默认禁止创建 symlink（要管理员权限），
+# pnpm 默认的 isolated linker 会报 `ERR_PNPM_SYMLINK_FAILED`。
+# hoisted 用 junction，不需要管理员权限。
+nodeLinker: hoisted
+
+# ⚠️ **不要让 pnpm 自己管自己** ——
+# `packageManager` 字段存在时，pnpm 12 默认（`pmOnFail: download`）会把 pnpm
+# 当成依赖装进 node_modules，而且是**所有平台**的二进制
+# （android / darwin / linux / win32 ...），实测会拉 1.7 GB 然后卡住。
+#
+# `pmOnFail: ignore` = 不检查版本、不下载，让开发者自己装 pnpm。
+# （pnpm 12 已移除 `managePackageManagerVersions`，用它会报配置不认。）
+pmOnFail: ignore
+
+# ⚠️ **供应链策略：拒绝 24 小时内发布的包** ——
+# pnpm 12 默认开启（minimumReleaseAge）。
+#
+# ⚠️ **为什么保留它** ——
+#    刚发布的包是供应链攻击的高发窗口。
+#    24 小时足够让恶意包被发现、被撤下。
+#
+# ⚠️ **为什么要显式写出来** ——
+#    不写的话，各仓行为取决于 pnpm 版本 ——
+#    升级 pnpm 就可能突然装不上。
+#    显式写 = 行为确定。
+minimumReleaseAge: 1440
+
+# ⚠️ **走 npmmirror** ——
+# 实测从 registry.npmjs.org 拉 38 MB 的二进制包（@biomejs/cli-win32-x64）
+# 要 44 秒，而且**中途 TLS 断流直接失败**（ECONNRESET / ETIMEDOUT）；
+# npmmirror 同样的文件 **3.5 秒**。
+registry: https://registry.npmmirror.com/

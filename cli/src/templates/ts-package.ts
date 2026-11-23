@@ -29,6 +29,7 @@ export const tsPackageTemplate: Template = {
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": false,
+  "packageManager": "pnpm@12.21.0",
   "engines": {
     "node": ">=22.13.0"
   },

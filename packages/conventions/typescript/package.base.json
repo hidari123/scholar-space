@@ -8,6 +8,8 @@
   "type": "module",
   "sideEffects": false,
 
+  "packageManager": "pnpm@12.21.0",
+
   "engines": {
     "node": ">=22.13.0"
   },
@@ -42,7 +44,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build",
+    "verify": "npm-run-all --sequential typecheck lint test build",
     "size": "size-limit",
     "release:check": "pnpm run size && publint && attw --pack"
   },
@@ -63,6 +65,7 @@
     "@arethetypeswrong/cli": "^0.18.5",
     "publint": "^0.3.25",
     "attw": "^0.18.5",
+    "npm-run-all": "^4.1.5",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "size-limit": "^14.3.0",

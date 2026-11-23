@@ -11,6 +11,19 @@ allowBuilds:
   core-js: true
   esbuild: true
 
+# ⚠️ **供应链策略：拒绝 24 小时内发布的包** ——
+# pnpm 12 默认开启（minimumReleaseAge）。
+#
+# ⚠️ **为什么保留它** ——
+#    刚发布的包是供应链攻击的高发窗口。
+#    24 小时足够让恶意包被发现、被撤下。
+#
+# ⚠️ **为什么要显式写出来** ——
+#    不写的话，各仓行为取决于 pnpm 版本 ——
+#    升级 pnpm 就可能突然装不上。
+#    显式写 = 行为确定。
+minimumReleaseAge: 1440
+
 # ⚠️ **必须用 hoisted linker** ——
 # Windows 默认禁止创建 symlink（要管理员权限），
 # pnpm 默认的 isolated linker 会报 `ERR_PNPM_SYMLINK_FAILED`。
