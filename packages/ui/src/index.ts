@@ -346,6 +346,61 @@ export {
   SplitLayout,
   WorkspaceLayout,
 } from './react/layout';
+export type {
+  BottomNavItem,
+  BottomNavProps,
+  BottomSheetProps,
+  FilterSheetProps,
+  ResponsiveDialogProps,
+  SafeAreaProps,
+  StickyActionBarProps,
+} from './react/mobile';
+export {
+  BottomNav,
+  BottomSheet,
+  FilterSheet,
+  ResponsiveDialog,
+  SafeArea,
+  StickyActionBar,
+} from './react/mobile';
+// ── L6 移动端 ─────────────────────────────────────────
+/**
+ * ⚠️ **响应式契约** ——
+ *   组件内部用 `useBreakpoint()` 判断形态，
+ *   ⚠️ **业务代码不用自己判断断点**。
+ */
+export type {
+  Breakpoint,
+  BreakpointState,
+} from './react/mobile/breakpoint';
+export {
+  BREAKPOINTS,
+  MOBILE_MAX_WIDTH,
+  SAFE_AREA,
+  SAFE_AREA_BOTTOM_PADDING,
+  useBreakpoint,
+  useIsMobile,
+  useViewportWidth,
+} from './react/mobile/breakpoint';
+export type {
+  CardListItem,
+  CardListProps,
+  CarouselProps,
+  InfiniteScrollProps,
+  PullState,
+  PullToRefreshProps,
+  SwipeAction,
+  SwipeActionsProps,
+  ViewportProps,
+} from './react/mobile/gestures';
+export {
+  CardList,
+  Carousel as MobileCarousel,
+  InfiniteScroll,
+  PullToRefresh,
+  SwipeActions,
+  Viewport,
+} from './react/mobile/gestures';
 /**
  * ⚠️ **旧的插槽版 `SiteShell` / `SiteHeader` / `SiteSidebar` / `SiteFooter` / `SiteBrand`
  *    不再从根导出** ——
@@ -403,6 +458,7 @@ export {
   InlineError,
   LoadingState,
 } from './react/primitives';
+
 // ── L5 站点层 ─────────────────────────────────────────
 /**
  * ⚠️ **配置驱动** ——
