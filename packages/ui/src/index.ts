@@ -227,7 +227,6 @@ export {
   ToastProvider,
   useToast,
 } from './react/composite';
-
 // ── L2 控件组件 ─────────────────────────────────────────
 /**
  * ⚠️ **类型名要加 `Control` 前缀** ——
@@ -291,7 +290,6 @@ export {
   Rate,
   SwatchPicker,
 } from './react/control/extra';
-
 export type {
   DetailPanelProps,
   EntityCardProps,
@@ -370,6 +368,31 @@ export {
   SiteSidebar,
   SiteUserTrigger,
 } from './react/navigation';
+// ── L4 页面骨架 ─────────────────────────────────────────
+/**
+ * ⚠️ **页面骨架是「标准格式」的核心** ——
+ *   6 个独立站的每个页面都是这几个骨架的组合，
+ *   ⚠️ **只要骨架统一，5 个站就长得像同一个产品。**
+ */
+export type {
+  AuthPageProps,
+  DashboardPageProps,
+  DetailPageProps,
+  EditorPageProps,
+  FormPageProps,
+  ListPageProps,
+  SettingsPageProps,
+  StatItem,
+} from './react/page';
+export {
+  AuthPage,
+  DashboardPage,
+  DetailPage,
+  EditorPage,
+  FormPage,
+  ListPage,
+  SettingsPage,
+} from './react/page';
 export type {
   AsyncBoundaryProps,
   ErrorStateProps,
