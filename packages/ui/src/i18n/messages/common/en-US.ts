@@ -74,4 +74,9 @@ export const enUS = {
   'theme.density.compact': 'Compact',
 
   'i18n.label.language': 'Language',
+  'common.action.help': 'Help',
+  'common.action.privacy': 'Privacy',
+  'common.action.terms': 'Terms of Service',
+  'common.action.add': 'Add',
+  'common.label.selected': 'Selected filters',
 } as const;

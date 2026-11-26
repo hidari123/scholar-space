@@ -26,6 +26,7 @@ import { type IllustrationScene, illustrationUrl } from '../../illustrations';
 import { FadeIn, ScaleIn, Spotlight } from '../../motion/primitives';
 import { useColorScheme } from '../../theme/provider';
 import { radius, space } from '../../tokens';
+import { useSafeTranslate } from '../i18n-safe';
 
 // ══════════════════════════════════════════════════════════
 // ① 插画
@@ -523,6 +524,9 @@ const ToastContext = React.createContext<ToastContextValue | null>(null);
  * ⚠️ **带进度倒计时** —— 用户知道还能看多久。
  */
 export function ToastProvider({ children }: ToastProviderProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const [items, setItems] = React.useState<ToastItem[]>([]);
 
   const dismiss = React.useCallback((id: string) => {
@@ -553,7 +557,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
         // ⚠️ **用 `<section>` 而不是 `role="region"`** ——
         //    Biome 的 useSemanticElements 要求 `role="region"` 用 `<section>`。
         //    `<section>` 有隐含的 region 语义，更准确。
-        aria-label="通知"
+        aria-label={t('ui.composite.toast.label')}
         style={{
           position: 'fixed',
           top: space.lg,
@@ -577,7 +581,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
                 pointerEvents: 'auto',
                 minWidth: 280,
                 maxWidth: 420,
-                padding: '12px 16px',
+                padding: `${space.md} ${space.lg}`,
                 borderRadius: radius.md,
                 background: 'var(--ant-color-bg-elevated)',
                 border: '1px solid var(--ant-color-border-secondary)',
@@ -608,13 +612,13 @@ export function ToastProvider({ children }: ToastProviderProps) {
                     padding: 0,
                   }}
                 >
-                  撤销
+                  {t('ui.composite.toast.undo')}
                 </button>
               ) : null}
 
               <button
                 type="button"
-                aria-label="关闭"
+                aria-label={t('ui.composite.toast.close')}
                 onClick={() => dismiss(item.id)}
                 style={{
                   border: 'none',

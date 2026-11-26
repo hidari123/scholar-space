@@ -26,7 +26,12 @@ export type SiteId = 'main' | 'slides' | 'paper' | 'orchestra' | 'community' | '
 export interface HeaderNavItem {
   /** 唯一 key。 */
   key: string;
-  /** 显示文案。 */
+  /**
+   * 显示文案。
+   *
+   * ⚠️ **可以是 i18n key**（如 `'app.nav.dashboard'`）——
+   *   渲染时由 `SiteHeader` 解析。
+   */
   label: string;
   /** 路由路径。 */
   href?: string | undefined;
@@ -156,11 +161,11 @@ export const SITE_REGISTRY: Record<SiteId, SiteConfig> = {
   main: {
     id: 'main',
     brandName: 'ScholarSpace',
-    brandTagline: '学术协作工作台',
+    brandTagline: 'app.brand.tagline.main',
     schemeId: 'aurora',
     headerNav: [
-      { key: 'dashboard', label: '工作台' },
-      { key: 'sites', label: '应用' },
+      { key: 'dashboard', label: 'app.nav.dashboard' },
+      { key: 'sites', label: 'app.nav.apps' },
     ],
     features: {
       commandPalette: true,
@@ -174,9 +179,9 @@ export const SITE_REGISTRY: Record<SiteId, SiteConfig> = {
     footer: {
       copyright: '© 2026 ScholarSpace',
       links: [
-        { label: '帮助', href: '/help' },
-        { label: '隐私', href: '/privacy' },
-        { label: '服务条款', href: '/terms' },
+        { label: 'common.action.help', href: '/help' },
+        { label: 'common.action.privacy', href: '/privacy' },
+        { label: 'common.action.terms', href: '/terms' },
       ],
     },
   },
@@ -184,19 +189,19 @@ export const SITE_REGISTRY: Record<SiteId, SiteConfig> = {
   slides: {
     id: 'slides',
     brandName: 'ScholarSlides',
-    brandTagline: 'AI 演示文稿生成',
+    brandTagline: 'app.brand.tagline.slides',
     schemeId: 'aurora',
     headerNav: [
-      { key: 'projects', label: '项目' },
-      { key: 'templates', label: '模板' },
+      { key: 'projects', label: 'app.nav.projects' },
+      { key: 'templates', label: 'app.nav.templates' },
     ],
     sidebar: [
       {
-        title: '工作区',
+        title: 'app.nav.workspace',
         items: [
-          { key: 'all', label: '全部项目' },
-          { key: 'recent', label: '最近编辑' },
-          { key: 'shared', label: '共享给我' },
+          { key: 'all', label: 'app.nav.allProjects' },
+          { key: 'recent', label: 'app.nav.recentlyEdited' },
+          { key: 'shared', label: 'app.nav.sharedWithMe' },
         ],
       },
     ],
@@ -212,26 +217,26 @@ export const SITE_REGISTRY: Record<SiteId, SiteConfig> = {
     parentSite: { id: 'main', label: 'ScholarSpace', href: '/' },
     footer: {
       copyright: '© 2026 ScholarSpace',
-      links: [{ label: '帮助', href: '/help' }],
+      links: [{ label: 'common.action.help', href: '/help' }],
     },
   },
 
   paper: {
     id: 'paper',
     brandName: 'ScholarPaper',
-    brandTagline: '文献检索与管理',
+    brandTagline: 'app.brand.tagline.paper',
     schemeId: 'sky',
     headerNav: [
-      { key: 'library', label: '文献库' },
-      { key: 'import', label: '导入' },
+      { key: 'library', label: 'app.nav.library' },
+      { key: 'import', label: 'common.action.import' },
     ],
     sidebar: [
       {
-        title: '我的文献',
+        title: 'app.nav.myLibrary',
         items: [
-          { key: 'all', label: '全部文献' },
-          { key: 'recent', label: '最近阅读' },
-          { key: 'collections', label: '收藏夹' },
+          { key: 'all', label: 'app.nav.allPapers' },
+          { key: 'recent', label: 'app.nav.recentlyRead' },
+          { key: 'collections', label: 'app.nav.collections' },
         ],
       },
     ],
@@ -247,26 +252,26 @@ export const SITE_REGISTRY: Record<SiteId, SiteConfig> = {
     parentSite: { id: 'main', label: 'ScholarSpace', href: '/' },
     footer: {
       copyright: '© 2026 ScholarSpace',
-      links: [{ label: '帮助', href: '/help' }],
+      links: [{ label: 'common.action.help', href: '/help' }],
     },
   },
 
   orchestra: {
     id: 'orchestra',
     brandName: 'ScholarOrchestra',
-    brandTagline: '研究工作流编排',
+    brandTagline: 'app.brand.tagline.orchestra',
     schemeId: 'teal',
     headerNav: [
-      { key: 'flows', label: '流程' },
-      { key: 'runs', label: '运行' },
+      { key: 'flows', label: 'app.nav.flows' },
+      { key: 'runs', label: 'app.nav.runs' },
     ],
     sidebar: [
       {
-        title: '工作流',
+        title: 'app.nav.workflows',
         items: [
-          { key: 'all', label: '全部流程' },
-          { key: 'running', label: '正在运行' },
-          { key: 'failed', label: '失败' },
+          { key: 'all', label: 'app.nav.allFlows' },
+          { key: 'running', label: 'app.nav.running' },
+          { key: 'failed', label: 'app.nav.failed' },
         ],
       },
     ],
@@ -282,18 +287,18 @@ export const SITE_REGISTRY: Record<SiteId, SiteConfig> = {
     parentSite: { id: 'main', label: 'ScholarSpace', href: '/' },
     footer: {
       copyright: '© 2026 ScholarSpace',
-      links: [{ label: '帮助', href: '/help' }],
+      links: [{ label: 'common.action.help', href: '/help' }],
     },
   },
 
   community: {
     id: 'community',
     brandName: 'ScholarCommunity',
-    brandTagline: '学术社区',
+    brandTagline: 'app.brand.tagline.community',
     schemeId: 'sakura',
     headerNav: [
-      { key: 'feed', label: '动态' },
-      { key: 'topics', label: '话题' },
+      { key: 'feed', label: 'app.nav.feed' },
+      { key: 'topics', label: 'app.nav.topics' },
     ],
     features: {
       commandPalette: false,
@@ -307,14 +312,14 @@ export const SITE_REGISTRY: Record<SiteId, SiteConfig> = {
     parentSite: { id: 'main', label: 'ScholarSpace', href: '/' },
     footer: {
       copyright: '© 2026 ScholarSpace',
-      links: [{ label: '社区规范', href: '/guidelines' }],
+      links: [{ label: 'app.nav.guidelines', href: '/guidelines' }],
     },
   },
 
   identity: {
     id: 'identity',
     brandName: 'ScholarSpace',
-    brandTagline: '登录',
+    brandTagline: 'app.brand.tagline.identity',
     features: {
       commandPalette: false,
       search: false,
@@ -327,8 +332,8 @@ export const SITE_REGISTRY: Record<SiteId, SiteConfig> = {
     footer: {
       copyright: '© 2026 ScholarSpace',
       links: [
-        { label: '隐私', href: '/privacy' },
-        { label: '服务条款', href: '/terms' },
+        { label: 'common.action.privacy', href: '/privacy' },
+        { label: 'common.action.terms', href: '/terms' },
       ],
     },
   },

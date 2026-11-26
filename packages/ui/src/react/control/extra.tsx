@@ -13,6 +13,7 @@ import * as React from 'react';
 import { Dropdown, Menu, type MenuProps, Upload } from '../../antd';
 import { duration, easing } from '../../motion/config';
 import { radius, space } from '../../tokens';
+import { useSafeTranslate } from '../i18n-safe';
 
 // ══════════════════════════════════════════════════════════
 // ① 下拉菜单
@@ -177,7 +178,7 @@ export function PopoverCard({
             {
               position: 'absolute',
               zIndex: 1060,
-              padding: '12px 16px',
+              padding: `${space.md} ${space.lg}`,
               borderRadius: radius.md,
               background: 'var(--ant-color-bg-elevated)',
               border: '1px solid var(--ant-color-border-secondary)',
@@ -228,13 +229,10 @@ export interface DropZoneProps {
  *
  * ⚠️ **拖入时边框流光** —— 用 `BorderTrail` 的同类效果。
  */
-export function DropZone({
-  onFiles,
-  hint = '把文件拖到这里，或点击选择',
-  disabled = false,
-  accept,
-  className,
-}: DropZoneProps) {
+export function DropZone({ onFiles, hint, disabled = false, accept, className }: DropZoneProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const [dragging, setDragging] = React.useState(false);
 
   const handleDrop = (event: React.DragEvent) => {
@@ -281,7 +279,7 @@ export function DropZone({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         style={{
-          padding: '16px 0',
+          padding: 'space.lg 0',
           display: 'block',
           cursor: disabled ? 'not-allowed' : 'pointer',
         }}
@@ -300,7 +298,10 @@ export function DropZone({
           }}
           style={{ display: 'none' }}
         />
-        <p style={{ margin: 0, color: 'var(--ant-color-text-secondary)', fontSize: 13 }}>{hint}</p>
+        <p style={{ margin: 0, color: 'var(--ant-color-text-secondary)', fontSize: 13 }}>
+          {/* ⚠️ **默认提示走 i18n** —— 不传 hint 时用翻译好的文案 */}
+          {hint ?? t('ui.control.dropzone.hint')}
+        </p>
       </label>
     </Upload.Dragger>
   );
@@ -404,6 +405,9 @@ export function SwatchPicker({
   label,
   className,
 }: SwatchPickerProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   return (
     /* ⚠️ **用 <fieldset>** ——
        这确实是「一组可选中的按钮」，fieldset 的语义完全正确。
@@ -420,7 +424,7 @@ export function SwatchPicker({
       }}
     >
       <legend style={{ padding: 0, fontSize: 12, color: 'var(--ant-color-text-tertiary)' }}>
-        {label ?? '颜色'}
+        {label ?? t('ui.control.swatch.label')}
       </legend>
       {presets.map((color) => {
         const selected = value?.toLowerCase() === color.toLowerCase();
@@ -496,6 +500,9 @@ export function Rate({
   allowClear = true,
   className,
 }: RateProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const [hovered, setHovered] = React.useState<number | null>(null);
   const shown = hovered ?? value;
 
@@ -525,7 +532,7 @@ export function Rate({
           whiteSpace: 'nowrap',
         }}
       >
-        评分
+        {t('ui.control.rate.label')}
       </legend>
       {[1, 2, 3, 4, 5].map((star) => {
         const filled = star <= shown;
@@ -535,7 +542,8 @@ export function Rate({
             type="button"
             // ⚠️ **用 `aria-pressed`** —— 见 SwatchPicker 的说明
             aria-pressed={value === star}
-            aria-label={`${star} 星`}
+            // ⚠️ **star 本身就是 1-based**（`[1,2,3,4,5]`）—— 不要再 +1
+            aria-label={t('ui.control.rate.star', { count: star })}
             disabled={readOnly}
             onClick={() => {
               if (readOnly) return;
@@ -552,7 +560,8 @@ export function Rate({
               cursor: readOnly ? 'default' : 'pointer',
               fontSize: 18,
               lineHeight: 1,
-              color: filled ? '#faad14' : 'var(--ant-color-text-tertiary)',
+              // ⚠️ **走主题 token** —— 写死 hex 的话切主题时颜色不变
+              color: filled ? 'var(--ant-color-warning)' : 'var(--ant-color-text-tertiary)',
               transition: `color ${duration.instant}ms ${easing.swift}`,
             }}
           >

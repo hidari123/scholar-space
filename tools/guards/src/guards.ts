@@ -17,6 +17,7 @@ import { g3, g4 } from './guards_g3_g4';
 import { g5 } from './guards_g5';
 import { g6 } from './guards_g6';
 import { g28 } from './guards_py_layers';
+import { g29, g30, g31, g32 } from './guards_ui';
 
 /** 严重级别。 */
 export type Severity = 'error' | 'warn';
@@ -250,6 +251,9 @@ const ALLOWED_I18N_DOMAINS = new Set([
   'i18n',
   'error',
   'app',
+  // ⚠️ **B7 新增** ——
+  //   `ui.*` —— UI 组件自带文案（组件层的内部文案）
+  'ui',
 ]);
 
 /**
@@ -978,6 +982,10 @@ export const GUARDS: Guard[] = [
   g26,
   g27,
   g28,
+  g29,
+  g30,
+  g31,
+  g32,
 ];
 
 /**

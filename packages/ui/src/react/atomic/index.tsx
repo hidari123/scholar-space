@@ -21,7 +21,8 @@ import {
   Tooltip as AntTooltip,
 } from '../../antd';
 import { FadeIn, Magnetic, ScaleIn } from '../../motion/primitives';
-import { radius } from '../../tokens';
+import { radius, space } from '../../tokens';
+import { useSafeTranslate } from '../i18n-safe';
 
 /**
  * ① 图标尺寸令牌。
@@ -318,7 +319,7 @@ export function Code({ children, block = false, className }: CodeProps) {
         {...(className ? { className } : {})}
         style={{
           margin: 0,
-          padding: '12px 16px',
+          padding: `${space.md} ${space.lg}`,
           borderRadius: radius.md,
           background: 'var(--ant-color-fill-quaternary)',
           border: '1px solid var(--ant-color-border-secondary)',
@@ -365,12 +366,15 @@ export interface SpinnerProps {
  *   AntD 的 `Spin` 尺寸不能小于 16px，且没有「无障碍播报」。
  */
 export function Spinner({ size = 16, label, className }: SpinnerProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   return (
     <span
       {...(className ? { className } : {})}
       role="status"
       aria-live="polite"
-      aria-label={label ?? '加载中'}
+      aria-label={label ?? t('ui.atom.spinner.loading')}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -434,7 +438,7 @@ export function Divider({
           display: 'inline-block',
           width: 1,
           height: '1em',
-          margin: '0 4px',
+          margin: '0 space.xs',
           verticalAlign: 'middle',
           borderLeft: dashed
             ? '1px dashed var(--ant-color-border)'
@@ -451,7 +455,7 @@ export function Divider({
       style={{
         ...base,
         width: '100%',
-        margin: '16px 0',
+        margin: 'space.lg 0',
         ...(style ?? {}),
       }}
     >
@@ -651,6 +655,9 @@ export function Progress({
   label,
   className,
 }: ProgressProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const clamped = Math.max(0, Math.min(100, percent));
 
   const statusColor =
@@ -672,7 +679,7 @@ export function Progress({
         aria-valuenow={clamped}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={label ?? '进度'}
+        aria-label={label ?? t('ui.atom.progress.label')}
         style={{ position: 'relative', display: 'inline-flex', width: size, height: size }}
       >
         {/* ⚠️ **SVG 标记为 aria-hidden** ——
@@ -735,7 +742,7 @@ export function Progress({
       aria-valuenow={clamped}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={label ?? '进度'}
+      aria-label={label ?? t('ui.atom.progress.label')}
       style={{
         position: 'relative',
         height: size,
@@ -791,6 +798,9 @@ export function Switch({
   label,
   className,
 }: SwitchProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const width = size === 'small' ? 28 : 36;
   const height = size === 'small' ? 16 : 20;
   const knob = height - 4;
@@ -801,7 +811,7 @@ export function Switch({
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={label ?? '开关'}
+      aria-label={label ?? t('ui.atom.switch.on')}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       style={{
@@ -869,6 +879,9 @@ export function Slider({
   label,
   className,
 }: SliderProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const percent = ((value - min) / (max - min)) * 100;
 
   return (
@@ -882,7 +895,7 @@ export function Slider({
         max={max}
         step={step}
         value={value}
-        aria-label={label ?? '滑块'}
+        aria-label={label ?? t('ui.atom.progress.label')}
         onChange={(event) => onChange(Number(event.target.value))}
         style={{
           flex: 1,
@@ -1078,7 +1091,7 @@ export function AtomicPopover({
               {
                 position: 'absolute',
                 zIndex: 'var(--ant-z-index-popover, 1060)',
-                padding: '8px 12px',
+                padding: `${space.sm} ${space.md}`,
                 borderRadius: radius.md,
                 background: 'var(--ant-color-bg-elevated)',
                 border: '1px solid var(--ant-color-border-secondary)',

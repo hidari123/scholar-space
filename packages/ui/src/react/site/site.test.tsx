@@ -1,5 +1,6 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { renderWithI18n } from '../../test-utils';
 import {
   CommandPalette,
   getSiteConfig,
@@ -58,7 +59,7 @@ describe('L5 站点层', () => {
 
   describe('SiteProvider / useSite', () => {
     it('组件能读到当前站', () => {
-      render(
+      renderWithI18n(
         <SiteProvider config={getSiteConfig('paper') ?? SITE_REGISTRY.paper}>
           <SiteNameProbe />
         </SiteProvider>,
@@ -67,19 +68,19 @@ describe('L5 站点层', () => {
     });
 
     it('⚠️ **没有 Provider 时用主站配置**（不崩）', () => {
-      render(<SiteNameProbe />);
+      renderWithI18n(<SiteNameProbe />);
       expect(screen.getByText('ScholarSpace')).toBeTruthy();
     });
   });
 
   describe('SiteBrand', () => {
     it('渲染品牌名', () => {
-      render(<SiteBrand config={getSiteConfig('orchestra')} />);
+      renderWithI18n(<SiteBrand config={getSiteConfig('orchestra')} />);
       expect(screen.getByText('ScholarOrchestra')).toBeTruthy();
     });
 
     it('⚠️ **副标题要显式开启**', () => {
-      const { rerender } = render(<SiteBrand config={getSiteConfig('community')} />);
+      const { rerender } = renderWithI18n(<SiteBrand config={getSiteConfig('community')} />);
       expect(screen.queryByText('学术社区')).toBeNull();
 
       rerender(<SiteBrand config={getSiteConfig('community')} showTagline />);
@@ -89,14 +90,14 @@ describe('L5 站点层', () => {
 
   describe('SiteHeader', () => {
     it('渲染品牌和导航', () => {
-      render(<SiteHeader config={getSiteConfig('slides')} />);
+      renderWithI18n(<SiteHeader config={getSiteConfig('slides')} />);
       expect(screen.getByText('ScholarSlides')).toBeTruthy();
       expect(screen.getByText('项目')).toBeTruthy();
       expect(screen.getByText('模板')).toBeTruthy();
     });
 
     it('⚠️ **导航有 href 时是链接**', () => {
-      render(
+      renderWithI18n(
         <SiteHeader
           config={{
             ...(getSiteConfig('slides') ?? SITE_REGISTRY.slides),
@@ -108,7 +109,7 @@ describe('L5 站点层', () => {
     });
 
     it('⚠️ **导航无 href 时是按钮**（语义正确）', () => {
-      render(
+      renderWithI18n(
         <SiteHeader
           config={{
             ...(getSiteConfig('slides') ?? SITE_REGISTRY.slides),
@@ -122,14 +123,14 @@ describe('L5 站点层', () => {
 
   describe('SiteSidebar', () => {
     it('渲染分组和条目', () => {
-      render(<SiteSidebar config={getSiteConfig('slides')} activeKey="recent" />);
+      renderWithI18n(<SiteSidebar config={getSiteConfig('slides')} activeKey="recent" />);
       expect(screen.getByText('工作区')).toBeTruthy();
       expect(screen.getByText('全部项目')).toBeTruthy();
       expect(screen.getByText('最近编辑')).toBeTruthy();
     });
 
     it('⚠️ **当前项有 aria-current**', () => {
-      render(<SiteSidebar config={getSiteConfig('slides')} activeKey="recent" />);
+      renderWithI18n(<SiteSidebar config={getSiteConfig('slides')} activeKey="recent" />);
       expect(screen.getByRole('button', { name: '最近编辑' }).getAttribute('aria-current')).toBe(
         'page',
       );
@@ -137,13 +138,13 @@ describe('L5 站点层', () => {
 
     it('点击回调', () => {
       const onSelect = vi.fn();
-      render(<SiteSidebar config={getSiteConfig('slides')} onSelect={onSelect} />);
+      renderWithI18n(<SiteSidebar config={getSiteConfig('slides')} onSelect={onSelect} />);
       screen.getByRole('button', { name: '全部项目' }).click();
       expect(onSelect).toHaveBeenCalledWith('all');
     });
 
     it('⚠️ **折叠时只显示图标**（标题变成 title 属性）', () => {
-      render(<SiteSidebar config={getSiteConfig('slides')} collapsed />);
+      renderWithI18n(<SiteSidebar config={getSiteConfig('slides')} collapsed />);
       // ⚠️ **折叠时「工作区」分组标题不显示**
       expect(screen.queryByText('工作区')).toBeNull();
     });
@@ -151,7 +152,7 @@ describe('L5 站点层', () => {
 
   describe('SiteFooter', () => {
     it('渲染版权和链接', () => {
-      render(<SiteFooter config={getSiteConfig('main')} />);
+      renderWithI18n(<SiteFooter config={getSiteConfig('main')} />);
       expect(screen.getByText('© 2026 ScholarSpace')).toBeTruthy();
       expect(screen.getByRole('link', { name: '帮助' })).toBeTruthy();
     });
@@ -159,12 +160,12 @@ describe('L5 站点层', () => {
 
   describe('SiteSwitcher', () => {
     it('显示当前站名', () => {
-      render(<SiteSwitcher currentId="paper" />);
+      renderWithI18n(<SiteSwitcher currentId="paper" />);
       expect(screen.getByText('ScholarPaper')).toBeTruthy();
     });
 
     it('⚠️ **点击展开菜单**', () => {
-      render(<SiteSwitcher currentId="paper" />);
+      renderWithI18n(<SiteSwitcher currentId="paper" />);
       const trigger = screen.getByRole('button');
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
 
@@ -177,7 +178,7 @@ describe('L5 站点层', () => {
     });
 
     it('⚠️ **identity 不在切换列表里**（登录页不该跳去别的站）', () => {
-      render(<SiteSwitcher currentId="paper" />);
+      renderWithI18n(<SiteSwitcher currentId="paper" />);
       act(() => {
         screen.getByRole('button').click();
       });
@@ -187,12 +188,12 @@ describe('L5 站点层', () => {
 
   describe('CommandPalette', () => {
     it('⚠️ **closed 时不渲染**', () => {
-      render(<CommandPalette open={false} onClose={() => {}} items={[]} />);
+      renderWithI18n(<CommandPalette open={false} onClose={() => {}} items={[]} />);
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
     it('open 时渲染命令列表', () => {
-      render(
+      renderWithI18n(
         <CommandPalette
           open
           onClose={() => {}}
@@ -206,7 +207,7 @@ describe('L5 站点层', () => {
     it('⚠️ **点击命令会执行并关闭**', () => {
       const run = vi.fn();
       const onClose = vi.fn();
-      render(
+      renderWithI18n(
         <CommandPalette open onClose={onClose} items={[{ id: 'a', label: '新建项目', run }]} />,
       );
       act(() => {
@@ -217,7 +218,7 @@ describe('L5 站点层', () => {
     });
 
     it('⚠️ **没有匹配时显示提示**', () => {
-      render(
+      renderWithI18n(
         <CommandPalette
           open
           onClose={() => {}}
@@ -234,7 +235,7 @@ describe('L5 站点层', () => {
 
   describe('SiteShell', () => {
     it('⚠️ **配置驱动：有侧栏的站渲染侧栏**', () => {
-      render(
+      renderWithI18n(
         <SiteShell config={getSiteConfig('slides')}>
           <span>内容</span>
         </SiteShell>,
@@ -244,7 +245,7 @@ describe('L5 站点层', () => {
     });
 
     it('⚠️ **没有侧栏的站不渲染侧栏**', () => {
-      render(
+      renderWithI18n(
         <SiteShell config={getSiteConfig('main')}>
           <span>内容</span>
         </SiteShell>,
@@ -253,7 +254,7 @@ describe('L5 站点层', () => {
     });
 
     it('渲染页脚', () => {
-      render(
+      renderWithI18n(
         <SiteShell config={getSiteConfig('main')}>
           <span>内容</span>
         </SiteShell>,

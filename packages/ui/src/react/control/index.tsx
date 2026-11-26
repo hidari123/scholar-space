@@ -26,6 +26,7 @@ import {
 } from '../../antd';
 import { duration, easing } from '../../motion/config';
 import { radius, space } from '../../tokens';
+import { useSafeTranslate } from '../i18n-safe';
 
 // ══════════════════════════════════════════════════════════
 // ① 按钮
@@ -303,10 +304,13 @@ export function Input({
  *   拆出来能把 `Input` 的认知复杂度降到 Biome 的上限（15）以内。
  */
 function PasswordToggle({ visible, onToggle }: { visible: boolean; onToggle: () => void }) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   return (
     <button
       type="button"
-      aria-label={visible ? '隐藏密码' : '显示密码'}
+      aria-label={visible ? t('ui.control.password.hide') : t('ui.control.password.show')}
       onClick={onToggle}
       style={{
         border: 'none',
@@ -317,7 +321,7 @@ function PasswordToggle({ visible, onToggle }: { visible: boolean; onToggle: () 
         fontSize: 12,
       }}
     >
-      {visible ? '隐藏' : '显示'}
+      {visible ? t('ui.control.password.hide') : t('ui.control.password.show')}
     </button>
   );
 }
@@ -663,6 +667,9 @@ export function SearchInput({
   size = 'lg',
   className,
 }: SearchInputProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   return (
     <Input
       {...(className ? { className } : {})}
@@ -670,7 +677,7 @@ export function SearchInput({
       placeholder={placeholder}
       size={size}
       autoFocus={autoFocus}
-      label={placeholder ?? '搜索'}
+      label={placeholder ?? t('common.action.search')}
       {...(onChange ? { onChange } : {})}
       {...(onSearch ? { onPressEnter: () => onSearch(value ?? '') } : {})}
       prefix={<SearchGlyph />}
@@ -794,7 +801,7 @@ function TabButton({
       {item.count !== undefined ? (
         <span
           style={{
-            padding: '0 6px',
+            padding: '0 space.xs',
             borderRadius: radius.full,
             background: active ? 'var(--ant-color-primary-bg)' : 'var(--ant-color-fill-quaternary)',
             color: active ? 'var(--ant-color-primary)' : 'var(--ant-color-text-tertiary)',

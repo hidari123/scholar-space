@@ -74,4 +74,9 @@ export const zhCN = {
   'theme.density.compact': '紧凑',
 
   'i18n.label.language': '语言',
+  'common.action.help': '帮助',
+  'common.action.privacy': '隐私',
+  'common.action.terms': '服务条款',
+  'common.action.add': '添加',
+  'common.label.selected': '已选条件',
 } as const;

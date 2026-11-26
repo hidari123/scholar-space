@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import { duration } from '../../motion/config';
 import { radius, space } from '../../tokens';
+import { useSafeTranslate } from '../i18n-safe';
 import { SAFE_AREA_BOTTOM_PADDING, useIsMobile } from './breakpoint';
 
 export type { Breakpoint, BreakpointState } from './breakpoint';
@@ -140,7 +141,7 @@ export function BottomSheet({
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               style={{
-                padding: '10px 0 4px',
+                padding: 'space.sm 0 space.xs',
                 display: 'flex',
                 justifyContent: 'center',
                 cursor: 'grab',
@@ -226,10 +227,13 @@ export interface BottomNavProps {
  *   这是移动端的高频操作，放在拇指最容易够到的地方。
  */
 export function BottomNav({ items, activeKey, onChange, className }: BottomNavProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   return (
     <nav
       {...(className ? { className } : {})}
-      aria-label="底部导航"
+      aria-label={t('ui.mobile.nav.label')}
       style={{
         display: 'flex',
         alignItems: 'flex-end',
@@ -257,7 +261,7 @@ export function BottomNav({ items, activeKey, onChange, className }: BottomNavPr
               // ⚠️ **最小点击区 44px**（iOS HIG）
               minWidth: 56,
               minHeight: 44,
-              padding: '6px 8px',
+              padding: `${space.xs} ${space.sm}`,
               border: 'none',
               background: 'transparent',
               color: active ? 'var(--ant-color-primary)' : 'var(--ant-color-text-tertiary)',
@@ -297,7 +301,7 @@ export function BottomNav({ items, activeKey, onChange, className }: BottomNavPr
                   top: 2,
                   right: 8,
                   minWidth: 16,
-                  padding: '0 4px',
+                  padding: '0 space.xs',
                   borderRadius: 999,
                   background: 'var(--ant-color-error)',
                   color: '#fff',
@@ -536,14 +540,17 @@ export function FilterSheet({
   children,
   onApply,
   onReset,
-  applyText = '应用',
+  applyText,
   className,
 }: FilterSheetProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   return (
     <BottomSheet
       open={open}
       onClose={onClose}
-      title="筛选"
+      title={t('ui.mobile.filter.title')}
       height="80vh"
       {...(className ? { className } : {})}
       footer={
@@ -563,7 +570,7 @@ export function FilterSheet({
                 cursor: 'pointer',
               }}
             >
-              重置
+              {t('ui.mobile.filter.reset')}
             </button>
           ) : null}
           <button
@@ -584,7 +591,7 @@ export function FilterSheet({
               cursor: 'pointer',
             }}
           >
-            {applyText}
+            {applyText ?? t('ui.mobile.filter.apply')}
           </button>
         </div>
       }

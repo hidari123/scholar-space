@@ -14,6 +14,7 @@
 import type { ReactNode } from 'react';
 import * as React from 'react';
 import { radius, space } from '../../tokens';
+import { useSafeTranslate } from '../i18n-safe';
 
 // ══════════════════════════════════════════════════════════
 // ① 下拉刷新
@@ -44,6 +45,9 @@ export function PullToRefresh({
   threshold = 64,
   className,
 }: PullToRefreshProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const [state, setState] = React.useState<PullState>('idle');
   const [pullY, setPullY] = React.useState(0);
   const startY = React.useRef(0);
@@ -95,7 +99,7 @@ export function PullToRefresh({
     }
   };
 
-  const indicatorText = pullStateText(state);
+  const indicatorText = pullStateText(state, t);
 
   return (
     <div
@@ -174,16 +178,16 @@ function clampSwipeOffset(
  * @param state 当前状态
  * @returns 提示文案
  */
-function pullStateText(state: PullState): string {
+function pullStateText(state: PullState, t: (key: string) => string): string {
   switch (state) {
     case 'pulling':
-      return '下拉刷新';
+      return t('ui.mobile.pull.pulling');
     case 'ready':
-      return '松开刷新';
+      return t('ui.mobile.pull.ready');
     case 'refreshing':
-      return '正在刷新…';
+      return t('ui.mobile.pull.refreshing');
     default:
-      return '';
+      return t('ui.mobile.pull.idle');
   }
 }
 
@@ -364,6 +368,9 @@ export function InfiniteScroll({
   threshold = 200,
   className,
 }: InfiniteScrollProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const sentinelRef = React.useRef<HTMLDivElement>(null);
   const loadingRef = React.useRef(false);
 
@@ -405,7 +412,7 @@ export function InfiniteScroll({
             color: 'var(--ant-color-text-tertiary)',
           }}
         >
-          加载中…
+          {t('ui.mobile.scroll.loading')}
         </div>
       ) : hasMore ? null : (
         <div
@@ -416,9 +423,9 @@ export function InfiniteScroll({
             color: 'var(--ant-color-text-tertiary)',
           }}
         >
-          没有更多了
+          {t('ui.mobile.scroll.end')}
         </div>
-      )}
+      )}{' '}
     </div>
   );
 }
@@ -556,6 +563,9 @@ export function Carousel({
   autoplay = 0,
   className,
 }: CarouselProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const scrollerRef = React.useRef<HTMLDivElement>(null);
   const [index, setIndex] = React.useState(0);
   const count = React.Children.count(children);
@@ -596,7 +606,7 @@ export function Carousel({
           ⚠️ **而且原生监听不会因为 re-render 反复绑定。** */}
       <section
         ref={scrollerRef}
-        aria-label="轮播"
+        aria-label={t('ui.mobile.carousel.label')}
         style={{
           display: 'flex',
           gap,
@@ -628,7 +638,7 @@ export function Carousel({
               //    ✅ 用「固定前缀 + 内容哈希」—— 内容稳定，key 就稳定。
               key={carouselDotKey(dotIndex)}
               type="button"
-              aria-label={`第 ${dotIndex + 1} 张`}
+              aria-label={`${t('ui.mobile.carousel.label')} ${dotIndex + 1}`}
               aria-current={dotIndex === index}
               onClick={() => {
                 const scroller = scrollerRef.current;

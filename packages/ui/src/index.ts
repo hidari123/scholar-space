@@ -314,6 +314,12 @@ export {
 export type { CalloutProps, ConfirmDialogProps, ProgressBannerProps } from './react/feedback';
 // ── T6 反馈 ───────────────────────────────────────────
 export { Callout, ConfirmDialog, ProgressBanner } from './react/feedback';
+/**
+ * ⚠️ **安全版文案 hook** ——
+ *   没有 `I18nProvider` 时不抛错（返回 key 本身）。
+ *   ⚠️ **组件库里的组件应该用它**，这样宿主没包 Provider 也不会崩。
+ */
+export { useSafeTranslate } from './react/i18n-safe';
 export type {
   FilterBarProps,
   FilterChip,
@@ -486,6 +492,7 @@ export {
   CommandPalette,
   getSiteConfig,
   listSites,
+  resolveLabel,
   SITE_REGISTRY,
   SiteBrand,
   SiteFooter,

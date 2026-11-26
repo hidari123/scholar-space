@@ -43,7 +43,14 @@ export interface I18nContextValue {
   antdLocale: ReturnType<typeof getLocaleDefinition>['antd'];
 }
 
-const I18nContext = createContext<I18nContextValue | null>(null);
+/**
+ * i18n 上下文。
+ *
+ * ⚠️ **导出给「安全版 hook」用** ——
+ *   `useTranslate()` 没有 Provider 会抛错，
+ *   ⚠️ **但组件库里的组件不该因为宿主没包 Provider 就整个崩掉**。
+ */
+export const I18nContext = createContext<I18nContextValue | null>(null);
 
 export interface I18nProviderProps {
   /** 当前界面语言。 */

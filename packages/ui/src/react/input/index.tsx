@@ -7,6 +7,7 @@
 
 import { type ReactNode, useState } from 'react';
 import { Button, Flex, Input, Select, Space, Tag, Typography } from '../../antd';
+import { useSafeTranslate } from '../i18n-safe';
 
 export interface SearchBarProps {
   /** 当前值。 */
@@ -39,6 +40,9 @@ export function SearchBar({
   extra,
   width = 320,
 }: SearchBarProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const submit = (): void => {
     onSearch?.(value);
   };
@@ -55,7 +59,7 @@ export function SearchBar({
       />
       {onSearch ? (
         <Button type="primary" onClick={submit} loading={loading}>
-          搜索
+          {t('common.action.search')}
         </Button>
       ) : null}
       {extra}
@@ -116,6 +120,9 @@ export interface FilterBarProps {
  * 筛选条。
  */
 export function FilterBar({ children, chips, onRemoveChip, onReset, extra }: FilterBarProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   return (
     <Flex vertical gap="small" style={{ width: '100%' }}>
       <Flex justify="space-between" align="center" gap="middle" wrap>
@@ -127,12 +134,12 @@ export function FilterBar({ children, chips, onRemoveChip, onReset, extra }: Fil
       {chips && chips.length > 0 ? (
         <Flex gap="small" align="center" wrap>
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            已选条件
+            {t('common.label.selected')}
           </Typography.Text>
           <FilterChips chips={chips} onRemove={onRemoveChip} />
           {onReset ? (
             <Button size="small" type="link" onClick={onReset}>
-              重置
+              {t('common.action.reset')}
             </Button>
           ) : null}
         </Flex>
@@ -159,6 +166,9 @@ export interface TagInputProps {
  *    重复标签会让筛选结果莫名其妙。
  */
 export function TagInput({ value, onChange, placeholder, max = 20 }: TagInputProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const [draft, setDraft] = useState('');
 
   const add = (): void => {
@@ -183,7 +193,7 @@ export function TagInput({ value, onChange, placeholder, max = 20 }: TagInputPro
         placeholder={placeholder}
         suffix={
           <Button size="small" type="text" onClick={add}>
-            添加
+            {t('common.action.add')}
           </Button>
         }
       />
@@ -224,7 +234,7 @@ export function FormField({ label, children, error, hint, required }: FormFieldP
       <div style={{ marginBottom: 6 }}>
         <Typography.Text strong style={{ fontSize: 13 }}>
           {label}
-          {required ? <span style={{ color: '#ff4d4f' }}> *</span> : null}
+          {required ? <span style={{ color: 'var(--ant-color-error)' }}> *</span> : null}
         </Typography.Text>
       </div>
       {children}
@@ -264,13 +274,16 @@ export function FilterSelect({
   allowClear?: boolean | undefined;
   width?: number | undefined;
 }) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   return (
     <Select
       value={value}
       onChange={onChange}
       options={options}
       allowClear={allowClear}
-      placeholder={placeholder ?? '全部'}
+      placeholder={placeholder ?? t('common.label.all')}
       style={{ width }}
     />
   );

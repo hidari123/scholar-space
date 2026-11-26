@@ -284,7 +284,12 @@ export function StatTile({ label, value, suffix, trend, onClick }: StatTileProps
         value={value}
         {...(suffix ? { suffix } : {})}
         {...(trend !== undefined
-          ? { valueStyle: { color: trend >= 0 ? '#52c41a' : '#ff4d4f' } }
+          ? // ⚠️ **走主题 token** —— 写死 hex 的话切主题时颜色不变
+            {
+              valueStyle: {
+                color: trend >= 0 ? 'var(--ant-color-success)' : 'var(--ant-color-error)',
+              },
+            }
           : {})}
       />
     </Card>

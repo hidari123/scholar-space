@@ -9,6 +9,8 @@
 import type { ReactNode } from 'react';
 import { Alert, Button, Flex, Modal, Progress, Space, Typography } from '../../antd';
 import { useTranslate } from '../../i18n/provider';
+import { space } from '../../tokens';
+import { useSafeTranslate } from '../i18n-safe';
 
 export interface CalloutProps {
   /** 说明类型。 */
@@ -105,11 +107,17 @@ export function ProgressBanner({
   percent,
   onCancel,
 }: ProgressBannerProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   if (!active) return null;
 
   return (
     <div
-      style={{ padding: '8px 24px', borderBottom: '1px solid var(--ant-color-border-secondary)' }}
+      style={{
+        padding: `${space.sm} ${space['2xl']}`,
+        borderBottom: '1px solid var(--ant-color-border-secondary)',
+      }}
     >
       <Flex align="center" justify="space-between" gap="middle">
         <Space direction="vertical" size={0}>
@@ -122,7 +130,7 @@ export function ProgressBanner({
         </Space>
         {onCancel ? (
           <Button size="small" onClick={onCancel}>
-            取消
+            {t('common.action.cancel')}
           </Button>
         ) : null}
       </Flex>

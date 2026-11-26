@@ -116,7 +116,7 @@ export function ErrorState({ error, onRetry, title }: ErrorStateProps) {
     <Result
       status="error"
       title={title ?? t('common.state.error')}
-      subTitle={describeError(error)}
+      subTitle={describeError(error, t('ui.status.error.unknown'))}
       extra={
         onRetry ? (
           <Button type="primary" onClick={onRetry}>
@@ -133,12 +133,20 @@ export function ErrorState({ error, onRetry, title }: ErrorStateProps) {
  *
  * ⚠️ **别把原始异常直接扔给用户** ——
  *    但也别藏起来（「操作失败」等于没说）。
+ *
+ * ⚠️ **⚠️ 这是普通函数，不是组件** ——
+ *    ⚠️ **不能在里面调 hook**（React 规则）。
+ *    ✅ 所以「未知错误」的文案由调用方传进来。
+ *
+ * @param error 错误对象
+ * @param fallback 兜底文案（调用方从 i18n 拿）
+ * @returns 能给人看的文案
  */
-export function describeError(error: unknown): string {
+export function describeError(error: unknown, fallback = 'Unknown error'): string {
   if (error instanceof Error) return error.message;
   if (typeof error === 'string') return error;
 
-  return '未知错误';
+  return fallback;
 }
 
 export interface AsyncBoundaryProps {

@@ -14,6 +14,7 @@ import { duration, easing } from '../../motion/config';
 import { space } from '../../tokens';
 import { Kbd } from '../atomic';
 import { SearchInput } from '../control';
+import { useSafeTranslate } from '../i18n-safe';
 import type { SidebarGroup, SidebarNavItem, SiteConfig, SiteId } from './config';
 import { SITE_REGISTRY } from './config';
 
@@ -92,8 +93,12 @@ export interface SiteBrandProps {
  * ⚠️ **副标题用 CSS 截断** —— 窄屏不能换行把顶栏撑高。
  */
 export function SiteBrand({ config, label, showTagline = false, className }: SiteBrandProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const site = config ?? SITE_REGISTRY.main;
-  const name = label ?? site.brandName;
+  // ⚠️ **label 可能是 i18n key** —— 统一走 resolveLabel
+  const name = label ? resolveLabel(label, t) : resolveLabel(site.brandName, t);
 
   return (
     <span
@@ -127,12 +132,38 @@ export function SiteBrand({ config, label, showTagline = false, className }: Sit
               textOverflow: 'ellipsis',
             }}
           >
-            {site.brandTagline}
+            {/* ⚠️ **tagline 也可能是 key** */}
+            {resolveLabel(site.brandTagline, t)}
           </span>
         ) : null}
       </span>
     </span>
   );
+}
+
+/**
+ * 解析标签 —— **i18n key 翻译 / 普通文案原样返回**。
+ *
+ * ⚠️ **为什么需要这个** ——
+ *   `SiteConfig` 里的 `label` 两种都可能：
+ *   · i18n key（内置配置用，比如 `'app.nav.dashboard'`）
+ *   · 普通文案（业务包自定义，比如 `'我的论文'`）
+ *
+ * ⚠️ **判据** —— 已知命名空间的 key 才翻译，
+ * ⚠️ **否则业务包传自己的文案会被误翻译**。
+ *
+ * @param label 标签（key 或普通文案）
+ * @param t 翻译函数
+ * @returns 解析后的文案
+ */
+export function resolveLabel(label: string, t: (key: string) => string): string {
+  const knownPrefixes = ['app.', 'common.', 'ui.', 'theme.', 'i18n.', 'error.'];
+
+  for (const prefix of knownPrefixes) {
+    if (label.startsWith(prefix)) return t(label);
+  }
+
+  return label;
 }
 
 // ══════════════════════════════════════════════════════════
@@ -164,6 +195,9 @@ export function SiteHeader({
   menuButton,
   className,
 }: SiteHeaderProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const site = config ?? SITE_REGISTRY.main;
   const nav = site.headerNav ?? [];
 
@@ -189,7 +223,7 @@ export function SiteHeader({
 
       {nav.length > 0 ? (
         <nav
-          aria-label="主导航"
+          aria-label={t('ui.site.nav.primary')}
           style={{ display: 'flex', alignItems: 'center', gap: space.lg, flexShrink: 0 }}
         >
           {nav.map((item) => {
@@ -198,7 +232,7 @@ export function SiteHeader({
             const content = (
               <>
                 {item.icon}
-                {item.label}
+                {resolveLabel(item.label, t)}
               </>
             );
             const style = {
@@ -305,13 +339,16 @@ export function SiteSidebar({
   footer,
   className,
 }: SiteSidebarProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const site = config ?? SITE_REGISTRY.main;
   const groups = site.sidebar ?? [];
 
   return (
     <aside
       {...(className ? { className } : {})}
-      aria-label="侧边导航"
+      aria-label={t('ui.site.nav.sidebar')}
       style={{
         width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH,
         flexShrink: 0,
@@ -345,7 +382,7 @@ export function SiteSidebar({
         >
           <button
             type="button"
-            aria-label={collapsed ? '展开侧栏' : '折叠侧栏'}
+            aria-label={collapsed ? t('ui.site.sidebar.expand') : t('ui.site.sidebar.collapse')}
             onClick={() => onCollapseChange(!collapsed)}
             style={{
               display: 'flex',
@@ -363,7 +400,7 @@ export function SiteSidebar({
             }}
           >
             <span aria-hidden>{collapsed ? '»' : '«'}</span>
-            {collapsed ? null : <span>收起</span>}
+            {collapsed ? null : <span>{t('ui.site.sidebar.collapse')}</span>}
           </button>
         </div>
       ) : null}
@@ -385,6 +422,9 @@ function SidebarGroupBlock({
   collapsed: boolean;
   onSelect: ((key: string) => void) | undefined;
 }) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   return (
     <div style={{ marginBottom: space.md }}>
       {group.title && !collapsed ? (
@@ -397,7 +437,7 @@ function SidebarGroupBlock({
             letterSpacing: 0.4,
           }}
         >
-          {group.title}
+          {resolveLabel(group.title, t)}
         </div>
       ) : null}
 
@@ -481,6 +521,9 @@ function SidebarItemBlock({
   collapsed: boolean;
   onSelect: ((key: string) => void) | undefined;
 }) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const style = sidebarItemStyle(active, item.disabled, collapsed);
   const onEnter = (event: React.MouseEvent<HTMLElement>) => {
     handleSidebarHover(event, active, item.disabled, true);
@@ -493,12 +536,12 @@ function SidebarItemBlock({
     <>
       {item.icon}
 
-      {collapsed ? null : <span style={{ flex: 1 }}>{item.label}</span>}
+      {collapsed ? null : <span style={{ flex: 1 }}>{resolveLabel(item.label, t)}</span>}
 
       {item.badge !== undefined ? (
         <span
           style={{
-            padding: '0 6px',
+            padding: '0 space.xs',
             borderRadius: 999,
             background: 'var(--ant-color-fill-secondary)',
             color: 'var(--ant-color-text-tertiary)',
@@ -576,6 +619,9 @@ export interface SiteFooterProps {
  * ⑥ 页脚 —— **标准格式**：左版权 / 中链接 / 右版本。
  */
 export function SiteFooter({ config, className }: SiteFooterProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const site = config ?? SITE_REGISTRY.main;
   const footer = site.footer ?? {};
   const links = footer.links ?? [];
@@ -600,7 +646,7 @@ export function SiteFooter({ config, className }: SiteFooterProps) {
       <span>{footer.copyright ?? ''}</span>
 
       {links.length > 0 ? (
-        <nav aria-label="页脚导航" style={{ display: 'flex', gap: space.lg }}>
+        <nav aria-label={t('ui.site.nav.footer')} style={{ display: 'flex', gap: space.lg }}>
           {links.map((link) => (
             <a
               key={link.label}
@@ -608,7 +654,7 @@ export function SiteFooter({ config, className }: SiteFooterProps) {
               {...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
               style={{ color: 'inherit', textDecoration: 'none' }}
             >
-              {link.label}
+              {resolveLabel(link.label, t)}
             </a>
           ))}
         </nav>
@@ -639,6 +685,9 @@ export interface SiteSwitcherProps {
  *   6 个站独立域名，靠这个让用户知道自己在哪、能跳到别处。
  */
 export function SiteSwitcher({ currentId, onSwitch, className }: SiteSwitcherProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const [open, setOpen] = React.useState(false);
   const current = SITE_REGISTRY[currentId];
 
@@ -653,7 +702,7 @@ export function SiteSwitcher({ currentId, onSwitch, className }: SiteSwitcherPro
           display: 'inline-flex',
           alignItems: 'center',
           gap: space.sm,
-          padding: '6px 10px',
+          padding: `${space.xs} ${space.sm}`,
           border: '1px solid var(--ant-color-border-secondary)',
           borderRadius: 6,
           background: 'var(--ant-color-bg-container)',
@@ -662,7 +711,8 @@ export function SiteSwitcher({ currentId, onSwitch, className }: SiteSwitcherPro
           cursor: 'pointer',
         }}
       >
-        {current.brandName}
+        {/* ⚠️ **站名可能是 i18n key** */}
+        {resolveLabel(current.brandName, t)}
         <span aria-hidden style={{ fontSize: 10, opacity: 0.6 }}>
           ▾
         </span>
@@ -704,7 +754,7 @@ export function SiteSwitcher({ currentId, onSwitch, className }: SiteSwitcherPro
                     display: 'block',
                     width: '100%',
                     textAlign: 'left',
-                    padding: '8px 10px',
+                    padding: `${space.sm} ${space.sm}`,
                     border: 'none',
                     borderRadius: 6,
                     background:
@@ -715,7 +765,7 @@ export function SiteSwitcher({ currentId, onSwitch, className }: SiteSwitcherPro
                     cursor: 'pointer',
                   }}
                 >
-                  {site.brandName}
+                  {resolveLabel(site.brandName, t)}
                   <span
                     style={{
                       display: 'block',
@@ -775,9 +825,12 @@ export function CommandPalette({
   open,
   onClose,
   items,
-  placeholder = '搜索命令…',
+  placeholder,
   className,
 }: CommandPaletteProps) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+
   const [query, setQuery] = React.useState('');
   const [activeIndex, setActiveIndex] = React.useState(0);
 
@@ -839,7 +892,7 @@ export function CommandPalette({
             {...(className ? { className } : {})}
             role="dialog"
             aria-modal="true"
-            aria-label="命令面板"
+            aria-label={t('ui.site.command.label')}
             onClick={(event) => event.stopPropagation()}
             style={{
               width: '100%',
@@ -872,7 +925,7 @@ export function CommandPalette({
                     color: 'var(--ant-color-text-tertiary)',
                   }}
                 >
-                  没有匹配的命令
+                  {t('ui.site.command.empty')}
                 </div>
               ) : (
                 filtered.map((item, index) => (

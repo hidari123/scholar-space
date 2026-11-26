@@ -1,5 +1,6 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { renderWithI18n } from '../../test-utils';
 import {
   Card,
   DataTable,
@@ -48,13 +49,13 @@ function ToastUndoProbe() {
 describe('L3 复合组件', () => {
   describe('EmptyState', () => {
     it('渲染文案', () => {
-      render(<EmptyState title="还没有项目" description="创建一个开始吧" />);
+      renderWithI18n(<EmptyState title="还没有项目" description="创建一个开始吧" />);
       expect(screen.getByText('还没有项目')).toBeTruthy();
       expect(screen.getByText('创建一个开始吧')).toBeTruthy();
     });
 
     it('⚠️ **有 illustration 时加载对应图片**', () => {
-      const { container } = render(<EmptyState illustration="empty-list" title="空的" />);
+      const { container } = renderWithI18n(<EmptyState illustration="empty-list" title="空的" />);
       const image = container.querySelector('img');
       expect(image).toBeTruthy();
       // ⚠️ **路径里要有配色和场景**
@@ -62,12 +63,12 @@ describe('L3 复合组件', () => {
     });
 
     it('⚠️ **没给 illustration 时不渲染 img**', () => {
-      const { container } = render(<EmptyState title="空的" />);
+      const { container } = renderWithI18n(<EmptyState title="空的" />);
       expect(container.querySelector('img')).toBeNull();
     });
 
     it('⚠️ **插画是装饰性的**（空 alt，避免读屏重复念）', () => {
-      const { container } = render(<EmptyState illustration="empty-list" title="空的" />);
+      const { container } = renderWithI18n(<EmptyState illustration="empty-list" title="空的" />);
       const image = container.querySelector('img');
       expect(image?.getAttribute('alt')).toBe('');
       expect(image?.getAttribute('aria-hidden')).toBe('true');
@@ -76,7 +77,7 @@ describe('L3 复合组件', () => {
 
   describe('Illustration', () => {
     it('按当前配色加载', () => {
-      const { container } = render(<Illustration scene="not-found" />);
+      const { container } = renderWithI18n(<Illustration scene="not-found" />);
       const src = container.querySelector('img')?.getAttribute('src') ?? '';
       // ⚠️ **默认是 aurora（极光紫）**
       expect(src).toContain('aurora');
@@ -85,7 +86,7 @@ describe('L3 复合组件', () => {
 
   describe('Card', () => {
     it('渲染标题和内容', () => {
-      render(
+      renderWithI18n(
         <Card title="论文卡片">
           <span>内容</span>
         </Card>,
@@ -96,7 +97,7 @@ describe('L3 复合组件', () => {
 
     it('可点击时是 button 语义', () => {
       const onClick = vi.fn();
-      render(<Card onClick={onClick}>点击</Card>);
+      renderWithI18n(<Card onClick={onClick}>点击</Card>);
       screen.getByText('点击').click();
       expect(onClick).toHaveBeenCalled();
     });
@@ -104,7 +105,7 @@ describe('L3 复合组件', () => {
 
   describe('Modal', () => {
     it('open 时渲染内容', () => {
-      render(
+      renderWithI18n(
         <Modal open title="标题" onCancel={() => {}}>
           内容
         </Modal>,
@@ -114,7 +115,7 @@ describe('L3 复合组件', () => {
     });
 
     it('closed 时不渲染', () => {
-      render(
+      renderWithI18n(
         <Modal open={false} title="标题" onCancel={() => {}}>
           内容
         </Modal>,
@@ -125,7 +126,7 @@ describe('L3 复合组件', () => {
 
   describe('Drawer', () => {
     it('open 时渲染', () => {
-      render(
+      renderWithI18n(
         <Drawer open title="抽屉标题" onClose={() => {}}>
           内容
         </Drawer>,
@@ -136,7 +137,7 @@ describe('L3 复合组件', () => {
 
   describe('DataTable', () => {
     it('渲染列和数据', () => {
-      render(
+      renderWithI18n(
         <DataTable
           columns={[{ title: '名称', dataIndex: 'name' }]}
           dataSource={[{ id: '1', name: '第一项' }]}
@@ -148,7 +149,7 @@ describe('L3 复合组件', () => {
     });
 
     it('⚠️ **空数据时显示插画空态**', () => {
-      render(
+      renderWithI18n(
         <DataTable
           columns={[{ title: '名称', dataIndex: 'name' }]}
           dataSource={[]}
@@ -164,19 +165,21 @@ describe('L3 复合组件', () => {
 
   describe('ResultPage', () => {
     it('⚠️ **status=404 自动选 not-found 插画**', () => {
-      const { container } = render(<ResultPage status="404" title="页面不存在" />);
+      const { container } = renderWithI18n(<ResultPage status="404" title="页面不存在" />);
       const src = container.querySelector('img')?.getAttribute('src') ?? '';
       expect(src).toContain('not-found.webp');
     });
 
     it('⚠️ **status=500 自动选 server-error 插画**', () => {
-      const { container } = render(<ResultPage status="500" title="服务器错误" />);
+      const { container } = renderWithI18n(<ResultPage status="500" title="服务器错误" />);
       const src = container.querySelector('img')?.getAttribute('src') ?? '';
       expect(src).toContain('server-error.webp');
     });
 
     it('显式给的 illustration 优先', () => {
-      const { container } = render(<ResultPage status="404" illustration="offline" title="离线" />);
+      const { container } = renderWithI18n(
+        <ResultPage status="404" illustration="offline" title="离线" />,
+      );
       const src = container.querySelector('img')?.getAttribute('src') ?? '';
       expect(src).toContain('offline.webp');
     });
@@ -184,19 +187,19 @@ describe('L3 复合组件', () => {
 
   describe('SuccessCheck', () => {
     it('渲染 SVG 打勾', () => {
-      const { container } = render(<SuccessCheck />);
+      const { container } = renderWithI18n(<SuccessCheck />);
       expect(container.querySelector('svg')).toBeTruthy();
     });
   });
 
   describe('Toast', () => {
     it('⚠️ **没有 Provider 时不崩**', () => {
-      render(<ToastProbeWithoutProvider />);
+      renderWithI18n(<ToastProbeWithoutProvider />);
       expect(screen.getByText('function')).toBeTruthy();
     });
 
     it('Provider 里能显示提示', () => {
-      render(
+      renderWithI18n(
         <ToastProvider>
           <ToastProbe />
         </ToastProvider>,
@@ -210,7 +213,7 @@ describe('L3 复合组件', () => {
     });
 
     it('⚠️ **带撤销的提示显示撤销按钮**', () => {
-      render(
+      renderWithI18n(
         <ToastProvider>
           <ToastUndoProbe />
         </ToastProvider>,
