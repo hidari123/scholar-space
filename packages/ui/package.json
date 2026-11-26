@@ -18,12 +18,13 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./assets/illustrations/*": "./assets/illustrations/*",
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": ["dist"],
+  "files": ["dist", "assets/illustrations"],
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
