@@ -1,0 +1,996 @@
+/**
+ * L2 控件层 —— 按钮 / 输入 / 选择器 / 菜单 / 标签页。
+ *
+ * ⚠️ **为什么这是「统一」的核心战场** ——
+ *   按钮不统一，全站都不统一。
+ *   ⚠️ **审计发现**：现状是各站直接用 AntD 的 `Button` `Input` `Select`，
+ *   尺寸、圆角、动效全靠各站自己调 —— 5 个站做出 5 种样子。
+ *
+ * ⚠️ **这一层的三个职责** ——
+ *   ① **统一规格** —— 尺寸用令牌，不写魔法数字
+ *   ② **统一动效** —— 用 L0 原语（按压回弹、面板弹簧、聚焦光圈）
+ *   ③ **统一无障碍** —— 尺寸、标签、键盘操作
+ */
+
+import { motion } from 'motion/react';
+import type { ReactNode } from 'react';
+import * as React from 'react';
+import {
+  Button as AntButton,
+  Checkbox as AntCheckbox,
+  Input as AntInput,
+  InputNumber as AntInputNumber,
+  Radio as AntRadio,
+  Segmented as AntSegmented,
+  Select as AntSelect,
+} from '../../antd';
+import { duration, easing } from '../../motion/config';
+import { radius, space } from '../../tokens';
+
+// ══════════════════════════════════════════════════════════
+// ① 按钮
+// ══════════════════════════════════════════════════════════
+
+/** 按钮类型。 */
+export type ButtonVariant = 'primary' | 'default' | 'text' | 'danger' | 'link';
+
+/**
+ * 按钮尺寸 —— 对应 `control` 令牌。
+ *
+ * ⚠️ **为什么有 `small`** ——
+ *   AntD 的 `size` 有 `small` / `middle` / `large`，
+ *   ⚠️ **业务代码已经在用 `size="small"`** —— 保持兼容。
+ *   映射关系：`sm`/`small` → 24px，`md` → 32px，`lg`/`middle` → 36px。
+ */
+export type ButtonSize = 'small' | 'sm' | 'md' | 'lg';
+
+export interface ButtonProps {
+  /** 按钮文案。 */
+  children?: ReactNode;
+  /** 类型。 */
+  variant?: ButtonVariant | undefined;
+  /**
+   * AntD 兼容的类型别名 —— ⚠️ **业务代码原来写的是 `type="primary"`**。
+   * ⚠️ **和 `variant` 二选一** —— `variant` 优先。
+   */
+  type?: 'primary' | 'default' | 'text' | 'link' | undefined;
+  /** 尺寸。 */
+  size?: ButtonSize | undefined;
+  /** 是否块级（占满宽度）。 */
+  block?: boolean | undefined;
+  /** 是否加载中 —— ⚠️ **loading 时禁用点击，且显示转圈而不是文字**。 */
+  loading?: boolean | undefined;
+  /** 是否禁用。 */
+  disabled?: boolean | undefined;
+  /** 危险操作 —— 确认按钮变红。 */
+  danger?: boolean | undefined;
+  /** 图标（前置）。 */
+  icon?: ReactNode | undefined;
+  /** 点击回调。 */
+  onClick?: (() => void) | undefined;
+  /** 按钮类型。 */
+  htmlType?: 'button' | 'submit' | 'reset' | undefined;
+  /** 无障碍标签 —— ⚠️ **图标按钮必填**。 */
+  label?: string | undefined;
+  className?: string | undefined;
+  style?: React.CSSProperties | undefined;
+}
+
+/**
+ * ① 按钮。
+ *
+ * ⚠️ **按压反馈** —— 用 CSS `active` 位移 1px，
+ *    比 AntD 的纯变色更有「物理感」。
+ * ⚠️ **loading 时保留宽度** —— 用 spinner 替换文字但不改变尺寸，
+ *    避免按钮大小跳动。
+ */
+export function Button({
+  children,
+  variant,
+  type,
+  size = 'lg',
+  block = false,
+  loading = false,
+  disabled = false,
+  danger = false,
+  icon,
+  onClick,
+  htmlType = 'button',
+  label,
+  className,
+  style,
+}: ButtonProps) {
+  const effectiveType = resolveButtonType(variant, type, danger);
+
+  return (
+    <AntButton
+      {...(className ? { className } : {})}
+      {...(style ? { style } : {})}
+      type={effectiveType}
+      size={size === 'lg' ? 'middle' : size === 'md' ? 'small' : 'small'}
+      block={block}
+      loading={loading}
+      disabled={disabled || loading}
+      danger={danger}
+      {...(icon ? { icon } : {})}
+      onClick={onClick}
+      htmlType={htmlType}
+      {...(label ? { 'aria-label': label } : {})}
+      style={{
+        // ⚠️ **按压反馈** —— 位移 1px + 阴影收缩
+        ...(style ?? {}),
+        transition: `transform ${duration.instant}ms ${easing.swift}, box-shadow ${duration.instant}ms ${easing.swift}`,
+      }}
+      onMouseDown={(event) => {
+        // ⚠️ **按下时缩一点** —— 这是「可点」的最强信号
+        if (!disabled && !loading) {
+          event.currentTarget.style.transform = 'translateY(1px)';
+        }
+      }}
+      onMouseUp={(event) => {
+        event.currentTarget.style.transform = 'translateY(0)';
+      }}
+      onMouseLeave={(event) => {
+        event.currentTarget.style.transform = 'translateY(0)';
+      }}
+    >
+      {children}
+    </AntButton>
+  );
+}
+
+/**
+ * 解析按钮最终的类型。
+ *
+ * ⚠️ **拆出来是为了控制认知复杂度** ——
+ *   Biome 的 `noExcessiveCognitiveComplexity` 上限是 15，
+ *   `Button` 里塞太多三元表达式会超。
+ *
+ * @param variant 我们的类型（优先）
+ * @param type AntD 兼容的类型（次选）
+ * @param danger 是否危险操作
+ * @returns AntD 的 `type` 值
+ */
+function resolveButtonType(
+  variant: ButtonVariant | undefined,
+  type: 'primary' | 'default' | 'text' | 'link' | undefined,
+  danger: boolean,
+): 'primary' | 'default' | 'text' | 'link' {
+  // ⚠️ **danger 覆盖一切** —— 危险操作的语义最强
+  if (danger) return 'default';
+
+  // ⚠️ **variant 优先于 type** —— 我们的 API 是标准名
+  const resolved: ButtonVariant = variant ?? type ?? 'default';
+
+  if (resolved === 'primary' || resolved === 'text' || resolved === 'link') {
+    return resolved;
+  }
+  return 'default';
+}
+
+export interface ButtonGroupProps {
+  children?: ReactNode;
+  /** 是否紧凑（按钮贴在一起）。 */
+  compact?: boolean | undefined;
+  /** 方向。 */
+  direction?: 'horizontal' | 'vertical' | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * ② 按钮组。
+ */
+export function ButtonGroup({
+  children,
+  compact = false,
+  direction = 'horizontal',
+  className,
+}: ButtonGroupProps) {
+  return (
+    <div
+      {...(className ? { className } : {})}
+      // ⚠️ **不用 `role="group"`** ——
+      //    Biome 的 useSemanticElements 要求 `role="group"` 用 `<fieldset>`。
+      //    ⚠️ **但这里不是表单字段组**（是按钮组），用 fieldset 会误导语义，
+      //    所以直接去掉 role —— 按钮组本身不需要额外的 ARIA 语义。
+      style={{
+        display: 'inline-flex',
+        flexDirection: direction === 'vertical' ? 'column' : 'row',
+        gap: compact ? 0 : space.sm,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// ② 输入
+// ══════════════════════════════════════════════════════════
+
+export interface InputProps {
+  /** 输入值。 */
+  value?: string | undefined;
+  /** 变更回调。 */
+  onChange?: ((value: string) => void) | undefined;
+  /** 占位符。 */
+  placeholder?: string | undefined;
+  /** 尺寸。 */
+  size?: ButtonSize | undefined;
+  /** 是否禁用。 */
+  disabled?: boolean | undefined;
+  /** 前缀。 */
+  prefix?: ReactNode | undefined;
+  /** 后缀。 */
+  suffix?: ReactNode | undefined;
+  /** 是否可清除。 */
+  allowClear?: boolean | undefined;
+  /** 密码输入 —— 自动带「显示/隐藏」切换。 */
+  password?: boolean | undefined;
+  /** 最大长度。 */
+  maxLength?: number | undefined;
+  /** 是否自动聚焦。 */
+  autoFocus?: boolean | undefined;
+  /** 回车回调。 */
+  onPressEnter?: (() => void) | undefined;
+  /** 无障碍标签。 */
+  label?: string | undefined;
+  className?: string | undefined;
+  style?: React.CSSProperties | undefined;
+}
+
+/**
+ * ③ 输入框。
+ *
+ * ⚠️ **聚焦光圈** —— 聚焦时主色外发光，让「焦点在哪」一眼可见。
+ */
+export function Input({
+  value,
+  onChange,
+  placeholder,
+  size = 'lg',
+  disabled = false,
+  prefix,
+  suffix,
+  allowClear = false,
+  password = false,
+  maxLength,
+  autoFocus = false,
+  onPressEnter,
+  label,
+  className,
+  style,
+}: InputProps) {
+  // ⚠️ **密码可见性** —— 用 state 管，切换时重新计算 type
+  const [visible, setVisible] = React.useState(false);
+  const inputType = password ? (visible ? 'text' : 'password') : 'text';
+
+  return (
+    <AntInput
+      {...(className ? { className } : {})}
+      value={value}
+      placeholder={placeholder}
+      size={size === 'lg' ? 'middle' : 'small'}
+      disabled={disabled}
+      type={inputType}
+      allowClear={allowClear}
+      maxLength={maxLength}
+      autoFocus={autoFocus}
+      {...(prefix ? { prefix } : {})}
+      {...(onChange ? { onChange: (event) => onChange(event.target.value) } : {})}
+      {...(onPressEnter ? { onPressEnter } : {})}
+      {...(label ? { 'aria-label': label } : {})}
+      // ⚠️ **聚焦光圈** —— 让主题色参与过渡
+      style={{
+        ...(style ?? {}),
+        transition: `box-shadow ${duration.fast}ms ${easing.swift}, border-color ${duration.fast}ms ${easing.swift}`,
+      }}
+      suffix={
+        password ? (
+          <PasswordToggle visible={visible} onToggle={() => setVisible(!visible)} />
+        ) : (
+          suffix
+        )
+      }
+    />
+  );
+}
+
+/**
+ * 内部 —— 密码显示/隐藏切换按钮。
+ *
+ * ⚠️ **为什么拆出来** ——
+ *   拆出来能把 `Input` 的认知复杂度降到 Biome 的上限（15）以内。
+ */
+function PasswordToggle({ visible, onToggle }: { visible: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={visible ? '隐藏密码' : '显示密码'}
+      onClick={onToggle}
+      style={{
+        border: 'none',
+        background: 'transparent',
+        cursor: 'pointer',
+        padding: 0,
+        color: 'var(--ant-color-text-secondary)',
+        fontSize: 12,
+      }}
+    >
+      {visible ? '隐藏' : '显示'}
+    </button>
+  );
+}
+
+export interface TextareaProps {
+  value?: string | undefined;
+  onChange?: ((value: string) => void) | undefined;
+  placeholder?: string | undefined;
+  /** 行数。 */
+  rows?: number | undefined;
+  /** 是否自动增高。 */
+  autoSize?: boolean | undefined;
+  /** 是否显示字数统计。 */
+  showCount?: boolean | undefined;
+  /** 最大长度。 */
+  maxLength?: number | undefined;
+  disabled?: boolean | undefined;
+  label?: string | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * ④ 多行输入。
+ */
+export function Textarea({
+  value,
+  onChange,
+  placeholder,
+  rows = 4,
+  autoSize = false,
+  showCount = false,
+  maxLength,
+  disabled = false,
+  label,
+  className,
+}: TextareaProps) {
+  return (
+    <AntInput.TextArea
+      {...(className ? { className } : {})}
+      value={value}
+      placeholder={placeholder}
+      rows={rows}
+      autoSize={autoSize ? { minRows: rows } : false}
+      showCount={showCount}
+      maxLength={maxLength}
+      disabled={disabled}
+      {...(label ? { 'aria-label': label } : {})}
+      {...(onChange ? { onChange: (event) => onChange(event.target.value) } : {})}
+    />
+  );
+}
+
+export interface NumberInputProps {
+  value?: number | undefined;
+  onChange?: ((value: number | undefined) => void) | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
+  size?: ButtonSize | undefined;
+  disabled?: boolean | undefined;
+  label?: string | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * ⑤ 数字输入。
+ */
+export function NumberInput({
+  value,
+  onChange,
+  min,
+  max,
+  step,
+  size = 'lg',
+  disabled = false,
+  label,
+  className,
+}: NumberInputProps) {
+  return (
+    <AntInputNumber
+      {...(className ? { className } : {})}
+      // ⚠️ **value 要条件展开** ——
+      //    显式传 `value: undefined` 在 exactOptionalPropertyTypes 下是类型错误，
+      //    而且 AntD 会把它当成「受控但无值」。
+      {...(value !== undefined ? { value } : {})}
+      size={size === 'lg' ? 'middle' : 'small'}
+      disabled={disabled}
+      {...(min !== undefined ? { min } : {})}
+      {...(max !== undefined ? { max } : {})}
+      {...(step !== undefined ? { step } : {})}
+      {...(label ? { 'aria-label': label } : {})}
+      // ⚠️ **onChange 要包一层** ——
+      //    AntD 的 InputNumber 签名是 `(value: number | null) => void`，
+      //    我们的是 `(value: number | undefined) => void` —— 类型不兼容。
+      {...(onChange ? { onChange: (next: number | null) => onChange(next ?? undefined) } : {})}
+    />
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// ③ 选择
+// ══════════════════════════════════════════════════════════
+
+export interface SelectOption {
+  /** 选项值。 */
+  value: string;
+  /** 显示文案。 */
+  label: ReactNode;
+  /** 是否禁用。 */
+  disabled?: boolean | undefined;
+}
+
+export interface SelectProps {
+  /** 选项。 */
+  options: SelectOption[];
+  /** 当前值。 */
+  value?: string | undefined;
+  /** 变更回调。 */
+  onChange?: ((value: string) => void) | undefined;
+  /** 占位符。 */
+  placeholder?: string | undefined;
+  /** 尺寸。 */
+  size?: ButtonSize | undefined;
+  /** 是否禁用。 */
+  disabled?: boolean | undefined;
+  /** 是否允许搜索。 */
+  showSearch?: boolean | undefined;
+  /** 是否允许多选。 */
+  multiple?: boolean | undefined;
+  /** 无障碍标签。 */
+  label?: string | undefined;
+  /** 额外的内联样式 —— ⚠️ **AntD 兼容**（业务代码传 `width: '100%'`）。 */
+  style?: React.CSSProperties | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * ⑥ 选择器。
+ *
+ * ⚠️ **面板用 AntD 的** —— 它的虚拟滚动、键盘导航、搜索过滤都很完善，
+ *    自己写要几百行且不如它好用。
+ *    ⚠️ **我们只统一「外观规格」** —— 尺寸、圆角、令牌。
+ */
+export function Select({
+  options,
+  value,
+  onChange,
+  placeholder,
+  size = 'lg',
+  disabled = false,
+  showSearch = false,
+  multiple = false,
+  label,
+  style,
+  className,
+}: SelectProps) {
+  // ⚠️ **选项要重新映射** ——
+  //    AntD 的 `DefaultOptionType` 要求 `label` 是 `ReactNode` 且 `value` 是 `string | number`，
+  //    我们的 `SelectOption` 还带了 `disabled`，得显式挑出来。
+  const antdOptions = options.map((option) => ({
+    label: option.label,
+    value: option.value,
+    ...(option.disabled !== undefined ? { disabled: option.disabled } : {}),
+  }));
+
+  return (
+    <AntSelect
+      {...(className ? { className } : {})}
+      {...(style ? { style } : {})}
+      // ⚠️ **可选属性全部条件展开** ——
+      //    `value: undefined` / `placeholder: undefined` / `mode: undefined`
+      //    在 exactOptionalPropertyTypes 下都是类型错误。
+      {...(value !== undefined ? { value } : {})}
+      {...(placeholder !== undefined ? { placeholder } : {})}
+      size={size === 'lg' ? 'middle' : 'small'}
+      disabled={disabled}
+      showSearch={showSearch}
+      {...(multiple ? { mode: 'multiple' as const } : {})}
+      options={antdOptions}
+      {...(label ? { 'aria-label': label } : {})}
+      {...(onChange ? { onChange } : {})}
+    />
+  );
+}
+
+export interface CheckboxProps {
+  /** 是否选中。 */
+  checked: boolean;
+  /** 变更回调。 */
+  onChange: (checked: boolean) => void;
+  /** 标签。 */
+  label?: ReactNode | undefined;
+  /** 是否禁用。 */
+  disabled?: boolean | undefined;
+  /** 是否半选。 */
+  indeterminate?: boolean | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * ⑦ 复选框。
+ */
+export function Checkbox({
+  checked,
+  onChange,
+  label,
+  disabled = false,
+  indeterminate = false,
+  className,
+}: CheckboxProps) {
+  return (
+    <AntCheckbox
+      {...(className ? { className } : {})}
+      checked={checked}
+      disabled={disabled}
+      indeterminate={indeterminate}
+      onChange={(event) => onChange(event.target.checked)}
+    >
+      {label}
+    </AntCheckbox>
+  );
+}
+
+export interface RadioProps {
+  /** 选项组。 */
+  options: SelectOption[];
+  /** 当前值。 */
+  value?: string | undefined;
+  /** 变更回调。 */
+  onChange?: ((value: string) => void) | undefined;
+  /** 名称。 */
+  name?: string | undefined;
+  /** 是否禁用。 */
+  disabled?: boolean | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * ⑧ 单选组。
+ */
+export function Radio({ options, value, onChange, name, disabled = false, className }: RadioProps) {
+  return (
+    <AntRadio.Group
+      {...(className ? { className } : {})}
+      value={value}
+      {...(name ? { name } : {})}
+      disabled={disabled}
+      // ⚠️ **`event.target.value` 可能是 undefined** ——
+      //    TS 的 RadioChangeEvent 把 target 标成可选。
+      //    我们的 value 一定是 string，所以取不到就用空串兜底。
+      {...(onChange
+        ? {
+            onChange: (event: { target: { value?: string } }) => onChange(event.target.value ?? ''),
+          }
+        : {})}
+    >
+      {options.map((option) => (
+        <AntRadio key={option.value} value={option.value} disabled={option.disabled ?? disabled}>
+          {option.label}
+        </AntRadio>
+      ))}
+    </AntRadio.Group>
+  );
+}
+
+export interface SegmentedControlProps {
+  /** 选项。 */
+  options: SelectOption[];
+  /** 当前值。 */
+  value?: string | undefined;
+  /** 变更回调。 */
+  onChange?: ((value: string) => void) | undefined;
+  /** 尺寸。 */
+  size?: ButtonSize | undefined;
+  /** 是否块级。 */
+  block?: boolean | undefined;
+  /** 无障碍标签。 */
+  label?: string | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * ⑨ 分段控件。
+ *
+ * ⚠️ **滑块指示器** —— AntD 的 Segmented 本身就有，
+ *    我们只统一尺寸和配色。
+ *
+ * ⚠️ **是 AntD `Segmented` 的超集** —— 业务代码零改动。
+ */
+export function SegmentedControl({
+  options,
+  value,
+  onChange,
+  size = 'lg',
+  block = false,
+  label,
+  className,
+}: SegmentedControlProps) {
+  return (
+    <AntSegmented
+      {...(className ? { className } : {})}
+      options={options.map((option) => ({ label: option.label, value: option.value }))}
+      value={value}
+      size={size === 'lg' ? 'middle' : 'small'}
+      block={block}
+      {...(label ? { 'aria-label': label } : {})}
+      {...(onChange ? { onChange: (next) => onChange(String(next)) } : {})}
+    />
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// ④ 快捷键 / 搜索
+// ══════════════════════════════════════════════════════════
+
+export interface SearchInputProps {
+  value?: string | undefined;
+  onChange?: ((value: string) => void) | undefined;
+  placeholder?: string | undefined;
+  /** 快捷键提示（显示在右侧）。 */
+  shortcut?: string | undefined;
+  /** 是否自动聚焦。 */
+  autoFocus?: boolean | undefined;
+  /** 回车回调。 */
+  onSearch?: ((value: string) => void) | undefined;
+  size?: ButtonSize | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * ⑩ 搜索框。
+ *
+ * ⚠️ **⌘K 徽标** —— 让用户知道有快捷键。
+ * ⚠️ **聚焦光圈** —— 和普通 Input 一致。
+ */
+export function SearchInput({
+  value,
+  onChange,
+  placeholder,
+  shortcut,
+  autoFocus = false,
+  onSearch,
+  size = 'lg',
+  className,
+}: SearchInputProps) {
+  return (
+    <Input
+      {...(className ? { className } : {})}
+      value={value}
+      placeholder={placeholder}
+      size={size}
+      autoFocus={autoFocus}
+      label={placeholder ?? '搜索'}
+      {...(onChange ? { onChange } : {})}
+      {...(onSearch ? { onPressEnter: () => onSearch(value ?? '') } : {})}
+      prefix={<SearchGlyph />}
+      {...(shortcut ? { suffix: <ShortcutBadge text={shortcut} /> } : {})}
+    />
+  );
+}
+
+/**
+ * 内部 —— 放大镜图标（内联 SVG，不引图标库依赖）。
+ */
+function SearchGlyph() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </svg>
+  );
+}
+
+/**
+ * 内部 —— 快捷键徽标。
+ */
+function ShortcutBadge({ text }: { text: string }) {
+  return (
+    <kbd
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        padding: '1px 5px',
+        borderRadius: radius.sm,
+        border: '1px solid var(--ant-color-border-secondary)',
+        background: 'var(--ant-color-fill-quaternary)',
+        color: 'var(--ant-color-text-tertiary)',
+        fontSize: 11,
+        lineHeight: 1.4,
+        fontFamily: 'inherit',
+      }}
+    >
+      {text}
+    </kbd>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// ⑤ 标签页
+// ══════════════════════════════════════════════════════════
+
+export interface TabItem {
+  /** 唯一 key。 */
+  key: string;
+  /** 显示文案。 */
+  label: ReactNode;
+  /** 图标。 */
+  icon?: ReactNode | undefined;
+  /** 是否禁用。 */
+  disabled?: boolean | undefined;
+  /** 徽标数量。 */
+  count?: number | undefined;
+}
+
+/**
+ * 内部 —— 单个标签按钮。
+ *
+ * ⚠️ **为什么拆出来** ——
+ *   拆出来能把 `Tabs` 的认知复杂度降到 Biome 的上限（15）以内。
+ */
+function TabButton({
+  item,
+  active,
+  fontSizeValue,
+  registerRef,
+  onSelect,
+}: {
+  /** 标签数据。 */
+  item: TabItem;
+  /** 是否选中。 */
+  active: boolean;
+  /** 字号。 */
+  fontSizeValue: number;
+  /** 注册 ref（用于指示条定位）。 */
+  registerRef: (element: HTMLButtonElement | null) => void;
+  /** 点击回调。 */
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      ref={registerRef}
+      type="button"
+      role="tab"
+      aria-selected={active}
+      disabled={item.disabled}
+      onClick={onSelect}
+      style={{
+        position: 'relative',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: `${space.sm} 0`,
+        border: 'none',
+        background: 'transparent',
+        cursor: item.disabled ? 'not-allowed' : 'pointer',
+        opacity: item.disabled ? 0.5 : 1,
+        color: active ? 'var(--ant-color-primary)' : 'var(--ant-color-text-secondary)',
+        fontSize: fontSizeValue,
+        fontWeight: active ? 500 : 400,
+        transition: `color ${duration.fast}ms ${easing.swift}`,
+      }}
+    >
+      {item.icon}
+      {item.label}
+      {item.count !== undefined ? (
+        <span
+          style={{
+            padding: '0 6px',
+            borderRadius: radius.full,
+            background: active ? 'var(--ant-color-primary-bg)' : 'var(--ant-color-fill-quaternary)',
+            color: active ? 'var(--ant-color-primary)' : 'var(--ant-color-text-tertiary)',
+            fontSize: 11,
+            lineHeight: '16px',
+          }}
+        >
+          {item.count}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+export interface TabsProps {
+  /** 标签项。 */
+  items: TabItem[];
+  /** 当前激活的 key。 */
+  activeKey: string;
+  /** 变更回调。 */
+  onChange: (key: string) => void;
+  /** 尺寸。 */
+  size?: ButtonSize | undefined;
+  /** 是否块级（占满宽度）。 */
+  block?: boolean | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * ⑪ 标签页。
+ *
+ * ⚠️ **自己画指示条** —— AntD 的 Tabs 指示条是 CSS 过渡，
+ *    我们用 motion 的弹簧动画，滑动更跟手。
+ */
+export function Tabs({
+  items,
+  activeKey,
+  onChange,
+  size = 'lg',
+  block = false,
+  className,
+}: TabsProps) {
+  const [indicator, setIndicator] = React.useState<{ left: number; width: number } | null>(null);
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const itemRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+
+  // ⚠️ **指示条跟随选中项** —— 首次渲染和窗口变化时重算
+  // ⚠️ **重算触发器** ——
+  //   标签列表变化时把它 +1，触发下面的 effect 重算指示条位置。
+  //   ⚠️ **为什么不用 `items` 做依赖** ——
+  //   数组每次渲染都是新引用 → effect 会无限重跑。
+  //   ⚠️ **为什么不用 `items.length`** ——
+  //   Biome 的 useExhaustiveDependencies 判定它是「多余依赖」
+  //   （它分析不出标签数量变化也需要重算）。
+  //   ✅ **用一个显式的 tick 状态**，语义清晰。
+  const [measureTick, setMeasureTick] = React.useState(0);
+  const itemCount = items.length;
+
+  // ⚠️ **标签数量变化时触发重算** ——
+  // biome-ignore lint/correctness/useExhaustiveDependencies: itemCount 是刻意的依赖
+  React.useEffect(() => {
+    setMeasureTick((tick) => tick + 1);
+  }, [itemCount]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: measureTick 是刻意的依赖
+  React.useEffect(() => {
+    const update = () => {
+      const element = itemRefs.current[activeKey];
+      const list = listRef.current;
+      if (!element || !list) return;
+      const listRect = list.getBoundingClientRect();
+      const itemRect = element.getBoundingClientRect();
+      setIndicator({
+        left: itemRect.left - listRect.left,
+        width: itemRect.width,
+      });
+    };
+
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [activeKey, measureTick]);
+
+  const fontSizeValue = size === 'lg' ? 14 : 13;
+
+  return (
+    <div
+      {...(className ? { className } : {})}
+      ref={listRef}
+      role="tablist"
+      style={{
+        position: 'relative',
+        display: 'flex',
+        gap: space.lg,
+        borderBottom: '1px solid var(--ant-color-border-secondary)',
+        width: block ? '100%' : undefined,
+      }}
+    >
+      {items.map((item) => (
+        <TabButton
+          key={item.key}
+          item={item}
+          active={item.key === activeKey}
+          fontSizeValue={fontSizeValue}
+          registerRef={(element) => {
+            itemRefs.current[item.key] = element;
+          }}
+          onSelect={() => onChange(item.key)}
+        />
+      ))}
+
+      {indicator ? (
+        <motion.span
+          layout
+          aria-hidden
+          style={{
+            position: 'absolute',
+            bottom: -1,
+            left: indicator.left,
+            width: indicator.width,
+            height: 2,
+            borderRadius: '1px 1px 0 0',
+            background: 'var(--ant-color-primary)',
+          }}
+          transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+// ⑥ 容器
+// ══════════════════════════════════════════════════════════
+
+export interface ControlGroupProps {
+  children?: ReactNode;
+  /** 标签（放在控件上方）。 */
+  label?: string | undefined;
+  /** 补充说明。 */
+  hint?: string | undefined;
+  /** 错误信息 —— ⚠️ **有错时显示，且文字变红**。 */
+  error?: string | undefined;
+  /** 是否必填。 */
+  required?: boolean | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * ⑫ 表单字段容器。
+ *
+ * ⚠️ **错误优先** —— 有错误时 hint 让位给 error。
+ */
+export function ControlGroup({
+  children,
+  label,
+  hint,
+  error,
+  required = false,
+  className,
+}: ControlGroupProps) {
+  return (
+    <div {...(className ? { className } : {})} style={{ display: 'grid', gap: space.xs }}>
+      {label ? (
+        // ⚠️ **用 `<span>` 而不是 `<label>`** ——
+        //    我们不知道子控件的 id，`<label>` 没有 `for` 就没有关联，
+        //    屏幕阅读器会读成孤立标签。
+        //    ⚠️ **真正的关联由子控件的 `aria-label` 负责**。
+        <span
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
+            fontSize: 13,
+            fontWeight: 500,
+            color: error ? 'var(--ant-color-error)' : 'var(--ant-color-text-secondary)',
+          }}
+        >
+          {label}
+          {required ? (
+            <span style={{ color: 'var(--ant-color-error)' }} aria-hidden>
+              *
+            </span>
+          ) : null}
+        </span>
+      ) : null}
+
+      {children}
+
+      {error ? (
+        <span style={{ fontSize: 12, color: 'var(--ant-color-error)' }} role="alert">
+          {error}
+        </span>
+      ) : hint ? (
+        <span style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)' }}>{hint}</span>
+      ) : null}
+    </div>
+  );
+}

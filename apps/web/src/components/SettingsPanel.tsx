@@ -8,7 +8,12 @@
 import {
   Button,
   COLOR_SCHEMES,
-  ColorPicker,
+  /**
+   * ⚠️ **用 AntD 原版的 `ColorPicker`** ——
+   *   这是完整的颜色选择器（吸管 + 渐变面板），回调给的是 `Color` 对象。
+   *   ⚠️ **我们封装的是 `SwatchPicker`**（预设色板），不是同一个东西。
+   */
+  AntdColorPicker as ColorPicker,
   Divider,
   Flex,
   Segmented,

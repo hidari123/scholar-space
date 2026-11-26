@@ -53,12 +53,12 @@ export {
   Avatar as AntdAvatar,
   Badge as AntdBadge,
   Breadcrumb,
-  Button,
+  Button as AntdButton,
   Card,
-  Checkbox,
+  Checkbox as AntdCheckbox,
   Col,
-  Collapse as AntdCollapse,
-  ColorPicker,
+  Collapse,
+  ColorPicker as AntdColorPicker,
   ConfigProvider,
   DatePicker,
   Descriptions,
@@ -69,19 +69,19 @@ export {
   Flex,
   Form,
   Grid,
-  Input,
-  InputNumber,
+  Input as AntdInput,
+  InputNumber as AntdInputNumber,
   Layout,
   List,
   Menu,
   Modal,
   Popconfirm,
   Progress as AntdProgress,
-  Radio,
+  Radio as AntdRadio,
   Result,
   Row,
-  Segmented,
-  Select,
+  Segmented as AntdSegmented,
+  Select as AntdSelect,
   Skeleton as AntdSkeleton,
   Space,
   Spin,
@@ -89,7 +89,7 @@ export {
   Steps,
   Switch as AntdSwitch,
   Table,
-  Tabs,
+  Tabs as AntdTabs,
   Tag as AntdTag,
   Tooltip,
   Typography,
@@ -194,6 +194,71 @@ export {
   Switch,
   Tag,
 } from './react/atomic';
+
+// ── L2 控件组件 ─────────────────────────────────────────
+/**
+ * ⚠️ **类型名要加 `Control` 前缀** ——
+ *   AntD 的 `ButtonProps` / `InputProps` / `SelectProps` / `TabsProps`
+ *   也从根导出，⚠️ **同名会冲突**。
+ *   组件名用 `Button` / `Input`（我们的是标准名），
+ *   类型名用 `ControlButtonProps`（区分来源）。
+ */
+export type {
+  ButtonGroupProps,
+  ButtonProps as ControlButtonProps,
+  ButtonSize,
+  ButtonVariant,
+  CheckboxProps,
+  ControlGroupProps,
+  InputProps as ControlInputProps,
+  NumberInputProps,
+  RadioProps,
+  SearchInputProps,
+  SegmentedControlProps,
+  SelectOption as ControlSelectOption,
+  SelectProps as ControlSelectProps,
+  TabItem,
+  TabsProps as ControlTabsProps,
+  TextareaProps,
+} from './react/control';
+export {
+  Button,
+  ButtonGroup,
+  Checkbox,
+  ControlGroup,
+  Input,
+  NumberInput,
+  Radio,
+  SearchInput,
+  SegmentedControl,
+  /**
+   * AntD 兼容别名 —— 业务代码原来写的是 `Segmented`。
+   * ⚠️ **指向我们的 `SegmentedControl`**（带滑块指示器）。
+   */
+  SegmentedControl as Segmented,
+  Select,
+  Tabs,
+  Textarea,
+} from './react/control';
+export type {
+  DropdownItem,
+  DropdownMenuProps,
+  DropZoneProps,
+  MenuBarProps,
+  MenuItem,
+  PopoverCardProps,
+  RateProps,
+  SwatchPickerProps,
+} from './react/control/extra';
+export {
+  DropdownMenu,
+  DropZone,
+  MenuBar,
+  PopoverCard,
+  Rate,
+  SwatchPicker,
+} from './react/control/extra';
+
 export type {
   DataTableProps,
   DetailPanelProps,

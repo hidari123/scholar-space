@@ -1,0 +1,272 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { DropdownMenu, MenuBar, Rate, SwatchPicker } from './extra';
+import {
+  Button,
+  ButtonGroup,
+  Checkbox,
+  ControlGroup,
+  Input,
+  NumberInput,
+  Radio,
+  SearchInput,
+  SegmentedControl,
+  Select,
+  Tabs,
+  Textarea,
+} from './index';
+
+describe('L2 控件组件', () => {
+  describe('Button', () => {
+    it('primary 变体渲染成主色按钮', () => {
+      render(<Button variant="primary">主要操作</Button>);
+      expect(screen.getByRole('button', { name: '主要操作' })).toBeTruthy();
+    });
+
+    it('⚠️ AntD 兼容 —— type="primary" 也认', () => {
+      render(<Button type="primary">兼容写法</Button>);
+      const button = screen.getByRole('button', { name: '兼容写法' });
+      expect(button.className).toContain('ant-btn-primary');
+    });
+
+    it('⚠️ variant 优先于 type', () => {
+      render(
+        <Button variant="text" type="primary">
+          优先
+        </Button>,
+      );
+      const button = screen.getByRole('button', { name: '优先' });
+      expect(button.className).toContain('ant-btn-text');
+      expect(button.className).not.toContain('ant-btn-primary');
+    });
+
+    it('loading 时禁用', () => {
+      render(<Button loading>加载中</Button>);
+      const button = screen.getByRole('button');
+      expect(button.hasAttribute('disabled')).toBe(true);
+    });
+
+    it('danger 变体', () => {
+      render(<Button danger>删除</Button>);
+      // ⚠️ **AntD 会在两个汉字之间插空格**（自动加的两端间距），
+      //    所以用正则匹配而不是精确字符串。
+      expect(screen.getByRole('button', { name: /删\s*除/ }).className).toContain(
+        'ant-btn-dangerous',
+      );
+    });
+  });
+
+  describe('ButtonGroup', () => {
+    it('渲染所有子按钮', () => {
+      render(
+        <ButtonGroup>
+          <Button>一</Button>
+          <Button>二</Button>
+        </ButtonGroup>,
+      );
+      expect(screen.getByRole('button', { name: '一' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: '二' })).toBeTruthy();
+    });
+  });
+
+  describe('Input', () => {
+    it('有 label 时可被辅助技术识别', () => {
+      render(<Input label="用户名" />);
+      expect(screen.getByRole('textbox', { name: '用户名' })).toBeTruthy();
+    });
+
+    it('⚠️ 密码输入带显示/隐藏切换', () => {
+      render(<Input password label="密码" />);
+      const toggle = screen.getByRole('button', { name: '显示密码' });
+      expect(toggle).toBeTruthy();
+    });
+
+    it('onChange 传出字符串', () => {
+      const onChange = vi.fn();
+      render(<Input onChange={onChange} label="测试" />);
+      const input = screen.getByRole('textbox');
+      // ⚠️ **用 fireEvent.change** ——
+      //    AntD 的 Input 监听的是 React 的 onChange（合成 change 事件），
+      //    手动 dispatch 原生 Event 不会触发。
+      fireEvent.change(input, { target: { value: 'hello' } });
+      expect(onChange).toHaveBeenCalledWith('hello');
+    });
+  });
+
+  describe('Textarea', () => {
+    it('渲染多行输入', () => {
+      render(<Textarea label="正文" />);
+      expect(screen.getByRole('textbox', { name: '正文' })).toBeTruthy();
+    });
+  });
+
+  describe('NumberInput', () => {
+    it('渲染数字输入', () => {
+      render(<NumberInput label="数量" />);
+      expect(screen.getByRole('spinbutton', { name: '数量' })).toBeTruthy();
+    });
+  });
+
+  describe('Select', () => {
+    it('渲染选择器', () => {
+      render(<Select label="语言" options={[{ value: 'zh', label: '中文' }]} value="zh" />);
+      expect(screen.getByRole('combobox', { name: '语言' })).toBeTruthy();
+    });
+  });
+
+  describe('Checkbox / Radio', () => {
+    it('Checkbox 正确暴露选中态', () => {
+      render(<Checkbox checked onChange={() => {}} label="同意" />);
+      // ⚠️ **AntD 的 Checkbox 用原生 input 的 `checked` 属性**，
+      //    不是 `aria-checked` —— 原生控件本身就带选中语义。
+      const checkbox = screen.getByRole('checkbox', { name: '同意' }) as HTMLInputElement;
+      expect(checkbox.checked).toBe(true);
+    });
+
+    it('Radio 组渲染所有选项', () => {
+      render(
+        <Radio
+          options={[
+            { value: 'a', label: 'A' },
+            { value: 'b', label: 'B' },
+          ]}
+          value="a"
+          onChange={() => {}}
+        />,
+      );
+      expect(screen.getByRole('radio', { name: 'A' })).toBeTruthy();
+      expect(screen.getByRole('radio', { name: 'B' })).toBeTruthy();
+    });
+  });
+
+  describe('SegmentedControl', () => {
+    it('渲染分段控件', () => {
+      render(
+        <SegmentedControl
+          label="模式"
+          options={[{ value: 'a', label: 'A' }]}
+          value="a"
+          onChange={() => {}}
+        />,
+      );
+      expect(screen.getByLabelText('模式')).toBeTruthy();
+    });
+  });
+
+  describe('SearchInput', () => {
+    it('有快捷键提示', () => {
+      render(<SearchInput shortcut="⌘K" placeholder="搜索" />);
+      expect(screen.getByText('⌘K')).toBeTruthy();
+    });
+  });
+
+  describe('Tabs', () => {
+    it('渲染所有标签', () => {
+      render(
+        <Tabs
+          items={[
+            { key: 'a', label: '全部' },
+            { key: 'b', label: '我的' },
+          ]}
+          activeKey="a"
+          onChange={() => {}}
+        />,
+      );
+      expect(screen.getByRole('tab', { name: '全部' }).getAttribute('aria-selected')).toBe('true');
+      expect(screen.getByRole('tab', { name: '我的' })).toBeTruthy();
+    });
+
+    it('点击切换', () => {
+      const onChange = vi.fn();
+      render(
+        <Tabs
+          items={[
+            { key: 'a', label: '全部' },
+            { key: 'b', label: '我的' },
+          ]}
+          activeKey="a"
+          onChange={onChange}
+        />,
+      );
+      screen.getByRole('tab', { name: '我的' }).click();
+      expect(onChange).toHaveBeenCalledWith('b');
+    });
+  });
+
+  describe('ControlGroup', () => {
+    it('有错误时显示错误而非提示', () => {
+      render(
+        <ControlGroup label="邮箱" error="格式不对" hint="我们不会泄露">
+          <input aria-label="邮箱" />
+        </ControlGroup>,
+      );
+      expect(screen.getByRole('alert')).toBeTruthy();
+      expect(screen.queryByText('我们不会泄露')).toBeNull();
+    });
+
+    it('必填标记', () => {
+      const { container } = render(
+        <ControlGroup label="邮箱" required>
+          <input aria-label="邮箱" />
+        </ControlGroup>,
+      );
+      expect(container.textContent).toContain('*');
+    });
+  });
+
+  describe('DropdownMenu / MenuBar', () => {
+    it('渲染下拉触发器', () => {
+      render(
+        <DropdownMenu items={[{ key: 'a', label: '操作' }]}>
+          <button type="button">触发</button>
+        </DropdownMenu>,
+      );
+      expect(screen.getByRole('button', { name: '触发' })).toBeTruthy();
+    });
+
+    it('渲染菜单栏', () => {
+      render(<MenuBar items={[{ key: 'a', label: '文件' }]} onSelect={() => {}} />);
+      expect(screen.getByText('文件')).toBeTruthy();
+    });
+  });
+
+  describe('SwatchPicker', () => {
+    it('渲染色板并标记选中项', () => {
+      render(<SwatchPicker value="#ff0000" presets={['#ff0000', '#00ff00']} onChange={() => {}} />);
+      const selected = screen.getByRole('button', { name: '#ff0000' });
+      expect(selected.getAttribute('aria-pressed')).toBe('true');
+    });
+  });
+
+  describe('Rate', () => {
+    it('渲染 5 颗星', () => {
+      render(<Rate value={3} onChange={() => {}} />);
+      expect(screen.getAllByRole('button')).toHaveLength(5);
+    });
+
+    it('⚠️ 再次点击当前分 = 清空', () => {
+      const onChange = vi.fn();
+      render(<Rate value={3} onChange={onChange} />);
+      screen.getByRole('button', { name: '3 星' }).click();
+      expect(onChange).toHaveBeenCalledWith(0);
+    });
+  });
+
+  describe('SwatchPicker（我们封装的色板）', () => {
+    it('⚠️ 选中项用 aria-pressed 表达（不是 role=radio）', () => {
+      render(<SwatchPicker value="#ff0000" presets={['#ff0000', '#00ff00']} onChange={() => {}} />);
+      const selected = screen.getByRole('button', { name: '#ff0000' });
+      expect(selected.getAttribute('aria-pressed')).toBe('true');
+      expect(screen.getByRole('button', { name: '#00ff00' }).getAttribute('aria-pressed')).toBe(
+        'false',
+      );
+    });
+
+    it('⚠️ 是 fieldset（语义正确的一组按钮）', () => {
+      const { container } = render(
+        <SwatchPicker value="#ff0000" presets={['#ff0000']} onChange={() => {}} />,
+      );
+      expect(container.querySelector('fieldset')).toBeTruthy();
+    });
+  });
+});
