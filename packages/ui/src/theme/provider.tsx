@@ -31,11 +31,12 @@
 
 import { ConfigProvider, type ThemeConfig } from 'antd';
 import type { Locale } from 'antd/es/locale';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
 import type { LocaleDefinition } from '../i18n/locales';
 
 import type { BrandConfig } from './brand';
+import { type ColorSchemeId, DEFAULT_SCHEME_ID } from './palettes';
 import { buildAntdTheme, resolveMode } from './theme-builder';
 
 export { applyPreferences, buildAntdTheme, resolveMode } from './theme-builder';
@@ -76,9 +77,33 @@ export function ScholarThemeProvider({
 
   return (
     <ConfigProvider theme={themeConfig} direction={direction} {...localeProps}>
-      {children}
+      {/* ⚠️ **额外套一层 Context** ——
+          让组件能读到「当前配色方案」——
+          插画要按配色加载（144 张按 6 套配色分目录），
+          ⚠️ **没有这个 Context，插画就没法跟着主题变**。 */}
+      <SchemeContext.Provider value={brand.schemeId ?? DEFAULT_SCHEME_ID}>
+        {children}
+      </SchemeContext.Provider>
     </ConfigProvider>
   );
+}
+
+/**
+ * 当前配色方案的 Context。
+ *
+ * ⚠️ **为什么需要** ——
+ *   插画按配色分目录（`assets/illustrations/<配色>/<场景>.webp`），
+ *   组件要知道自己该加载哪一套。
+ */
+const SchemeContext = createContext<ColorSchemeId>(DEFAULT_SCHEME_ID);
+
+/**
+ * 读当前配色方案。
+ *
+ * @returns 配色方案 id
+ */
+export function useColorScheme(): ColorSchemeId {
+  return useContext(SchemeContext);
 }
 
 /**

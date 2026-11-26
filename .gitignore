@@ -41,6 +41,11 @@ assets/illustration/cut/
 assets/illustration/refs/
 assets/illustration/preview/
 
+# ⚠️ **应用的插画副本** —— 构建时从 packages/ui/assets/ 复制过来
+# ⚠️ **不入 git** —— 源文件在 packages/ui/assets/illustrations/（那里才入）
+# ⚠️ **否则仓库里会有两份 4.95 MB 的图片**
+apps/*/public/assets/illustrations/
+
 # ⚠️ **临时目录** —— 本地脚本的临时输出
 tmp/
 .temp/

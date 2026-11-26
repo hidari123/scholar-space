@@ -42,10 +42,20 @@
  *    主按钮上的白字对比度必须 ≥ 4.5:1。
  */
 
+/**
+ * 配色方案 ID。
+ *
+ * ⚠️ **为什么单独定义** ——
+ *   `ColorScheme['id']` 是 `string`，但插画要按目录名拼路径，
+ *   ⚠️ **拼错了会 404（图片不显示也不报错，很难发现）**。
+ *   ✅ 用字面量联合类型，让 TS 帮忙挡掉拼错的。
+ */
+export type ColorSchemeId = 'aurora' | 'sky' | 'sakura' | 'amber' | 'teal' | 'slate';
+
 /** 一套完整配色方案。 */
 export interface ColorScheme {
   /** 方案 ID。 */
-  readonly id: string;
+  readonly id: ColorSchemeId;
   /** 方案名（中文）。 */
   readonly name: string;
   /** 一句话说明。 */
@@ -371,7 +381,7 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
 ] as const;
 
 /** 默认方案 ID（极光）。 */
-export const DEFAULT_SCHEME_ID = 'aurora';
+export const DEFAULT_SCHEME_ID: ColorSchemeId = 'aurora';
 
 /** 按 ID 取方案。 */
 export function getColorScheme(id: string): ColorScheme | undefined {

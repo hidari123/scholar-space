@@ -130,6 +130,8 @@ export function DashboardPage() {
         {/* 空态提示 —— 没有站上线时 */}
         {status.data && online === 0 ? (
           <EmptyState
+            // ⚠️ **接插画** —— 按当前配色自动加载对应的 webp
+            illustration="no-projects"
             title={t('app.dashboard.site.noneOnline')}
             description={t('app.dashboard.site.noneOnlineHint')}
           />

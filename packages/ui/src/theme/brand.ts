@@ -14,6 +14,8 @@
  * ⚠️ 所有可选属性显式声明 `| undefined` —— 因为 tsconfig 开启了
  *    `exactOptionalPropertyTypes`，可选属性不能隐式接受 undefined。
  */
+
+import type { ColorSchemeId } from './palettes';
 export interface BrandConfig {
   /** 品牌主色 → AntD `token.colorPrimary`。改这一个值全站生效。 */
   colorPrimary: string;
@@ -119,6 +121,16 @@ export interface BrandConfig {
 
   /** 站点图标。 */
   favicon?: string | undefined;
+
+  /**
+   * 配色方案 id。
+   *
+   * ⚠️ **为什么需要** ——
+   *   插画按配色分目录（`assets/illustrations/<配色>/<场景>.webp`），
+   *   组件要知道自己该加载哪一套插画。
+   *   ⚠️ **不给就用默认方案**（极光紫）。
+   */
+  schemeId?: ColorSchemeId | undefined;
 }
 
 /** 用户偏好 —— 与品牌配置分离（模式/密度由用户控制，品牌色由机构控制）。 */

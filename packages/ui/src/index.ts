@@ -54,7 +54,7 @@ export {
   Badge as AntdBadge,
   Breadcrumb,
   Button as AntdButton,
-  Card,
+  Card as AntdCard,
   Checkbox as AntdCheckbox,
   Col,
   Collapse,
@@ -63,7 +63,7 @@ export {
   DatePicker,
   Descriptions,
   Divider as AntdDivider,
-  Drawer,
+  Drawer as AntdDrawer,
   Dropdown,
   Empty,
   Flex,
@@ -74,7 +74,7 @@ export {
   Layout,
   List,
   Menu,
-  Modal,
+  Modal as AntdModal,
   Popconfirm,
   Progress as AntdProgress,
   Radio as AntdRadio,
@@ -124,6 +124,14 @@ export {
   measureCoverage,
   resolveMessage,
 } from './i18n/resolver';
+// ── 插画系统 ─────────────────────────────────────────────
+export type { IllustrationScene } from './illustrations';
+export {
+  ILLUSTRATION_SCENES,
+  illustrationUrl,
+  isIllustrationScene,
+  safeIllustrationUrl,
+} from './illustrations';
 // ── L0 动效原语 ─────────────────────────────────────────
 export {
   type DistanceToken,
@@ -194,6 +202,31 @@ export {
   Switch,
   Tag,
 } from './react/atomic';
+// ── L3 复合组件 ─────────────────────────────────────────
+export type {
+  CardProps as CompositeCardProps,
+  DataTableProps as CompositeDataTableProps,
+  DrawerProps as CompositeDrawerProps,
+  EmptyStateProps,
+  IllustrationProps,
+  ModalProps as CompositeModalProps,
+  ResultPageProps,
+  ToastItem,
+  ToastProviderProps,
+} from './react/composite';
+export {
+  Card,
+  DataTable,
+  Drawer,
+  EmptyState,
+  Illustration,
+  Modal,
+  Optimistic,
+  ResultPage,
+  SuccessCheck,
+  ToastProvider,
+  useToast,
+} from './react/composite';
 
 // ── L2 控件组件 ─────────────────────────────────────────
 /**
@@ -260,7 +293,6 @@ export {
 } from './react/control/extra';
 
 export type {
-  DataTableProps,
   DetailPanelProps,
   EntityCardProps,
   EntityListProps,
@@ -269,8 +301,11 @@ export type {
   TimelineItem,
 } from './react/display';
 // ── T4 数据展示 ───────────────────────────────────────
+/**
+ * ⚠️ **旧的 `DataTable` 不再从根导出** ——
+ *   `react/composite` 提供了更好的版本（空态接 144 张插画）。
+ */
 export {
-  DataTable,
   DetailPanel,
   EntityCard,
   EntityList,
@@ -337,15 +372,17 @@ export {
 } from './react/navigation';
 export type {
   AsyncBoundaryProps,
-  EmptyStateProps,
   ErrorStateProps,
   LoadingStateProps,
 } from './react/primitives';
 // ── T1 原语 ───────────────────────────────────────────
+/**
+ * ⚠️ **旧的 `EmptyState` 不再从根导出** ——
+ *   `react/composite` 提供了更好的版本（接 144 张插画，按配色自动切换）。
+ */
 export {
   AsyncBoundary,
   describeError,
-  EmptyState,
   ErrorState,
   InlineError,
   LoadingState,
