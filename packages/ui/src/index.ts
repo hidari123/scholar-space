@@ -346,26 +346,19 @@ export {
   SplitLayout,
   WorkspaceLayout,
 } from './react/layout';
-export type {
-  SidebarGroup,
-  SidebarItem,
-  SiteFooterProps,
-  SiteHeaderProps,
-  SiteShellProps,
-  SiteSidebarProps,
-} from './react/navigation';
+/**
+ * ⚠️ **旧的插槽版 `SiteShell` / `SiteHeader` / `SiteSidebar` / `SiteFooter` / `SiteBrand`
+ *    不再从根导出** ——
+ *   `react/site` 提供了**配置驱动**的版本（传一份 `SiteConfig` 就出标准布局）。
+ *   ⚠️ **旧文件保留** —— 里面还有 `SiteUserTrigger` / `SiteHeaderAction` 在用，
+ *   后面 B5 会把它们也搬进 `react/site`。
+ */
+export type { SidebarItem } from './react/navigation';
 // ── T3 导航 ───────────────────────────────────────────
 export {
   FOOTER_HEIGHT,
   HEADER_HEIGHT,
-  SIDEBAR_COLLAPSED_WIDTH,
-  SIDEBAR_WIDTH,
-  SiteBrand,
-  SiteFooter,
-  SiteHeader,
   SiteHeaderAction,
-  SiteShell,
-  SiteSidebar,
   SiteUserTrigger,
 } from './react/navigation';
 // ── L4 页面骨架 ─────────────────────────────────────────
@@ -410,6 +403,44 @@ export {
   InlineError,
   LoadingState,
 } from './react/primitives';
+// ── L5 站点层 ─────────────────────────────────────────
+/**
+ * ⚠️ **配置驱动** ——
+ *   5 个独立站共用一套壳，只喂不同的 `SiteConfig`。
+ */
+export type {
+  CommandItem,
+  CommandPaletteProps,
+  HeaderNavItem,
+  SidebarGroup,
+  SidebarNavItem,
+  SiteBrandProps,
+  SiteConfig,
+  SiteFeatures,
+  SiteFooterConfig,
+  SiteFooterProps,
+  SiteHeaderProps,
+  SiteId,
+  SiteProviderProps,
+  SiteShellProps,
+  SiteSidebarProps,
+  SiteSwitcherProps,
+} from './react/site';
+export {
+  CommandPalette,
+  getSiteConfig,
+  listSites,
+  SITE_REGISTRY,
+  SiteBrand,
+  SiteFooter,
+  SiteHeader,
+  SiteProvider,
+  SiteRegistry,
+  SiteShell,
+  SiteSidebar,
+  SiteSwitcher,
+  useSite,
+} from './react/site';
 export type { BrandConfig, UserPreferences } from './theme/brand';
 export {
   applyPreferences,

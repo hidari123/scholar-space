@@ -13,11 +13,12 @@
 import {
   Button,
   Drawer,
-  SiteBrand,
+  getSiteConfig,
+  SITE_REGISTRY,
+  type SidebarGroup,
   SiteShell,
   SiteUserTrigger,
   Space,
-  Tag,
   useTranslate,
 } from '@scholarspace/ui';
 import { useState } from 'react';
@@ -36,6 +37,9 @@ export function AppShell() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
+  // ⚠️ **主站的基础配置** —— 来自注册表
+  const baseConfig = getSiteConfig('main') ?? SITE_REGISTRY.main;
+
   // ⚠️ **跳转独立站** ——
   //   有地址就开新标签（各站是独立部署的完整工具），
   //   没地址就留在主仓（还没部署）。
@@ -46,7 +50,8 @@ export function AppShell() {
     window.open(url, '_blank', 'noopener');
   };
 
-  const navGroups = [
+  // ⚠️ **侧栏分组** —— 走 i18n，条目来自运行时数据（SITES）
+  const navGroups: SidebarGroup[] = [
     {
       items: [
         {
@@ -78,31 +83,33 @@ export function AppShell() {
 
   return (
     <SiteShell
-      header={{
-        left: (
-          <Space>
-            <SiteBrand label={t('app.name')} />
-            <Tag color="processing">{t('app.tagline')}</Tag>
-          </Space>
-        ),
-        actions: (
-          <Space>
-            <Button type="text" onClick={() => setSettingsOpen(true)}>
-              {t('common.action.edit')}
-            </Button>
-            <SiteUserTrigger />
-          </Space>
-        ),
+      // ⚠️ **基于注册表复制一份** ——
+      //   主站的侧栏是运行时数据（来自 SITES + i18n），
+      //   ⚠️ **不能直接用 `SITE_REGISTRY.main`**（那里的侧栏是空的）。
+      config={{
+        ...baseConfig,
+        brandName: t('app.name'),
+        sidebar: navGroups,
+        features: { ...baseConfig.features, sidebar: true },
       }}
-      sidebar={{
-        groups: navGroups,
-        selectedKeys: selectedKey ? [selectedKey] : [],
-        collapsible: true,
-        collapsed,
-        onCollapse: setCollapsed,
-        footer: <span>v0.1.0</span>,
+      activeNavKey={selectedKey}
+      onNavSelect={(key) => {
+        const item = navGroups
+          .flatMap((group) => group.items)
+          .find((candidate) => candidate.key === key);
+        item?.onClick?.();
       }}
-      footer={{ version: '0.1.0' }}
+      sidebarCollapsed={collapsed}
+      // ⚠️ **折叠切换** —— 之前 `setCollapsed` 声明了但没人用
+      onSidebarCollapsedChange={setCollapsed}
+      actions={
+        <Space>
+          <Button type="text" onClick={() => setSettingsOpen(true)}>
+            {t('common.action.edit')}
+          </Button>
+          <SiteUserTrigger />
+        </Space>
+      }
     >
       <Outlet />
 
