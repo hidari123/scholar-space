@@ -11,6 +11,7 @@ import { theme as antdTheme, type ThemeConfig } from 'antd';
 
 import type { BrandConfig } from './brand';
 import type { ColorScheme } from './palettes';
+import { applyVisualTokens, getVisualTokens } from './visual';
 
 /**
  * 默认圆角。
@@ -61,7 +62,10 @@ export function buildAntdTheme(brand: BrandConfig, isDark: boolean): ThemeConfig
   if (brand.primaryBgHover !== undefined) seed.colorPrimaryBgHover = brand.primaryBgHover;
   if (brand.primaryBorder !== undefined) seed.colorPrimaryBorder = brand.primaryBorder;
 
-  return {
+  // ⚠️ **视觉档位** —— 「现代」还是「保守」
+  const visual = getVisualTokens(brand.visualPreset ?? 'modern');
+
+  const baseTheme: ThemeConfig = {
     // ① 算法：暗色 + 可选紧凑（可组合）
     algorithm: [
       isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
@@ -89,6 +93,13 @@ export function buildAntdTheme(brand: BrandConfig, isDark: boolean): ThemeConfig
       ...buildLinkTokens(brand, isDark),
     },
   };
+
+  // ⚠️ **最后套一层视觉调优** ——
+  //   圆角分级 / 阴影两档 / 字重克制 / 过渡跟手。
+  //   ⚠️ **放在最后** —— 这样它能覆盖前面所有组件级设置。
+  // ⚠️ **品牌显式给了圆角就传进去** ——
+  //   档位的分级是「默认」，不该覆盖机构的显式设置。
+  return applyVisualTokens(baseTheme, visual, isDark, brand.borderRadius);
 }
 
 /**

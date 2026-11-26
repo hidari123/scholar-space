@@ -528,6 +528,23 @@ export {
   useSystemPrefersDark,
 } from './theme/provider';
 export { schemeSurfaces, schemeToBrand } from './theme/theme-builder';
+export type {
+  RadiusScale,
+  ShadowScale,
+  SpacingScale,
+  VisualPreset,
+  VisualTokens,
+} from './theme/visual';
+/**
+ * ⚠️ **视觉档位** —— 「现代」还是「保守」。
+ *   圆角分级 / 阴影两档 / 字重克制 / 过渡跟手。
+ */
+export {
+  applyVisualTokens,
+  CONSERVATIVE_VISUAL,
+  getVisualTokens,
+  MODERN_VISUAL,
+} from './theme/visual';
 // ── L0 设计令牌 ─────────────────────────────────────────
 export {
   type ControlSizeToken,

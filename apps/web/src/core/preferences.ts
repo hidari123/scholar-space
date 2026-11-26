@@ -36,6 +36,14 @@ export type ColorMode = 'light' | 'dark' | 'system';
 /** 界面密度。 */
 export type Density = 'comfortable' | 'compact';
 
+/**
+ * 视觉档位。
+ *
+ * ⚠️ **对应 `packages/ui` 的 `VisualPreset`** ——
+ *   `modern` 圆润现代 / `conservative` 方正克制。
+ */
+export type VisualPreset = 'modern' | 'conservative';
+
 /** 偏好状态。 */
 export interface PreferencesState {
   /** 界面语言。 */
@@ -48,6 +56,8 @@ export interface PreferencesState {
   colorMode: ColorMode;
   /** 界面密度。 */
   density: Density;
+  /** 视觉档位。 */
+  visualPreset: VisualPreset;
 
   /** 切语言。 */
   setLocale: (locale: UiLocale) => void;
@@ -59,6 +69,8 @@ export interface PreferencesState {
   setColorMode: (mode: ColorMode) => void;
   /** 改密度。 */
   setDensity: (density: Density) => void;
+  /** 改视觉档位。 */
+  setVisualPreset: (preset: VisualPreset) => void;
 }
 
 /**
@@ -77,12 +89,15 @@ export const usePreferences = create<PreferencesState>()(
       brandColor: null,
       colorMode: 'system',
       density: 'comfortable',
+      // ⚠️ **默认「现代」** —— 圆润、轻阴影、半粗字重
+      visualPreset: 'modern',
 
       setLocale: (locale) => set({ locale }),
       setScheme: (scheme) => set({ scheme }),
       setBrandColor: (brandColor) => set({ brandColor }),
       setColorMode: (colorMode) => set({ colorMode }),
       setDensity: (density) => set({ density }),
+      setVisualPreset: (visualPreset) => set({ visualPreset }),
     }),
     {
       name: 'scholarspace-preferences',
@@ -93,6 +108,7 @@ export const usePreferences = create<PreferencesState>()(
         brandColor: state.brandColor,
         colorMode: state.colorMode,
         density: state.density,
+        visualPreset: state.visualPreset,
       }),
     },
   ),

@@ -40,6 +40,19 @@ import { type ColorSchemeId, DEFAULT_SCHEME_ID } from './palettes';
 import { buildAntdTheme, resolveMode } from './theme-builder';
 
 export { applyPreferences, buildAntdTheme, resolveMode } from './theme-builder';
+export type {
+  RadiusScale,
+  ShadowScale,
+  SpacingScale,
+  VisualPreset,
+  VisualTokens,
+} from './visual';
+export {
+  applyVisualTokens,
+  CONSERVATIVE_VISUAL,
+  getVisualTokens,
+  MODERN_VISUAL,
+} from './visual';
 
 export interface ScholarThemeProviderProps {
   /** 品牌配置。 */

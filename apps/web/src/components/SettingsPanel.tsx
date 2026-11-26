@@ -38,6 +38,12 @@ const LOCALES = [
   { value: 'ar-EG', label: 'العربية (RTL)' },
 ] as const;
 
+/** 可选视觉风格。 */
+const VISUAL_PRESETS = [
+  { value: 'modern', label: '现代', hint: '圆润 · 轻阴影 · 半粗字重' },
+  { value: 'conservative', label: '经典', hint: '方正 · 克制 · 期刊风格' },
+] as const;
+
 /** 可选颜色模式。 */
 const COLOR_MODES = [
   { value: 'light', label: '浅色' },
@@ -175,6 +181,27 @@ export function SettingsPanel() {
         </div>
       </div>
 
+      {/* ⚠️ **视觉风格** —— 圆角/阴影/字重的整体档位 */}
+      <div>
+        <Typography.Text strong>视觉风格</Typography.Text>
+        <div style={{ marginTop: 8 }}>
+          <Segmented
+            options={VISUAL_PRESETS.map((item) => ({
+              value: item.value,
+              label: item.label,
+            }))}
+            value={preferences.visualPreset}
+            onChange={(value) =>
+              preferences.setVisualPreset(value as typeof preferences.visualPreset)
+            }
+            aria-label="视觉风格"
+          />
+        </div>
+        <Typography.Text type="secondary" style={{ fontSize: 11 }}>
+          {VISUAL_PRESETS.find((item) => item.value === preferences.visualPreset)?.hint}
+        </Typography.Text>
+      </div>
+
       <div>
         <Typography.Text strong>自定义主色</Typography.Text>
         <Space>
@@ -215,6 +242,7 @@ export function SettingsPanel() {
           preferences.setScheme('aurora');
           preferences.setBrandColor(null);
           preferences.setColorMode('system');
+          preferences.setVisualPreset('modern');
         }}
       >
         全部重置

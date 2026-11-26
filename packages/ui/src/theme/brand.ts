@@ -16,6 +16,7 @@
  */
 
 import type { ColorSchemeId } from './palettes';
+import type { VisualPreset } from './visual';
 export interface BrandConfig {
   /** 品牌主色 → AntD `token.colorPrimary`。改这一个值全站生效。 */
   colorPrimary: string;
@@ -131,6 +132,16 @@ export interface BrandConfig {
    *   ⚠️ **不给就用默认方案**（极光紫）。
    */
   schemeId?: ColorSchemeId | undefined;
+
+  /**
+   * 视觉档位 —— 「现代」还是「保守」。
+   *
+   * ⚠️ **为什么有这个** ——
+   *   「现代」不是唯一审美。
+   *   ⚠️ **学术期刊风格可能更喜欢方正、克制的观感** ——
+   *   ⚠️ **让机构能自己选**，而不是我们替所有用户做决定。
+   */
+  visualPreset?: VisualPreset | undefined;
 }
 
 /** 用户偏好 —— 与品牌配置分离（模式/密度由用户控制，品牌色由机构控制）。 */

@@ -59,6 +59,8 @@ export function App() {
     colorPrimary: preferences.brandColor ?? scheme?.colorPrimary ?? '#6A57E0',
     borderRadius: scheme?.borderRadius ?? 10,
     mode: 'auto',
+    // ⚠️ **视觉档位** —— 「现代」还是「保守」
+    visualPreset: preferences.visualPreset,
     colors: scheme
       ? {
           success: scheme.colorSuccess,
