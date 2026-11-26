@@ -1,24 +1,25 @@
 /**
- * AntD 组件再导出 —— 业务代码的**唯一**组件入口。
+ * AntD 底层再导出 —— **仅供 `@scholarspace/ui` 内部使用**。
  *
- * ⚠️ 为什么需要这一层（ADR-0002 的落地缺口）：
+ * ⚠️ **为什么单独拆一个文件** ——
+ *   我们在 `react/atomic` 里封装了自己的 `Avatar` `Badge` `Divider`
+ *   `Progress` `Skeleton` `Switch` `Tag`。
+ *   ⚠️ **如果这两个都从 `@scholarspace/ui` 的根导出，业务代码
+ *   `import { Tag } from '@scholarspace/ui'` 会拿到哪一个？**
+ *   → TS 的 `export *` 冲突规则是**后者覆盖前者**，静默换掉 API，
+ *   ⚠️ **后果**：`apps/web` 里的 `<Tag color="purple">` 突然报
+ *   「color 属性不存在」——因为拿到的是我们的 `Tag`。
  *
- *   铁律说「业务代码只能 import from '@scholarspace/ui'」，
- *   但如果 `@scholarspace/ui` 不再导出组件，业务代码就**别无选择**
- *   只能 `import { Button } from 'antd'` —— 铁律形同虚设。
- *
- *   这一层把 AntD 的常用组件集中再导出，业务代码改成：
- *     import { Button, Form, Input } from '@scholarspace/ui';
- *
- *   好处：
- *     · 换组件库时只改这一层
- *     · 业务包不直接依赖 antd → 版本不冲突
- *     · G7 护栏（禁止直接 import antd）真正可执行
+ * ⚠️ **架构规则** ——
+ *   · **根导出** = 唯一公开 API（我们的封装优先）
+ *   · **本文件** = 底层实现，业务代码**禁止**直接 import
+ *   · 护栏 G7/G29 会盯着这件事
  *
  * ⚠️ **只再导出需要的** —— 全量再导出会让 tree-shaking 失效，
  *    并让 `@scholarspace/ui` 的体积检查（G21）失去意义。
  */
 
+// ⚠️ **类型也要隔离** —— 否则 `TagProps` 这类名字会跟我们的冲突
 export type {
   ButtonProps,
   FormInstance,
@@ -30,8 +31,11 @@ export type {
   SelectProps,
   TableProps,
   TabsProps,
-  TagProps,
 } from 'antd';
+// ⚠️ **这些 AntD 原生组件我们**还没有**封装** ——
+//    如果哪天要封装（比如我们的 `Tag`），从这里移除即可，
+//    ⚠️ **但必须同时在根导出里加上我们的版本**，
+//    否则会出现「业务代码 import 的是我们的，但内部用的是 AntD 的」分裂。
 export {
   Alert,
   App,

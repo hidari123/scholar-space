@@ -1,7 +1,14 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  // ⚠️ **两个入口** ——
+  //   `index.ts` 是 JS 入口
+  //   `styles.css` 单独作为入口，产出 `dist/styles.css`
+  //   ⚠️ **为什么不能靠 `injectStyle`** ——
+  //     `injectStyle: true` 会把 CSS 注入到 JS 里，
+  //     这样消费方 import 组件就自动带样式 —— 但那样就没法
+  //     「先引样式文件，再引组件」的顺序控制，而且 SSR 会有闪烁。
+  entry: ['src/index.ts', 'src/styles.css'],
   format: ['esm'],
   dts: true,
   clean: true,

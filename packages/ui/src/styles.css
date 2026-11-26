@@ -1,0 +1,127 @@
+/**
+ * 共享动画关键帧。
+ *
+ * ⚠️ **为什么放在 CSS 里而不是 JS** ——
+ *   1. `spin` / `shimmer` 这类动画会被用在很多地方（图标、徽标、骨架），
+ *      写成 CSS 只需要声明一次
+ *   2. CSS 动画跑在合成线程，不占主线程 —— 比 JS 驱动更流畅
+ *   3. ⚠️ **纯 CSS 动画不参与 layout 动画** —— 需要 FLIP 的场景还是要用 `motion`
+ */
+
+/* ⚠️ **旋转** —— 用于加载图标 */
+@keyframes ss-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ⚠️ **微光扫过** —— 用于骨架屏 */
+@keyframes ss-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+/* ⚠️ **呼吸** —— 用于「处理中」的状态徽标 */
+@keyframes ss-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+}
+
+/* ⚠️ **抖动** —— 用于错误提示 */
+@keyframes ss-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+/* ⚠️ **淡入** —— 通用 */
+@keyframes ss-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ⚠️ **上浮** —— 通用 */
+@keyframes ss-fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ⚠️ **旋转图标类名** —— 配合 `Icon` 的 `spinning` 属性 */
+.ss-spin {
+  animation: ss-spin 1s linear infinite;
+}
+
+/* ⚠️ **骨架微光类名** —— 配合 `Skeleton` */
+.ss-shimmer {
+  animation: ss-shimmer 1.4s ease infinite;
+}
+
+/* ⚠️ **呼吸类名** —— 配合「处理中」徽标 */
+.ss-pulse {
+  animation: ss-pulse 1.4s ease-in-out infinite;
+}
+
+/* ⚠️ **抖动类名** —— 配合错误提示 */
+.ss-shake {
+  animation: ss-shake 400ms ease-in-out;
+}
+
+/**
+ * ⚠️ **无障碍降级** ——
+ *   用户在系统里关了动画，我们就要尊重。
+ *   ⚠️ **注意**：只关「位移动画」，保留淡入 ——
+ *   因为完全不动会让人以为页面坏了。
+ */
+@media (prefers-reduced-motion: reduce) {
+  .ss-spin,
+  .ss-shimmer,
+  .ss-pulse,
+  .ss-shake {
+    animation: none;
+  }
+
+  .ss-shimmer {
+    background-position: 50% 50%;
+  }
+
+  .ss-pulse {
+    opacity: 1;
+  }
+}

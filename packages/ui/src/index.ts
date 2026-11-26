@@ -12,8 +12,91 @@
  *    T7 业务组件 —— **不进这个包**（各站自己写）
  */
 
+export type {
+  ButtonProps,
+  FormInstance,
+  FormItemProps,
+  FormProps,
+  InputProps,
+  MenuProps,
+  ModalProps,
+  SelectProps,
+  TableProps,
+  TabsProps,
+} from './antd';
 // ── T0 基础 ───────────────────────────────────────────
-export * from './antd';
+/**
+ * AntD 底层再导出 —— **`antd.ts` 现在只给包内部用**。
+ *
+ * 为什么不在这里 `export * from './antd'` ——
+ * 我们封装了自己的 `Avatar` `Badge` `Divider` `Progress`
+ * `Skeleton` `Switch` `Tag`，
+ * 而 `export *` 遇到同名会**静默覆盖**（后者盖前者）：
+ * 业务代码 `import { Tag } from '@scholarspace/ui'` 会拿到我们的版本，
+ * AntD 的 `Tag`（带 `color` 属性）就再也拿不到了。
+ *
+ * 规则是：
+ *   根导出 = 我们封装的（唯一公开 API）
+ *   需要 AntD 原版的，用 `Antd` 前缀显式导出
+ */
+/**
+ * AntD 原版的这几个组件 —— 我们的封装还没覆盖到它们，
+ * 但业务代码（`apps/web` 的设置面板）已经在用。
+ * 加 `Antd` 前缀避免和我们的 `Tag` / `Badge` 撞名。
+ *
+ * 等我们的封装覆盖后，这些就可以删了。
+ */
+export {
+  Alert,
+  App,
+  AutoComplete,
+  Avatar as AntdAvatar,
+  Badge as AntdBadge,
+  Breadcrumb,
+  Button,
+  Card,
+  Checkbox,
+  Col,
+  Collapse as AntdCollapse,
+  ColorPicker,
+  ConfigProvider,
+  DatePicker,
+  Descriptions,
+  Divider as AntdDivider,
+  Drawer,
+  Dropdown,
+  Empty,
+  Flex,
+  Form,
+  Grid,
+  Input,
+  InputNumber,
+  Layout,
+  List,
+  Menu,
+  Modal,
+  Popconfirm,
+  Progress as AntdProgress,
+  Radio,
+  Result,
+  Row,
+  Segmented,
+  Select,
+  Skeleton as AntdSkeleton,
+  Space,
+  Spin,
+  Statistic,
+  Steps,
+  Switch as AntdSwitch,
+  Table,
+  Tabs,
+  Tag as AntdTag,
+  Tooltip,
+  Typography,
+  theme,
+  Upload,
+} from './antd';
+
 export type { LocaleDefinition } from './i18n/locales';
 export {
   BUILTIN_LOCALES,
@@ -57,10 +140,10 @@ export type { MotionPrimitiveProps, SlideDirection } from './motion/primitives';
 export {
   AnimatedPresence,
   BorderTrail,
-  Collapse,
   CountUp,
   FadeIn,
   Magnetic,
+  MotionCollapse,
   motionVars,
   NumberTicker,
   ScaleIn,
@@ -72,6 +155,45 @@ export {
 } from './motion/primitives';
 export type { ScholarSpaceProviderProps } from './provider';
 export { ScholarSpaceProvider } from './provider';
+// ── L1 原子组件 ─────────────────────────────────────────
+export type {
+  AtomicPopoverProps,
+  AtomicTooltipProps,
+  AvatarProps,
+  BadgeProps,
+  CodeProps,
+  DividerProps,
+  FadeInProps,
+  IconButtonProps,
+  IconProps,
+  IconSizeToken,
+  KbdProps,
+  ProgressProps,
+  SkeletonProps,
+  SliderProps,
+  SpinnerProps,
+  SwitchProps,
+  TagProps,
+} from './react/atomic';
+export {
+  AtomicPopover,
+  AtomicTooltip,
+  Avatar,
+  Badge,
+  Code,
+  Divider,
+  FadeInContainer,
+  Icon,
+  IconButton,
+  iconSize,
+  Kbd,
+  Progress,
+  Skeleton,
+  Slider,
+  Spinner,
+  Switch,
+  Tag,
+} from './react/atomic';
 export type {
   DataTableProps,
   DetailPanelProps,

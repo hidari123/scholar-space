@@ -183,8 +183,13 @@ export function ScaleIn({ children, className, delay = 0, style }: MotionPrimiti
  * ⑤ 展开/收起。
  *
  * ⚠️ **高度自动测量** —— 不写死高度，内容变了也不会错。
+ *
+ * ⚠️ **为什么叫 `MotionCollapse` 而不是 `Collapse`** ——
+ *   AntD 已经有一个 `Collapse`（折叠面板），
+ *   ⚠️ **同名会静默覆盖**（TS 的 `export *` 冲突规则是后者覆盖前者）。
+ *   我们的动效原语统一加 `Motion` 前缀，避免这类冲突。
  */
-export function Collapse({
+export function MotionCollapse({
   children,
   className,
   open,
