@@ -41,6 +41,35 @@ export {
   measureCoverage,
   resolveMessage,
 } from './i18n/resolver';
+// ── L0 动效原语 ─────────────────────────────────────────
+export {
+  type DistanceToken,
+  type DurationToken,
+  distance,
+  distanceValue,
+  duration,
+  durationValue,
+  type EasingToken,
+  easing,
+  stagger,
+} from './motion/config';
+export type { MotionPrimitiveProps, SlideDirection } from './motion/primitives';
+export {
+  AnimatedPresence,
+  BorderTrail,
+  Collapse,
+  CountUp,
+  FadeIn,
+  Magnetic,
+  motionVars,
+  NumberTicker,
+  ScaleIn,
+  SlideIn,
+  Spotlight,
+  Stagger,
+  StaggerItem,
+  TextShimmer,
+} from './motion/primitives';
 export type { ScholarSpaceProviderProps } from './provider';
 export { ScholarSpaceProvider } from './provider';
 export type {
@@ -158,3 +187,23 @@ export {
   useSystemPrefersDark,
 } from './theme/provider';
 export { schemeSurfaces, schemeToBrand } from './theme/theme-builder';
+// ── L0 设计令牌 ─────────────────────────────────────────
+export {
+  type ControlSizeToken,
+  control,
+  controlValue,
+  type FontSizeToken,
+  fontSize,
+  fontSizeValue,
+  fontWeight,
+  lineHeight,
+  MIN_TOUCH_TARGET,
+  MOBILE_MIN_INPUT_FONT_SIZE,
+  type RadiusToken,
+  radius,
+  type SpaceToken,
+  space,
+  spaceValue,
+  type ZIndexToken,
+  zIndex,
+} from './tokens';

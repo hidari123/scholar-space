@@ -11,6 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 import { g3, g4 } from './guards_g3_g4';
 import { g5 } from './guards_g5';
@@ -398,7 +399,12 @@ const g21: Guard = {
       if (!statSync(path).isFile()) continue;
       if (!entry.endsWith('.js') && !entry.endsWith('.css')) continue;
 
-      total += statSync(path).size;
+      // ⚠️ **量 gzip 后的体积** ——
+      //    用户实际下载的是压缩后的产物（CDN / npm 都自动 gzip）。
+      //    ⚠️ **实测**：`index.js` 未压缩 80.6 KB，但 gzip 只有 20.9 KB。
+      //    用未压缩体积做阈值会误报（加个 motion 就「超限」，
+      //    但真实传输量只多了 4 KB）。
+      total += gzipSync(readFileSync(path)).length;
     }
 
     const sizeKb = total / 1024;
