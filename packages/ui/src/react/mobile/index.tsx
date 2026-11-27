@@ -374,7 +374,7 @@ export function ResponsiveDialog({
             {title ? (
               <div
                 style={{
-                  padding: `${space.lg} ${space.lg} ${space.md}`,
+                  padding: `${space.lg}px ${space.lg}px ${space.md}px`,
                   fontSize: 16,
                   fontWeight: 600,
                 }}
@@ -383,7 +383,7 @@ export function ResponsiveDialog({
               </div>
             ) : null}
 
-            <div style={{ padding: `0 ${space.lg} ${space.lg}` }}>{children}</div>
+            <div style={{ padding: `0 ${space.lg}px ${space.lg}px` }}>{children}</div>
 
             {footer ? (
               <div
@@ -391,7 +391,7 @@ export function ResponsiveDialog({
                   display: 'flex',
                   justifyContent: 'flex-end',
                   gap: space.sm,
-                  padding: `${space.md} ${space.lg} ${space.lg}`,
+                  padding: `${space.md}px ${space.lg}px ${space.lg}px`,
                   borderTop: '1px solid var(--ant-color-border-secondary)',
                 }}
               >

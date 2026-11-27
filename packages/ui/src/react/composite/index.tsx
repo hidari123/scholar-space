@@ -595,7 +595,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
                 pointerEvents: 'auto',
                 minWidth: 280,
                 maxWidth: 420,
-                padding: `${space.md} ${space.lg}`,
+                padding: `${space.md}px ${space.lg}px`,
                 borderRadius: radius.md,
                 // ⚠️ **⭐ 玻璃面板** —— ⚠️ **规范：「玻璃面板 + shadow-float」**
                 // ⚠️ **⚠️ 之前是纯色，⚠️ **在深色背景上很「重」**。

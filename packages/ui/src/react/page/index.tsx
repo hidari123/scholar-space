@@ -171,7 +171,7 @@ export function ListPage({
             display: 'flex',
             justifyContent: 'flex-end',
             gap: space.sm,
-            padding: `${space.md} 0`,
+            padding: `${space.md}px 0`,
             background: 'var(--ant-color-bg-container)',
             borderTop: '1px solid var(--ant-color-border-secondary)',
           }}
@@ -319,7 +319,7 @@ export function DetailPage({
             display: 'flex',
             justifyContent: 'flex-end',
             gap: space.sm,
-            padding: `${space.md} 0`,
+            padding: `${space.md}px 0`,
             background: 'var(--ant-color-bg-container)',
             borderTop: '1px solid var(--ant-color-border-secondary)',
           }}
@@ -399,7 +399,7 @@ export function FormPage({
             justifyContent: 'flex-end',
             alignItems: 'center',
             gap: space.sm,
-            padding: `${space.md} 0`,
+            padding: `${space.md}px 0`,
             background: 'var(--ant-color-bg-container)',
             borderTop: '1px solid var(--ant-color-border-secondary)',
           }}
@@ -601,7 +601,7 @@ export function EditorPage({
             alignItems: 'center',
             gap: space.md,
             height: 48,
-            padding: `0 ${space.md}`,
+            padding: `0 ${space.md}px`,
             borderBottom: '1px solid var(--ant-color-border-secondary)',
             flexShrink: 0,
           }}
@@ -647,7 +647,7 @@ export function EditorPage({
             alignItems: 'center',
             gap: space.md,
             height: 28,
-            padding: `0 ${space.md}`,
+            padding: `0 ${space.md}px`,
             borderTop: '1px solid var(--ant-color-border-secondary)',
             fontSize: 12,
             color: 'var(--ant-color-text-tertiary)',
@@ -721,7 +721,7 @@ export function SettingsPage({
                     display: 'flex',
                     alignItems: 'center',
                     gap: space.sm,
-                    padding: `${space.sm} ${space.md}`,
+                    padding: `${space.sm}px ${space.md}px`,
                     border: 'none',
                     borderRadius: 6,
                     background: active ? 'var(--ant-color-fill-quaternary)' : 'transparent',

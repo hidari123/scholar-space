@@ -646,7 +646,7 @@ export function SiteSwitcher({ currentId, onSwitch, className }: SiteSwitcherPro
           display: 'inline-flex',
           alignItems: 'center',
           gap: space.sm,
-          padding: `${space.xs} ${space.sm}`,
+          padding: `${space.xs}px ${space.sm}px`,
           border: '1px solid var(--ant-color-border-secondary)',
           borderRadius: 6,
           background: 'var(--ant-color-bg-container)',
@@ -698,7 +698,7 @@ export function SiteSwitcher({ currentId, onSwitch, className }: SiteSwitcherPro
                     display: 'block',
                     width: '100%',
                     textAlign: 'left',
-                    padding: `${space.sm} ${space.sm}`,
+                    padding: `${space.sm}px ${space.sm}px`,
                     border: 'none',
                     borderRadius: 6,
                     background:
@@ -888,7 +888,7 @@ export function CommandPalette({
                       alignItems: 'center',
                       gap: space.sm,
                       width: '100%',
-                      padding: `${space.sm} ${space.md}`,
+                      padding: `${space.sm}px ${space.md}px`,
                       border: 'none',
                       background:
                         index === activeIndex ? 'var(--ant-color-fill-quaternary)' : 'transparent',

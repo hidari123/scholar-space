@@ -184,7 +184,7 @@ export function PopoverCard({
             {
               position: 'absolute',
               zIndex: 1060,
-              padding: `${space.md} ${space.lg}`,
+              padding: `${space.md}px ${space.lg}px`,
               borderRadius: radius.md,
               background: 'var(--ant-color-bg-elevated)',
               border: '1px solid var(--ant-color-border-secondary)',
@@ -289,7 +289,7 @@ export function DropZone({ onFiles, hint, disabled = false, accept, className }:
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         style={{
-          padding: 'space.lg 0',
+          padding: '16px 0',
           display: 'block',
           cursor: disabled ? 'not-allowed' : 'pointer',
         }}

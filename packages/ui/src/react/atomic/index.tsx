@@ -548,7 +548,7 @@ export function Code({ children, block = false, className }: CodeProps) {
         {...(className ? { className } : {})}
         style={{
           margin: 0,
-          padding: `${space.md} ${space.lg}`,
+          padding: `${space.md}px ${space.lg}px`,
           borderRadius: radius.md,
           background: 'var(--ant-color-fill-quaternary)',
           border: '1px solid var(--ant-color-border-secondary)',
@@ -667,7 +667,7 @@ export function Divider({
           display: 'inline-block',
           width: 1,
           height: '1em',
-          margin: '0 space.xs',
+          margin: '0 4px',
           verticalAlign: 'middle',
           borderLeft: dashed
             ? '1px dashed var(--ant-color-border)'
@@ -684,7 +684,7 @@ export function Divider({
       style={{
         ...base,
         width: '100%',
-        margin: 'space.lg 0',
+        margin: '16px 0',
         ...(style ?? {}),
       }}
     >
@@ -1322,7 +1322,7 @@ export function AtomicPopover({
               {
                 position: 'absolute',
                 zIndex: 'var(--ant-z-index-popover, 1060)',
-                padding: `${space.sm} ${space.md}`,
+                padding: `${space.sm}px ${space.md}px`,
                 borderRadius: radius.md,
                 background: 'var(--ant-color-bg-elevated)',
                 border: '1px solid var(--ant-color-border-secondary)',

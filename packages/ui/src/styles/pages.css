@@ -231,9 +231,13 @@
 /* ---------- ⑤ AuthPage ---------- */
 
 .ss-auth {
+  /* 竖排：品牌区在上、表单面板在中、页脚在下。
+     之前是 row（横排），品牌 logo 会被卡片压住。 */
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 24px;
   min-height: 100vh;
   padding: 32px 20px;
   position: relative;
@@ -272,6 +276,8 @@
 .ss-auth-panel {
   position: relative;
   z-index: 1;
+  /* 面板在竖排布局里居中 */
+  margin: auto;
   width: 100%;
   max-width: 400px;
   padding: 32px 28px;

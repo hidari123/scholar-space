@@ -879,7 +879,7 @@ function TabButton({
         display: 'inline-flex',
         alignItems: 'center',
         gap: 6,
-        padding: `${space.sm} 0`,
+        padding: `${space.sm}px 0`,
         border: 'none',
         background: 'transparent',
         cursor: item.disabled ? 'not-allowed' : 'pointer',
@@ -895,7 +895,7 @@ function TabButton({
       {item.count !== undefined ? (
         <span
           style={{
-            padding: '0 space.xs',
+            padding: '0 4px',
             borderRadius: radius.full,
             background: active ? 'var(--ant-color-primary-bg)' : 'var(--ant-color-fill-quaternary)',
             color: active ? 'var(--ant-color-primary)' : 'var(--ant-color-text-tertiary)',
