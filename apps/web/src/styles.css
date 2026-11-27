@@ -1,0 +1,19 @@
+/**
+ * App-level stylesheet entry.
+ *
+ * Tailwind v4 scans files for class names. The ui package has its own
+ * @source directives, but the app needs its own so that classes used
+ * inside apps/web are always picked up -- no matter which bundler
+ * compiles the CSS.
+ *
+ * The rule to remember:
+ *   Every project that uses Tailwind classes must declare its own
+ *   @source. Do not rely on the scan base being inferred.
+ */
+
+@import "@scholarspace/ui/styles.css";
+
+/* Scan this app's own source. */
+@source "../src";
+/* Scan the ui package source, for the classes it ships. */
+@source "../../../packages/ui/src";

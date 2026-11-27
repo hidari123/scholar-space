@@ -22,7 +22,7 @@ import { App } from './app/App';
 //   ⚠️ **顺序** —— 样式表要在 App 之前引，
 //   ⚠️ **但 Vite 会把 CSS 抽出来按 `<link>` 放 `<head>`**，
 //   ⚠️ **实际顺序由 Vite 决定，这里不用操心**。
-import '@scholarspace/ui/styles.css';
+import './styles.css';
 
 const container = document.getElementById('root');
 

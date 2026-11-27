@@ -22,6 +22,38 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
+/* ==========================================================
+ * @source -- tell Tailwind which files to scan for class names
+ * ==========================================================
+ *
+ * Why this must be explicit
+ *   Tailwind v4 uses @source to decide which files to scan for
+ *   class names. Without it, the scan base is inferred from the
+ *   location of the CSS file, which differs per bundler:
+ *
+ *   - Vite: CSS lives in packages/ui/src/styles/, so the scan
+ *     covers packages/ui/src/** -- which is what we want.
+ *   - Next.js: the CSS is imported from the app root, and the
+ *     inference picks a different directory. The result is that
+ *     utility classes used inside the ui package silently vanish.
+ *
+ * The sources we need
+ *   1. This package's own source -- our components use Tailwind
+ *      utilities directly (text-heading, p-8, flex, gap-3...).
+ *   2. The published dist -- when the package is consumed from
+ *      npm, the source files are not there, only the build output.
+ *   3. The consuming app -- the app has its own Tailwind classes
+ *      and needs them scanned too. Each app adds its own @source.
+ *
+ * Note on the dist path
+ *   The path is relative to this CSS file. In the built package the
+ *   CSS lands at dist/styles/theme.css and the assets sit next to
+ *   it, so the relative path stays valid in both forms.
+ */
+
+@source "../../src";
+@source "../../dist";
+
 /* ══════════════════════════════════════════════════════════
  * ① 颜色 —— 从 AntD 的 CSS 变量取
  * ══════════════════════════════════════════════════════════ */
