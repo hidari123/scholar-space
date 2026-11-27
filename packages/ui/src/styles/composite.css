@@ -34,48 +34,19 @@
 }
 
 /**
- * ⚠️ **⭐ 顶部渐变条** —— ⚠️ **规范：「顶部渐变条」**。
- * ⚠️ **⚠️ 用伪元素画，⚠️ **⚠️ **不用 `background-image`**（⚠️ **⚠️ **那会铺满整个卡片**）。
+ * ⚠️ **⚠️ 顶部渐变条 + 悬停扫光 —— 已移除** ——
+ *   ⚠️ 用户反馈：「卡片 hover 上去不要流光」。
+ *
+ *   ⚠️ **⚠️ 为什么去掉** ——
+ *   ⚠️ 这两道效果在「整页很多卡片」的场景下会互相打架：
+ *   ⚠️ 十几张卡片同时扫光，视觉噪音大于精致感。
+ *   ⚠️ 而且它跟 `Spotlight`（跟随鼠标的聚光）功能重叠 ——
+ *   ⚠️ 一张卡片上两种「跟着鼠标走」的效果，只会显得脏。
+ *
+ *   ⚠️ **⚠️ 保留的**：
+ *   ⚠️   · 抬升 + 阴影（`.ant-card-hoverable:hover`）
+ *   ⚠️   · 聚焦光晕（`:focus-within`）
  */
-.ant-card.ss-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background-image: var(--gradient-fade);
-  opacity: 0;
-  transition: opacity var(--duration-base) var(--ease-swift);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.ant-card.ss-card:hover::before {
-  opacity: 1;
-}
-
-/**
- * ⚠️ **⭐ 悬停扫光** —— ⚠️ **规范：「`ss-gradient-sheen` 从左扫过」**。
- */
-.ant-card.ss-card .ss-card-sheen {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background-image: var(--gradient-sheen);
-  background-size: 200% 100%;
-  background-position: 200% 50%;
-  transition:
-    opacity var(--duration-slow) var(--ease-swift),
-    background-position var(--duration-slower) var(--ease-swift);
-  z-index: 1;
-}
-
-.ant-card.ss-card:hover .ss-card-sheen {
-  opacity: 1;
-  background-position: -100% 50%;
-}
 
 /**
  * ⚠️ **⭐ 抬升** —— ⚠️ **规范：「`ss-hover-lift`」**。

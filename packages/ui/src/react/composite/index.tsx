@@ -234,7 +234,6 @@ export function Card({
         }}
       >
         {/* 悬停扫光层 —— 规范：悬停时渐变从左扫过 */}
-        <span aria-hidden className="ss-card-sheen" />
 
         {spotlight ? (
           <span

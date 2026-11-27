@@ -17,3 +17,139 @@
 @source "../src";
 /* Scan the ui package source, for the classes it ships. */
 @source "../../../packages/ui/src";
+
+/* ══════════════════════════════════════════════════════════
+ * 组件总览页
+ * ══════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════
+ * 组件总览页的样式
+ *
+ * ⚠️ **设计要点** ——
+ *   1. 底色用「页面底」而不是纯白，让卡片有层次
+ *   2. 单元格用极淡的边框 + 圆角，视觉上安静
+ *   3. 标签用小号字 + 弱化色，不抢组件的戏
+ *   4. 区块之间用大留白分隔，不用分割线
+ * ══════════════════════════════════════════════════════════ */
+
+.ss-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  padding: 40px 48px 80px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* ── 区块 ───────────────────────────────────────────────── */
+
+.ss-lab-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ss-lab-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ss-lab-section-head h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ant-color-text);
+}
+
+.ss-lab-section-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ant-color-text-secondary);
+}
+
+/* ── 网格 ───────────────────────────────────────────────── */
+
+.ss-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+/* ── 单元格 ─────────────────────────────────────────────── */
+
+.ss-lab-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+  background: var(--color-surface-container);
+  min-height: 76px;
+  justify-content: space-between;
+}
+
+.ss-lab-cell-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ant-color-text-tertiary);
+}
+
+.ss-lab-cell-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ⚠️ **⚠️ 单元格里的卡片不要有边框** —— ⚠️ 双层边框会显得脏 */
+.ss-lab-cell-body .ss-card {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  width: 100%;
+}
+
+.ss-lab-cell-body .ss-card .ant-card-head {
+  border-bottom-color: var(--color-border-subtle);
+}
+
+/* ⚠️ **⚠️ 空态/错误态在单元格里要缩小** —— ⚠️ 否则撑爆格子 */
+.ss-lab-cell-body .ss-empty-state,
+.ss-lab-cell-body .ss-error-state,
+.ss-lab-cell-body .ss-loading-state {
+  transform: scale(0.72);
+  transform-origin: top left;
+  width: 138%;
+}
+
+/* ── 页脚 ───────────────────────────────────────────────── */
+
+.ss-gallery-footer {
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.ss-gallery-footer p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ant-color-text-secondary);
+}
+
+/* ── 移动端 ─────────────────────────────────────────────── */
+
+@media (width <= 768px) {
+  .ss-gallery {
+    gap: 40px;
+    padding: 24px 16px 60px;
+  }
+
+  .ss-lab-grid {
+    grid-template-columns: 1fr;
+  }
+}
