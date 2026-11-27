@@ -11,6 +11,7 @@ import {
   Avatar,
   AvatarGroup,
   Badge,
+  Button,
   Callout,
   Card,
   Checkbox,
@@ -175,12 +176,9 @@ export default function GalleryPage() {
       >
         <Cell label="Button">
           <div className="flex items-center gap-2">
-            <button type="button" className="ss-btn-primary">
-              主按钮
-            </button>
-            <button type="button" className="ss-btn-secondary">
-              次按钮
-            </button>
+            <Button variant="primary">主按钮</Button>
+            <Button variant="default">次按钮</Button>
+            <Button variant="text">文字按钮</Button>
           </div>
         </Cell>
         <Cell label="Input">
@@ -300,17 +298,17 @@ export default function GalleryPage() {
           <Callout tone="info" title="提示" description="这是一条说明。" />
         </Cell>
         <Cell label="Modal">
-          <button type="button" className="ss-btn-secondary" onClick={() => setModal(true)}>
+          <Button variant="default" onClick={() => setModal(true)}>
             打开弹窗
-          </button>
+          </Button>
           <Modal open={modal} onCancel={() => setModal(false)} title="弹窗标题" footer={null}>
             弹窗内容。
           </Modal>
         </Cell>
         <Cell label="ConfirmDialog">
-          <button type="button" className="ss-btn-secondary" onClick={() => setConfirm(true)}>
+          <Button variant="default" onClick={() => setConfirm(true)}>
             打开确认框
-          </button>
+          </Button>
           <ConfirmDialog
             open={confirm}
             title="确认删除？"

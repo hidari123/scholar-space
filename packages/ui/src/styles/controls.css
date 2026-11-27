@@ -101,23 +101,42 @@
 /**
  * ⚠️ **⭐ 危险按钮** —— ⚠️ **规范：「危险按钮 = 红色渐变」**。
  */
+/**
+ * 危险按钮 —— 珊瑚红，不是土红。
+ *
+ * 之前用的是 AntD 的 error 色（偏暗的砖红）+ 亮红渐变，
+ * ⚠️ 看着很土，而且 hover 的时候底色会「变浅」——
+ * ⚠️ 危险按钮 hover 应该变深，不是变浅。
+ *
+ * 现在用马卡龙色系里的 error（珊瑚粉）加深，
+ * hover 往更深的红走，和主按钮的逻辑一致（hover 加深）。
+ */
 .ant-btn-dangerous.ss-btn-danger {
   background-image: linear-gradient(
     135deg,
-    var(--ant-color-error) 0%,
-    color-mix(in srgb, var(--ant-color-error) 70%, #ff6b6b) 100%
+    color-mix(in srgb, var(--macaron-error-text) 88%, #fff) 0%,
+    var(--macaron-error-text) 100%
   );
   border: none;
   color: #fff;
   font-weight: 600;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--ant-color-error) 28%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--macaron-error-text) 24%, transparent);
   transition:
+    background-image var(--duration-base) var(--ease-swift),
     box-shadow var(--duration-base) var(--ease-swift),
     transform var(--duration-instant) var(--ease-swift);
 }
 
+/**
+ * 悬停 —— 变深（不是变浅）。
+ */
 .ant-btn-dangerous.ss-btn-danger:hover:not(:disabled) {
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--ant-color-error) 38%, transparent);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--macaron-error-text) 78%, #fff) 0%,
+    color-mix(in srgb, var(--macaron-error-text) 88%, #000) 100%
+  );
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--macaron-error-text) 34%, transparent);
   transform: translateY(-1px);
 }
 
@@ -271,18 +290,26 @@
  * ⚠️ **⭐ 悬停** —— ⚠️ **光晕 + 轻微放大**。
  */
 .ant-checkbox.ss-checkbox:not(.ant-checkbox-disabled):hover .ant-checkbox-inner {
-  border-color: var(--ant-color-primary);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ant-color-primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 45%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
   transform: scale(1.06);
 }
 
 /**
  * ⚠️ **⭐ 选中** —— ⚠️ **主渐变底 + 对勾**。
  */
+/**
+ * 选中 —— 主渐变底 + 对勾。
+ *
+ * ⚠️ **不要描边** —— 用户反馈：「选中之后边缘的 border 不要描边」。
+ * ✅ 改成一圈「淡淡的主题色阴影」，更柔和。
+ */
 .ant-checkbox.ss-checkbox.ant-checkbox-checked .ant-checkbox-inner {
   background-image: var(--gradient-primary);
   border-color: transparent;
-  box-shadow: var(--glow-primary-sm);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--ant-color-primary) 14%, transparent),
+    0 1px 4px color-mix(in srgb, var(--ant-color-primary) 20%, transparent);
 }
 
 /**
@@ -317,14 +344,19 @@
 }
 
 .ant-radio.ss-radio:not(.ant-radio-disabled):hover .ant-radio-inner {
-  border-color: var(--ant-color-primary);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ant-color-primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 45%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
   transform: scale(1.06);
 }
 
+/**
+ * 选中 —— 同样不要描边，改成淡主题色阴影。
+ */
 .ant-radio.ss-radio.ant-radio-checked .ant-radio-inner {
-  border-color: var(--ant-color-primary);
-  box-shadow: var(--glow-primary-sm);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--ant-color-primary) 14%, transparent),
+    0 1px 4px color-mix(in srgb, var(--ant-color-primary) 20%, transparent);
 }
 
 .ant-radio.ss-radio.ant-radio-checked .ant-radio-inner::after {

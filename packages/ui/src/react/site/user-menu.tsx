@@ -98,74 +98,57 @@ export function SiteUserMenu({
 
   return (
     <div ref={rootRef} className={`relative ${className ?? ''}`}>
-      {/* ⚠️ **触发器** —— 头像 */}
+      {/* 触发器 —— 头像 + 下拉箭头 */}
       <button
         type="button"
         onClick={toggle}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={displayName}
-        className="inline-flex items-center gap-2 px-1 py-1 rounded-full
-                   bg-transparent border-none cursor-pointer
-                   ss-interactive ss-pressable hover:bg-surface-hover"
+        className="ss-user-trigger"
       >
-        {/* ⚠️ **⭐ 头像** ——
-            ⚠️ **「浅底深字」**（⚠️ **比「深底白字」清爽得多**），
-            ⚠️ **文字用「主色加深版」** → ⚠️ **对比度够**
-            （⚠️ **之前是「淡底 + 淡字」，⚠️ **糊成一团看不清**）。 */}
-        <span
-          aria-hidden
-          className="relative inline-flex items-center justify-center rounded-full
-                     font-semibold shrink-0"
-          style={{
-            width: 32,
-            height: 32,
-            // ⚠️ **底色** —— ⚠️ **主色淡化到接近白**
-            background:
-              'linear-gradient(135deg, color-mix(in srgb, var(--ant-color-primary) 12%, #fff) 0%, color-mix(in srgb, var(--ant-color-primary) 22%, #fff) 100%)',
-            // ⚠️ **文字** —— ⚠️ **主色加深版**（⚠️ **保证对比度**）
-            color: 'color-mix(in srgb, var(--ant-color-primary) 88%, #000)',
-            // ⚠️ **描边** —— ⚠️ **和背景色分隔开**
-            boxShadow: '0 0 0 1.5px color-mix(in srgb, var(--ant-color-primary) 30%, transparent)',
-            fontSize: 13,
-          }}
-        >
+        {/* 头像 —— 28px，只显示第一个字 */}
+        <span className="ss-user-avatar" aria-hidden>
           {avatarUrl ? (
             <img src={avatarUrl} alt="" className="w-full h-full rounded-full object-cover" />
           ) : (
-            initial
+            <span className="ss-user-initial">{initial}</span>
           )}
 
-          {/* ⚠️ **状态点** —— ⚠️ **绝对定位**（⚠️ **之前用 margin，⚠️ **会错位**） */}
+          {/* 状态点 */}
           {status ? (
             <span
-              aria-hidden
-              className="absolute rounded-full border-2"
+              className="ss-user-status"
               style={{
-                width: 9,
-                height: 9,
-                right: -1,
-                bottom: -1,
                 background:
                   status === 'online'
-                    ? 'var(--ant-color-success)'
+                    ? 'var(--macaron-success-text)'
                     : status === 'busy'
-                      ? 'var(--ant-color-warning)'
+                      ? 'var(--macaron-warning-text)'
                       : 'var(--ant-color-text-tertiary)',
-                borderColor: 'var(--ant-color-bg-container)',
               }}
             />
           ) : null}
         </span>
 
-        {/* ⚠️ **下拉箭头** —— ⚠️ **展开时旋转 180°** */}
-        <span
+        {/* 下拉箭头 —— 用 SVG，不要实心三角字符 */}
+        <svg
           aria-hidden
-          className="text-caption ss-text-tertiary transition-transform duration-200"
+          className="ss-user-chevron"
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
           style={{ transform: open ? 'rotate(180deg)' : 'none' }}
         >
-          ▾
-        </span>
+          <path
+            d="M3 4.5 6 7.5 9 4.5"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </button>
 
       {/* ⚠️ **下拉菜单** */}

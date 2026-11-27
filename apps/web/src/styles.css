@@ -119,13 +119,17 @@
   border-bottom-color: var(--color-border-subtle);
 }
 
-/* ⚠️ **⚠️ 空态/错误态在单元格里要缩小** —— ⚠️ 否则撑爆格子 */
-.ss-lab-cell-body .ss-empty-state,
-.ss-lab-cell-body .ss-error-state,
-.ss-lab-cell-body .ss-loading-state {
-  transform: scale(0.72);
+/* ⚠️ **⚠️ 空态在单元格里要缩小** —— ⚠️ 否则撑爆格子 */
+.ss-lab-cell-body .ss-empty-state {
+  transform: scale(0.62);
   transform-origin: top left;
-  width: 138%;
+  width: 161%;
+}
+
+/* ⚠️ **⚠️ 错误态现在本身就是紧凑的横向卡片** —— ⚠️ 不用再缩放了 */
+.ss-lab-cell-body .ss-error-state {
+  width: 100%;
+  padding: 14px 16px;
 }
 
 /* ── 页脚 ───────────────────────────────────────────────── */
@@ -152,4 +156,76 @@
   .ss-lab-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ══════════════════════════════════════════════════════════
+ * 设计令牌展示盒
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 令牌展示盒 —— 把 CSS 变量直接画出来。
+ */
+.ss-token-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ant-color-text-secondary);
+  background: var(--color-surface-container);
+}
+
+/* 圆角 */
+.ss-radius-control {
+  border-radius: var(--radius-control);
+}
+
+.ss-radius-card {
+  border-radius: var(--radius-card);
+}
+
+.ss-radius-overlay {
+  border-radius: var(--radius-overlay);
+}
+
+.ss-radius-full {
+  border-radius: var(--radius-full);
+}
+
+/* 阴影 */
+.ss-shadow-resting {
+  box-shadow: var(--shadow-resting);
+}
+
+.ss-shadow-lift {
+  box-shadow: var(--shadow-lift);
+}
+
+.ss-shadow-float {
+  box-shadow: var(--shadow-float);
+}
+
+/* 渐变 */
+.ss-gradient-primary {
+  background-image: var(--gradient-primary);
+}
+
+.ss-gradient-fade {
+  background-image: var(--gradient-fade);
+}
+
+.ss-gradient-sheen {
+  background-image: var(--gradient-sheen);
+}
+
+/**
+ * 小组件下面的小标注。
+ */
+.ss-lab-note {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ant-color-text-tertiary);
 }

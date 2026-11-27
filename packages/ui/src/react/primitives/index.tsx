@@ -19,13 +19,13 @@ import {
   Empty,
   Flex,
   Progress,
-  Result,
   Skeleton,
   Space,
   Spin,
   Typography,
 } from '../../antd';
 import { useTranslate } from '../../i18n/provider';
+import { StateMark } from '../atomic/state-marks';
 
 export interface EmptyStateProps {
   /** 主文案。 */
@@ -105,28 +105,29 @@ export interface ErrorStateProps {
   title?: string | undefined;
 }
 
-/**
- * 错误态。
- *
- * ⚠️ **显示真实原因** —— 不能只写「出错了」，
- *    用户会不知道该重试还是该改需求。
- */
 export function ErrorState({ error, onRetry, title }: ErrorStateProps) {
   const t = useTranslate();
 
+  // 不用 AntD 的 Result —— 它的 status="error" 是一大坨纯红，
+  // 在页面上非常刺眼，而且跟我们手绘插画的调子完全不搭。
+  // 用我们自己的 StateMark：柔和的圆底 + 手绘感的叉。
   return (
-    <Result
-      status="error"
-      title={title ?? t('common.state.error')}
-      subTitle={describeError(error, t('ui.status.error.unknown'))}
-      extra={
-        onRetry ? (
-          <Button type="primary" onClick={onRetry}>
-            {t('common.action.retry')}
-          </Button>
-        ) : null
-      }
-    />
+    <div className="ss-error-state">
+      <StateMark status="error" size={52} />
+
+      <div className="ss-error-state-text">
+        <span className="ss-error-state-title">{title ?? t('common.state.error')}</span>
+        <span className="ss-error-state-detail">
+          {describeError(error, t('ui.status.error.unknown'))}
+        </span>
+      </div>
+
+      {onRetry ? (
+        <Button type="primary" onClick={onRetry}>
+          {t('common.action.retry')}
+        </Button>
+      ) : null}
+    </div>
   );
 }
 

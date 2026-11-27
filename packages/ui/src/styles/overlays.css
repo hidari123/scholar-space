@@ -142,9 +142,78 @@
   left: 0;
   right: 0;
   height: 3px;
-  border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
-  background-image: var(--gradient-primary);
+  overflow: hidden;
   pointer-events: none;
+  /* 中间亮、两边淡 —— 椭圆裁剪，天然贴圆角 */
+  clip-path: ellipse(72% 100% at 50% 0%);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ant-color-primary) 18%, transparent) 18%,
+    color-mix(in srgb, var(--ant-color-primary) 62%, transparent) 50%,
+    color-mix(in srgb, var(--ant-color-primary) 18%, transparent) 82%,
+    transparent 100%
+  );
+}
+
+/**
+ * 流光 —— 一条更亮的斜向光带缓慢扫过。
+ */
+.ant-modal .ant-modal-content::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 40%;
+  height: 3px;
+  pointer-events: none;
+  clip-path: ellipse(72% 100% at 50% 0%);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ant-color-primary) 85%, #fff) 50%,
+    transparent 100%
+  );
+  animation: ss-modal-beam 3.6s var(--ease-swift) infinite;
+}
+
+/**
+ * 流光的运动。
+ *
+ * 2.6s 偏快，会让弹窗看起来「在动」，干扰阅读。
+ */
+@keyframes ss-modal-beam {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  88% {
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(350%);
+    opacity: 0;
+  }
+}
+
+/**
+ * 降低动态偏好 —— 关掉流光。
+ */
+@media (prefers-reduced-motion: reduce) {
+  .ant-modal .ant-modal-content::after {
+    animation: none;
+    display: none;
+  }
 }
 
 /**

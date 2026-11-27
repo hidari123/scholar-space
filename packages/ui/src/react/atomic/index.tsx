@@ -46,6 +46,8 @@ import {
 
 export type { BorderBeamCardProps, BorderBeamProps, BorderBeamVariant } from './border-beam';
 export type { AppIconProps } from './icons';
+export type { StateMarkProps } from './state-marks';
+export { StateMark } from './state-marks';
 /**
  * ⚠️ **⭐ 图标集** —— ⚠️ **内联 SVG，零依赖**。
  *
@@ -202,14 +204,6 @@ export interface AvatarProps {
   className?: string | undefined;
 }
 
-/**
- * ② 头像 —— ⭐ **渐变 + 光晕 + 状态点**。
- *
- * ⚠️ **为什么不用 AntD 的 `Avatar`** ——
- *   AntD 的只有纯色底，
- *   ⚠️ **在彩色背景上会「陷进去」** ——
- *   ✅ **我们加：渐变底 + 光晕 + 描边 + 状态点 + 悬停放大**。
- */
 export function Avatar({
   text,
   children,
@@ -224,25 +218,37 @@ export function Avatar({
   const px = size ?? avatarSize[sizeToken];
   const radiusClass = shape === 'square' ? 'rounded-control' : 'rounded-full';
 
-  // ⚠️ **渐变变体** —— 主渐变 + 光晕 + 描边
-  // ⚠️ **基础变体** —— 淡底 + 主色文字
+  // 字号跟着头像大小走 —— 固定 13px 在 24px 的头像里会撑爆。
+  // 用 px * 0.4，大致是「一个中文字刚好放得下」的比例。
+  const fontSize = Math.max(10, Math.round(px * 0.4));
+
+  // 只取第一个字符。
+  //
+  // 为什么
+  //   用户反馈：「名字占的太大了」。
+  //   头像里放完整名字会挤爆小尺寸的头像，
+  //   而头像是「标识」不是「名牌」——
+  //   一个字就够认人，完整名字在旁边的菜单里。
+  const initial = text ? text.trim().slice(0, 1) : undefined;
+
+  // 渐变变体 —— 主渐变 + 细描边（不要粗光环）。
+  // 基础变体 —— 淡底 + 主色文字。
   const baseClass = [
-    'relative inline-flex items-center justify-center overflow-visible',
+    'ss-avatar',
+    'relative inline-flex items-center justify-center',
     radiusClass,
-    'font-medium ss-interactive ss-pressable select-none',
-    variant === 'gradient'
-      ? 'ss-avatar-gradient ss-avatar-ring ss-glow-sm text-white hover:scale-105 hover:ss-glow'
-      : 'bg-surface-hover text-primary',
+    'font-medium ss-interactive select-none',
+    variant === 'gradient' ? 'ss-avatar-gradient text-white' : 'ss-avatar-soft text-primary',
     className ?? '',
   ].join(' ');
 
   return (
     <span
-      {...(className ? { className: baseClass } : {})}
       className={baseClass}
       style={{
         width: px,
         height: px,
+        fontSize,
         ...(color ? { background: color } : {}),
       }}
     >
@@ -250,26 +256,23 @@ export function Avatar({
         className="inline-flex items-center justify-center w-full h-full overflow-hidden"
         style={{ borderRadius: shape === 'square' ? 'inherit' : '9999px' }}
       >
-        {children ?? text}
+        {children ?? initial}
       </span>
 
-      {/* ⚠️ **状态点** —— 右下角小圆点 + 描边分隔 */}
+      {/* 状态点 —— 右下角小圆点 + 描边分隔 */}
       {status ? (
         <span
           aria-hidden
-          className="absolute rounded-full border-2"
+          className="ss-avatar-status"
           style={{
-            width: Math.max(8, Math.round(px * 0.28)),
-            height: Math.max(8, Math.round(px * 0.28)),
-            right: -1,
-            bottom: -1,
+            width: Math.max(7, Math.round(px * 0.26)),
+            height: Math.max(7, Math.round(px * 0.26)),
             background:
               status === 'online'
                 ? 'var(--ant-color-success)'
                 : status === 'busy'
                   ? 'var(--ant-color-warning)'
                   : 'var(--ant-color-text-tertiary)',
-            borderColor: 'var(--ant-color-bg-container)',
           }}
         />
       ) : null}
@@ -278,8 +281,18 @@ export function Avatar({
 }
 
 export interface AvatarGroupProps {
-  /** 头像列表（每人一个 `text`）。 */
-  people: readonly { text?: string | undefined; key?: string | undefined }[];
+  /**
+   * 头像列表。
+   *
+   * ⚠️ **每人可以有各自的颜色** —— 用户反馈：「第一颜色要有差异」。
+   * ⚠️ 一组全是同一个紫色，看着像复制粘贴。
+   */
+  people: readonly {
+    text?: string | undefined;
+    key?: string | undefined;
+    /** 覆盖这个人的渐变色（任意 CSS 颜色值）。 */
+    color?: string | undefined;
+  }[];
   /** 尺寸。 */
   sizeToken?: AvatarSizeToken | undefined;
   /** 最多显示几个（其余折叠成 `+N`）。 */
@@ -287,34 +300,38 @@ export interface AvatarGroupProps {
   className?: string | undefined;
 }
 
-/**
- * ③ 头像组 —— ⭐ **重叠排列**。
- *
- * ⚠️ **为什么需要** ——
- *   「团队成员」这类场景需要展示多人，
- *   ⚠️ **但横向平铺太占地方** —— ✅ **重叠 + `+N`**。
- */
 export function AvatarGroup({ people, sizeToken = 'sm', max = 4, className }: AvatarGroupProps) {
   const shown = people.slice(0, max);
   const rest = people.length - shown.length;
+
+  // 重叠量按头像大小算 —— 固定 -8px 在 24px 的头像上会叠掉三分之一。
+  const overlap = Math.round(avatarSize[sizeToken] * 0.28);
 
   return (
     <span className={`inline-flex items-center ${className ?? ''}`}>
       {shown.map((person, index) => (
         <span
           key={person.key ?? person.text ?? index}
-          // ⚠️ **重叠** —— 负 margin 让头像叠在一起
-          style={{ marginLeft: index === 0 ? 0 : -8, zIndex: shown.length - index }}
+          className="ss-avatar-group-item"
+          style={{ marginLeft: index === 0 ? 0 : -overlap, zIndex: shown.length - index }}
         >
-          <Avatar text={person.text} sizeToken={sizeToken} />
+          <Avatar
+            text={person.text}
+            sizeToken={sizeToken}
+            {...(person.color ? { color: person.color } : {})}
+          />
         </span>
       ))}
 
       {rest > 0 ? (
         <span
-          className="inline-flex items-center justify-center rounded-full
+          className="ss-avatar-group-item ss-avatar-group-rest
                      ss-surface-hover ss-text-tertiary text-caption font-medium"
-          style={{ marginLeft: -8, width: avatarSize[sizeToken], height: avatarSize[sizeToken] }}
+          style={{
+            marginLeft: -overlap,
+            width: avatarSize[sizeToken],
+            height: avatarSize[sizeToken],
+          }}
         >
           {`+${rest}`}
         </span>
@@ -429,17 +446,40 @@ export function Tag({
   style,
   className,
 }: TagProps) {
-  // ⚠️ **`tone` 优先** —— 我们的语义色比 AntD 的原始颜色更重要
+  // tone 优先 —— 我们的语义色比 AntD 的原始颜色更重要
   const effectiveColor = tone && tone !== 'default' ? tone : color;
+
+  // 语义色映射到马卡龙类。
+  //
+  // 为什么不用 AntD 的 color 预设：
+  //   AntD 的预设是 "magenta" / "red" / "blue" ...，
+  //   传 "primary" 它不认 —— 会走默认的灰底灰字。
+  //   而用户/业务代码习惯写 color="primary"，
+  //   所以我们把语义名映射到自己的类。
+  const TONE_CLASS: Record<string, string> = {
+    primary: 'ss-tag-primary',
+    success: 'ss-tag-success',
+    warning: 'ss-tag-warning',
+    error: 'ss-tag-error',
+    info: 'ss-tag-info',
+    processing: 'ss-tag-processing',
+    default: 'ss-tag-default',
+  };
+
+  const toneKey = effectiveColor && TONE_CLASS[effectiveColor] ? effectiveColor : 'default';
+
+  // 非语义色（用户传了 hex 或 AntD 预设）—— 交给 AntD 自己的处理。
+  const isSemantic = Boolean(effectiveColor && TONE_CLASS[effectiveColor]);
 
   return (
     <AntTag
       {...(className ? { className } : {})}
       {...(style ? { style } : {})}
-      {...(effectiveColor ? { color: effectiveColor } : {})}
-      // ⚠️ **onClose 要单独判断** ——
-      //    `closable: true, onClose: undefined` 在 exactOptionalPropertyTypes
-      //    下是类型错误（显式传 undefined ≠ 不传）。
+      className={['ss-tag', TONE_CLASS[toneKey] ?? '', className ?? ''].filter(Boolean).join(' ')}
+      {...(!isSemantic && effectiveColor ? { color: effectiveColor } : {})}
+      // onClose 要单独判断 ——
+      // `closable: true, onClose: undefined` 在 exactOptionalPropertyTypes
+      // 下是类型错误（显式传 undefined 不等于不传）。
       {...(closable ? { closable: true } : {})}
       {...(onClose ? { onClose } : {})}
       {...(icon ? { icon } : {})}
@@ -1076,20 +1116,22 @@ export function Slider({
     >
       <input
         type="range"
+        className="ss-slider"
         min={min}
         max={max}
         step={step}
         value={value}
         aria-label={label ?? t('ui.atom.progress.label')}
         onChange={(event) => onChange(Number(event.target.value))}
-        style={{
-          flex: 1,
-          height: 4,
-          borderRadius: radius.full,
-          appearance: 'none',
-          background: `linear-gradient(90deg, var(--ant-color-primary) ${percent}%, var(--ant-color-fill-secondary) ${percent}%)`,
-          cursor: 'pointer',
-        }}
+        // 进度用 CSS 变量传给伪元素 ——
+        // 轨道渐变是 ::-webkit-slider-runnable-track 画的，
+        // 那个选择器拿不到 React 的 inline style，只能靠变量继承。
+        style={
+          {
+            flex: 1,
+            '--ss-slider-percent': `${percent}%`,
+          } as React.CSSProperties
+        }
       />
       {showValue ? (
         <span

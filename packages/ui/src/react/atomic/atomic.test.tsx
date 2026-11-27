@@ -110,9 +110,12 @@ describe('L1 原子组件', () => {
   });
 
   describe('其余', () => {
-    it('Avatar 渲染文字', () => {
+    it('Avatar 只渲染第一个字', () => {
+      // 头像里放完整名字会挤爆小尺寸的头像，
+      // 所以组件层只取第一个字符。
       render(<Avatar text="AB" />);
-      expect(screen.getByText('AB')).toBeTruthy();
+      expect(screen.getByText('A')).toBeTruthy();
+      expect(screen.queryByText('AB')).toBeNull();
     });
 
     it('Badge 渲染计数', () => {

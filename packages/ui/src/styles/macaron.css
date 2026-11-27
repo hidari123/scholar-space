@@ -1,0 +1,696 @@
+/**
+ * 马卡龙 / 莫兰迪色系 —— 语义色的柔和档。
+ *
+ * 为什么要有这一层
+ *   AntD 的语义色是为「告警」设计的，饱和度高、底色是灰白。
+ *   Tag、Badge、Callout 用起来：底色发灰、主色标签看不出是主色、
+ *   多个语义标签并排时区分度不够。
+ *
+ * 这一层做什么
+ *   给每个语义色定义柔和版：
+ *   - --macaron-<语义>-bg      马卡龙底色
+ *   - --macaron-<语义>-border  描边
+ *   - --macaron-<语义>-text    文字（WCAG AA）
+ *
+ * 这些色是手调的，不是算法派生的
+ *   算法的产出在浅色档会发灰（见 palettes.ts 的注释）。
+ */
+
+:root {
+  /* 主色（柔和档） */
+  --macaron-primary-bg: color-mix(in srgb, var(--ant-color-primary) 13%, #fff);
+  --macaron-primary-border: color-mix(in srgb, var(--ant-color-primary) 34%, #fff);
+  --macaron-primary-text: color-mix(in srgb, var(--ant-color-primary) 88%, #000);
+
+  /* 成功（薄荷绿） */
+  --macaron-success-bg: #e3f4ea;
+  --macaron-success-border: #b7e0c8;
+  --macaron-success-text: #1f6b48;
+
+  /* 警告（杏仁黄） */
+  --macaron-warning-bg: #fbf0d9;
+  --macaron-warning-border: #f0d9a8;
+  --macaron-warning-text: #8a5a12;
+
+  /* 错误（珊瑚粉） */
+  --macaron-error-bg: #fce8e8;
+  --macaron-error-border: #f3c4c4;
+  --macaron-error-text: #a63a3a;
+
+  /* 信息（雾霾蓝） */
+  --macaron-info-bg: #e6eefb;
+  --macaron-info-border: #c2d6f5;
+  --macaron-info-text: #2b5595;
+
+  /* 中性（莫兰迪灰） */
+  --macaron-neutral-bg: #f1f1f4;
+  --macaron-neutral-border: #dedee6;
+  --macaron-neutral-text: #55555f;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * Tag —— 马卡龙配色
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 我们的 Tag 覆写 AntD 的默认样式。
+ *
+ * 关键点
+ *   1. 圆角用 --radius-control（8px），不是 AntD 默认的 4px
+ *   2. 不用 AntD 的 color 预设 —— 我们自己按语义给柔和档
+ *   3. 字重 500 —— 太细会显得弱，太粗会抢戏
+ */
+.ant-tag.ss-tag {
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  line-height: 20px;
+  padding-inline: 9px;
+  margin-inline-end: 0;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--duration-base) var(--ease-swift),
+    border-color var(--duration-base) var(--ease-swift),
+    color var(--duration-base) var(--ease-swift);
+}
+
+/* 主色 —— 之前 color=primary 走的是 AntD 的默认灰 */
+.ant-tag.ss-tag.ss-tag-primary {
+  color: var(--macaron-primary-text);
+  background: var(--macaron-primary-bg);
+  border-color: var(--macaron-primary-border);
+}
+
+.ant-tag.ss-tag.ss-tag-success {
+  color: var(--macaron-success-text);
+  background: var(--macaron-success-bg);
+  border-color: var(--macaron-success-border);
+}
+
+.ant-tag.ss-tag.ss-tag-warning {
+  color: var(--macaron-warning-text);
+  background: var(--macaron-warning-bg);
+  border-color: var(--macaron-warning-border);
+}
+
+.ant-tag.ss-tag.ss-tag-error {
+  color: var(--macaron-error-text);
+  background: var(--macaron-error-bg);
+  border-color: var(--macaron-error-border);
+}
+
+.ant-tag.ss-tag.ss-tag-info,
+.ant-tag.ss-tag.ss-tag-processing {
+  color: var(--macaron-info-text);
+  background: var(--macaron-info-bg);
+  border-color: var(--macaron-info-border);
+}
+
+.ant-tag.ss-tag.ss-tag-default {
+  color: var(--macaron-neutral-text);
+  background: var(--macaron-neutral-bg);
+  border-color: var(--macaron-neutral-border);
+}
+
+/* hover 要更明显一点 —— 太淡会看不出是链接 */
+.ant-tag.ss-tag.ss-tag-primary:hover {
+  background: color-mix(in srgb, var(--ant-color-primary) 20%, #fff);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 45%, #fff);
+}
+
+.ant-tag.ss-tag.ss-tag-success:hover {
+  background: color-mix(in srgb, var(--macaron-success-text) 12%, #fff);
+  border-color: color-mix(in srgb, var(--macaron-success-text) 26%, #fff);
+}
+
+.ant-tag.ss-tag.ss-tag-warning:hover {
+  background: color-mix(in srgb, var(--macaron-warning-text) 12%, #fff);
+  border-color: color-mix(in srgb, var(--macaron-warning-text) 26%, #fff);
+}
+
+.ant-tag.ss-tag.ss-tag-error:hover {
+  background: color-mix(in srgb, var(--macaron-error-text) 12%, #fff);
+  border-color: color-mix(in srgb, var(--macaron-error-text) 26%, #fff);
+}
+
+.ant-tag.ss-tag.ss-tag-info:hover,
+.ant-tag.ss-tag.ss-tag-processing:hover {
+  background: color-mix(in srgb, var(--macaron-info-text) 12%, #fff);
+  border-color: color-mix(in srgb, var(--macaron-info-text) 26%, #fff);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * Avatar —— 重设计
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 头像本体。
+ *
+ * 设计要点
+ *   1. 只显示第一个字（组件层处理），所以字要「小而居中」
+ *   2. 不要粗光环 —— 之前的 4px 描边在 32px 头像上显得笨重
+ *   3. 描边改成 1px 的半透明白（渐变底上），只在有背景时出现
+ *   4. 字重 600 —— 太小会糊成一团
+ */
+.ss-avatar {
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  user-select: none;
+  flex-shrink: 0;
+  transition:
+    transform var(--duration-base) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift);
+}
+
+/**
+ * 渐变底 —— 主色系。
+ *
+ * 之前用的是「主色 + 光晕」，光晕在浅色背景上会糊成一片。
+ * 现在改成「主色渐变 + 一点点顶部高光」，干净。
+ */
+.ss-avatar-gradient {
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--ant-color-primary) 92%, #fff) 0%,
+    var(--ant-color-primary) 55%,
+    color-mix(in srgb, var(--ant-color-primary) 88%, #000) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 1px 3px color-mix(in srgb, var(--ant-color-primary) 22%, transparent);
+}
+
+/**
+ * 柔和底 —— 淡色背景 + 主色字。
+ */
+.ss-avatar-soft {
+  background: var(--macaron-primary-bg);
+  border: 1px solid var(--macaron-primary-border);
+}
+
+/**
+ * 状态点 —— 细描边（1px，不是 2px）。
+ *
+ * 之前是 2px 描边 + 9px 直径，在 32px 头像旁边像个绿球。
+ */
+.ss-avatar-status {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--ant-color-bg-container);
+}
+
+/**
+ * 悬停 —— 轻微放大 + 光晕。
+ */
+.ss-interactive.ss-avatar:hover {
+  transform: scale(1.06);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 2px 10px color-mix(in srgb, var(--ant-color-primary) 30%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * 顶栏用户区 —— 重设计
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 触发器（头像 + 箭头）。
+ *
+ * 设计要点
+ *   1. 整体是一个「药丸」—— 平时透明，hover 才有淡底
+ *   2. 头像 28px（不是 32/40），在 60px 高的 header 里不喧宾夺主
+ *   3. 箭头用 SVG 描边图标，不要实心三角字符
+ *   4. 间距：头像和箭头之间 4px（紧凑，不要散）
+ */
+.ss-user-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px 3px 3px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-swift),
+    border-color var(--duration-base) var(--ease-swift);
+}
+
+.ss-user-trigger:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-subtle);
+}
+
+/**
+ * 头像。
+ *
+ * 28px + 柔和渐变底 + 主色字。
+ * 不要描边光环 —— 在浅色 header 上会显得脏。
+ */
+.ss-user-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  overflow: visible;
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--ant-color-primary) 30%, #fff) 0%,
+    color-mix(in srgb, var(--ant-color-primary) 52%, #fff) 100%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ant-color-primary) 18%, transparent);
+}
+
+/**
+ * 首字母 —— 小一点、细一点。
+ *
+ * 之前是 13px + font-semibold，在 28px 的圆里显得撑。
+ */
+.ss-user-initial {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: color-mix(in srgb, var(--ant-color-primary) 92%, #000);
+  user-select: none;
+}
+
+/**
+ * 状态点 —— 7px，1.5px 描边。
+ *
+ * 为什么更小
+ *   之前是 9px + 2px 描边，颜色是 AntD 的纯绿 success。
+ *   在 28px 的头像旁边，那一个绿点比整个头像还抢眼。
+ *   现在用马卡龙绿，7px，安静一点。
+ */
+.ss-user-status {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--ant-color-bg-container);
+}
+
+/**
+ * 下拉箭头 —— 弱化色，hover 变深。
+ */
+.ss-user-chevron {
+  color: var(--ant-color-text-tertiary);
+  transition:
+    transform var(--duration-base) var(--ease-swift),
+    color var(--duration-base) var(--ease-swift);
+}
+
+.ss-user-trigger:hover .ss-user-chevron {
+  color: var(--ant-color-text-secondary);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * 状态标记 —— 成功 / 失败
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 状态标记的外壳。
+ *
+ * 颜色用 currentColor，具体色由 .ss-state-mark-success / -error 给。
+ */
+.ss-state-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+/* 成功 —— 马卡龙绿 */
+.ss-state-mark-success {
+  color: var(--macaron-success-text);
+}
+
+/* 失败 —— 珊瑚粉，不是血红 */
+.ss-state-mark-error {
+  color: var(--macaron-error-text);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ErrorState —— 柔和的错误提示
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 错误态。
+ *
+ * 布局：标记 + 文字 + 按钮，横向排。
+ * 横向比 AntD Result 的「大图在上、文字在下」更紧凑 ——
+ * 错误提示经常出现在列表里，不能占一屏。
+ */
+.ss-error-state {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: var(--radius-card);
+  background: var(--macaron-error-bg);
+  border: 1px solid var(--macaron-error-border);
+}
+
+.ss-error-state-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ss-error-state-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--macaron-error-text);
+}
+
+.ss-error-state-detail {
+  font-size: 13px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--macaron-error-text) 78%, #fff);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * 顶栏动作按钮
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 顶栏右侧的图标按钮（编辑、设置…）。
+ *
+ * 设计要点
+ *   1. 默认是主色，不是灰 —— 灰色会显得像「禁用」
+ *   2. 32px 方形 + 8px 圆角，比圆形按钮更「工具感」
+ *   3. hover 才有底色，平时干净
+ */
+.ss-header-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: color-mix(in srgb, var(--ant-color-primary) 82%, #000);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-swift),
+    border-color var(--duration-base) var(--ease-swift),
+    color var(--duration-base) var(--ease-swift);
+}
+
+.ss-header-action:hover {
+  background: var(--macaron-primary-bg);
+  border-color: var(--macaron-primary-border);
+  color: var(--ant-color-primary);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * 头像组
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 头像组的每一项。
+ *
+ * 加一圈背景色的描边 —— 重叠的时候能看出谁是谁，
+ * 否则后一个头像会把前一个「切掉一半」。
+ */
+.ss-avatar-group-item {
+  display: inline-flex;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px var(--ant-color-bg-container);
+}
+
+/**
+ * 「+N」的那一个 —— 字重再大一点，灰色再浅一点。
+ */
+.ss-avatar-group-rest {
+  font-weight: 600;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * Slider —— 轨道 + 手柄
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 滑块本体。
+ *
+ * 为什么不用 input[type=range] 的原生样式
+ *   Chrome 的原生手柄是系统蓝色，
+ *   ⚠️ 不管什么主题都是蓝的 —— 而我们的轨道是主题色，
+ *   ⚠️ 粉色的轨道配蓝色的球，非常刺眼。
+ *
+ *   所以两条路：
+ *   ① accent-color（最简单，但手柄还是系统样式）
+ *   ② 完全自己画（::-webkit-slider-thumb + ::-moz-range-thumb）
+ *   ✅ 我们用 ②，两个浏览器都覆盖。
+ *
+ * 手柄的尺寸要和轨道粗细匹配
+ *   轨道 6px -> 手柄 18px（比轨道粗 3 倍，视觉上才抓得住）
+ */
+.ss-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  background: var(--ant-color-fill-secondary);
+  transition: box-shadow var(--duration-base) var(--ease-swift);
+}
+
+/**
+ * 已走过的部分 —— 主题色的渐变。
+ *
+ * 由组件用 inline style 设 --ss-slider-percent 来控制断点。
+ */
+.ss-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    var(--ant-color-primary) 0%,
+    var(--ant-color-primary) var(--ss-slider-percent, 0%),
+    var(--ant-color-fill-secondary) var(--ss-slider-percent, 0%),
+    var(--ant-color-fill-secondary) 100%
+  );
+}
+
+.ss-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    var(--ant-color-primary) 0%,
+    var(--ant-color-primary) var(--ss-slider-percent, 0%),
+    var(--ant-color-fill-secondary) var(--ss-slider-percent, 0%),
+    var(--ant-color-fill-secondary) 100%
+  );
+}
+
+/**
+ * 手柄 —— 主题色，18px，带一圈白边。
+ *
+ * 白边让它在轨道上「浮起来」，不发闷。
+ */
+.ss-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--ant-color-primary);
+  border: 2px solid #fff;
+  box-shadow:
+    0 1px 4px color-mix(in srgb, var(--ant-color-primary) 35%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ant-color-primary) 22%, transparent);
+  cursor: grab;
+  transition:
+    transform var(--duration-fast) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift);
+}
+
+.ss-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--ant-color-primary);
+  border: 2px solid #fff;
+  box-shadow:
+    0 1px 4px color-mix(in srgb, var(--ant-color-primary) 35%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ant-color-primary) 22%, transparent);
+  cursor: grab;
+  transition:
+    transform var(--duration-fast) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift);
+}
+
+.ss-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--ant-color-primary) 42%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--ant-color-primary) 12%, transparent);
+}
+
+.ss-slider:hover::-moz-range-thumb {
+  transform: scale(1.12);
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--ant-color-primary) 42%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--ant-color-primary) 12%, transparent);
+}
+
+.ss-slider:active::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scale(1.04);
+}
+
+.ss-slider:active::-moz-range-thumb {
+  cursor: grabbing;
+  transform: scale(1.04);
+}
+
+/**
+ * 键盘聚焦 —— 一圈淡淡的主题色光晕，不要边框。
+ */
+.ss-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 1px 4px color-mix(in srgb, var(--ant-color-primary) 35%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--ant-color-primary) 18%, transparent);
+}
+
+.ss-slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 1px 4px color-mix(in srgb, var(--ant-color-primary) 35%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--ant-color-primary) 18%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ProgressBanner —— 顶部进度条
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 顶部进度条。
+ *
+ * 之前的布局问题
+ *   用 AntD 的 Flex + Space，标题、描述、按钮挤在一起，
+ *   ⚠️ 而且「取消」按钮占了很大地方，⚠️ 进度条被挤到最下面。
+ *
+ * 现在的布局
+ *   左边：标题 + 描述（竖排）
+ *   中间：进度条（占满剩余空间）
+ *   右边：X 按钮（14px 图标，安静）
+ */
+.ss-progress-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-container);
+}
+
+.ss-progress-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.ss-progress-banner-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ant-color-text);
+  white-space: nowrap;
+}
+
+.ss-progress-banner-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ant-color-text-secondary);
+  white-space: nowrap;
+}
+
+/**
+ * 进度条本体 —— 6px 高的圆角槽。
+ */
+.ss-progress-banner-bar {
+  position: relative;
+  flex: 1;
+  min-width: 60px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--ant-color-fill-secondary);
+  overflow: hidden;
+}
+
+/**
+ * 已完成的部分 —— 主题色渐变。
+ */
+.ss-progress-banner-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background-image: var(--gradient-primary);
+  transition: width var(--duration-slow) var(--ease-swift);
+}
+
+/**
+ * 不确定进度 —— 一条来回滑的高光。
+ */
+.ss-progress-banner-indeterminate .ss-progress-banner-fill {
+  width: 35%;
+  animation: ss-progress-indeterminate 1.4s var(--ease-swift) infinite;
+}
+
+@keyframes ss-progress-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(340%);
+  }
+}
+
+/**
+ * 关闭按钮 —— 14px 的 X。
+ */
+.ss-progress-banner-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ant-color-text-tertiary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-swift),
+    color var(--duration-base) var(--ease-swift);
+}
+
+.ss-progress-banner-close:hover {
+  background: var(--color-surface-hover);
+  color: var(--ant-color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-progress-banner-indeterminate .ss-progress-banner-fill {
+    animation: none;
+  }
+}

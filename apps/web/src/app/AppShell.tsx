@@ -150,12 +150,9 @@ export function AppShell() {
             onClick={() => setSettingsOpen(true)}
             aria-label={t('common.action.edit')}
             title={t('common.action.edit')}
-            className="inline-flex items-center justify-center
-                       size-9 rounded-control bg-transparent border-none
-                       cursor-pointer ss-text-secondary ss-interactive ss-pressable
-                       hover:bg-surface-hover hover:text-primary"
+            className="ss-header-action"
           >
-            <IconEdit size={18} />
+            <IconEdit size={17} />
           </button>
 
           {/* ⚠️ **⭐ 用户区** —— ⚠️ **带下拉菜单** */}

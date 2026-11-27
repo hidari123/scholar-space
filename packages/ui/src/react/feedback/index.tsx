@@ -9,9 +9,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Alert, Button, Flex, Modal, Progress, Space, Typography } from '../../antd';
+import { Alert, Modal, Typography } from '../../antd';
 import { useTranslate } from '../../i18n/provider';
-import { space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
 
 export interface CalloutProps {
@@ -97,11 +96,6 @@ export interface ProgressBannerProps {
   onCancel?: (() => void) | undefined;
 }
 
-/**
- * 顶部进度条 —— 长任务用。
- *
- * ⚠️ **不遮挡内容** —— 顶栏下方通栏，不是浮层。
- */
 export function ProgressBanner({
   active,
   title,
@@ -109,38 +103,51 @@ export function ProgressBanner({
   percent,
   onCancel,
 }: ProgressBannerProps) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // 文案走 i18n —— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   if (!active) return null;
 
   return (
-    <div
-      style={{
-        padding: `${space.sm} ${space['2xl']}`,
-        borderBottom: '1px solid var(--ant-color-border-secondary)',
-      }}
-    >
-      <Flex align="center" justify="space-between" gap="middle">
-        <Space direction="vertical" size={0}>
-          <Typography.Text strong>{title}</Typography.Text>
-          {description ? (
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {description}
-            </Typography.Text>
-          ) : null}
-        </Space>
-        {onCancel ? (
-          <Button size="small" onClick={onCancel}>
-            {t('common.action.cancel')}
-          </Button>
-        ) : null}
-      </Flex>
+    <div className="ss-progress-banner">
+      <div className="ss-progress-banner-text">
+        <span className="ss-progress-banner-title">{title}</span>
+        {description ? <span className="ss-progress-banner-desc">{description}</span> : null}
+      </div>
+
+      {/* 进度条 */}
       {percent !== undefined ? (
-        <Progress percent={percent} showInfo={false} size="small" />
+        <div className="ss-progress-banner-bar">
+          <div
+            className="ss-progress-banner-fill"
+            style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
+          />
+        </div>
       ) : (
-        <Progress percent={100} showInfo={false} size="small" status="active" />
+        <div className="ss-progress-banner-bar ss-progress-banner-indeterminate">
+          <div className="ss-progress-banner-fill" />
+        </div>
       )}
+
+      {/* 取消 —— 用 X 图标，不要一个挤在中间的「取消」按钮 */}
+      {onCancel ? (
+        <button
+          type="button"
+          className="ss-progress-banner-close"
+          onClick={onCancel}
+          aria-label={t('common.action.cancel')}
+          title={t('common.action.cancel')}
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path
+              d="M3.5 3.5 L10.5 10.5 M10.5 3.5 L3.5 10.5"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+      ) : null}
     </div>
   );
 }

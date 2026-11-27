@@ -18,6 +18,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
 import { usePreferences } from '../core/preferences';
 import { APP_MESSAGES } from '../i18n';
+import AtomsPage from '../pages/dev/AtomsPage';
 import { CompositeLab } from '../pages/dev/CompositeLab';
 import { ControlLab } from '../pages/dev/ControlLab';
 import GalleryPage from '../pages/dev/GalleryPage';
@@ -63,6 +64,7 @@ const router = createBrowserRouter([
       // ⚠️ **⭐ 移动端实验室** —— ⚠️ **L6 移动端组件的可视化验证页**
       { path: 'dev/mobile', element: <MobileLab /> },
       { path: 'dev/gallery', element: <GalleryPage /> },
+      { path: 'dev/atoms', element: <AtomsPage /> },
       { path: 'privacy', element: <PrivacyPage /> },
       { path: 'terms', element: <TermsPage /> },
     ],

@@ -38,6 +38,7 @@
 @import "./styles/composite.css";
 @import "./styles/pages.css";
 @import "./styles/mobile.css";
+@import "./styles/macaron.css";
 
 /**
  * 共享动画关键帧。

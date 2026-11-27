@@ -186,6 +186,7 @@ export type {
   SkeletonProps,
   SliderProps,
   SpinnerProps,
+  StateMarkProps,
   SwitchProps,
   TagProps,
 } from './react/atomic';
@@ -228,6 +229,7 @@ export {
   Skeleton,
   Slider,
   Spinner,
+  StateMark,
   Switch,
   Tag,
 } from './react/atomic';
