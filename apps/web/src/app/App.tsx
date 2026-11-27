@@ -27,6 +27,7 @@ import LayoutPage from '../pages/dev/LayoutPage';
 import { MobileLab } from '../pages/dev/MobileLab';
 import { OverlayLabWithToasts } from '../pages/dev/OverlayLab';
 import { PageLab } from '../pages/dev/PageLab';
+import StatesPage from '../pages/dev/StatesPage';
 import { HelpPage, PrivacyPage, TermsPage } from '../pages/legal/LegalPages';
 import { AppShell } from './AppShell';
 import { DashboardPage } from './pages';
@@ -69,6 +70,7 @@ const router = createBrowserRouter([
       { path: 'dev/atoms', element: <AtomsPage /> },
       { path: 'dev/layout', element: <LayoutPage /> },
       { path: 'dev/errors', element: <ErrorsPage /> },
+      { path: 'dev/states', element: <StatesPage /> },
       { path: 'privacy', element: <PrivacyPage /> },
       { path: 'terms', element: <TermsPage /> },
     ],

@@ -328,3 +328,66 @@
   background: var(--color-surface-container);
   overflow: hidden;
 }
+/* ══════════════════════════════════════════════════════════
+ * 强制状态演示
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 强制把组件改成某个状态，用来在总览页展示。
+ *
+ * 为什么要这个
+ *   悬停/按下/聚焦这些状态没法「摆」在页面上让人看，
+ *   而这些恰恰是最容易做漏的地方。
+ *   所以这里用 class 强制覆盖样式。
+ */
+
+/* 悬停态 */
+.ss-state-hover.ant-btn,
+.ss-state-hover.ss-btn {
+  background-image: var(--gradient-primary);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ant-color-primary) 38%, transparent);
+  transform: translateY(-1px);
+}
+
+.ss-state-hover.ant-btn-default,
+.ss-state-hover.ss-btn-default {
+  background: var(--ant-color-primary-bg);
+  border-color: var(--ant-color-primary);
+  color: var(--ant-color-primary);
+}
+
+/* 按下态 */
+.ss-state-active.ant-btn,
+.ss-state-active.ss-btn {
+  transform: scale(0.97);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ant-color-primary) 30%, transparent);
+}
+
+.ss-state-active.ant-btn-default,
+.ss-state-active.ss-btn-default {
+  background: var(--ant-color-primary-bg);
+  border-color: var(--ant-color-primary);
+}
+
+/* 聚焦态 */
+.ss-state-focus.ant-btn,
+.ss-state-focus.ss-btn,
+.ss-state-focus.ant-input,
+.ss-state-focus.ant-input-affix-wrapper,
+.ss-state-focus.ss-input {
+  outline: none;
+  border-color: var(--ant-color-primary);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--ant-color-primary) 16%, transparent),
+    var(--shadow-focus);
+}
+
+/* 错误态 */
+.ss-state-error.ant-input,
+.ss-state-error.ant-input-affix-wrapper,
+.ss-state-error.ss-input {
+  border-color: var(--ant-color-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ant-color-error) 12%, transparent);
+}
