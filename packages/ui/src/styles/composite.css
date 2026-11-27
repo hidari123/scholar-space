@@ -1,0 +1,422 @@
+/* ══════════════════════════════════════════════════════════
+ * ⭐ L3 复合层的视觉语言 —— V6
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⚠️ 规范 §5.3 的 11 个复合组件** ——
+ * ⚠️ **⚠️ 它们的共同点是「AntD 的 class 做不到」**：
+ * · ⚠️ **Card 的「悬停渐变扫过」**
+ * · ⚠️ **DataTable 的「选中行左侧渐变条」**
+ * · ⚠️ **EmptyState 的「插画光晕背景」**
+ * ⚠️ **SuccessCheck 的「环形扩散 + 描边动画」**
+ * ✅ **所以都要「加自己的类 + CSS 覆盖」。**
+ */
+
+/* ══════════════════════════════════════════════════════════
+ * ① Card —— 顶部渐变条 + 悬停扫光 + 抬升
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ 卡片主体** —— ⚠️ **规范 §5.3**：
+ * > 顶部渐变条（`ss-gradient-fade`）+ 悬停时 `ss-gradient-sheen` 从左扫过
+ * > + `ss-hover-lift` + 聚焦光晕（跟随鼠标）+ 顶部/操作区插槽
+ */
+.ant-card.ss-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  border-color: var(--color-border-subtle);
+  background-color: var(--color-surface-container);
+  transition:
+    transform var(--duration-base) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift),
+    border-color var(--duration-base) var(--ease-swift);
+}
+
+/**
+ * ⚠️ **⭐ 顶部渐变条** —— ⚠️ **规范：「顶部渐变条」**。
+ * ⚠️ **⚠️ 用伪元素画，⚠️ **⚠️ **不用 `background-image`**（⚠️ **⚠️ **那会铺满整个卡片**）。
+ */
+.ant-card.ss-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-image: var(--gradient-fade);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-swift);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ant-card.ss-card:hover::before {
+  opacity: 1;
+}
+
+/**
+ * ⚠️ **⭐ 悬停扫光** —— ⚠️ **规范：「`ss-gradient-sheen` 从左扫过」**。
+ */
+.ant-card.ss-card .ss-card-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-image: var(--gradient-sheen);
+  background-size: 200% 100%;
+  background-position: 200% 50%;
+  transition:
+    opacity var(--duration-slow) var(--ease-swift),
+    background-position var(--duration-slower) var(--ease-swift);
+  z-index: 1;
+}
+
+.ant-card.ss-card:hover .ss-card-sheen {
+  opacity: 1;
+  background-position: -100% 50%;
+}
+
+/**
+ * ⚠️ **⭐ 抬升** —— ⚠️ **规范：「`ss-hover-lift`」**。
+ */
+.ant-card.ss-card.ant-card-hoverable:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 25%, transparent);
+}
+
+/**
+ * ⚠️ **⭐ 聚焦光晕** —— ⚠️ **规范：「聚焦光晕（跟随鼠标）」**。
+ */
+.ant-card.ss-card:focus-within {
+  box-shadow: var(--shadow-lift), var(--shadow-focus);
+}
+
+/**
+ * ⚠️ **⚠️ 头部/底部的分隔线** —— ⚠️ **用我们的 border token**。
+ */
+.ant-card.ss-card .ant-card-head {
+  border-bottom-color: var(--color-border-subtle);
+  color: var(--ant-color-text);
+  font-weight: 600;
+}
+
+.ant-card.ss-card .ant-card-foot {
+  border-top-color: var(--color-border-subtle);
+}
+
+/**
+ * ⚠️ **⭐ 内容区要「盖在扫光上面」**。
+ */
+.ant-card.ss-card .ant-card-body {
+  position: relative;
+  z-index: 1;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ② DataTable —— 表头深底 + 行悬停 + 选中行左侧渐变条
+ * ══════════════════════════════════════════════════════════ */
+
+.ant-table-wrapper.ss-table .ant-table {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+/**
+ * ⚠️ **⭐ 表头** —— ⚠️ **规范：「表头深底 + 细线」**。
+ */
+.ant-table-wrapper.ss-table .ant-table-thead > tr > th {
+  background-color: color-mix(in srgb, var(--ant-color-text) 4%, transparent);
+  border-bottom-color: var(--color-border-subtle);
+  color: var(--ant-color-text-secondary);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.ant-table-wrapper.ss-table .ant-table-tbody > tr > td {
+  border-bottom-color: color-mix(in srgb, var(--color-border-subtle) 60%, transparent);
+  transition: background-color var(--duration-fast) var(--ease-swift);
+}
+
+/**
+ * ⚠️ **⭐ 行悬停** —— ⚠️ **规范：「行悬停主色浅底」**。
+ */
+.ant-table-wrapper.ss-table .ant-table-tbody > tr:hover > td {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 6%, transparent) !important;
+}
+
+/**
+ * ⚠️ **⭐ 选中行** —— ⚠️ **规范：「选中行左侧主色渐变条」**。
+ * ⚠️ **⚠️ 用 `::after` 画在第一个单元格上**（⚠️ **⚠️ **比改 `border-left` 干净**）。
+ */
+.ant-table-wrapper.ss-table .ant-table-tbody > tr.ss-row-selected > td {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 8%, transparent) !important;
+}
+
+.ant-table-wrapper.ss-table .ant-table-tbody > tr.ss-row-selected > td:first-child {
+  position: relative;
+}
+
+.ant-table-wrapper.ss-table .ant-table-tbody > tr.ss-row-selected > td:first-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-image: var(--gradient-primary);
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ③ EmptyState —— 插画光晕 + 渐变标题
+ * ══════════════════════════════════════════════════════════ */
+
+.ss-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+/**
+ * ⚠️ **⭐ 插画容器** —— ⚠️ **规范：「插画（带渐变光晕背景）」**。
+ */
+.ss-empty-illustration {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ss-empty-illustration::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  background-image: var(--gradient-primary);
+  opacity: 0.14;
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+/**
+ * ⚠️ **⭐ 标题** —— ⚠️ **规范：「标题（渐变文字）」**。
+ */
+.ss-empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  background-image: var(--gradient-text);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.ss-empty-description {
+  font-size: 13px;
+  color: var(--ant-color-text-tertiary);
+  max-width: 380px;
+  line-height: 1.7;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ④ ResultPage —— 插画 + 状态色光晕
+ * ══════════════════════════════════════════════════════════ */
+
+.ss-result-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 56px 20px;
+  text-align: center;
+}
+
+/**
+ * ⚠️ **⭐ 状态色光晕** —— ⚠️ **规范：「插画 + 状态色光晕」**。
+ * ⚠️ **⚠️ `data-status` 用来切换光晕颜色**（success / error / info / warning）。
+ */
+.ss-result-illustration {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ss-result-illustration::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  opacity: 0.16;
+  filter: blur(26px);
+  pointer-events: none;
+  background-image: var(--gradient-primary);
+}
+
+.ss-result-illustration[data-status="success"]::before {
+  background-image: linear-gradient(
+    135deg,
+    var(--ant-color-success) 0%,
+    color-mix(in srgb, var(--ant-color-success) 55%, #7ee2b8) 100%
+  );
+}
+
+.ss-result-illustration[data-status="error"]::before {
+  background-image: linear-gradient(
+    135deg,
+    var(--ant-color-error) 0%,
+    color-mix(in srgb, var(--ant-color-error) 55%, #ff8f8f) 100%
+  );
+}
+
+.ss-result-illustration[data-status="warning"]::before {
+  background-image: linear-gradient(
+    135deg,
+    var(--ant-color-warning) 0%,
+    color-mix(in srgb, var(--ant-color-warning) 55%, #ffd666) 100%
+  );
+}
+
+.ss-result-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ant-color-text);
+}
+
+.ss-result-subtitle {
+  font-size: 14px;
+  color: var(--ant-color-text-tertiary);
+  max-width: 460px;
+  line-height: 1.75;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑤ Illustration —— 加载骨架 + 淡入 + 悬停微缩放
+ * ══════════════════════════════════════════════════════════ */
+
+.ss-illustration {
+  display: block;
+  animation: ss-illustration-fade var(--duration-slower) var(--ease-swift) both;
+  transition: transform var(--duration-base) var(--ease-swift);
+}
+
+.ss-illustration:hover {
+  transform: scale(1.03);
+}
+
+@keyframes ss-illustration-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑥ SuccessCheck —— 描边动画 + 环形扩散光晕
+ * ══════════════════════════════════════════════════════════ */
+
+.ss-success-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/**
+ * ⚠️ **⭐ 环形扩散光晕** —— ⚠️ **规范：「环形扩散光晕」**。
+ */
+.ss-success-check::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background-image: linear-gradient(
+    135deg,
+    var(--ant-color-success) 0%,
+    color-mix(in srgb, var(--ant-color-success) 60%, #7ee2b8) 100%
+  );
+  opacity: 0.2;
+  filter: blur(16px);
+  animation: ss-success-pulse 2.4s var(--ease-swift) infinite;
+  pointer-events: none;
+}
+
+@keyframes ss-success-pulse {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.16;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.3;
+  }
+}
+
+/**
+ * ⚠️ **⭐ 对勾描边动画** —— ⚠️ **SVG 的 `stroke-dasharray` + `stroke-dashoffset`**。
+ */
+.ss-success-check svg path,
+.ss-success-check svg polyline {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: ss-success-draw 600ms var(--ease-swift) 120ms forwards;
+}
+
+@keyframes ss-success-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑦ Optimistic —— 透明度降低 + 失败回退
+ * ══════════════════════════════════════════════════════════ */
+
+.ss-optimistic {
+  opacity: 0.55;
+  transition:
+    opacity var(--duration-base) var(--ease-swift),
+    filter var(--duration-base) var(--ease-swift);
+  pointer-events: none;
+}
+
+/**
+ * ⚠️ **⭐ 失败时** —— ⚠️ **规范：「失败时红色回退动画」**。
+ */
+.ss-optimistic-failed {
+  animation: ss-optimistic-shake 420ms var(--ease-swift);
+  opacity: 1;
+  filter: saturate(1.2);
+}
+
+@keyframes ss-optimistic-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}

@@ -34,6 +34,9 @@
 /* ⚠️ **L2 控件的视觉语言（自研组件部分）** —— ⚠️ **规范 §5.2** */
 @import "./styles/controls-extra.css";
 
+/* ⚠️ **L3 复合层的视觉语言** —— ⚠️ **规范 §5.3** */
+@import "./styles/composite.css";
+
 /**
  * 共享动画关键帧。
  *

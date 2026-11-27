@@ -64,16 +64,19 @@ export function Illustration({ scene, width = 200, animate = true, className }: 
     />
   );
 
+  // ⚠️ **⭐ 设计语言类** —— ⚠️ **规范：「淡入 + 悬停微缩放」**
+  const illustrationClass = ['ss-illustration', className ?? ''].filter(Boolean).join(' ');
+
   if (!animate) {
     return (
-      <span {...(className ? { className } : {})} style={{ display: 'inline-block' }}>
+      <span className={illustrationClass} style={{ display: 'inline-block' }}>
         {image}
       </span>
     );
   }
 
   return (
-    <FadeIn {...(className ? { className } : {})} style={{ display: 'inline-block' }}>
+    <FadeIn className={illustrationClass} style={{ display: 'inline-block' }}>
       {image}
     </FadeIn>
   );
@@ -112,30 +115,18 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      {...(className ? { className } : {})}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: space.md,
-        padding: `${space['3xl']} ${space.lg}`,
-        textAlign: 'center',
-      }}
+      // ⚠️ **⭐ 设计语言类** —— ⚠️ **规范：「插画（带渐变光晕背景）+ 渐变标题」**
+      className={['ss-empty-state', className ?? ''].filter(Boolean).join(' ')}
     >
-      {illustration ? <Illustration scene={illustration} width={illustrationWidth} /> : null}
-
-      {title ? (
-        <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--ant-color-text)' }}>
-          {title}
+      {illustration ? (
+        <span className="ss-empty-illustration">
+          <Illustration scene={illustration} width={illustrationWidth} />
         </span>
       ) : null}
 
-      {description ? (
-        <span style={{ fontSize: 13, color: 'var(--ant-color-text-secondary)', maxWidth: 420 }}>
-          {description}
-        </span>
-      ) : null}
+      {title ? <span className="ss-empty-title">{title}</span> : null}
+
+      {description ? <span className="ss-empty-description">{description}</span> : null}
 
       {action}
     </div>
@@ -211,8 +202,9 @@ export function Card({
 
   return (
     <AntCard
-      {...(className ? { className } : {})}
       {...(style ? { style } : {})}
+      // ⚠️ **⭐ 设计语言类** —— ⚠️ **规范：「顶部渐变条 + 悬停扫光 + 抬升」**
+      className={['ss-card', className ?? ''].filter(Boolean).join(' ')}
       {...(title ? { title } : {})}
       {...(extra ? { extra } : {})}
       {...(footer ? { footer } : {})}
@@ -239,6 +231,9 @@ export function Card({
           transition: 'transform 200ms cubic-bezier(0.4, 0, 0.2, 1)',
         }}
       >
+        {/* 悬停扫光层 —— 规范：悬停时渐变从左扫过 */}
+        <span aria-hidden className="ss-card-sheen" />
+
         {spotlight ? (
           <span
             aria-hidden
@@ -428,7 +423,8 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   return (
     <Table
-      {...(className ? { className } : {})}
+      // ⚠️ **⭐ 设计语言类** —— ⚠️ **规范：「表头深底 + 行悬停 + 选中行左侧渐变条」**
+      className={['ss-table', className ?? ''].filter(Boolean).join(' ')}
       // ⚠️ **columns / dataSource 条件展开** ——
       //    显式传 `undefined` 在 exactOptionalPropertyTypes 下是类型错误。
       {...(columns ? { columns } : {})}
@@ -485,24 +481,18 @@ export function ResultPage({
 
   return (
     <div
-      {...(className ? { className } : {})}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: space.lg,
-        padding: space['4xl'],
-        minHeight: 320,
-      }}
+      // ⚠️ **⭐ 设计语言类** —— ⚠️ **规范：「插画 + 状态色光晕」**
+      className={['ss-result-page', className ?? ''].filter(Boolean).join(' ')}
     >
-      {scene ? <Illustration scene={scene} width={220} /> : null}
+      {scene ? (
+        <span className="ss-result-illustration" data-status={status}>
+          <Illustration scene={scene} width={220} />
+        </span>
+      ) : null}
 
-      <div style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: 20, fontWeight: 600, marginBottom: 8 }}>{title}</div>
-        {subTitle ? (
-          <div style={{ fontSize: 13, color: 'var(--ant-color-text-secondary)' }}>{subTitle}</div>
-        ) : null}
+      <div>
+        <div className="ss-result-title">{title}</div>
+        {subTitle ? <div className="ss-result-subtitle">{subTitle}</div> : null}
       </div>
 
       {extra}
@@ -777,7 +767,8 @@ export function SuccessCheck({
 }) {
   return (
     <motion.svg
-      {...(className ? { className } : {})}
+      // ⚠️ **⭐ 设计语言类** —— ⚠️ **规范：「环形扩散光晕」**
+      className={['ss-success-check', className ?? ''].filter(Boolean).join(' ')}
       width={size}
       height={size}
       viewBox="0 0 52 52"
@@ -831,6 +822,8 @@ export function Optimistic<T>({
   return (
     <ScaleIn>
       <span
+        // ⚠️ **⭐ 设计语言类** —— ⚠️ **规范：「透明度降低」**
+        className="ss-optimistic"
         style={{ display: 'inline-flex' }}
         // ⚠️ **暴露回滚信息给外部** ——
         //   调用方出问题时，用这个函数把 UI 恢复到 `value`。
