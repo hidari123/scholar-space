@@ -82,22 +82,28 @@ export function getBackdropStyle(variant: BackdropVariant): CSSProperties {
 
   if (variant === 'vivid') {
     return {
-      // ⚠️ **双色光晕 + 底部弥散** —— 首页/营销页用
+      // ⚠️ **双色光晕 + 底部弥散 + 细网格** —— 首页/营销页用
       backgroundImage: `
-        radial-gradient(ellipse 70% 45% at 12% -6%, color-mix(in srgb, ${primary} 16%, transparent), transparent 62%),
-        radial-gradient(ellipse 55% 38% at 88% -2%, color-mix(in srgb, ${info} 11%, transparent), transparent 58%),
-        radial-gradient(ellipse 120% 55% at 50% 108%, color-mix(in srgb, ${primary} 7%, transparent), transparent 68%)
+        radial-gradient(ellipse 72% 46% at 12% -6%, color-mix(in srgb, ${primary} 26%, transparent), transparent 62%),
+        radial-gradient(ellipse 56% 40% at 88% -2%, color-mix(in srgb, ${info} 18%, transparent), transparent 58%),
+        radial-gradient(ellipse 120% 55% at 50% 108%, color-mix(in srgb, ${primary} 12%, transparent), transparent 68%),
+        linear-gradient(to right, color-mix(in srgb, ${primary} 3%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, ${primary} 3%, transparent) 1px, transparent 1px)
       `,
+      backgroundSize: 'auto, auto, auto, 40px 40px, 40px 40px',
       backgroundAttachment: 'fixed',
     };
   }
 
   return {
-    // ⚠️ **标准双光晕** —— 左上主色 + 右上信息色
+    // ⚠️ **标准双光晕 + 细网格** —— 左上主色 + 右上信息色
     backgroundImage: `
-      radial-gradient(ellipse 62% 38% at 14% -5%, color-mix(in srgb, ${primary} 11%, transparent), transparent 58%),
-      radial-gradient(ellipse 48% 32% at 90% -3%, color-mix(in srgb, ${info} 7%, transparent), transparent 55%)
+      radial-gradient(ellipse 64% 40% at 14% -5%, color-mix(in srgb, ${primary} 20%, transparent), transparent 58%),
+      radial-gradient(ellipse 50% 34% at 90% -3%, color-mix(in srgb, ${info} 13%, transparent), transparent 55%),
+      linear-gradient(to right, color-mix(in srgb, ${primary} 2%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, ${primary} 2%, transparent) 1px, transparent 1px)
     `,
+    backgroundSize: 'auto, auto, 40px 40px, 40px 40px',
     backgroundAttachment: 'fixed',
   };
 }
