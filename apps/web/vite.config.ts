@@ -9,6 +9,7 @@
  *    各独立站的后端地址不一样，用 `VITE_API_BASE_URL` 配。
  */
 
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
@@ -20,7 +21,12 @@ export default defineConfig(({ mode }) => {
   const apiTarget = env.VITE_API_BASE_URL ?? 'http://localhost:8000';
 
   return {
-    plugins: [react()],
+    plugins: [
+      react(),
+      // ⚠️ **Tailwind 插件** ——
+      //   ⚠️ **顺序在 react 之后** —— Tailwind 要处理 React 组件里的 class。
+      tailwindcss(),
+    ],
 
     server: {
       // ⚠️ **端口规划** ——

@@ -1,4 +1,23 @@
 /**
+ * 样式入口 —— **Tailwind v4 + 共享动画关键帧**。
+ *
+ * ⚠️ **顺序很重要** ——
+ *   1. `theme.css` —— Tailwind 主题令牌（`@theme`）
+ *   2. `utilities.css` —— 语义工具类（`@utility`）
+ *   3. 下面这些 —— 共享动画关键帧（不属于 Tailwind 的部分）
+ *
+ * ⚠️ **为什么 Tailwind 的文件要单独拆** ——
+ *   工具类文件会被「组件作者」频繁读，
+ *   ⚠️ **和关键帧混在一起会很长**。
+ */
+
+/* ⚠️ **Tailwind 主题层** —— 颜色/间距/圆角/阴影/动效的唯一定义处 */
+@import "./styles/theme.css";
+
+/* ⚠️ **语义工具层** —— ss-glass / ss-focus-ring / ss-brand-mark… */
+@import "./styles/utilities.css";
+
+/**
  * 共享动画关键帧。
  *
  * ⚠️ **为什么放在 CSS 里而不是 JS** ——

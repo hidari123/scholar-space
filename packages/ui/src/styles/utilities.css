@@ -1,0 +1,302 @@
+/**
+ * 语义工具类 —— **视觉语言层**。
+ *
+ * ⚠️ **为什么要有这一层** ——
+ *   Tailwind 的原子类（`bg-white rounded-xl shadow-md`）很自由，
+ *   ⚠️ **但太自由 = 各组件拼法不同 = 看起来不像一个产品**。
+ *
+ * ✅ **这一层把「怎么用」定死** ——
+ *   组件只写 `ss-surface-container ss-shadow-lift ss-hover-lift`，
+ *   ⚠️ **具体怎么实现的细节在这里统一**。
+ *
+ * ⚠️ **Tailwind v4 的 `@utility` 语法** ——
+ *   和 v3 的 `plugin()` 不同，是 CSS 原生的 `@utility` 指令。
+ */
+
+@import 'tailwindcss';
+
+/**
+ * ⚠️ **⚠️ 强制输出所有语义工具类** ——
+ *
+ * ⚠️ **Tailwind v4 只输出「被用到的」工具类**（tree-shaking）——
+ *   ⚠️ **现在还没有组件用 `ss-glass` / `ss-brand-mark`**，
+ *   ⚠️ **它们会被全部裁掉**，产物里一个都没有。
+ *
+ * ✅ **`@source inline(...)`** —— 强制把这些类标记为「always emit」。
+ *
+ * ⚠️ **为什么现在就要做** ——
+ *   ⚠️ **V0 阶段一个组件都还没改**，
+ *   ⚠️ **如果不强制输出，CSS 产物会看起来「Tailwind 没生效」**，
+ *   ⚠️ **而且下游仓 import 我们的 `dist/styles.css` 时会缺类**。
+ *
+ * ⚠️ **⚠️ 一条指令只能写一个类名** ——
+ *   实测 `@source inline("ss-a" "ss-b")` **两个都不生成**（静默失败！）。
+ *   ⚠️ **所以这里每类一行。**
+ *
+ * ⚠️ **⚠️ 将来组件都用上之后，可以删掉这个块** ——
+ *   ⚠️ **但留着无害**（Tailwind 会自动去重）。
+ */
+@source inline("ss-surface-base");
+@source inline("ss-surface-container");
+@source inline("ss-surface-elevated");
+@source inline("ss-surface-sunken");
+@source inline("ss-glass");
+@source inline("ss-glass-strong");
+@source inline("ss-gradient-primary");
+@source inline("ss-gradient-text");
+@source inline("ss-gradient-sheen");
+@source inline("ss-gradient-fade");
+@source inline("ss-glow-sm");
+@source inline("ss-glow");
+@source inline("ss-glow-lg");
+@source inline("ss-shadow-glow");
+@source inline("ss-inset-highlight");
+@source inline("ss-shadow-resting");
+@source inline("ss-shadow-lift");
+@source inline("ss-shadow-float");
+@source inline("ss-focus-ring");
+@source inline("ss-interactive");
+@source inline("ss-pressable");
+@source inline("ss-hover-lift");
+@source inline("ss-gradient-flow");
+@source inline("ss-border-subtle");
+@source inline("ss-text-secondary");
+@source inline("ss-text-tertiary");
+@source inline("ss-brand-mark");
+@source inline("ss-avatar-gradient");
+@source inline("ss-avatar-ring");
+@source inline("ss-overlay");
+@source inline("ss-overlay-light");
+
+/* ══════════════════════════════════════════════════════════
+ * ① 表面 —— 三层背景
+ * ══════════════════════════════════════════════════════════ */
+@utility ss-surface-base {
+  background-color: var(--color-surface-base);
+}
+
+@utility ss-surface-container {
+  background-color: var(--color-surface-container);
+}
+
+@utility ss-surface-elevated {
+  background-color: var(--color-surface-elevated);
+}
+
+@utility ss-surface-sunken {
+  background-color: var(--color-surface-sunken);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ② 玻璃 —— 毛玻璃（顶栏/侧栏/浮层）
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **顶栏用的毛玻璃** ——
+ *   `blur(16px) saturate(180%)` ——
+ *   ⚠️ **saturate 让透过来的颜色更鲜艳**（不然会发灰）。
+ */
+@utility ss-glass {
+  background-color: color-mix(in srgb, var(--color-surface-container) 80%, transparent);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+/** 侧栏/浮层用的（更透一点）。 */
+@utility ss-glass-strong {
+  background-color: color-mix(in srgb, var(--color-surface-container) 66%, transparent);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ③ 渐变
+ * ══════════════════════════════════════════════════════════ */
+@utility ss-gradient-primary {
+  background-image: var(--gradient-primary);
+}
+
+@utility ss-gradient-text {
+  background-image: var(--gradient-text);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@utility ss-gradient-sheen {
+  background-image: var(--gradient-sheen);
+}
+
+@utility ss-gradient-fade {
+  background-image: var(--gradient-fade);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ④ 光晕
+ * ══════════════════════════════════════════════════════════ */
+@utility ss-glow-sm {
+  box-shadow: var(--glow-primary-sm);
+}
+
+@utility ss-glow {
+  box-shadow: var(--glow-primary);
+}
+
+@utility ss-glow-lg {
+  box-shadow: var(--glow-primary-lg);
+}
+
+@utility ss-shadow-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+/** 顶部内高光 —— 主按钮顶部那道亮边。 */
+@utility ss-inset-highlight {
+  box-shadow: var(--glow-inset);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑤ 阴影
+ * ══════════════════════════════════════════════════════════ */
+@utility ss-shadow-resting {
+  box-shadow: var(--shadow-resting);
+}
+
+@utility ss-shadow-lift {
+  box-shadow: var(--shadow-lift);
+}
+
+@utility ss-shadow-float {
+  box-shadow: var(--shadow-float);
+}
+
+@utility ss-focus-ring {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑥ 交互态 —— ⭐ 「每处交互都有反馈」
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **统一的过渡** ——
+ *   背景/文字/阴影/位移/边框全部一起过渡，
+ *   ⚠️ **否则会出现「颜色变了但位置没动」的割裂感**。
+ */
+@utility ss-interactive {
+  transition:
+    background-color var(--duration-fast) var(--ease-swift),
+    color var(--duration-fast) var(--ease-swift),
+    box-shadow var(--duration-fast) var(--ease-swift),
+    transform var(--duration-fast) var(--ease-swift),
+    border-color var(--duration-fast) var(--ease-swift);
+}
+
+/** 按下反馈 —— `scale(0.96)`。 */
+@utility ss-pressable {
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+/** 悬停浮起 —— 卡片/面板用。 */
+@utility ss-hover-lift {
+  transition:
+    transform var(--duration-base) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift);
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/**
+ * ⚠️ **渐变流动** —— 主按钮悬停时渐变「流动」。
+ *
+ * ⚠️ **原理** —— `background-size: 200%` + 悬停时移动 `background-position`。
+ */
+@utility ss-gradient-flow {
+  background-size: 200% 200%;
+  transition: background-position var(--duration-slow) var(--ease-swift);
+
+  &:hover {
+    background-position: 100% 50%;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑦ 边框 / 文字
+ * ══════════════════════════════════════════════════════════ */
+@utility ss-border-subtle {
+  border: 1px solid var(--color-border-subtle);
+}
+
+@utility ss-text-secondary {
+  color: var(--color-text-secondary);
+}
+
+@utility ss-text-tertiary {
+  color: var(--color-text-tertiary);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑧ 品牌标记 / 头像
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **品牌标记** —— 渐变方块 + 光晕。
+ *
+ * ⚠️ **纯文字 logo 太单薄** ——
+ *   ✅ **给它一个渐变方块 + 首字母**，视觉上有个「锚点」。
+ */
+@utility ss-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5625rem;
+  background-image: var(--gradient-primary);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: var(--glow-primary-sm);
+  flex-shrink: 0;
+}
+
+/** 头像渐变底。 */
+@utility ss-avatar-gradient {
+  background-image: var(--gradient-primary);
+}
+
+/** 头像描边 —— 在彩色背景上不「陷进去」。 */
+@utility ss-avatar-ring {
+  box-shadow: 0 0 0 2px var(--color-surface-container);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑨ 遮罩 —— 弹层用（比 AntD 默认更不透 + 模糊）
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **遮罩** —— 深紫黑（不是纯黑）+ 背景模糊。
+ *
+ * ⚠️ **为什么不用纯黑** ——
+ *   纯黑太生硬，⚠️ **带一点紫调更协调**（和主色同源）。
+ *
+ * ⚠️ **为什么加模糊** ——
+ *   底下内容「失去焦点」，⚠️ **弹窗和背景就不会糊在一起**。
+ */
+@utility ss-overlay {
+  background-color: rgb(20 18 40 / 0.55);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+}
+
+/** 更透的（抽屉/底部弹层）。 */
+@utility ss-overlay-light {
+  background-color: rgb(20 18 40 / 0.5);
+  backdrop-filter: blur(6px) saturate(120%);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+}

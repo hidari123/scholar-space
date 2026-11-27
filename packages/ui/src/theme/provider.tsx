@@ -89,7 +89,25 @@ export function ScholarThemeProvider({
   const localeProps = antdLocale === undefined ? {} : { locale: antdLocale };
 
   return (
-    <ConfigProvider theme={themeConfig} direction={direction} {...localeProps}>
+    <ConfigProvider
+      direction={direction}
+      // ⚠️ **⚠️ `cssVar: true` 是 Tailwind 的前提** ——
+      //   Tailwind 的 `@theme` 里全是 `var(--ant-color-*)`，
+      //   ⚠️ **AntD 不开 cssVar 就不会生成这些变量** ——
+      //   ⚠️ **结果：Tailwind 的颜色全是空的（透明/黑色）。**
+      //
+      //   ⚠️ **为什么现在才开** ——
+      //   之前所有样式都是 inline style（JS 里拿 token），
+      //   ⚠️ **不需要 CSS 变量**。现在改用 Tailwind，就必须开了。
+      theme={{
+        ...themeConfig,
+        cssVar: true,
+        // ⚠️ **不用 hash 类名** —— `css-dev-only-do-not-override-xxx`
+        //   这种类名会让调试和覆盖样式都很痛苦。
+        hashed: false,
+      }}
+      {...localeProps}
+    >
       {/* ⚠️ **额外套一层 Context** ——
           让组件能读到「当前配色方案」——
           插画要按配色加载（144 张按 6 套配色分目录），
