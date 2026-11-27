@@ -13,7 +13,12 @@
  *   和 v3 的 `plugin()` 不同，是 CSS 原生的 `@utility` 指令。
  */
 
-@import 'tailwindcss';
+/* ⚠️ **⚠️ 只引主题 + 工具类，不要 preflight** ——
+   Tailwind v4 的 `@import "tailwindcss"` **默认带全局 reset**，
+   ⚠️ **会和 AntD 自己的 reset 打架**（实测侧栏/按钮位置都变了）。
+   ⚠️ **AntD 已经有一套 reset 了**，⚠️ **不需要两份**。 */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
 
 /**
  * ⚠️ **⚠️ 强制输出所有语义工具类** ——

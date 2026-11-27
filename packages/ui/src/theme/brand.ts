@@ -142,6 +142,59 @@ export interface BrandConfig {
    *   ⚠️ **让机构能自己选**，而不是我们替所有用户做决定。
    */
   visualPreset?: VisualPreset | undefined;
+
+  // ── ⚠️ **表面色**（V1）────────────────────────────────
+  // ⚠️ **⚠️ 为什么必须有这一组** ——
+  //   AntD 的默认中性色是「冷灰」（`#f5f5f5` / `#d9d9d9` / `#000`），
+  //   ⚠️ **和我们的暖紫 / 冷蓝 / 暖橙完全不搭** ——
+  //   ⚠️ **结果就是「主色换了，页面还是那样」**。
+  //   ✅ **每个配色方案必须定义自己的一整套表面色。**
+
+  /** 页面底色（最底层）。 */
+  bgBase?: string | undefined;
+  /** 容器底色（卡片、面板）。 */
+  bgContainer?: string | undefined;
+  /** 浮层底色（弹窗、下拉、抽屉）。 */
+  bgElevated?: string | undefined;
+  /** 常规边框（带主色倾向）。 */
+  border?: string | undefined;
+  /** 强调边框（选中态）。 */
+  borderStrong?: string | undefined;
+  /** 主文字色。 */
+  text?: string | undefined;
+  /** 次文字色。 */
+  textSecondary?: string | undefined;
+
+  /** 暗色 · 页面底色。 */
+  bgBaseDark?: string | undefined;
+  /** 暗色 · 容器底色。 */
+  bgContainerDark?: string | undefined;
+  /** 暗色 · 浮层底色。 */
+  bgElevatedDark?: string | undefined;
+  /** 暗色 · 常规边框。 */
+  borderDark?: string | undefined;
+  /** 暗色 · 强调边框。 */
+  borderStrongDark?: string | undefined;
+  /** 暗色 · 主文字色。 */
+  textDark?: string | undefined;
+  /** 暗色 · 次文字色。 */
+  textSecondaryDark?: string | undefined;
+
+  // ── ⚠️ **渐变三档**（V1）─────────────────────────────
+  // ⚠️ **⚠️ 为什么必须逐套显式定义** ——
+  //   如果用 `color-mix` 从主色派生，
+  //   ⚠️ **6 套配色的渐变会长得一模一样** ——
+  //   ⚠️ **只有显式定义，每套才有「自己的性格」**。
+
+  /** 主渐变 · 第一档。 */
+  gradientFrom?: string | undefined;
+  /** 主渐变 · 第二档（过渡色）。 */
+  gradientVia?: string | undefined;
+  /** 主渐变 · 第三档。 */
+  gradientTo?: string | undefined;
+
+  /** 光晕色 —— 元素背后的柔光（比主色更亮更饱和）。 */
+  glowColor?: string | undefined;
 }
 
 /** 用户偏好 —— 与品牌配置分离（模式/密度由用户控制，品牌色由机构控制）。 */
@@ -187,16 +240,73 @@ export function mergeBrand(
   return merged;
 }
 
+/**
+ * ⚠️ **⚠️ 可拷贝的标量字段清单** ——
+ *
+ * ⚠️ **⚠️ 为什么改成「枚举」而不是「逐个 if」** ——
+ *   原来这里手写 if 列表（只有 8 个字段），
+ *   ⚠️ **V1 新增的 16 个「表面色」+ 4 个「渐变」字段一个都没在里面** ——
+ *   ⚠️ **合并完就被丢掉了** → token 里没有 → ⚠️ **页面全白**。
+ *
+ * ⚠️ **教训** —— **手写 if 列表，加字段时必然忘。**
+ * ✅ **改成枚举** —— 加字段只需要加进这个数组。
+ */
+const SCALAR_FIELDS = [
+  'colorPrimary',
+  'borderRadius',
+  'fontFamily',
+  'density',
+  'mode',
+  'brandName',
+  'logo',
+  'favicon',
+  'schemeId',
+  'visualPreset',
+  // ⚠️ **表面色（浅色）** ——
+  'bgBase',
+  'bgContainer',
+  'bgElevated',
+  'border',
+  'borderStrong',
+  'text',
+  'textSecondary',
+  // ⚠️ **表面色（暗色）** ——
+  'bgBaseDark',
+  'bgContainerDark',
+  'bgElevatedDark',
+  'borderDark',
+  'borderStrongDark',
+  'textDark',
+  'textSecondaryDark',
+  // ⚠️ **链接三档** ——
+  'colorLink',
+  'colorLinkHover',
+  'colorLinkActive',
+  'colorLinkDark',
+  'colorLinkHoverDark',
+  'colorLinkActiveDark',
+  // ⚠️ **主色浅档** ——
+  'primaryBg',
+  'primaryBgHover',
+  'primaryBorder',
+  // ⚠️ **渐变 + 光晕（V1）** ——
+  'gradientFrom',
+  'gradientVia',
+  'gradientTo',
+  'glowColor',
+] as const satisfies readonly (keyof BrandConfig)[];
+
 /** 拷贝标量字段（undefined 不覆盖）。 */
 function assignScalarFields(target: BrandConfig, source: Partial<BrandConfig>): void {
-  if (source.colorPrimary !== undefined) target.colorPrimary = source.colorPrimary;
-  if (source.borderRadius !== undefined) target.borderRadius = source.borderRadius;
-  if (source.fontFamily !== undefined) target.fontFamily = source.fontFamily;
-  if (source.density !== undefined) target.density = source.density;
-  if (source.mode !== undefined) target.mode = source.mode;
-  if (source.brandName !== undefined) target.brandName = source.brandName;
-  if (source.logo !== undefined) target.logo = source.logo;
-  if (source.favicon !== undefined) target.favicon = source.favicon;
+  for (const field of SCALAR_FIELDS) {
+    const value = source[field];
+    if (value === undefined) continue;
+
+    // ⚠️ **类型体操** —— 数组里的键都是 BrandConfig 的合法键，
+    //   ⚠️ **但 TS 不知道它们的值类型一致**。
+    //   ✅ 运行时安全（都是 string | number | undefined 类的标量）。
+    (target as unknown as Record<string, unknown>)[field] = value;
+  }
 }
 
 /** 浅合并语义色。 */

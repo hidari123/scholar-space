@@ -11,6 +11,7 @@ import {
   getColorScheme,
   PalettePreview,
   ScholarSpaceProvider,
+  schemeToBrand,
 } from '@scholarspace/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
@@ -55,20 +56,20 @@ export function App() {
   // 找不到（比如旧版本存的 ID）就退回默认方案。
   const scheme = getColorScheme(preferences.scheme);
 
+  // ⚠️ **⚠️ 用 `schemeToBrand()` 而不是手工拼** ——
+  //   手工拼只能拿到「主色 + 4 个语义色」，
+  //   ⚠️ **表面色（背景/边框/文字）和渐变/光晕全都拿不到** ——
+  //   ⚠️ **结果就是页面全白、边框是冷灰、6 套配色看起来一模一样**。
+  const baseBrand: BrandConfig = scheme
+    ? schemeToBrand(scheme, false)
+    : { colorPrimary: '#6A57E0', mode: 'auto' };
+
   const brand: BrandConfig = {
-    colorPrimary: preferences.brandColor ?? scheme?.colorPrimary ?? '#6A57E0',
-    borderRadius: scheme?.borderRadius ?? 10,
-    mode: 'auto',
+    ...baseBrand,
+    // ⚠️ **用户偏好覆盖品牌** —— 自定义主色 > 方案主色
+    colorPrimary: preferences.brandColor ?? baseBrand.colorPrimary,
     // ⚠️ **视觉档位** —— 「现代」还是「保守」
-    visualPreset: preferences.visualPreset,
-    colors: scheme
-      ? {
-          success: scheme.colorSuccess,
-          warning: scheme.colorWarning,
-          error: scheme.colorError,
-          info: scheme.colorInfo,
-        }
-      : undefined,
+    ...(preferences.visualPreset !== undefined ? { visualPreset: preferences.visualPreset } : {}),
   };
 
   return (

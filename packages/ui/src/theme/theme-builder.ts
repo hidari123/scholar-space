@@ -62,6 +62,11 @@ export function buildAntdTheme(brand: BrandConfig, isDark: boolean): ThemeConfig
   if (brand.primaryBgHover !== undefined) seed.colorPrimaryBgHover = brand.primaryBgHover;
   if (brand.primaryBorder !== undefined) seed.colorPrimaryBorder = brand.primaryBorder;
 
+  // ⚠️ **⚠️ 表面色（V1）** ——
+  //   没有这一段，6 套配色的页面全是 AntD 默认的纯白 + 冷灰，
+  //   ⚠️ **「6 套配色」就只是「6 个主色」，看起来几乎一样**。
+  applySurfaceTokens(seed, brand, isDark);
+
   // ⚠️ **视觉档位** —— 「现代」还是「保守」
   const visual = getVisualTokens(brand.visualPreset ?? 'modern');
 
@@ -100,6 +105,55 @@ export function buildAntdTheme(brand: BrandConfig, isDark: boolean): ThemeConfig
   // ⚠️ **品牌显式给了圆角就传进去** ——
   //   档位的分级是「默认」，不该覆盖机构的显式设置。
   return applyVisualTokens(baseTheme, visual, isDark, brand.borderRadius);
+}
+
+/**
+ * 把「表面色」写进种子令牌。
+ *
+ * ⚠️ **⚠️ 这是「页面全白」的根因所在** ——
+ *   AntD 的 `defaultAlgorithm` 会从 `colorPrimary` 派生出中性色，
+ *   ⚠️ **但那些中性色是「冷灰」**（`#f5f5f5` / `#d9d9d9` / `#000`），
+ *   ⚠️ **和我们的暖紫 / 冷蓝 / 暖橙完全不搭** ——
+ *   ⚠️ **结果就是「主色换了，页面还是那样」**。
+ *
+ * ⚠️ **三层背景的层次** ——
+ *   `bgBase`（页面）→ `bgContainer`（卡片）→ `bgElevated`（弹层）
+ *   ⚠️ **三层必须能区分**，否则浮层贴在卡片上看不出来。
+ *
+ * @param seed 种子令牌（原地修改）
+ * @param brand 品牌配置
+ * @param isDark 是否暗色
+ */
+function applySurfaceTokens(
+  seed: NonNullable<ThemeConfig['token']>,
+  brand: BrandConfig,
+  isDark: boolean,
+): void {
+  // ⚠️ **暗色模式用另一组值**
+  const bgBase = isDark ? brand.bgBaseDark : brand.bgBase;
+  const bgContainer = isDark ? brand.bgContainerDark : brand.bgContainer;
+  const bgElevated = isDark ? brand.bgElevatedDark : brand.bgElevated;
+  const border = isDark ? brand.borderDark : brand.border;
+  const borderStrong = isDark ? brand.borderStrongDark : brand.borderStrong;
+  const text = isDark ? brand.textDark : brand.text;
+  const textSecondary = isDark ? brand.textSecondaryDark : brand.textSecondary;
+
+  // ⚠️ **页面底色** —— 比容器色深一档，卡片浮在上面才有层次
+  if (bgBase !== undefined) seed.colorBgLayout = bgBase;
+  // ⚠️ **容器底色** —— 卡片、面板
+  if (bgContainer !== undefined) seed.colorBgContainer = bgContainer;
+  // ⚠️ **浮层底色** —— 弹窗、下拉
+  if (bgElevated !== undefined) seed.colorBgElevated = bgElevated;
+  // ⚠️ **边框** —— 带主色倾向（不是中性灰）
+  if (border !== undefined) seed.colorBorder = border;
+  if (border !== undefined) seed.colorBorderSecondary = border;
+  if (borderStrong !== undefined) seed.colorSplit = borderStrong;
+  // ⚠️ **文字** —— 深紫灰 / 深蓝灰（不是纯黑）
+  if (text !== undefined) seed.colorText = text;
+  if (text !== undefined) seed.colorTextLightSolid = text;
+  if (textSecondary !== undefined) seed.colorTextSecondary = textSecondary;
+  if (textSecondary !== undefined) seed.colorTextTertiary = textSecondary;
+  if (textSecondary !== undefined) seed.colorTextQuaternary = textSecondary;
 }
 
 /**
@@ -296,6 +350,32 @@ export function schemeToBrand(scheme: ColorScheme, isDark: boolean): BrandConfig
     colorLinkDark: scheme.colorLinkDark,
     colorLinkHoverDark: scheme.colorLinkHoverDark,
     colorLinkActiveDark: scheme.colorLinkActiveDark,
+
+    // ⚠️ **⚠️ 表面色（V1）** ——
+    //   没有这一段，6 套配色的页面全是 AntD 默认的纯白 + 冷灰，
+    //   ⚠️ **「6 套配色」就只是「6 个主色」，看起来几乎一样**。
+    bgBase: scheme.lightBgBase,
+    bgContainer: scheme.lightBgContainer,
+    bgElevated: scheme.lightBgElevated,
+    border: scheme.lightBorder,
+    borderStrong: scheme.lightBorderStrong,
+    text: scheme.lightText,
+    textSecondary: scheme.lightTextSecondary,
+    bgBaseDark: scheme.darkBgBase,
+    bgContainerDark: scheme.darkBgContainer,
+    bgElevatedDark: scheme.darkBgElevated,
+    borderDark: scheme.darkBorder,
+    borderStrongDark: scheme.darkBorderStrong,
+    textDark: scheme.darkText,
+    textSecondaryDark: scheme.darkTextSecondary,
+
+    // ⚠️ **渐变三档 + 光晕（V1）** ——
+    //   ⚠️ **逐套显式定义** —— `color-mix` 派生的话 6 套会长得一样。
+    gradientFrom: scheme.gradientFrom,
+    gradientVia: scheme.gradientVia,
+    gradientTo: scheme.gradientTo,
+    glowColor: scheme.glowColor,
+
     colors: {
       success: scheme.colorSuccess,
       warning: scheme.colorWarning,
@@ -303,6 +383,122 @@ export function schemeToBrand(scheme: ColorScheme, isDark: boolean): BrandConfig
       info: scheme.colorInfo,
     },
   };
+}
+
+/**
+ * ⭐⭐ **把解析后的 AntD token 注入到 `:root`**（全局可用）。
+ *
+ * ⚠️ **⚠️ 为什么必须自己做（而不是只用 AntD 的 `cssVar: true`）** ——
+ *   实测 AntD 的 `cssVar` 把变量挂在一个**很小的内部 div** 上：
+ *   ```
+ *   scopeRect: { x: 640, y: 18, width: 95, height: 36 }
+ *   ```
+ *   ⚠️ **不是 `documentElement`** ——
+ *   ⚠️ **所以 div 外面拿不到**：
+ *   ```
+ *   documentElement --ant-color-primary → ""
+ *   body            --ant-color-primary → ""
+ *   ```
+ *   ⚠️ **而 Tailwind 的工具类是在「组件自己的元素」上生效的** ——
+ *   ⚠️ **那些元素在 AntD scope div 外面 → 颜色全空（`rgba(0,0,0,0)`）**。
+ *
+ * ✅ **解法** —— 用 `theme.getDesignToken()` 拿到**解析后**的 token，
+ *   ⚠️ **拼成 `:root { ... }` 注入全局** ——
+ *   ⚠️ **这样 Tailwind 在任何位置都能拿到变量**。
+ *
+ * @param config AntD 主题配置
+ * @param brand 品牌配置（提供渐变/光晕）
+ * @param isDark 是否暗色
+ * @returns CSS 文本（`:root { ... }`）
+ */
+export function buildGlobalCssVars(
+  config: ThemeConfig,
+  brand: BrandConfig,
+  isDark: boolean,
+): string {
+  // ⚠️ **getDesignToken 返回解析后的完整 token** ——
+  //   ⚠️ **包括 AntD 派生的所有浅色档/暗色档**，
+  //   ⚠️ **不用自己算**。
+  const token = antdTheme.getDesignToken(config);
+
+  // ⚠️ **挑出要暴露的** ——
+  //   ⚠️ **只暴露「Tailwind 用得到的」** ——
+  //   ⚠️ **全部塞进去会让 CSS 体积爆炸（G21 体积护栏会拦）**。
+  const vars: string[] = [];
+  for (const [key, value] of Object.entries(token)) {
+    // ⚠️ **只暴露颜色类** —— 尺寸/字体 AntD 组件内部用，不该全局暴露
+    if (typeof value !== 'string') continue;
+    if (!key.startsWith('color')) continue;
+    vars.push(`--ant-${toKebab(key)}: ${value};`);
+  }
+
+  return `
+    :root {
+      ${vars.join('\n      ')}
+      ${buildThemeCssVars(brand, isDark)}
+    }
+  `;
+}
+
+/**
+ * 驼峰 → 短横线。
+ *
+ * ⚠️ **为什么需要** ——
+ *   AntD 的 token 名是 `colorPrimaryBg`，
+ *   ⚠️ **但 CSS 变量名要用 `color-primary-bg`**（AntD 自己的约定）。
+ *
+ * @param str 驼峰字符串
+ * @returns 短横线字符串
+ */
+function toKebab(str: string): string {
+  return str.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+}
+
+/**
+ * ⭐ **生成主题的自定义 CSS 变量**（渐变 + 光晕）。
+ *
+ * ⚠️ **⚠️ 为什么需要这个函数** ——
+ *   AntD 的 `cssVar: true` **只暴露它自己的 token**（`--ant-color-*`），
+ *   ⚠️ **但「渐变」「光晕」不是 AntD 的概念** ——
+ *   ⚠️ **所以 Tailwind 的 `@theme` 引不到它们**。
+ *
+ * ✅ **解法** —— 这里生成 `--ss-*` 变量，
+ *   ⚠️ **Tailwind 的 `@theme` 引用 `--ss-gradient-primary`**，
+ *   ⚠️ **切主题时 Provider 重新注入 `<style>`，变量跟着变**。
+ *
+ * @param brand 品牌配置
+ * @param isDark 是否暗色
+ * @returns CSS 变量声明块
+ */
+export function buildThemeCssVars(brand: BrandConfig, isDark: boolean): string {
+  const from = brand.gradientFrom ?? brand.colorPrimary ?? '#6A57E0';
+  const via = brand.gradientVia ?? from;
+  const to = brand.gradientTo ?? via;
+  const glow = brand.glowColor ?? from;
+
+  // ⚠️ **暗色模式的光晕要更亮** ——
+  //   暗底上同样的透明度看起来更弱，
+  //   ⚠️ **所以暗色下把光晕颜色的亮度提上去**。
+  const glowAlpha = isDark ? 0.34 : 0.28;
+
+  return `
+    /* ⚠️ **主渐变** —— 三段（中间色是过渡色，避免断层） */
+    --ss-gradient-primary: linear-gradient(135deg, ${from} 0%, ${via} 55%, ${to} 100%);
+    --ss-gradient-text: linear-gradient(120deg, ${from} 0%, ${via} 100%);
+    --ss-gradient-sheen: linear-gradient(100deg, transparent 20%,
+      color-mix(in srgb, ${from} 12%, transparent) 50%, transparent 80%);
+    --ss-gradient-fade: linear-gradient(180deg,
+      color-mix(in srgb, ${from} 8%, transparent) 0%, transparent 100%);
+
+    /* ⚠️ **光晕** —— 元素背后的柔光 */
+    --ss-glow-color: ${glow};
+    --ss-glow-sm: 0 0 12px color-mix(in srgb, ${glow} 32%, transparent);
+    --ss-glow: 0 0 24px color-mix(in srgb, ${glow} ${glowAlpha}, transparent);
+    --ss-glow-lg: 0 0 48px color-mix(in srgb, ${glow} ${glowAlpha - 0.06}, transparent);
+
+    /* ⚠️ **光晕型阴影** —— 主按钮/头像用 */
+    --ss-shadow-glow: 0 8px 32px color-mix(in srgb, ${glow} 26%, transparent);
+  `;
 }
 
 /**

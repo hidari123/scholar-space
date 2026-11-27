@@ -37,7 +37,7 @@ import type { LocaleDefinition } from '../i18n/locales';
 
 import type { BrandConfig } from './brand';
 import { type ColorSchemeId, DEFAULT_SCHEME_ID } from './palettes';
-import { buildAntdTheme, resolveMode } from './theme-builder';
+import { buildAntdTheme, buildGlobalCssVars, resolveMode } from './theme-builder';
 
 export { applyPreferences, buildAntdTheme, resolveMode } from './theme-builder';
 export type {
@@ -84,6 +84,38 @@ export function ScholarThemeProvider({
 
   const themeConfig = useMemo<ThemeConfig>(() => buildAntdTheme(brand, isDark), [brand, isDark]);
 
+  // ⚠️ **⚠️ 全局 CSS 变量**（挂到 `:root`）——
+  //   ⚠️ **⚠️ 为什么不能只用 AntD 的 `cssVar: true`** ——
+  //   实测 AntD 把变量挂在一个**很小的内部 div** 上（95×36），
+  //   ⚠️ **不是 `documentElement`** ——
+  //   ⚠️ **所以 Tailwind 的工具类在组件元素上取不到值**（全是 `rgba(0,0,0,0)`）。
+  //
+  //   ✅ **我们自己解析 token 并注入 `:root`** ——
+  //   ⚠️ **这样 Tailwind 在任何位置都能拿到变量**。
+  const globalCssVars = useMemo(
+    () => buildGlobalCssVars(themeConfig, brand, isDark),
+    [themeConfig, brand, isDark],
+  );
+
+  // ⚠️ **把变量挂到 `documentElement`** ——
+  //   ⚠️ **用 `useEffect` 而不是内联 `<style>`** ——
+  //   ⚠️ **内联 `<style>` 只能影响它的子元素**，
+  //   ⚠️ **而 Tailwind 的工具类可能用在组件根节点上（= `<style>` 的兄弟）**。
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('color-scheme', isDark ? 'dark' : 'light');
+
+    const styleEl = document.createElement('style');
+    styleEl.setAttribute('data-scholarspace-theme', '');
+    styleEl.textContent = globalCssVars;
+    root.appendChild(styleEl);
+
+    // ⚠️ **清理** —— 主题切换时旧的会移除（effect 重跑）
+    return () => {
+      styleEl.remove();
+    };
+  }, [globalCssVars, isDark]);
+
   // ⚠️ exactOptionalPropertyTypes: AntD 的 `locale?: Locale` 不接受显式 undefined
   //    → 条件展开，而不是 `locale={antdLocale}`
   const localeProps = antdLocale === undefined ? {} : { locale: antdLocale };
@@ -101,6 +133,7 @@ export function ScholarThemeProvider({
       //   ⚠️ **不需要 CSS 变量**。现在改用 Tailwind，就必须开了。
       theme={{
         ...themeConfig,
+        // ⚠️ **AntD 组件内部也要用 CSS 变量**（AntD 5.29 的新机制）
         cssVar: true,
         // ⚠️ **不用 hash 类名** —— `css-dev-only-do-not-override-xxx`
         //   这种类名会让调试和覆盖样式都很痛苦。

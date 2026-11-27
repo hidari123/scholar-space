@@ -527,7 +527,11 @@ export {
   ScholarThemeProvider,
   useSystemPrefersDark,
 } from './theme/provider';
-export { schemeSurfaces, schemeToBrand } from './theme/theme-builder';
+export {
+  buildGlobalCssVars,
+  schemeSurfaces,
+  schemeToBrand,
+} from './theme/theme-builder';
 export type {
   RadiusScale,
   ShadowScale,
