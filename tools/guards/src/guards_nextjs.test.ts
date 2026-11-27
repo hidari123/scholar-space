@@ -16,7 +16,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { g38 } from './guards_nextjs';
+import { g38, g39 } from './guards_nextjs';
 
 /**
  * Build a temporary root holding every entry file G38 inspects.
@@ -94,5 +94,51 @@ describe('G38 -- RSC boundary check', () => {
     const target = join(root, 'packages/ui/src/index.ts');
     writeFileSync(target, '"use client";\n\nexport const x = 1;\n', 'utf8');
     expect(g38.run(root)).toEqual([]);
+  });
+});
+
+/**
+ * Build a temporary root with an optional Next site config.
+ *
+ * @param content - the config file content, or null to omit the file
+ * @returns the temporary root directory
+ */
+function makeSiteRoot(content: string | null): string {
+  const root = mkdtempSync(join(tmpdir(), 'guards-g39-'));
+
+  if (content !== null) {
+    const full = join(root, 'apps/web/next.config.ts');
+    mkdirSync(join(full, '..'), { recursive: true });
+    writeFileSync(full, content, 'utf8');
+  }
+
+  return root;
+}
+
+describe('G39 -- Next config baseline check', () => {
+  it('passes when the site config derives from the baseline', () => {
+    const root = makeSiteRoot(
+      "import { createNextConfig } from '../../packages/conventions/nextjs/next.config.base';\n" +
+        "export default createNextConfig({ siteId: 'scholarspace' });\n",
+    );
+    expect(g39.run(root)).toEqual([]);
+  });
+
+  it('fails when the site config does not use the baseline', () => {
+    const root = makeSiteRoot('export default { reactStrictMode: true };\n');
+    const violations = g39.run(root);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('apps/web/next.config.ts');
+    expect(violations[0]).toContain('createNextConfig');
+  });
+
+  it('passes when the site does not exist yet', () => {
+    const root = makeSiteRoot(null);
+    expect(g39.run(root)).toEqual([]);
+  });
+
+  it('accepts a config that imports the baseline path directly', () => {
+    const root = makeSiteRoot("import base from '../../packages/conventions/nextjs';\n");
+    expect(g39.run(root)).toEqual([]);
   });
 });

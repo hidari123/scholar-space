@@ -79,5 +79,54 @@ export const g38: Guard = {
   },
 };
 
+/**
+ * Next site configs that must derive from the baseline.
+ *
+ * Each entry is the site config path relative to the main repo.
+ * Sites that do not exist yet are skipped.
+ */
+const SITE_CONFIGS = ['apps/web/next.config.ts', 'apps/web/next.config.mjs'];
+
+/**
+ * The marker that proves a site derives from the shared baseline.
+ */
+const BASELINE_MARKERS = ['createNextConfig', 'conventions/nextjs'];
+
+/**
+ * G39 -- check every Next site config derives from the baseline.
+ */
+export const g39: Guard = {
+  id: 'G39',
+  name: 'Next config baseline check (sites must derive from the shared base)',
+  description:
+    'Next site configs must call createNextConfig from the shared baseline, ' +
+    'otherwise settings like transpilePackages drift between sites',
+  severity: 'warn',
+  scope: '.',
+  run(root) {
+    const violations: string[] = [];
+
+    for (const rel of SITE_CONFIGS) {
+      const abs = join(root, rel);
+
+      // Sites that do not exist yet are not a violation.
+      if (!existsSync(abs)) continue;
+
+      const content = readFileSync(abs, 'utf8');
+      const found = BASELINE_MARKERS.some((marker) => content.includes(marker));
+
+      if (!found) {
+        violations.push(
+          relative(root, abs).replace(/\\/g, '/') +
+            ': does not derive from the shared Next config baseline -- ' +
+            'use createNextConfig from packages/conventions/nextjs',
+        );
+      }
+    }
+
+    return violations;
+  },
+};
+
 /** Next.js-related guards. */
-export const NEXTJS_GUARDS: Guard[] = [g38];
+export const NEXTJS_GUARDS: Guard[] = [g38, g39];

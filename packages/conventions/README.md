@@ -35,6 +35,8 @@ packages/conventions/
 │   ├── vitest.base.ts               测试配置
 │   ├── eslint-boundaries.base.json  ⭐ 目录边界
 │   └── package.base.json            package.json 模板
+├── nextjs/
+│   └── next.config.base.ts          ⭐ Next 配置基线（6 个站共用）
 ├── api/
 │   ├── response.schema.json         统一响应信封
 │   ├── error-codes.json             错误码分段表
@@ -101,6 +103,30 @@ layers = [
   "extends": "../../packages/conventions/typescript/biome.json"
 }
 ```
+
+### Next.js
+
+⚠️ **6 个站统一用 Next.js App Router**（见 [ADR-0020](../../docs/adr/0020-nextjs-app-router.md)）。
+
+```ts
+// next.config.ts
+import { createNextConfig } from '../../packages/conventions/nextjs/next.config.base';
+
+export default createNextConfig({
+  siteId: 'scholarspace',
+  backendUrl: 'http://127.0.0.1:8000',
+});
+```
+
+⚠️ **基线里已经定好的东西**（⚠️ **各站不要重复写**）：
+
+| 项 | 值 | 为什么 |
+|---|---|---|
+| `transpilePackages` | `['@scholarspace/ui']` | ⚠️ **不加就丢 `'use client'` 边界和 Tailwind 源码扫描** |
+| `output` | `'standalone'` | 产物体积最小 |
+| `poweredByHeader` | `false` | 不暴露框架 |
+| `experimental.optimizePackageImports` | `['antd', '@scholarspace/ui']` | barrel 导出摇树 |
+| `env.NEXT_PUBLIC_SITE_ID` | 各站自己的 | 构建标识 |
 
 ---
 
