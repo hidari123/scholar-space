@@ -5,6 +5,8 @@
  *    这里是那 14 类布局中最高频的几种实现。
  */
 
+'use client';
+
 import type { ReactNode } from 'react';
 import { Card, Divider, Flex, Space, Typography } from '../../antd';
 

@@ -16,6 +16,8 @@
  *   ✅ **active = 竖线变主色 + 文字变主色 + 字重加深**，⚠️ **绝不加圆角/背景**。
  */
 
+'use client';
+
 import { useEffect, useState } from 'react';
 import { useSafeTranslate } from '../i18n-safe';
 

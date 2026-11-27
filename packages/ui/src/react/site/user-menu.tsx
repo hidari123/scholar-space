@@ -11,6 +11,8 @@
  * · ⭐ **头像重设计** —— ⚠️ **浅色渐变 + 深色字**（⚠️ **更清爽**）
  */
 
+'use client';
+
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSafeTranslate } from '../i18n-safe';

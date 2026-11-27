@@ -12,6 +12,8 @@
  *   · `Toast` 堆叠 + 倒计时 + 撤销
  */
 
+'use client';
+
 import { AnimatePresence, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';

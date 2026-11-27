@@ -10,6 +10,8 @@
  *   静默失败比报错更糟。
  */
 
+'use client';
+
 import type { ReactNode } from 'react';
 import {
   Alert,

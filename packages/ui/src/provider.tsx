@@ -5,6 +5,8 @@
  * 否则会出现「分页是中文、按钮是英文」的割裂。
  */
 
+'use client';
+
 import type { ReactNode } from 'react';
 import { getLocaleDefinition } from './i18n/locales';
 import { BUILTIN_MESSAGES } from './i18n/messages';

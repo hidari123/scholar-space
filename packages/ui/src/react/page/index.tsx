@@ -11,6 +11,8 @@
  *   各站自己拼 → 拼法各不相同 → 看起来不像一个产品。
  */
 
+'use client';
+
 import type { ReactNode } from 'react';
 import { Flex, Spin } from '../../antd';
 import type { IllustrationScene } from '../../illustrations';

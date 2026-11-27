@@ -7,6 +7,8 @@
  *   这样一个文件控制在 500 行内，方便人读。
  */
 
+'use client';
+
 import { type MotionStyle, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';

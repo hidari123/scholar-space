@@ -11,6 +11,8 @@
  *   ⚠️ **一套代码覆盖所有设备**，而且桌面端也能调试。
  */
 
+'use client';
+
 import type { ReactNode } from 'react';
 import * as React from 'react';
 import { radius, space } from '../../tokens';

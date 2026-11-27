@@ -5,6 +5,8 @@
  *    用户改了筛选条件但没点提交，就不知道当前筛的是什么。
  */
 
+'use client';
+
 import { type ReactNode, useState } from 'react';
 import { Button, Flex, Input, Select, Space, Tag, Typography } from '../../antd';
 import { useSafeTranslate } from '../i18n-safe';

@@ -26,7 +26,38 @@ export default defineConfig({
   //   ⚠️ **这样清理只发生一次，⚠️ **且在两个编译之前**。
   clean: false,
   sourcemap: true,
-  treeshake: true,
+  // ⚠️ **⚠️ `treeshake` 必须关掉** ——
+  //   ⚠️ **实测：开了 treeshake 之后，⚠️ **⚠️ **⚠️ **⚠️ **产物会被 rollup 重写**，
+  //   ⚠️ **⚠️ **⚠️ **⚠️ **模块级指令（`'use client'`）和 banner 都会被丢掉**。
+  //
+  // ⚠️ **⚠️ 为什么可以关** ——
+  //   ⚠️ **这个包的入口只有一个（`src/index.ts`）**，
+  //   ⚠️ **⚠️ **⚠️ **⚠️ **⚠️ **⚠️ **⚠️ **treeshake 省下来的体积非常有限**，
+  //   ⚠️ **⚠️ **⚠️ **⚠️ **⚠️ **⚠️ **但丢掉 RSC 边界是致命的**。
+  treeshake: false,
+  // ⚠️ **⭐ banner —— 保住 `'use client'` 指令** ——
+  //   ⚠️ **⚠️ esbuild 的 banner 是「原样贴在产物最前面」**，
+  //   ⚠️ **⚠️ **⚠️ **不经过指令处理**，⚠️ **所以 `'use client'` 一定在最顶上**。
+  banner: {
+    js: "'use client';",
+  },
   external: ['react', 'react-dom', 'antd'],
   injectStyle: false,
+  // ⚠️ **⭐ `banner` —— 保住 `'use client'` 指令** ——
+  //
+  // ⚠️ **⚠️ 为什么必须加** ——
+  //   ⚠️ **esbuild 在打包时会把模块级指令（`"use client"`）丢掉**，
+  //   ⚠️ **实测：`dist/index.js` 头部没有 `'use client'`**。
+  //
+  // ⚠️ **⚠️ 这会导致什么** ——
+  //   ⚠️ **Next.js 的 RSC 会把我们的组件当服务端组件**，
+  //   ⚠️ **然后在服务端渲染时炸掉**（用了 useState / document / antd）。
+  //
+  // ⚠️ **⚠️ 为什么 `banner` 能解决** ——
+  //   ⚠️ **banner 是「原样贴在产物最前面」的字符串**，
+  //   ⚠️ **⚠️ **⚠️ **不经过 esbuild 的指令处理**，⚠️ **⚠️ **⚠️ **所以 `'use client'` 一定在最顶上**。
+  //
+  // ⚠️ **⚠️ 必须是整个包的顶层指令** ——
+  //   ⚠️ **从 `index.ts` 导出的一切都是 client 组件**，
+  //   ⚠️ **所以一个顶层 `'use client'` 就够**（⚠️ **⚠️ **⚠️ **比每个文件都标更省事**）。
 });

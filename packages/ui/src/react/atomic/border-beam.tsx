@@ -30,6 +30,8 @@
  *   ⚠️ **⚠️ 老浏览器优雅降级**（⚠️ **没有流光，⚠️ **但内容照常显示**）。
  */
 
+'use client';
+
 import { type CSSProperties, type ReactNode, useState } from 'react';
 import { createPortal } from 'react-dom';
 

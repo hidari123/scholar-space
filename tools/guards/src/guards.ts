@@ -16,6 +16,7 @@ import { gzipSync } from 'node:zlib';
 import { g3, g4 } from './guards_g3_g4';
 import { g5 } from './guards_g5';
 import { g6 } from './guards_g6';
+import { g38 } from './guards_nextjs';
 import { g28 } from './guards_py_layers';
 import { g29, g30, g31, g32 } from './guards_ui';
 
@@ -986,6 +987,7 @@ export const GUARDS: Guard[] = [
   g30,
   g31,
   g32,
+  g38,
 ];
 
 /**

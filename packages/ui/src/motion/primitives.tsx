@@ -11,6 +11,8 @@
  *      上层组件只声明「我要什么效果」，不写具体数值。
  */
 
+'use client';
+
 import { AnimatePresence, type MotionStyle, motion, type Variants } from 'motion/react';
 import type { ReactNode } from 'react';
 import { distance, duration, easing, stagger } from './config';

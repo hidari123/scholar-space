@@ -10,6 +10,8 @@
  *    插槽让各站只管内容，壳由 ui 包统一管。
  */
 
+'use client';
+
 import type { ReactNode } from 'react';
 import { Avatar, Button, Flex, Layout, Menu, type MenuProps, Space, Typography } from '../../antd';
 import { useTranslate } from '../../i18n/provider';

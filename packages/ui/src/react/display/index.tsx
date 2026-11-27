@@ -7,6 +7,8 @@
  *    但内容完全不同。
  */
 
+'use client';
+
 import type { ReactNode } from 'react';
 import { Card, Drawer, Flex, Space, Statistic, Table, Tag, Typography } from '../../antd';
 

@@ -11,6 +11,8 @@
  *   ③ 统一主题跟随（不硬编码颜色）
  */
 
+'use client';
+
 import { AnimatePresence, type MotionStyle, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';

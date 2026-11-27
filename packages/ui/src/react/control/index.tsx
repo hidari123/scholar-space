@@ -12,6 +12,8 @@
  *   ③ **统一无障碍** —— 尺寸、标签、键盘操作
  */
 
+'use client';
+
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';

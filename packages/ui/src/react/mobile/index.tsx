@@ -10,6 +10,8 @@
  *   · 滑动操作的横竖手势冲突处理
  */
 
+'use client';
+
 import { AnimatePresence, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';

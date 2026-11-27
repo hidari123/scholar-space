@@ -6,6 +6,8 @@
  *   ⚠️ **不再让各站自己拼头部/侧栏/页脚**。
  */
 
+'use client';
+
 import { AnimatePresence, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';

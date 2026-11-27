@@ -6,6 +6,8 @@
  *   生成 PPT 这种要几十秒的活，必须有常驻进度。
  */
 
+'use client';
+
 import type { ReactNode } from 'react';
 import { Alert, Button, Flex, Modal, Progress, Space, Typography } from '../../antd';
 import { useTranslate } from '../../i18n/provider';

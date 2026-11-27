@@ -7,6 +7,8 @@
  * 路 猸?**鏇存柊鏃ユ湡** 鈥斺€?鈿狅笍 **娉曞緥椤甸潰蹇呴』鏈?*
  */
 
+'use client';
+
 import { useMemo, useState } from 'react';
 import { IconChevronDown } from '../atomic/icons';
 import { useSafeTranslate } from '../i18n-safe';

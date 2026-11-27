@@ -27,6 +27,8 @@
  *   ✅ **所以 `Button` 负责监听，`Ripple` 只负责「画」**。
  */
 
+'use client';
+
 import { type ReactNode, useCallback, useRef, useState } from 'react';
 
 /** 光圈的存活时长（ms）—— ⚠️ **要和 CSS 动画时长一致**。 */
