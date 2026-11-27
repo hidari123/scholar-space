@@ -11,6 +11,17 @@
  *    见 `ScholarSpaceProvider` 的组合用法。
  */
 
+/**
+ * ⚠️ **Why this file is a Client Component** ——
+ *   ⚠️ It uses createContext / useContext / useMemo —— i18n 上下文.
+ *
+ *   ⚠️ **Without the directive, a server component that imports this
+ *   ⚠️ file fails under Next.js RSC:
+ *   ⚠️   "You're importing a module that depends on `useState` into a
+ *   ⚠️    React Server Component module."
+ */
+'use client';
+
 import {
   createContext,
   createElement,

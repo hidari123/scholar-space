@@ -18,12 +18,12 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./assets/illustrations/*": "./assets/illustrations/*",
-    "./package.json": "./package.json",
     "./theme": {
       "types": "./src/theme/index.ts",
       "import": "./src/theme/index.ts"
-    }
+    },
+    "./assets/illustrations/*": "./assets/illustrations/*",
+    "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",

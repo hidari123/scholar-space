@@ -23,6 +23,25 @@
  *
  * ✅ **只重置这几个最基础的** —— ⚠️ **不碰 AntD 的组件样式**。
  */
+/**
+ * ⚠️ **⚠️ box-sizing 必须手动声明** ——
+ *   ⚠️ Tailwind 的 preflight 被我们**故意关掉了**
+ *   ⚠️ （为了不和 AntD 自己的 reset 打架），
+ *   ⚠️ **而 `box-sizing: border-box` 正是 preflight 提供的核心一条**。
+ *
+ * ⚠️ **实测症状（N0-6 live demo）** ——
+ *   ⚠️ 没有它的时候，`max-w-5xl + p-10` 的组合会让
+ *   ⚠️ **文字竖着排成一行一个字符**：
+ *   ⚠️ padding 被算到宽度外面 -> flex 子项被压到 0 宽。
+ *
+ * ⚠️ **这一条不能省**。
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body,
 #root {

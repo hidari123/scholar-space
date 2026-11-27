@@ -14,6 +14,17 @@
  *   这样 `Row`/`Col` 的 `span` 和我们的判断不会打架。
  */
 
+/**
+ * ⚠️ **Why this file is a Client Component** ——
+ *   ⚠️ It uses useSyncExternalStore —— 断点订阅.
+ *
+ *   ⚠️ **Without the directive, a server component that imports this
+ *   ⚠️ file fails under Next.js RSC:
+ *   ⚠️   "You're importing a module that depends on `useState` into a
+ *   ⚠️    React Server Component module."
+ */
+'use client';
+
 import * as React from 'react';
 
 /** 断点名称。 */

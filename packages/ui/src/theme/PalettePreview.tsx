@@ -16,6 +16,17 @@
  *    只看主色会漏掉「背景层次对不对」这个问题。
  */
 
+/**
+ * ⚠️ **Why this file is a Client Component** ——
+ *   ⚠️ It uses useState / useMemo —— 配色预览交互.
+ *
+ *   ⚠️ **Without the directive, a server component that imports this
+ *   ⚠️ file fails under Next.js RSC:
+ *   ⚠️   "You're importing a module that depends on `useState` into a
+ *   ⚠️    React Server Component module."
+ */
+'use client';
+
 import { useMemo, useState } from 'react';
 import {
   Alert,

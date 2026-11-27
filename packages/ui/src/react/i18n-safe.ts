@@ -13,6 +13,17 @@
  *     而不是看到空白或 undefined。
  */
 
+/**
+ * ⚠️ **Why this file is a Client Component** ——
+ *   ⚠️ It uses useContext —— 读 i18n 上下文.
+ *
+ *   ⚠️ **Without the directive, a server component that imports this
+ *   ⚠️ file fails under Next.js RSC:
+ *   ⚠️   "You're importing a module that depends on `useState` into a
+ *   ⚠️    React Server Component module."
+ */
+'use client';
+
 import { useContext } from 'react';
 
 import { I18nContext } from '../i18n/provider';
