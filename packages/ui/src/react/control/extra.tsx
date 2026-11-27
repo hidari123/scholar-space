@@ -79,7 +79,11 @@ export function DropdownMenu({
   return (
     <Dropdown
       {...(className ? { className } : {})}
+      // ⚠️ **⭐ 设计语言类** —— ⚠️ **面板是「玻璃 + 阴影」**
+      overlayClassName="ss-dropdown-panel"
       menu={{
+        // ⚠️ **⭐ 设计语言类** —— ⚠️ **面板是「玻璃 + 阴影」**
+        className: 'ss-dropdown-menu',
         items: toMenuItems(items) ?? [],
         ...(onSelect ? { onClick: ({ key }) => onSelect(String(key)) } : {}),
       }}
@@ -246,6 +250,10 @@ export function DropZone({ onFiles, hint, disabled = false, accept, className }:
   return (
     <Upload.Dragger
       {...(className ? { className } : {})}
+      // ⚠️ **⭐ 设计语言类** —— ⚠️ **虚线边框 + 拖入时主色边框**
+      className={['ss-dropzone', dragging ? 'ss-dropzone-active' : '', className ?? '']
+        .filter(Boolean)
+        .join(' ')}
       disabled={disabled}
       {...(accept ? { accept } : {})}
       multiple
@@ -414,6 +422,8 @@ export function SwatchPicker({
        ⚠️ **用 <legend> 而不是 aria-label** —— legend 是 fieldset 的原生标签。 */
     <fieldset
       {...(className ? { className } : {})}
+      // ⚠️ **⭐ 设计语言类** —— ⚠️ **色块容器**
+      className={['ss-swatch-group', className ?? ''].filter(Boolean).join(' ')}
       style={{
         display: 'flex',
         flexWrap: 'wrap',
@@ -443,23 +453,18 @@ export function SwatchPicker({
               onChange?.(color);
               onChangeComplete?.(color);
             }}
+            // ⚠️ **⭐ 设计语言类** —— ⚠️ **规范：「色块圆角矩形 + 选中白色描边 + 光晕」**
+            className={['ss-swatch', selected ? 'ss-swatch-active' : ''].filter(Boolean).join(' ')}
             style={{
               width: 28,
               height: 28,
               padding: 0,
               borderRadius: radius.sm,
-              border: selected
-                ? '2px solid var(--ant-color-text)'
-                : '1px solid var(--ant-color-border)',
+              border: '1px solid var(--ant-color-border)',
               background: color,
               cursor: disabled ? 'not-allowed' : 'pointer',
               opacity: disabled ? 0.5 : 1,
-              // ⚠️ **选中时加一圈外环** —— 比只改边框更明显
-              boxShadow: selected
-                ? '0 0 0 2px var(--ant-color-bg), 0 0 0 4px currentColor'
-                : 'none',
               color: color,
-              transition: `transform ${duration.instant}ms ${easing.swift}`,
             }}
             onMouseEnter={(event) => {
               if (!disabled) event.currentTarget.style.transform = 'scale(1.1)';
@@ -512,6 +517,8 @@ export function Rate({
        Biome 的 noStaticElementInteractions 拦。 */
     <fieldset
       {...(className ? { className } : {})}
+      // ⚠️ **⭐ 设计语言类** —— ⚠️ **星星容器**
+      className={['ss-rate', className ?? ''].filter(Boolean).join(' ')}
       onMouseLeave={() => setHovered(null)}
       style={{
         display: 'inline-flex',

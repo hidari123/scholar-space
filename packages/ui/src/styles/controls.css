@@ -1,0 +1,475 @@
+/* ══════════════════════════════════════════════════════════
+ * ⭐ L2 控件的视觉语言 —— V5
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⚠️ 为什么控件要有「自己的一套类」** ——
+ *   ⚠️ **规范 §5.2 给每个控件指定了「关键设计」**，
+ *   ⚠️ **⚠️ 但那些设计里有 90% 是「AntD 的 class 做不到」的**：
+ *   · ⚠️ **主按钮要「渐变底 + 光晕 + 渐变流动 + 顶部内高光」** ——
+ *     ⚠️ **AntD 的 `type="primary"` ⚠️ **只有纯色**
+ *   · ⚠️ **输入框要「聚焦时边框变主色 + 聚焦光晕」**
+ *   · ⚠️ **Checkbox 要「自绘 SVG 对勾 + 描边动画」**
+ *   · ⚠️ **Tabs 要「滑动下划线」**
+ *
+ * ⚠️ **⚠️ 所以策略是** ——
+ *   ⚠️ **① AntD 负责「行为」（焦点管理、键盘导航、无障碍）**，
+ *   ⚠️ **② 我们用 CSS 覆盖「视觉」**。
+ *   ✅ **这样不用重写 18 个组件的交互逻辑**（⚠️ **那是几千行代码**），
+ *   ✅ **但视觉完全按规范来**。
+ */
+
+/* ══════════════════════════════════════════════════════════
+ * ① Button
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ 主按钮** —— ⚠️ **规范 §5.2**：
+ * > 主按钮 = 渐变底 + `ss-glow` + `ss-gradient-flow`（悬停渐变流动）+ `ss-pressable` + `ss-inset-highlight`（顶部高光）
+ */
+.ant-btn-primary.ss-btn-primary {
+  background-image: var(--gradient-primary);
+  background-size: 200% 200%;
+  background-position: 0% 50%;
+  border: none;
+  color: var(--ant-color-text-light-solid);
+  font-weight: 600;
+  box-shadow: var(--glow-primary-sm), var(--glow-inset);
+  transition:
+    background-position var(--duration-slow) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift),
+    transform var(--duration-instant) var(--ease-swift);
+}
+
+/**
+ * ⚠️ **⭐ 悬停** —— ⚠️ **渐变流动 + 光晕增强**。
+ */
+.ant-btn-primary.ss-btn-primary:hover:not(:disabled) {
+  background-position: 100% 50%;
+  box-shadow: var(--glow-primary), var(--glow-inset);
+  transform: translateY(-1px);
+}
+
+/**
+ * ⚠️ **⭐ 按下** —— ⚠️ **缩放 + 光晕收缩**。
+ */
+.ant-btn-primary.ss-btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow: var(--glow-inset);
+}
+
+/**
+ * ⚠️ **⭐ 次按钮** —— ⚠️ **规范：「次按钮 = 悬停深底」**。
+ */
+.ant-btn-default.ss-btn-secondary {
+  background-color: var(--ant-color-bg-container);
+  border-color: var(--color-border-subtle);
+  color: var(--ant-color-text);
+  font-weight: 500;
+  transition:
+    background-color var(--duration-fast) var(--ease-swift),
+    border-color var(--duration-fast) var(--ease-swift),
+    transform var(--duration-instant) var(--ease-swift);
+}
+
+.ant-btn-default.ss-btn-secondary:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 8%, transparent);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 35%, transparent);
+  color: var(--ant-color-primary);
+  transform: translateY(-1px);
+}
+
+.ant-btn-default.ss-btn-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/**
+ * ⚠️ **⭐ 文字按钮** —— ⚠️ **悬停才显深底**。
+ */
+.ant-btn-text.ss-btn-text {
+  color: var(--ant-color-text-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease-swift),
+    color var(--duration-fast) var(--ease-swift);
+}
+
+.ant-btn-text.ss-btn-text:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
+  color: var(--ant-color-primary);
+}
+
+/**
+ * ⚠️ **⭐ 危险按钮** —— ⚠️ **规范：「危险按钮 = 红色渐变」**。
+ */
+.ant-btn-dangerous.ss-btn-danger {
+  background-image: linear-gradient(
+    135deg,
+    var(--ant-color-error) 0%,
+    color-mix(in srgb, var(--ant-color-error) 70%, #ff6b6b) 100%
+  );
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ant-color-error) 28%, transparent);
+  transition:
+    box-shadow var(--duration-base) var(--ease-swift),
+    transform var(--duration-instant) var(--ease-swift);
+}
+
+.ant-btn-dangerous.ss-btn-danger:hover:not(:disabled) {
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ant-color-error) 38%, transparent);
+  transform: translateY(-1px);
+}
+
+.ant-btn-dangerous.ss-btn-danger:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/**
+ * ⚠️ **禁用态** —— ⚠️ **⚠️ 别忘了**：⚠️ **所有按钮禁用时都要「去掉光晕」**。
+ */
+.ant-btn:disabled,
+.ant-btn.ant-btn-disabled {
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 0.55;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ② Input / Textarea / NumberInput
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ 输入框** —— ⚠️ **规范 §5.2**：
+ * > 深底（fill-quaternary）+ 聚焦时主色边框 + 聚焦光晕 + 前后开槽
+ */
+.ant-input.ss-input,
+.ant-input-affix-wrapper.ss-input,
+.ant-input-number.ss-input .ant-input-number-input,
+.ant-input-textarea-show-count-suffix,
+.ant-input-number-input {
+  background-color: color-mix(in srgb, var(--ant-color-text) 4%, transparent);
+  border-color: var(--color-border-subtle);
+  transition:
+    border-color var(--duration-fast) var(--ease-swift),
+    box-shadow var(--duration-fast) var(--ease-swift),
+    background-color var(--duration-fast) var(--ease-swift);
+}
+
+/**
+ * ⚠️ **⭐ 聚焦** —— ⚠️ **主色边框 + 光晕**。
+ */
+.ant-input.ss-input:focus,
+.ant-input-affix-wrapper.ss-input-focused,
+.ant-input-affix-wrapper.ss-input:focus-within,
+.ant-input-number.ss-input-focused,
+.ant-input-number-input:focus {
+  background-color: var(--ant-color-bg-container);
+  border-color: var(--ant-color-primary);
+  box-shadow: var(--shadow-focus);
+}
+
+/**
+ * ⚠️ **⭐ 错误态** —— ⚠️ **规范：「错误态：红色光晕」**。
+ */
+.ant-input.ss-input-status-error,
+.ant-input-affix-wrapper.ss-input-status-error,
+.ant-input-number.ss-input-status-error {
+  border-color: var(--ant-color-error);
+}
+
+.ant-input.ss-input-status-error:focus,
+.ant-input-affix-wrapper.ss-input-status-error:focus-within,
+.ant-input-number.ss-input-status-error:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ant-color-error) 18%, transparent);
+}
+
+/**
+ * ⚠️ **⭐ 前后开槽** —— ⚠️ **「prefix / suffix 的区域要更浅」**。
+ */
+.ant-input-affix-wrapper.ss-input .ant-input-prefix,
+.ant-input-affix-wrapper.ss-input .ant-input-suffix {
+  color: var(--ant-color-text-tertiary);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ③ Select
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ 下拉触发器** —— ⚠️ **规范：「触发器同 Input」**。
+ */
+.ant-select.ss-select .ant-select-selector {
+  background-color: color-mix(in srgb, var(--ant-color-text) 4%, transparent) !important;
+  border-color: var(--color-border-subtle) !important;
+  transition:
+    border-color var(--duration-fast) var(--ease-swift),
+    box-shadow var(--duration-fast) var(--ease-swift);
+}
+
+.ant-select.ss-select.ant-select-focused .ant-select-selector,
+.ant-select.ss-select:hover .ant-select-selector {
+  border-color: color-mix(in srgb, var(--ant-color-primary) 45%, transparent) !important;
+}
+
+.ant-select.ss-select.ant-select-focused .ant-select-selector {
+  box-shadow: var(--shadow-focus);
+}
+
+/**
+ * ⚠️ **⭐ 下拉面板** —— ⚠️ **规范：「面板玻璃模糊」**。
+ */
+.ant-select-dropdown.ss-select-dropdown,
+.ant-select-dropdown.ss-select-dropdown .ant-select-dropdown-content {
+  background-color: color-mix(in srgb, var(--ant-color-bg-elevated) 92%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: var(--shadow-float);
+  border-radius: var(--radius-card);
+}
+
+/**
+ * ⚠️ **⭐ 选项** —— ⚠️ **规范：「选项悬停深底 + 选中项主色」**。
+ */
+.ant-select-dropdown.ss-select-dropdown .ant-select-item {
+  border-radius: var(--radius-control);
+  margin: 2px 6px;
+  transition: background-color var(--duration-fast) var(--ease-swift);
+}
+
+.ant-select-dropdown.ss-select-dropdown .ant-select-item-option-active {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
+}
+
+.ant-select-dropdown.ss-select-dropdown .ant-select-item-option-selected {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 14%, transparent);
+  color: var(--ant-color-primary);
+  font-weight: 600;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ④ Checkbox / Radio —— 自绘对勾
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ Checkbox** —— ⚠️ **规范 §5.2**：
+ * > 自绘 SVG 对勾 + 描边动画 + 选中时主渐变底 + 悬停光晕
+ */
+.ant-checkbox.ss-checkbox .ant-checkbox-inner {
+  background-color: transparent;
+  border: 1.5px solid var(--ant-color-text-tertiary);
+  border-radius: 5px;
+  transition:
+    background-color var(--duration-fast) var(--ease-swift),
+    border-color var(--duration-fast) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift),
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+/**
+ * ⚠️ **⭐ 悬停** —— ⚠️ **光晕 + 轻微放大**。
+ */
+.ant-checkbox.ss-checkbox:not(.ant-checkbox-disabled):hover .ant-checkbox-inner {
+  border-color: var(--ant-color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ant-color-primary) 12%, transparent);
+  transform: scale(1.06);
+}
+
+/**
+ * ⚠️ **⭐ 选中** —— ⚠️ **主渐变底 + 对勾**。
+ */
+.ant-checkbox.ss-checkbox.ant-checkbox-checked .ant-checkbox-inner {
+  background-image: var(--gradient-primary);
+  border-color: transparent;
+  box-shadow: var(--glow-primary-sm);
+}
+
+/**
+ * ⚠️ **⭐ 对勾** —— ⚠️ **描边动画**（⚠️ **SVG 的 `stroke-dasharray`**）。
+ */
+.ant-checkbox.ss-checkbox.ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: #fff;
+  animation: ss-checkbox-check 240ms var(--ease-swift);
+}
+
+@keyframes ss-checkbox-check {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-20deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+/**
+ * ⚠️ **⭐ Radio** —— ⚠️ **自绘圆点 + 选中渐变**。
+ */
+.ant-radio.ss-radio .ant-radio-inner {
+  border-width: 1.5px;
+  border-color: var(--ant-color-text-tertiary);
+  transition:
+    border-color var(--duration-fast) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift),
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+.ant-radio.ss-radio:not(.ant-radio-disabled):hover .ant-radio-inner {
+  border-color: var(--ant-color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ant-color-primary) 12%, transparent);
+  transform: scale(1.06);
+}
+
+.ant-radio.ss-radio.ant-radio-checked .ant-radio-inner {
+  border-color: var(--ant-color-primary);
+  box-shadow: var(--glow-primary-sm);
+}
+
+.ant-radio.ss-radio.ant-radio-checked .ant-radio-inner::after {
+  background-image: var(--gradient-primary);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑤ Tabs —— 滑动下划线
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ Tabs** —— ⚠️ **规范 §5.2**：
+ * > 滑动下划线（motion 的 `layoutId`）+ 渐变 + 标签悬停变色
+ */
+.ant-tabs.ss-tabs .ant-tabs-ink-bar {
+  background-image: var(--gradient-primary);
+  height: 3px !important;
+  border-radius: var(--radius-full);
+  box-shadow: var(--glow-primary-sm);
+}
+
+.ant-tabs.ss-tabs .ant-tabs-tab {
+  color: var(--ant-color-text-secondary);
+  transition: color var(--duration-fast) var(--ease-swift);
+  padding: 12px 0;
+}
+
+.ant-tabs.ss-tabs .ant-tabs-tab:hover {
+  color: var(--ant-color-primary);
+}
+
+.ant-tabs.ss-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--ant-color-primary);
+  font-weight: 600;
+}
+
+/**
+ * ⚠️ **⭐ 竖排 Tabs**（⚠️ **左边那条线**）。
+ */
+.ant-tabs.ss-tabs.ant-tabs-vertical > .ant-tabs-nav .ant-tabs-ink-bar {
+  width: 3px !important;
+  height: auto !important;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑥ SegmentedControl —— 滑块指示器
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ 分段控制器** —— ⚠️ **规范：「深底 + 滑块指示器（motion 滑动）+ 指示器带主渐变」**。
+ */
+.ant-segmented.ss-segmented {
+  background-color: color-mix(in srgb, var(--ant-color-text) 6%, transparent);
+  border-radius: var(--radius-control);
+  padding: 3px;
+  border: 1px solid var(--color-border-subtle);
+}
+
+/**
+ * ⚠️ **⭐ 选中项** —— ⚠️ **白底 + 主色字**。
+ */
+.ant-segmented.ss-segmented .ant-segmented-item-selected {
+  background-color: var(--ant-color-bg-container);
+  color: var(--ant-color-primary);
+  font-weight: 600;
+  border-radius: calc(var(--radius-control) - 2px);
+  box-shadow: var(--shadow-resting);
+  transition:
+    background-color var(--duration-base) var(--ease-swift),
+    color var(--duration-base) var(--ease-swift);
+}
+
+/**
+ * ⚠️ **⭐ 滑块光晕** —— ⚠️ **选中项带主色光晕**。
+ */
+.ant-segmented.ss-segmented .ant-segmented-item-selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--glow-primary-sm);
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑦ 通用 —— 焦点环 / 滚动条
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ 统一焦点环** —— ⚠️ **所有可聚焦元素**。
+ */
+.ant-btn:focus-visible,
+.ant-input:focus-visible,
+.ant-select-focused .ant-select-selector,
+.ant-checkbox:focus-visible .ant-checkbox-inner,
+.ant-radio:focus-visible .ant-radio-inner,
+.ant-switch:focus-visible .ant-switch-button,
+.ant-tabs-tab:focus-visible,
+.ant-segmented-item:focus-visible {
+  outline: 2px solid var(--ant-color-primary);
+  outline-offset: 2px;
+}
+
+/**
+ * ⚠️ **⭐ 弹层内的滚动条** —— ⚠️ **细 + 主色**。
+ */
+.ant-select-dropdown.ss-select-dropdown ::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ant-select-dropdown.ss-select-dropdown ::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 30%, transparent);
+  border-radius: var(--radius-full);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑦ Tabs —— 容器 + 内容区
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ Tabs 容器** —— ⚠️ **规范：「标签行 + 内容区」**。
+ */
+.ss-tabs-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/**
+ * ⚠️ **⭐ 内容区** —— ⚠️ **规范要求「标签页有内容」**。
+ */
+.ss-tabs-content {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ant-color-text);
+}
+
+/**
+ * ⚠️ **⭐ 标签按钮** —— ⚠️ **悬停变色 + 选中加粗**。
+ */
+.ss-tabs-wrap [role="tablist"] button {
+  position: relative;
+  transition: color var(--duration-fast) var(--ease-swift);
+}
+
+.ss-tabs-wrap [role="tablist"] button:hover {
+  color: var(--ant-color-primary);
+}

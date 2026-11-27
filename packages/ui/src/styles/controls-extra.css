@@ -1,0 +1,314 @@
+/* ══════════════════════════════════════════════════════════
+ * ⭐ L2 控件的视觉语言（自研组件部分）—— V5
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⚠️ 这部分对应规范 §5.2 里的「自研组件」** ——
+ * ⚠️ **DropdownMenu / PopoverCard / DropZone / MenuBar / SwatchPicker / Rate**
+ * ⚠️ **⚠️ 它们不是 AntD 组件，⚠️ **所以要用「我们自己的类」**。
+ */
+
+/* ══════════════════════════════════════════════════════════
+ * ① DropdownMenu —— 玻璃面板 + 阴影 + 分组标题 + 危险项
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ 下拉菜单面板** —— ⚠️ **规范：「玻璃面板 + 阴影」**。
+ */
+.ss-dropdown-panel {
+  background-color: color-mix(in srgb, var(--ant-color-bg-elevated) 92%, transparent);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  padding: 4px;
+}
+
+/**
+ * ⚠️ **⭐ 分组标题** —— ⚠️ **规范：「分组标题」**。
+ */
+.ss-dropdown-group-title {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ant-color-text-tertiary);
+}
+
+/**
+ * ⚠️ **⭐ 菜单项** —— ⚠️ **悬停深底**。
+ */
+.ss-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  color: var(--ant-color-text);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-swift),
+    color var(--duration-fast) var(--ease-swift);
+}
+
+.ss-dropdown-item:hover {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
+  color: var(--ant-color-primary);
+}
+
+/**
+ * ⚠️ **⭐ 危险项** —— ⚠️ **规范：「危险项」**。
+ */
+.ss-dropdown-item-danger {
+  color: var(--ant-color-error);
+}
+
+.ss-dropdown-item-danger:hover {
+  background-color: color-mix(in srgb, var(--ant-color-error) 10%, transparent);
+  color: var(--ant-color-error);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ② PopoverCard —— 玻璃 + 箭头 + 阴影
+ * ══════════════════════════════════════════════════════════ */
+
+.ss-popover-card {
+  background-color: color-mix(in srgb, var(--ant-color-bg-elevated) 92%, transparent);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
+  padding: 12px 14px;
+  max-width: 320px;
+}
+
+.ss-popover-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--ant-color-text);
+}
+
+/**
+ * ⚠️ **⭐ 箭头** —— ⚠️ **规范：「箭头」**。
+ */
+.ss-popover-arrow {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background-color: color-mix(in srgb, var(--ant-color-bg-elevated) 92%, transparent);
+  border: 1px solid var(--color-border-subtle);
+  transform: rotate(45deg);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ③ DropZone —— 虚线边框 + 拖入时主色边框 + 主色深底
+ * ══════════════════════════════════════════════════════════ */
+
+.ss-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 20px;
+  border: 2px dashed var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background-color: transparent;
+  transition:
+    border-color var(--duration-base) var(--ease-swift),
+    background-color var(--duration-base) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift);
+}
+
+.ss-dropzone:hover {
+  border-color: color-mix(in srgb, var(--ant-color-primary) 45%, transparent);
+  background-color: color-mix(in srgb, var(--ant-color-primary) 4%, transparent);
+}
+
+/**
+ * ⚠️ **⭐ 拖入时** —— ⚠️ **规范：「拖入时主色边框 + 主色深底」**。
+ */
+.ss-dropzone-active {
+  border-color: var(--ant-color-primary);
+  background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
+  box-shadow: var(--shadow-glow);
+}
+
+.ss-dropzone-icon {
+  color: var(--ant-color-text-tertiary);
+  transition: color var(--duration-base) var(--ease-swift);
+}
+
+.ss-dropzone-active .ss-dropzone-icon {
+  color: var(--ant-color-primary);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ④ MenuBar —— 横向 + 弹出子菜单
+ * ══════════════════════════════════════════════════════════ */
+
+.ss-menubar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ss-menubar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  color: var(--ant-color-text-secondary);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-swift),
+    color var(--duration-fast) var(--ease-swift);
+}
+
+.ss-menubar-item:hover {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
+  color: var(--ant-color-primary);
+}
+
+.ss-menubar-item-active {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 14%, transparent);
+  color: var(--ant-color-primary);
+  font-weight: 600;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑤ SwatchPicker —— 色块 + 选中白色描边 + 光晕
+ * ══════════════════════════════════════════════════════════ */
+
+.ss-swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    transform var(--duration-fast) var(--ease-spring),
+    box-shadow var(--duration-base) var(--ease-swift);
+}
+
+.ss-swatch:hover {
+  transform: scale(1.08);
+  box-shadow: var(--glow-primary-sm);
+}
+
+/**
+ * ⚠️ **⭐ 选中** —— ⚠️ **规范：「选中加白色描边 + 光晕」**。
+ */
+.ss-swatch-active {
+  box-shadow:
+    0 0 0 2px var(--ant-color-bg-container),
+    0 0 0 4px var(--ant-color-primary),
+    var(--glow-primary);
+  transform: scale(1.05);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑥ Rate —— 自绘星 + 悬停预览 + 选中渐变填充
+ * ══════════════════════════════════════════════════════════ */
+
+.ss-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ss-rate-star {
+  color: var(--ant-color-text-tertiary);
+  transition:
+    color var(--duration-fast) var(--ease-swift),
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+.ss-rate-star:hover {
+  transform: scale(1.15);
+}
+
+/**
+ * ⚠️ **⭐ 选中** —— ⚠️ **规范：「选中渐变填充」**。
+ */
+.ss-rate-star-active {
+  background-image: var(--gradient-primary);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.ss-rate-star-preview {
+  color: var(--ant-color-primary);
+  opacity: 0.55;
+}
+
+/**
+ * ⚠️ **⭐ AntD 菜单本体** —— ⚠️ **规范：「玻璃面板 + 阴影」**。
+ */
+.ss-dropdown-menu {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+/**
+ * ⚠️ **⭐ 菜单项** —— ⚠️ **悬停深底 + 圆角**。
+ */
+.ss-dropdown-menu .ant-dropdown-menu-item {
+  border-radius: var(--radius-control);
+  padding: 7px 10px;
+  margin: 2px 0;
+  transition:
+    background-color var(--duration-fast) var(--ease-swift),
+    color var(--duration-fast) var(--ease-swift);
+}
+
+.ss-dropdown-menu .ant-dropdown-menu-item:hover {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
+}
+
+/**
+ * ⚠️ **⭐ 分组标题** —— ⚠️ **规范：「分组标题」**。
+ */
+.ss-dropdown-menu .ant-dropdown-menu-item-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ant-color-text-tertiary);
+  padding: 8px 10px 4px;
+}
+
+/**
+ * ⚠️ **⭐ 色块容器** —— ⚠️ **规范：「色块圆角矩形」**。
+ */
+.ss-swatch-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ss-swatch-group legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--ant-color-text-tertiary);
+}

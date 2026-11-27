@@ -18,6 +18,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
 import { usePreferences } from '../core/preferences';
 import { APP_MESSAGES } from '../i18n';
+import { ControlLab } from '../pages/dev/ControlLab';
 import { OverlayLabWithToasts } from '../pages/dev/OverlayLab';
 import { HelpPage, PrivacyPage, TermsPage } from '../pages/legal/LegalPages';
 import { AppShell } from './AppShell';
@@ -49,6 +50,8 @@ const router = createBrowserRouter([
       { path: 'help', element: <HelpPage /> },
       // ⚠️ **⭐ 弹层实验室** —— ⚠️ **V3 的可视化验证页**
       { path: 'dev/overlays', element: <OverlayLabWithToasts /> },
+      // ⚠️ **⭐ 控件实验室** —— ⚠️ **L2 控件 18 个的可视化验证页**
+      { path: 'dev/controls', element: <ControlLab /> },
       { path: 'privacy', element: <PrivacyPage /> },
       { path: 'terms', element: <TermsPage /> },
     ],

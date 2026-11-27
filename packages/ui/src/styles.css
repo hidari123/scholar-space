@@ -28,6 +28,12 @@
 /* ⚠️ **边框流光** —— ⚠️ **必须最后 import**（⚠️ **它要覆盖 z-index 层级**） */
 @import "./styles/beam.css";
 
+/* ⚠️ **L2 控件的视觉语言** —— ⚠️ **规范 §5.2** */
+@import "./styles/controls.css";
+
+/* ⚠️ **L2 控件的视觉语言（自研组件部分）** —— ⚠️ **规范 §5.2** */
+@import "./styles/controls-extra.css";
+
 /**
  * 共享动画关键帧。
  *

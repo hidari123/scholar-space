@@ -86,6 +86,40 @@ export interface ButtonProps {
  * ⚠️ **loading 时保留宽度** —— 用 spinner 替换文字但不改变尺寸，
  *    避免按钮大小跳动。
  */
+/**
+ * ⭐ **⭐ 按类型拼按钮的设计语言类**。
+ *
+ * ⚠️ **⚠️ 为什么抽出来** ——
+ *   ⚠️ **Biome 的 `noExcessiveCognitiveComplexity` 上限是 15**，
+ *   ⚠️ **⚠️ **而 `Button` 本来就接近上限**，
+ *   ⚠️ **⚠️ **⚠️ **在 `Button` 里加「按 variant 分支」⚠️ **直接把它推到 16**。
+ *   ✅ **抽出来** —— ⚠️ **Biome 只统计「当前函数体内」的分支**。
+ *
+ * @param type AntD 的按钮类型
+ * @param danger 是否危险操作
+ * @param extra 外部传入的 className
+ * @returns 合并后的 className
+ */
+function buildButtonClass(
+  type: 'primary' | 'default' | 'text' | 'link',
+  danger: boolean,
+  extra?: string | undefined,
+): string {
+  // ⚠️ **⭐ 主按钮** —— ⚠️ **渐变底 + 光晕**
+  // ⚠️ **⭐ 文字/链接按钮** —— ⚠️ **悬停才显深底**
+  // ⚠️ **⭐ 其余** —— ⚠️ **次按钮**（⚠️ **悬停深底**）
+  const variantClass =
+    type === 'primary'
+      ? 'ss-btn-primary'
+      : type === 'text' || type === 'link'
+        ? 'ss-btn-text'
+        : 'ss-btn-secondary';
+
+  return ['ss-btn', variantClass, danger ? 'ss-btn-danger' : '', extra ?? '']
+    .filter(Boolean)
+    .join(' ');
+}
+
 export function Button({
   children,
   variant,
@@ -125,8 +159,11 @@ export function Button({
 
   return (
     <AntButton
-      {...(className ? { className } : {})}
       {...(style ? { style } : {})}
+      // ⚠️ **⭐ 设计语言类** ——
+      // ⚠️ **视觉全在 `styles/controls.css`**（⚠️ **AntD 负责行为，⚠️ **我们负责视觉**）。
+      // ⚠️ **⚠️ 主按钮的「渐变底 + 光晕 + 渐变流动 + 顶部高光」，⚠️ **AntD 的 `type="primary"` 给不了**。
+      className={buildButtonClass(effectiveType, danger, className)}
       type={effectiveType}
       size={size === 'lg' ? 'middle' : size === 'md' ? 'small' : 'small'}
       block={block}
@@ -307,7 +344,7 @@ export function Input({
 
   return (
     <AntInput
-      {...(className ? { className } : {})}
+      className={['ss-input', className ?? ''].filter(Boolean).join(' ')}
       value={value}
       placeholder={placeholder}
       size={size === 'lg' ? 'middle' : 'small'}
@@ -399,7 +436,7 @@ export function Textarea({
 }: TextareaProps) {
   return (
     <AntInput.TextArea
-      {...(className ? { className } : {})}
+      className={['ss-input', className ?? ''].filter(Boolean).join(' ')}
       value={value}
       placeholder={placeholder}
       rows={rows}
@@ -441,11 +478,11 @@ export function NumberInput({
 }: NumberInputProps) {
   return (
     <AntInputNumber
-      {...(className ? { className } : {})}
+      className={['ss-input', className ?? ''].filter(Boolean).join(' ')}
+      {...(value !== undefined ? { value } : {})}
       // ⚠️ **value 要条件展开** ——
       //    显式传 `value: undefined` 在 exactOptionalPropertyTypes 下是类型错误，
       //    而且 AntD 会把它当成「受控但无值」。
-      {...(value !== undefined ? { value } : {})}
       size={size === 'lg' ? 'middle' : 'small'}
       disabled={disabled}
       {...(min !== undefined ? { min } : {})}
@@ -528,12 +565,13 @@ export function Select({
 
   return (
     <AntSelect
-      {...(className ? { className } : {})}
+      className={['ss-select', className ?? ''].filter(Boolean).join(' ')}
       {...(style ? { style } : {})}
       // ⚠️ **可选属性全部条件展开** ——
       //    `value: undefined` / `placeholder: undefined` / `mode: undefined`
-      //    在 exactOptionalPropertyTypes 下都是类型错误。
+
       {...(value !== undefined ? { value } : {})}
+      popupClassName="ss-select-dropdown"
       {...(placeholder !== undefined ? { placeholder } : {})}
       size={size === 'lg' ? 'middle' : 'small'}
       disabled={disabled}
@@ -573,7 +611,7 @@ export function Checkbox({
 }: CheckboxProps) {
   return (
     <AntCheckbox
-      {...(className ? { className } : {})}
+      className={['ss-checkbox', className ?? ''].filter(Boolean).join(' ')}
       checked={checked}
       disabled={disabled}
       indeterminate={indeterminate}
@@ -604,7 +642,7 @@ export interface RadioProps {
 export function Radio({ options, value, onChange, name, disabled = false, className }: RadioProps) {
   return (
     <AntRadio.Group
-      {...(className ? { className } : {})}
+      className={['ss-radio-group', className ?? ''].filter(Boolean).join(' ')}
       value={value}
       {...(name ? { name } : {})}
       disabled={disabled}
@@ -618,7 +656,13 @@ export function Radio({ options, value, onChange, name, disabled = false, classN
         : {})}
     >
       {options.map((option) => (
-        <AntRadio key={option.value} value={option.value} disabled={option.disabled ?? disabled}>
+        <AntRadio
+          key={option.value}
+          value={option.value}
+          disabled={option.disabled ?? disabled}
+          // ⚠️ **⭐ 设计语言类** —— ⚠️ **自绘圆点 + 选中渐变**
+          className="ss-radio"
+        >
           {option.label}
         </AntRadio>
       ))}
@@ -661,7 +705,7 @@ export function SegmentedControl({
 }: SegmentedControlProps) {
   return (
     <AntSegmented
-      {...(className ? { className } : {})}
+      className={['ss-segmented', className ?? ''].filter(Boolean).join(' ')}
       options={options.map((option) => ({ label: option.label, value: option.value }))}
       value={value}
       size={size === 'lg' ? 'middle' : 'small'}
@@ -785,6 +829,15 @@ export interface TabItem {
   disabled?: boolean | undefined;
   /** 徽标数量。 */
   count?: number | undefined;
+  /**
+   * ⚠️ **标签页内容**。
+   *
+   * ⚠️ **⚠️ 为什么要有** ——
+   *   ⚠️ **AntD 的 `TabsProps['items']` ⚠️ **是** `children` 的**，
+   *   ⚠️ **⚠️ **照着 AntD 写的调用方会踩坑**（⚠️ **TS 直接报错**）。
+   *   ✅ **加上它，⚠️ **两边 API 就一致了**。
+   */
+  children?: React.ReactNode | undefined;
 }
 
 /**
@@ -926,47 +979,60 @@ export function Tabs({
 
   const fontSizeValue = size === 'lg' ? 14 : 13;
 
-  return (
-    <div
-      {...(className ? { className } : {})}
-      ref={listRef}
-      role="tablist"
-      style={{
-        position: 'relative',
-        display: 'flex',
-        gap: space.lg,
-        borderBottom: '1px solid var(--ant-color-border-secondary)',
-        width: block ? '100%' : undefined,
-      }}
-    >
-      {items.map((item) => (
-        <TabButton
-          key={item.key}
-          item={item}
-          active={item.key === activeKey}
-          fontSizeValue={fontSizeValue}
-          registerRef={(element) => {
-            itemRefs.current[item.key] = element;
-          }}
-          onSelect={() => onChange(item.key)}
-        />
-      ))}
+  // 当前选中的标签 —— 用来渲染内容区
+  const activeItem = items.find((item) => item.key === activeKey);
 
-      {indicator ? (
-        <motion.span
-          layout
-          aria-hidden
-          style={{
-            position: 'absolute',
-            bottom: -1,
-            left: indicator.left,
-            width: indicator.width,
-            height: 2,
-            borderRadius: '1px 1px 0 0',
-            background: 'var(--ant-color-primary)',
-          }}
-          transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-        />
+  return (
+    <div className={['ss-tabs-wrap', className ?? ''].filter(Boolean).join(' ')}>
+      <div
+        ref={listRef}
+        role="tablist"
+        style={{
+          position: 'relative',
+          display: 'flex',
+          gap: space.lg,
+          borderBottom: '1px solid var(--ant-color-border-secondary)',
+          width: block ? '100%' : undefined,
+        }}
+      >
+        {items.map((item) => (
+          <TabButton
+            key={item.key}
+            item={item}
+            active={item.key === activeKey}
+            fontSizeValue={fontSizeValue}
+            registerRef={(element) => {
+              itemRefs.current[item.key] = element;
+            }}
+            onSelect={() => onChange(item.key)}
+          />
+        ))}
+
+        {indicator ? (
+          <motion.span
+            layout
+            aria-hidden
+            style={{
+              position: 'absolute',
+              bottom: -1,
+              left: indicator.left,
+              width: indicator.width,
+              height: 3,
+              borderRadius: '3px 3px 0 0',
+              // 规范: 滑动下划线带主渐变 + 光晕
+              backgroundImage: 'var(--gradient-primary)',
+              boxShadow: 'var(--glow-primary-sm)',
+            }}
+            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+          />
+        ) : null}
+      </div>
+
+      {/* 内容区 —— TabItem.children */}
+      {activeItem?.children ? (
+        <div className="ss-tabs-content" role="tabpanel">
+          {activeItem.children}
+        </div>
       ) : null}
     </div>
   );
