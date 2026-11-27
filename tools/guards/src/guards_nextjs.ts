@@ -482,5 +482,142 @@ function readDirSafe(dir: string): string[] {
   }
 }
 
+/**
+ * The sites that run Next.js.
+ *
+ * Each one is a separate repo that deploys on its own,
+ * so each one has to satisfy the same set of rules.
+ */
+const NEXT_SITES = [
+  'apps/web',
+  'scholarspace-slides',
+  'scholarspace-paper',
+  'scholarspace-orchestra',
+  'scholarspace-community',
+  'scholarspace-identity',
+];
+
+/**
+ * The rules every Next.js site must follow.
+ *
+ * Each rule names a measured failure -- not a style preference.
+ */
+interface NextSiteRule {
+  /** What the rule checks. */
+  id: string;
+  /** The file the rule looks at (relative to the site root). */
+  file: string;
+  /** A pattern that must NOT appear. */
+  forbidden?: RegExp | undefined;
+  /** A pattern that MUST appear. */
+  required?: RegExp | undefined;
+  /** The message shown when it fails. */
+  message: string;
+}
+
+const NEXT_SITE_RULES: NextSiteRule[] = [
+  {
+    id: 'webpack',
+    file: 'package.json',
+    forbidden: /"next (dev|build)"(?!\s+--webpack)/,
+    message:
+      'next dev / next build must pass --webpack -- ' +
+      'Turbopack cannot resolve the next package in a pnpm hoisted layout',
+  },
+  {
+    id: 'no-import-meta',
+    file: 'src/data/queries.ts',
+    forbidden: /import\.meta\.env/,
+    message:
+      'use process.env.NEXT_PUBLIC_* instead of import.meta.env -- ' +
+      'import.meta is not a plain object in the Next server bundle',
+  },
+  {
+    id: 'css-source-import',
+    file: 'app/globals.css',
+    required: /@import\s+['"]@scholarspace\/ui\/styles\.css['"]/,
+    message:
+      "app/globals.css must import '@scholarspace/ui/styles.css' -- " +
+      'the compiled dist stylesheet has no Tailwind @import, so the ' +
+      'app classes are never generated',
+  },
+  {
+    id: 'css-no-src-path',
+    file: 'app/globals.css',
+    forbidden: /@import\s+['"]@scholarspace\/ui\/src\//,
+    message:
+      "use '@scholarspace/ui/styles.css', not the src path -- " +
+      'the exports map has no ./src/* sub-path',
+  },
+  {
+    id: 'postcss-json',
+    file: '.postcssrc.json',
+    required: /@tailwindcss\/postcss/,
+    message:
+      'the PostCSS config must be .postcssrc.json using ' +
+      '@tailwindcss/postcss -- the .mjs form fails to resolve the ' +
+      'plugin in a pnpm hoisted layout',
+  },
+  {
+    id: 'namespaces-wrapped',
+    file: 'app/providers.tsx',
+    required: /namespaces=\{\{\s*\w+:/,
+    message:
+      'namespaces must be wrapped in a namespace key -- ' +
+      'namespaces is Record<string, LocaleTable>, so passing a ' +
+      'LocaleTable directly leaves the UI showing raw i18n keys',
+  },
+];
+
+export const g44: Guard = {
+  id: 'G44',
+  name: 'Next.js site conventions check',
+  description:
+    'Next.js sites must follow the measured conventions: webpack, ' +
+    'source CSS imports, process.env, wrapped i18n namespaces',
+  severity: 'warn',
+  scope: '.',
+  run(root) {
+    const violations: string[] = [];
+
+    for (const site of NEXT_SITES) {
+      const siteRoot = join(root, site);
+      if (!existsSync(siteRoot)) continue;
+
+      for (const rule of NEXT_SITE_RULES) {
+        const message = checkRule(site, siteRoot, rule);
+        if (message) violations.push(message);
+      }
+    }
+
+    return violations;
+  },
+};
+
+/**
+ * Check one rule against one site.
+ *
+ * @param site - the site id (used in the message)
+ * @param siteRoot - the absolute site directory
+ * @param rule - the rule to apply
+ * @returns the violation message, or null when the rule passes
+ */
+function checkRule(site: string, siteRoot: string, rule: NextSiteRule): string | null {
+  const file = join(siteRoot, rule.file);
+  if (!existsSync(file)) return null;
+
+  const content = readFileSync(file, 'utf8');
+
+  if (rule.forbidden && rule.forbidden.test(content)) {
+    return `${site}/${rule.file}: ${rule.message}`;
+  }
+
+  if (rule.required && !rule.required.test(content)) {
+    return `${site}/${rule.file}: ${rule.message}`;
+  }
+
+  return null;
+}
+
 /** Next.js-related guards. */
-export const NEXTJS_GUARDS: Guard[] = [g38, g39, g41, g42, g43];
+export const NEXTJS_GUARDS: Guard[] = [g38, g39, g41, g42, g43, g44];

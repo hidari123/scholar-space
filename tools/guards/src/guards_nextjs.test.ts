@@ -14,7 +14,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { g38, g39, g41, g42, g43 } from './guards_nextjs';
+import { g38, g39, g41, g42, g43, g44 } from './guards_nextjs';
 
 /**
  * Build a temporary root holding every entry file G38 inspects.
@@ -319,5 +319,135 @@ describe('G43 -- spacing reference check', () => {
   it('passes when there is no source directory at all', () => {
     const root = mkdtempSync(join(tmpdir(), 'guards-g42-'));
     expect(g43.run(root)).toEqual([]);
+  });
+});
+
+/**
+ * Build a temporary root holding a minimal Next.js site.
+ *
+ * @param overrides - files to write differently from the defaults
+ * @returns the temporary root directory
+ */
+function makeNextSiteRoot(overrides: Record<string, string> = {}): string {
+  const root = mkdtempSync(join(tmpdir(), 'guards-next-'));
+
+  const defaults: Record<string, string> = {
+    'apps/web/package.json': JSON.stringify({
+      scripts: { dev: 'next dev --webpack', build: 'next build --webpack' },
+    }),
+    'apps/web/app/globals.css': [
+      "@import '@scholarspace/ui/styles.css';",
+      "@import 'tailwindcss';",
+    ].join('\n'),
+    'apps/web/.postcssrc.json': JSON.stringify({
+      plugins: { '@tailwindcss/postcss': {} },
+    }),
+    'apps/web/app/providers.tsx':
+      '<Provider namespaces={{ app: APP_MESSAGES }}>{children}</Provider>\n',
+    'apps/web/src/data/queries.ts': 'const url = process.env.NEXT_PUBLIC_API_BASE_URL;\n',
+  };
+
+  const files = { ...defaults, ...overrides };
+
+  for (const [rel, content] of Object.entries(files)) {
+    const full = join(root, rel);
+    mkdirSync(join(full, '..'), { recursive: true });
+    writeFileSync(full, content, 'utf8');
+  }
+
+  return root;
+}
+
+describe('G44 -- Next.js site conventions check', () => {
+  it('passes when a site follows every convention', () => {
+    const root = makeNextSiteRoot();
+    expect(g44.run(root)).toEqual([]);
+  });
+
+  it('flags a site that builds with Turbopack', () => {
+    const root = makeNextSiteRoot({
+      'apps/web/package.json': JSON.stringify({
+        scripts: { dev: 'next dev', build: 'next build' },
+      }),
+    });
+
+    const violations = g44.run(root);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('webpack');
+  });
+
+  it('flags a site that reads import.meta.env', () => {
+    const root = makeNextSiteRoot({
+      'apps/web/src/data/queries.ts': 'const url = import.meta.env.VITE_API_URL;\n',
+    });
+
+    const violations = g44.run(root);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('process.env');
+  });
+
+  it('flags a site that imports the compiled stylesheet', () => {
+    const root = makeNextSiteRoot({
+      'apps/web/app/globals.css': ["@import '@scholarspace/ui/dist/styles.css';"].join('\n'),
+    });
+
+    const violations = g44.run(root);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('styles.css');
+  });
+
+  it('flags a site that imports the ui src path directly', () => {
+    const root = makeNextSiteRoot({
+      'apps/web/app/globals.css': [
+        "@import '@scholarspace/ui/src/styles.css';",
+        "@import 'tailwindcss';",
+      ].join('\n'),
+    });
+
+    // ⚠️ **两条规则都会触发** ——
+    //   · 它没 import styles.css
+    //   · 它 import 了 src 路径
+    const violations = g44.run(root);
+    expect(violations).toHaveLength(2);
+    expect(violations.some((v) => v.includes('exports map'))).toBe(true);
+  });
+
+  it('flags a site whose PostCSS config is missing the plugin', () => {
+    const root = makeNextSiteRoot({
+      'apps/web/.postcssrc.json': JSON.stringify({ plugins: {} }),
+    });
+
+    const violations = g44.run(root);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('postcss');
+  });
+
+  it('flags a site that passes an unwrapped i18n table', () => {
+    const root = makeNextSiteRoot({
+      'apps/web/app/providers.tsx': '<Provider namespaces={APP_MESSAGES}>{children}</Provider>\n',
+    });
+
+    const violations = g44.run(root);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('namespace');
+  });
+
+  it('ignores directories that are not Next.js sites', () => {
+    const root = makeNextSiteRoot();
+    mkdirSync(join(root, 'packages/ui'), { recursive: true });
+    writeFileSync(join(root, 'packages/ui/package.json'), '{}', 'utf8');
+
+    expect(g44.run(root)).toEqual([]);
+  });
+
+  it('accepts double quotes in the CSS import', () => {
+    const root = makeNextSiteRoot({
+      'apps/web/app/globals.css': [
+        '@import "@scholarspace/ui/styles.css";',
+        '@import "tailwindcss";',
+      ].join('\n'),
+    });
+
+    expect(g44.run(root)).toEqual([]);
   });
 });
