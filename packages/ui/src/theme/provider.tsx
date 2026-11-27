@@ -38,6 +38,7 @@ import type { LocaleDefinition } from '../i18n/locales';
 import type { BrandConfig } from './brand';
 import { type ColorSchemeId, DEFAULT_SCHEME_ID } from './palettes';
 import { buildAntdTheme, buildGlobalCssVars, resolveMode } from './theme-builder';
+import { ThemeStyle } from './theme-style';
 
 export { applyPreferences, buildAntdTheme, resolveMode } from './theme-builder';
 export type {
@@ -97,88 +98,90 @@ export function ScholarThemeProvider({
     [themeConfig, brand, isDark],
   );
 
-  // ⚠️ **把变量挂到 `documentElement`** ——
-  //   ⚠️ **用 `useEffect` 而不是内联 `<style>`** ——
-  //   ⚠️ **内联 `<style>` 只能影响它的子元素**，
-  //   ⚠️ **而 Tailwind 的工具类可能用在组件根节点上（= `<style>` 的兄弟）**。
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty('color-scheme', isDark ? 'dark' : 'light');
-
-    const styleEl = document.createElement('style');
-    styleEl.setAttribute('data-scholarspace-theme', '');
-    styleEl.textContent = globalCssVars;
-    root.appendChild(styleEl);
-
-    // ⚠️ **清理** —— 主题切换时旧的会移除（effect 重跑）
-    return () => {
-      styleEl.remove();
-    };
-  }, [globalCssVars, isDark]);
+  // ⚠️ **⭐ 变量挂载方式** ——
+  //   ⚠️ **用 `<ThemeStyle>` 在 render 阶段输出 `<style>`，而不是 `useEffect` 手动插入**。
+  //
+  //   ⚠️ **⚠️ 为什么必须这样** ——
+  //     ⚠️ **`useEffect` 只在浏览器跑**。
+  //     ⚠️ **Next.js 的 SSR 阶段不跑 effect**，
+  //     ⚠️ **⚠️ **⚠️ **所以服务端渲染出来的 HTML 上没有任何 `--ant-color-*` 变量**，
+  //     ⚠️ **⚠️ **⚠️ **首屏会闪一下「无主题」的样式**（FOUC）。
+  //
+  //   ⚠️ **`<ThemeStyle>` 在 render 阶段就输出 `<style>`** ——
+  //     ⚠️ **SSR 时它直接进 HTML payload，⚠️ **⚠️ **首屏就有变量，不需要等 JS**。
+  //     ⚠️ **浏览器端 React 会跟着 props 更新它（主题切换也生效）。**
+  //
+  //   ⚠️ **为什么必须挂在 `<html>` 下** ——
+  //     ⚠️ **内联 `<style>` 只能影响它的子元素**，
+  //     ⚠️ **而 Tailwind 的工具类可能用在组件根节点上（= `<style>` 的兄弟）**。
 
   // ⚠️ exactOptionalPropertyTypes: AntD 的 `locale?: Locale` 不接受显式 undefined
   //    → 条件展开，而不是 `locale={antdLocale}`
   const localeProps = antdLocale === undefined ? {} : { locale: antdLocale };
 
   return (
-    <ConfigProvider
-      direction={direction}
-      // ⚠️ **⚠️ `cssVar: true` 是 Tailwind 的前提** ——
-      //   Tailwind 的 `@theme` 里全是 `var(--ant-color-*)`，
-      //   ⚠️ **AntD 不开 cssVar 就不会生成这些变量** ——
-      //   ⚠️ **结果：Tailwind 的颜色全是空的（透明/黑色）。**
-      //
-      //   ⚠️ **为什么现在才开** ——
-      //   之前所有样式都是 inline style（JS 里拿 token），
-      //   ⚠️ **不需要 CSS 变量**。现在改用 Tailwind，就必须开了。
-      theme={{
-        ...themeConfig,
-        // ⚠️ **AntD 组件内部也要用 CSS 变量**（AntD 5.29 的新机制）
-        cssVar: true,
-        // ⚠️ **不用 hash 类名** —— `css-dev-only-do-not-override-xxx`
-        //   这种类名会让调试和覆盖样式都很痛苦。
-        hashed: false,
-      }}
-      // ⚠️ **⚠️ 点击光圈（wave / ripple）** ——
-      //   ⚠️ **AntD 默认就开着**，⚠️ **但光圈是「白色半透明圆」**，
-      //   ⚠️ **在浅色按钮上几乎看不见**。
-      //   ✅ **按主题定制** —— ⚠️ **让每个按钮都有「反馈」**。
-      //
-      //   ⚠️ **⚠️ `showEffect` 的参数** ——
-      //   `(element, event) => { key: 'createElement' | 'nodeName' }`
-      //   ⚠️ **AntD 用它决定「光圈从哪个元素发出」**。
-      wave={{
-        disabled: false,
-        // ⚠️ **光圈从按钮本身发出**（⚠️ **不是从图标**）
-        showEffect: (element) => {
-          // ⚠️ **⚠️ 实心主色按钮** —— ⚠️ **用「白色高光」**，
-          //   ⚠️ **深底上才看得清**。
-          const isPrimary = element.classList.contains('ant-btn-primary');
-          if (isPrimary) {
+    <>
+      {/* ⚠️ **⭐ 主题变量** —— SSR 时也在 HTML 里 */}
+      <ThemeStyle css={globalCssVars} isDark={isDark} />
+      <ConfigProvider
+        direction={direction}
+        // ⚠️ **⚠️ `cssVar: true` 是 Tailwind 的前提** ——
+        //   Tailwind 的 `@theme` 里全是 `var(--ant-color-*)`，
+        //   ⚠️ **AntD 不开 cssVar 就不会生成这些变量** ——
+        //   ⚠️ **结果：Tailwind 的颜色全是空的（透明/黑色）。**
+        //
+        //   ⚠️ **为什么现在才开** ——
+        //   之前所有样式都是 inline style（JS 里拿 token），
+        //   ⚠️ **不需要 CSS 变量**。现在改用 Tailwind，就必须开了。
+        theme={{
+          ...themeConfig,
+          // ⚠️ **AntD 组件内部也要用 CSS 变量**（AntD 5.29 的新机制）
+          cssVar: true,
+          // ⚠️ **不用 hash 类名** —— `css-dev-only-do-not-override-xxx`
+          //   这种类名会让调试和覆盖样式都很痛苦。
+          hashed: false,
+        }}
+        // ⚠️ **⚠️ 点击光圈（wave / ripple）** ——
+        //   ⚠️ **AntD 默认就开着**，⚠️ **但光圈是「白色半透明圆」**，
+        //   ⚠️ **在浅色按钮上几乎看不见**。
+        //   ✅ **按主题定制** —— ⚠️ **让每个按钮都有「反馈」**。
+        //
+        //   ⚠️ **⚠️ `showEffect` 的参数** ——
+        //   `(element, event) => { key: 'createElement' | 'nodeName' }`
+        //   ⚠️ **AntD 用它决定「光圈从哪个元素发出」**。
+        wave={{
+          disabled: false,
+          // ⚠️ **光圈从按钮本身发出**（⚠️ **不是从图标**）
+          showEffect: (element) => {
+            // ⚠️ **⚠️ 实心主色按钮** —— ⚠️ **用「白色高光」**，
+            //   ⚠️ **深底上才看得清**。
+            const isPrimary = element.classList.contains('ant-btn-primary');
+            if (isPrimary) {
+              return {
+                key: 'createElement',
+                type: 'div',
+                style: { backgroundColor: 'rgba(255,255,255,0.25)' },
+              };
+            }
+            // ⚠️ **其他按钮** —— ⚠️ **用「主色调」**。
             return {
               key: 'createElement',
               type: 'div',
-              style: { backgroundColor: 'rgba(255,255,255,0.25)' },
+              style: { backgroundColor: 'var(--ant-color-primary)', opacity: 0.15 },
             };
-          }
-          // ⚠️ **其他按钮** —— ⚠️ **用「主色调」**。
-          return {
-            key: 'createElement',
-            type: 'div',
-            style: { backgroundColor: 'var(--ant-color-primary)', opacity: 0.15 },
-          };
-        },
-      }}
-      {...localeProps}
-    >
-      {/* ⚠️ **额外套一层 Context** ——
+          },
+        }}
+        {...localeProps}
+      >
+        {/* ⚠️ **额外套一层 Context** ——
           让组件能读到「当前配色方案」——
           插画要按配色加载（144 张按 6 套配色分目录），
           ⚠️ **没有这个 Context，插画就没法跟着主题变**。 */}
-      <SchemeContext.Provider value={brand.schemeId ?? DEFAULT_SCHEME_ID}>
-        {children}
-      </SchemeContext.Provider>
-    </ConfigProvider>
+        <SchemeContext.Provider value={brand.schemeId ?? DEFAULT_SCHEME_ID}>
+          {children}
+        </SchemeContext.Provider>
+      </ConfigProvider>
+    </>
   );
 }
 

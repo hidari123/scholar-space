@@ -578,6 +578,8 @@ export {
   schemeSurfaces,
   schemeToBrand,
 } from './theme/theme-builder';
+export type { ThemeStyleProps } from './theme/theme-style';
+export { ThemeStyle } from './theme/theme-style';
 export type {
   RadiusScale,
   ShadowScale,
