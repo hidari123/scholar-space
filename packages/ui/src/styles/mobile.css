@@ -1,0 +1,418 @@
+/* L6 移动端 13 个组件的视觉语言 —— V8
+ *
+ * 规范 §5.4 的 13 个：
+ *   BottomSheet / BottomNav / CardList / SwipeActions / Carousel /
+ *   PullToRefresh / InfiniteScroll / StickyActionBar / SafeArea /
+ *   ResponsiveDialog / FilterSheet / Viewport
+ *
+ * 结构已经对了（手势、档位、安全区），只是视觉还是裸 inline style。
+ * 本文件给出「移动端类」，CSS 统一接管视觉。
+ */
+
+/* ---------- ① BottomSheet ---------- */
+
+.ss-sheet-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background-color: color-mix(in srgb, var(--ant-color-text) 32%, transparent);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  display: flex;
+  align-items: flex-end;
+}
+
+.ss-sheet {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
+  border-top: 2px solid transparent;
+  background-color: var(--ant-color-bg-elevated);
+  background-image: linear-gradient(var(--gradient-primary), var(--gradient-primary));
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  background-position: top;
+  box-shadow: var(--shadow-float);
+}
+
+/* 拖拽把手 —— 渐变 */
+.ss-sheet-handle {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 6px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.ss-sheet-handle-bar {
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background-image: var(--gradient-primary);
+  opacity: 0.65;
+}
+
+.ss-sheet-title {
+  padding: 8px 24px 16px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ant-color-text);
+}
+
+.ss-sheet-body {
+  flex: 1;
+  overflow: auto;
+  padding: 0 24px 16px;
+}
+
+.ss-sheet-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* ---------- ② BottomNav ---------- */
+
+.ss-bottom-nav {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  border-top: 1px solid var(--color-border-subtle);
+  background-color: color-mix(in srgb, var(--ant-color-bg-container) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+
+.ss-bottom-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  /* 最小点击区 44px（iOS HIG） */
+  min-width: 56px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: none;
+  background: transparent;
+  color: var(--ant-color-text-tertiary);
+  cursor: pointer;
+  transition: color var(--duration-base) var(--ease-swift);
+}
+
+.ss-bottom-nav-item[aria-current="page"] {
+  color: var(--ant-color-primary);
+}
+
+.ss-bottom-nav-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.ss-bottom-nav-label {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* 突出按钮 —— 主渐变 + 光晕 */
+.ss-bottom-nav-prominent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -16px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  background-image: var(--gradient-primary);
+  color: var(--ant-color-text-light-solid);
+  box-shadow: var(--glow-primary);
+}
+
+/* 徽标 —— 主色 + 脉冲 */
+.ss-bottom-nav-badge {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-image: var(--gradient-primary);
+  color: var(--ant-color-text-light-solid);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: var(--glow-primary-sm);
+  animation: ss-badge-pulse 2.4s var(--ease-swift) infinite;
+}
+
+@keyframes ss-badge-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* ---------- ③ CardList / ④ SwipeActions ---------- */
+
+.ss-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ss-card-list-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--ant-color-bg-container);
+  transition:
+    transform var(--duration-fast) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift);
+}
+
+.ss-card-list-item:active {
+  transform: scale(0.98);
+  box-shadow: var(--shadow-lift);
+}
+
+/* 滑动操作带 —— 渐变底 */
+.ss-swipe-actions {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  background-image: var(--gradient-primary);
+}
+
+.ss-swipe-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  padding: 0 16px;
+  border: none;
+  background: transparent;
+  color: var(--ant-color-text-light-solid);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ss-swipe-action--danger {
+  background-image: linear-gradient(to right, transparent, var(--ant-color-error));
+}
+
+/* ---------- ⑤ Carousel ---------- */
+
+.ss-carousel {
+  position: relative;
+  overflow: hidden;
+}
+
+.ss-carousel-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* 指示点 —— 激活时渐变 + 放大 */
+.ss-carousel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--ant-color-text) 32%, transparent);
+  transition:
+    width var(--duration-base) var(--ease-swift),
+    background-image var(--duration-base) var(--ease-swift),
+    transform var(--duration-base) var(--ease-swift);
+}
+
+.ss-carousel-dot[data-active="true"] {
+  width: 20px;
+  background-image: var(--gradient-primary);
+  transform: scale(1.05);
+}
+
+/* ---------- ⑥ PullToRefresh ---------- */
+
+.ss-pull-refresh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ant-color-text-tertiary);
+}
+
+/* 旋转渐变环 */
+.ss-pull-refresh-ring {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-image: var(--gradient-primary);
+  mask: conic-gradient(from 0deg, transparent 0deg, #000 300deg, #000 360deg);
+  -webkit-mask: conic-gradient(from 0deg, transparent 0deg, #000 300deg, #000 360deg);
+  animation: ss-spin 900ms linear infinite;
+}
+
+@keyframes ss-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- ⑦ InfiniteScroll ---------- */
+
+.ss-infinite-scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 0;
+  font-size: 12px;
+  color: var(--ant-color-text-tertiary);
+}
+
+/* 加载指示器 —— 渐变条 */
+.ss-infinite-scroll-bar {
+  width: 20px;
+  height: 3px;
+  border-radius: 999px;
+  background-image: var(--gradient-primary);
+  animation: ss-scroll-pulse 1.1s var(--ease-swift) infinite;
+}
+
+@keyframes ss-scroll-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scaleX(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- ⑧ StickyActionBar ---------- */
+
+.ss-sticky-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(to right, var(--gradient-primary), transparent) 1;
+  background-color: color-mix(in srgb, var(--ant-color-bg-container) 84%, transparent);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: var(--shadow-float);
+}
+
+/* ---------- ⑨ SafeArea ---------- */
+
+.ss-safe-area {
+  display: flex;
+  flex-direction: column;
+}
+
+.ss-safe-area[data-edge="top"] {
+  padding-top: var(--ss-safe-top, 0px);
+}
+
+.ss-safe-area[data-edge="bottom"] {
+  padding-bottom: var(--ss-safe-bottom, 0px);
+}
+
+.ss-safe-area[data-edge="left"] {
+  padding-left: var(--ss-safe-left, 0px);
+}
+
+.ss-safe-area[data-edge="right"] {
+  padding-right: var(--ss-safe-right, 0px);
+}
+
+/* ---------- ⑩ ResponsiveDialog / ⑪ FilterSheet ---------- */
+
+.ss-responsive-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: color-mix(in srgb, var(--ant-color-text) 32%, transparent);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+}
+
+/* 移动端 —— 贴底 */
+@media (max-width: 767px) {
+  .ss-responsive-dialog {
+    align-items: flex-end;
+    padding: 0;
+  }
+}
+
+.ss-responsive-dialog-panel {
+  width: 100%;
+  max-width: 520px;
+  border-radius: var(--radius-overlay);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--ant-color-bg-elevated);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .ss-responsive-dialog-panel {
+    max-width: none;
+    border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
+    padding-bottom: var(--ss-safe-bottom, 0px);
+  }
+}
+
+/* ---------- ⑫ Viewport ---------- */
+
+/* 软键盘适配 —— 用 dvh 而不是 vh */
+.ss-viewport {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 软键盘适配 —— 用 dvh 而不是 vh
+ *
+ * ⚠️ **⚠️ 为什么用 `@supports` 而不是写两遍 `min-height`** ——
+ *   Biome 的 `noDuplicateProperties` 会把「渐进增强的重复声明」判成错误。
+ *   ⚠️ **用 `@supports` 既满足规范，⚠️ **又让意图更清楚**：
+ *   ⚠️ **支持 dvh 的浏览器用 dvh（软键盘弹出时不跳动），
+ *   ⚠️ **不支持的回退到 vh**。 */
+@supports (min-height: 100dvh) {
+  .ss-viewport {
+    min-height: 100dvh;
+  }
+}

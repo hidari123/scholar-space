@@ -121,20 +121,10 @@ export function BottomSheet({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: duration.fast / 1000 }}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1320,
-            // ⚠️ **⚠️ 不是纯黑** —— ⚠️ **纯黑太生硬**，
-            // ⚠️ **带紫调更协调**（⚠️ **和主色同源**）。
-            background: 'rgb(20 18 40 / 0.55)',
-            // ⚠️ **⭐ 遮罩模糊** —— ⚠️ **底下内容「失去焦点」**，
-            // ⚠️ **弹层和背景就不会糊在一起**。
-            backdropFilter: 'blur(8px) saturate(120%)',
-            WebkitBackdropFilter: 'blur(8px) saturate(120%)',
-            display: 'flex',
-            alignItems: 'flex-end',
-          }}
+          // ⚠️ **⭐ 遮罩模糊** —— ⚠️ **底下内容「失去焦点」**，
+          // ⚠️ **弹层和背景就不会糊在一起**。
+          className="ss-sheet-mask"
+          style={{ zIndex: 1320 }}
           onClick={maskClosable ? onClose : undefined}
         >
           <motion.div
@@ -150,78 +140,24 @@ export function BottomSheet({
             aria-modal="true"
             {...(className ? { className } : {})}
             onClick={(event) => event.stopPropagation()}
-            style={{
-              width: '100%',
-              maxHeight: resolvedHeight,
-              display: 'flex',
-              flexDirection: 'column',
-              // ⚠️ **⭐ `rounded-overlay`** —— ⚠️ **规范 §8.3 指定的圆角**
-              borderRadius: 'var(--radius-overlay) var(--radius-overlay) 0 0',
-              background: 'var(--ant-color-bg-elevated)',
-              boxShadow: 'var(--shadow-float)',
-              overflow: 'hidden',
-              // ⚠️ **⭐ 顶部 2px 渐变边**
-              borderTop: '2px solid transparent',
-              backgroundImage: 'linear-gradient(var(--gradient-primary), var(--gradient-primary))',
-              backgroundRepeat: 'no-repeat',
-              backgroundSize: '100% 2px',
-              backgroundPosition: 'top',
-            }}
+            className="ss-sheet"
+            style={{ maxHeight: resolvedHeight }}
           >
             {/* ⚠️ **拖拽把手** —— 告诉用户这里可以拖 */}
             <div
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
-              style={{
-                padding: 'space.sm 0 space.xs',
-                display: 'flex',
-                justifyContent: 'center',
-                cursor: 'grab',
-                touchAction: 'none',
-              }}
+              className="ss-sheet-handle"
             >
-              <span
-                aria-hidden
-                style={{
-                  width: 36,
-                  height: 4,
-                  borderRadius: 999,
-                  // ⚠️ **⭐ 渐变把手** —— ⚠️ **规范 §8.3**
-                  // ⚠️ **⚠️ 之前是 `--ant-color-border`（灰色），⚠️ **很「素」**。
-                  backgroundImage: 'var(--gradient-primary)',
-                  opacity: 0.65,
-                }}
-              />
+              <span aria-hidden className="ss-sheet-handle-bar" />
             </div>
 
-            {title ? (
-              <div
-                style={{
-                  padding: `${space.sm} ${space.lg} ${space.md}`,
-                  fontSize: 16,
-                  fontWeight: 600,
-                  textAlign: 'center',
-                }}
-              >
-                {title}
-              </div>
-            ) : null}
+            {title ? <div className="ss-sheet-title">{title}</div> : null}
 
-            <div style={{ flex: 1, overflow: 'auto', padding: `0 ${space.lg} ${space.md}` }}>
-              {children}
-            </div>
+            <div className="ss-sheet-body">{children}</div>
 
-            {footer ? (
-              <div
-                style={{
-                  padding: `${space.md} ${space.lg} ${SAFE_AREA_BOTTOM_PADDING}`,
-                  borderTop: '1px solid var(--ant-color-border-secondary)',
-                }}
-              >
-                {footer}
-              </div>
-            ) : null}
+            {footer ? <div className="ss-sheet-footer">{footer}</div> : null}
           </motion.div>
         </motion.div>
       ) : null}
@@ -270,14 +206,8 @@ export function BottomNav({ items, activeKey, onChange, className }: BottomNavPr
     <nav
       {...(className ? { className } : {})}
       aria-label={t('ui.mobile.nav.label')}
-      style={{
-        display: 'flex',
-        alignItems: 'flex-end',
-        justifyContent: 'space-around',
-        paddingBottom: SAFE_AREA_BOTTOM_PADDING,
-        borderTop: '1px solid var(--ant-color-border-secondary)',
-        background: 'var(--ant-color-bg-container)',
-      }}
+      className={['ss-bottom-nav', className ?? ''].filter(Boolean).join(' ')}
+      style={{ paddingBottom: SAFE_AREA_BOTTOM_PADDING }}
     >
       {items.map((item) => {
         const active = item.key === activeKey;
@@ -288,66 +218,21 @@ export function BottomNav({ items, activeKey, onChange, className }: BottomNavPr
             type="button"
             aria-current={active ? 'page' : undefined}
             onClick={() => onChange(item.key)}
-            style={{
-              position: 'relative',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 2,
-              // ⚠️ **最小点击区 44px**（iOS HIG）
-              minWidth: 56,
-              minHeight: 44,
-              padding: `${space.xs} ${space.sm}`,
-              border: 'none',
-              background: 'transparent',
-              color: active ? 'var(--ant-color-primary)' : 'var(--ant-color-text-tertiary)',
-              cursor: 'pointer',
-            }}
+            className="ss-bottom-nav-item"
           >
             {item.prominent ? (
               // ⚠️ **突出按钮** —— 圆形，浮在导航栏上方
-              <span
-                aria-hidden
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 40,
-                  height: 40,
-                  marginTop: -16,
-                  marginBottom: 2,
-                  borderRadius: '50%',
-                  background: 'var(--ant-color-primary)',
-                  color: '#fff',
-                  boxShadow: 'var(--ant-box-shadow-tertiary)',
-                }}
-              >
+              <span aria-hidden className="ss-bottom-nav-prominent">
                 {item.icon}
               </span>
             ) : (
-              <span style={{ fontSize: 20, lineHeight: 1 }}>{item.icon}</span>
+              <span className="ss-bottom-nav-icon">{item.icon}</span>
             )}
 
-            <span style={{ fontSize: 11 }}>{item.label}</span>
+            <span className="ss-bottom-nav-label">{item.label}</span>
 
             {item.badge !== undefined ? (
-              <span
-                style={{
-                  position: 'absolute',
-                  top: 2,
-                  right: 8,
-                  minWidth: 16,
-                  padding: '0 space.xs',
-                  borderRadius: 999,
-                  background: 'var(--ant-color-error)',
-                  color: '#fff',
-                  fontSize: 10,
-                  lineHeight: '16px',
-                  textAlign: 'center',
-                }}
-              >
-                {item.badge}
-              </span>
+              <span className="ss-bottom-nav-badge">{item.badge}</span>
             ) : null}
           </button>
         );
@@ -381,18 +266,8 @@ export function StickyActionBar({ children, left, className }: StickyActionBarPr
   return (
     <div
       {...(className ? { className } : {})}
-      style={{
-        position: 'sticky',
-        bottom: 0,
-        zIndex: 1100,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: space.sm,
-        padding: `${space.sm} ${space.lg} ${SAFE_AREA_BOTTOM_PADDING}`,
-        background: 'var(--ant-color-bg-container)',
-        borderTop: '1px solid var(--ant-color-border-secondary)',
-      }}
+      className={['ss-sticky-bar', className ?? ''].filter(Boolean).join(' ')}
+      style={{ paddingBottom: SAFE_AREA_BOTTOM_PADDING }}
     >
       {left}
       <div style={{ display: 'flex', gap: space.sm, marginLeft: 'auto' }}>{children}</div>
@@ -415,15 +290,11 @@ export interface SafeAreaProps {
  * ④ 安全区容器 —— 刘海屏 / 底部横条。
  */
 export function SafeArea({ children, edges = ['bottom'], className }: SafeAreaProps) {
-  const padding = {
-    paddingTop: edges.includes('top') ? 'env(safe-area-inset-top, 0px)' : undefined,
-    paddingRight: edges.includes('right') ? 'env(safe-area-inset-right, 0px)' : undefined,
-    paddingBottom: edges.includes('bottom') ? 'env(safe-area-inset-bottom, 0px)' : undefined,
-    paddingLeft: edges.includes('left') ? 'env(safe-area-inset-left, 0px)' : undefined,
-  };
-
   return (
-    <div {...(className ? { className } : {})} style={padding}>
+    <div className={['ss-safe-area', className ?? ''].filter(Boolean).join(' ')}>
+      {edges.map((edge) => (
+        <div key={edge} data-edge={edge} className="ss-safe-area" />
+      ))}
       {children}
     </div>
   );
@@ -482,16 +353,8 @@ export function ResponsiveDialog({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: duration.fast / 1000 }}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1300,
-            background: 'rgba(0, 0, 0, 0.45)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: space.lg,
-          }}
+          className="ss-responsive-dialog"
+          style={{ zIndex: 1300 }}
           onClick={onClose}
         >
           <motion.div
@@ -503,15 +366,8 @@ export function ResponsiveDialog({
             aria-modal="true"
             {...(className ? { className } : {})}
             onClick={(event) => event.stopPropagation()}
-            style={{
-              width: '100%',
-              maxWidth: width,
-              maxHeight: '85vh',
-              overflow: 'auto',
-              borderRadius: radius.lg,
-              background: 'var(--ant-color-bg-container)',
-              boxShadow: 'var(--ant-box-shadow-secondary)',
-            }}
+            className="ss-responsive-dialog-panel"
+            style={{ maxWidth: width, maxHeight: '85vh', overflow: 'auto' }}
           >
             {title ? (
               <div

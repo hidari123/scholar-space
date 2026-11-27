@@ -37,6 +37,7 @@
 /* ⚠️ **L3 复合层的视觉语言** —— ⚠️ **规范 §5.3** */
 @import "./styles/composite.css";
 @import "./styles/pages.css";
+@import "./styles/mobile.css";
 
 /**
  * 共享动画关键帧。

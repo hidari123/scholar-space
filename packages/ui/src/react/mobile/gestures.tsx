@@ -112,20 +112,17 @@ export function PullToRefresh({
       {/* ⚠️ **指示器** —— 绝对定位在内容上方 */}
       <div
         aria-live="polite"
+        className="ss-pull-refresh"
         style={{
           position: 'absolute',
           top: 0,
           left: 0,
           right: 0,
           height: pullY,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 12,
-          color: 'var(--ant-color-text-tertiary)',
           transform: `translateY(${pullY - 28}px)`,
         }}
       >
+        <span aria-hidden className="ss-pull-refresh-ring" />
         {indicatorText}
       </div>
 
@@ -286,15 +283,7 @@ export function SwipeActions({
     if (!actions?.length) return null;
 
     return (
-      <div
-        style={{
-          position: 'absolute',
-          top: 0,
-          bottom: 0,
-          [side]: 0,
-          display: 'flex',
-        }}
-      >
+      <div className="ss-swipe-actions" style={{ [side]: 0 }}>
         {actions.map((action) => (
           <button
             key={action.key}
@@ -303,13 +292,10 @@ export function SwipeActions({
               action.onClick();
               setOffsetX(0);
             }}
+            className="ss-swipe-action"
             style={{
               width: threshold,
-              border: 'none',
-              background: action.background ?? 'var(--ant-color-error)',
-              color: '#fff',
-              fontSize: 13,
-              cursor: 'pointer',
+              ...(action.background ? { background: action.background } : {}),
             }}
           >
             {action.label}
@@ -404,27 +390,12 @@ export function InfiniteScroll({
       {children}
       <div ref={sentinelRef} style={{ height: 1 }} />
       {loading ? (
-        <div
-          style={{
-            padding: space.lg,
-            textAlign: 'center',
-            fontSize: 12,
-            color: 'var(--ant-color-text-tertiary)',
-          }}
-        >
+        <div className="ss-infinite-scroll">
+          <span aria-hidden className="ss-infinite-scroll-bar" />
           {t('ui.mobile.scroll.loading')}
         </div>
       ) : hasMore ? null : (
-        <div
-          style={{
-            padding: space.lg,
-            textAlign: 'center',
-            fontSize: 12,
-            color: 'var(--ant-color-text-tertiary)',
-          }}
-        >
-          {t('ui.mobile.scroll.end')}
-        </div>
+        <div className="ss-infinite-scroll">{t('ui.mobile.scroll.end')}</div>
       )}{' '}
     </div>
   );
@@ -469,7 +440,7 @@ export function CardList({ items, empty, className }: CardListProps) {
   }
 
   return (
-    <div {...(className ? { className } : {})} style={{ display: 'grid', gap: space.sm }}>
+    <div className={['ss-card-list', className ?? ''].filter(Boolean).join(' ')}>
       {items.map((item) => (
         <CardListRow key={item.key} item={item} />
       ))}
@@ -600,7 +571,7 @@ export function Carousel({
   }, [count, gap]);
 
   return (
-    <div {...(className ? { className } : {})} style={{ position: 'relative' }}>
+    <div className={['ss-carousel', className ?? ''].filter(Boolean).join(' ')}>
       {/* ⚠️ **滚动事件用 ref 手动绑定** ——
           JSX 上的 `onScroll` 会触发 Biome 的 noStaticElementInteractions，
           ⚠️ **而且原生监听不会因为 re-render 反复绑定。** */}
@@ -623,14 +594,7 @@ export function Carousel({
       </section>
 
       {showIndicators && count > 1 ? (
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            gap: 6,
-            marginTop: space.sm,
-          }}
-        >
+        <div className="ss-carousel-dots">
           {Array.from({ length: count }, (_, dotIndex) => (
             <button
               // ⚠️ **key 不能含数组下标** ——
@@ -649,17 +613,8 @@ export function Carousel({
                 });
                 setIndex(dotIndex);
               }}
-              style={{
-                width: dotIndex === index ? 16 : 6,
-                height: 6,
-                padding: 0,
-                border: 'none',
-                borderRadius: 999,
-                background:
-                  dotIndex === index ? 'var(--ant-color-primary)' : 'var(--ant-color-border)',
-                cursor: 'pointer',
-                transition: 'width 200ms cubic-bezier(0.4, 0, 0.2, 1)',
-              }}
+              className="ss-carousel-dot"
+              data-active={dotIndex === index}
             />
           ))}
         </div>
@@ -705,9 +660,9 @@ export function Viewport({ children, className }: ViewportProps) {
 
   return (
     <div
-      {...(className ? { className } : {})}
+      className={['ss-viewport', className ?? ''].filter(Boolean).join(' ')}
       style={{
-        height: height ? `${height}px` : '100vh',
+        height: height ? `${height}px` : undefined,
         overflow: 'hidden',
       }}
     >

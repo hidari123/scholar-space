@@ -20,6 +20,7 @@ import { usePreferences } from '../core/preferences';
 import { APP_MESSAGES } from '../i18n';
 import { CompositeLab } from '../pages/dev/CompositeLab';
 import { ControlLab } from '../pages/dev/ControlLab';
+import { MobileLab } from '../pages/dev/MobileLab';
 import { OverlayLabWithToasts } from '../pages/dev/OverlayLab';
 import { PageLab } from '../pages/dev/PageLab';
 import { HelpPage, PrivacyPage, TermsPage } from '../pages/legal/LegalPages';
@@ -58,6 +59,8 @@ const router = createBrowserRouter([
       { path: 'dev/composite', element: <CompositeLab /> },
       // ⚠️ **⭐ 页面骨架实验室** —— ⚠️ **L4 页面骨架的可视化验证页**
       { path: 'dev/pages', element: <PageLab /> },
+      // ⚠️ **⭐ 移动端实验室** —— ⚠️ **L6 移动端组件的可视化验证页**
+      { path: 'dev/mobile', element: <MobileLab /> },
       { path: 'privacy', element: <PrivacyPage /> },
       { path: 'terms', element: <TermsPage /> },
     ],
