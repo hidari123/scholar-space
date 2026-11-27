@@ -22,6 +22,12 @@
 /* ⚠️ **语义工具层** —— ss-glass / ss-focus-ring / ss-brand-mark… */
 @import "./styles/utilities.css";
 
+/* ⚠️ **弹层样式** —— ⚠️ **必须最后 import**（⚠️ **它要覆盖 AntD 的类**） */
+@import "./styles/overlays.css";
+
+/* ⚠️ **边框流光** —— ⚠️ **必须最后 import**（⚠️ **它要覆盖 z-index 层级**） */
+@import "./styles/beam.css";
+
 /**
  * 共享动画关键帧。
  *

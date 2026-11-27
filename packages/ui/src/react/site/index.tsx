@@ -444,11 +444,21 @@ function sidebarItemStyle(collapsed: boolean): React.CSSProperties {
  */
 function sidebarItemClass(active: boolean, disabled: boolean | undefined): string {
   return [
-    'flex items-center gap-2 px-3 py-2 rounded-control text-small',
+    // ⚠️ **⚠️ `border-l-2`** —— ⚠️ **竖线指示器**（⚠️ **不占布局空间**）
+    'flex items-center gap-2 pl-3 pr-3 py-2 text-small',
+    // ⚠️ **⚠️ `border-transparent` 兜底** ——
+    //   ⚠️ **否则「没选中」的项「没有左边框」**，
+    //   ⚠️ **文字会「跳一下」**（⚠️ **选中时多出 2px**）。
+    'border-l-2 border-transparent',
     'no-underline ss-interactive ss-pressable',
+    // ⚠️ **⚠️ ⚠️ 选中态：⚠️ **只有「竖线 + 文字色 + 字重」**，
+    // ⚠️ **⚠️ 绝不加 `rounded-*`，⚠️ **也绝不加背景** ——
+    // ⚠️ **⚠️ 原因：⚠️ **竖线是「连续的指示器」**，
+    // ⚠️ **⚠️ 一旦某项有圆角 + 背景，⚠️ **竖线就会「断开」**，
+    // ⚠️ **⚠️ 看起来像「渲染错误」而不是「设计」**。
     active
-      ? 'text-primary bg-primary-bg font-medium'
-      : 'text-secondary hover:text-primary hover:bg-surface-hover',
+      ? 'border-primary text-primary font-semibold'
+      : 'text-secondary hover:text-primary hover:border-primary/40',
     disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
   ].join(' ');
 }

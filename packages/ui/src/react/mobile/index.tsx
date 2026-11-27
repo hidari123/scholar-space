@@ -49,7 +49,14 @@ export interface BottomSheetProps {
   /** 底部固定操作区。 */
   footer?: ReactNode | undefined;
   /** 高度（'auto' | 百分比 | px）。 */
-  height?: 'auto' | number | string | undefined;
+  /**
+   * 高度。
+   *
+   * ⚠️ **⚠️ 规范 §8.3 定义了 3 档** —— ⚠️ **40% / 60% / 90%**。
+   * ⚠️ **⚠️ 写死 px 会让不同设备表现不一致**，
+   * ⚠️ **⚠️ 所以给「档位」而不是「像素」**。
+   */
+  height?: 'auto' | 'sm' | 'md' | 'lg' | number | string | undefined;
   /** 是否点遮罩关闭。 */
   maskClosable?: boolean | undefined;
   className?: string | undefined;
@@ -71,6 +78,15 @@ export function BottomSheet({
   className,
 }: BottomSheetProps) {
   const [dragY, setDragY] = React.useState(0);
+
+  // ⚠️ **⭐ 高度档位 → 实际高度**（⚠️ **规范 §8.3：40% / 60% / 90%**）
+  const HEIGHT_RATIO = { sm: '40%', md: '60%', lg: '90%' } as const;
+  const resolvedHeight =
+    height === 'auto'
+      ? '85vh'
+      : height === 'sm' || height === 'md' || height === 'lg'
+        ? HEIGHT_RATIO[height]
+        : height;
   const startY = React.useRef(0);
   const dragging = React.useRef(false);
 
@@ -109,7 +125,13 @@ export function BottomSheet({
             position: 'fixed',
             inset: 0,
             zIndex: 1320,
-            background: 'rgba(0, 0, 0, 0.45)',
+            // ⚠️ **⚠️ 不是纯黑** —— ⚠️ **纯黑太生硬**，
+            // ⚠️ **带紫调更协调**（⚠️ **和主色同源**）。
+            background: 'rgb(20 18 40 / 0.55)',
+            // ⚠️ **⭐ 遮罩模糊** —— ⚠️ **底下内容「失去焦点」**，
+            // ⚠️ **弹层和背景就不会糊在一起**。
+            backdropFilter: 'blur(8px) saturate(120%)',
+            WebkitBackdropFilter: 'blur(8px) saturate(120%)',
             display: 'flex',
             alignItems: 'flex-end',
           }}
@@ -119,20 +141,31 @@ export function BottomSheet({
             initial={{ y: '100%' }}
             animate={{ y: dragY }}
             exit={{ y: '100%' }}
-            transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+            // ⚠️ **⚠️ 拖拽中「跟手」** —— ⚠️ **不有过渡**（⚠️ **有过渡会「粘手」**），
+            // ⚠️ **松手才用弹簧**。
+            transition={
+              dragY > 0 ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 36 }
+            }
             role="dialog"
             aria-modal="true"
             {...(className ? { className } : {})}
             onClick={(event) => event.stopPropagation()}
             style={{
               width: '100%',
-              maxHeight: height === 'auto' ? '85vh' : height,
+              maxHeight: resolvedHeight,
               display: 'flex',
               flexDirection: 'column',
-              borderRadius: `${radius.lg}px ${radius.lg}px 0 0`,
-              background: 'var(--ant-color-bg-container)',
-              boxShadow: 'var(--ant-box-shadow-secondary)',
+              // ⚠️ **⭐ `rounded-overlay`** —— ⚠️ **规范 §8.3 指定的圆角**
+              borderRadius: 'var(--radius-overlay) var(--radius-overlay) 0 0',
+              background: 'var(--ant-color-bg-elevated)',
+              boxShadow: 'var(--shadow-float)',
               overflow: 'hidden',
+              // ⚠️ **⭐ 顶部 2px 渐变边**
+              borderTop: '2px solid transparent',
+              backgroundImage: 'linear-gradient(var(--gradient-primary), var(--gradient-primary))',
+              backgroundRepeat: 'no-repeat',
+              backgroundSize: '100% 2px',
+              backgroundPosition: 'top',
             }}
           >
             {/* ⚠️ **拖拽把手** —— 告诉用户这里可以拖 */}
@@ -154,7 +187,10 @@ export function BottomSheet({
                   width: 36,
                   height: 4,
                   borderRadius: 999,
-                  background: 'var(--ant-color-border)',
+                  // ⚠️ **⭐ 渐变把手** —— ⚠️ **规范 §8.3**
+                  // ⚠️ **⚠️ 之前是 `--ant-color-border`（灰色），⚠️ **很「素」**。
+                  backgroundImage: 'var(--gradient-primary)',
+                  opacity: 0.65,
                 }}
               />
             </div>

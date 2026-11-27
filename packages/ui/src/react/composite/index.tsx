@@ -606,15 +606,44 @@ export function ToastProvider({ children }: ToastProviderProps) {
                 maxWidth: 420,
                 padding: `${space.md} ${space.lg}`,
                 borderRadius: radius.md,
-                background: 'var(--ant-color-bg-elevated)',
-                border: '1px solid var(--ant-color-border-secondary)',
-                boxShadow: 'var(--ant-box-shadow-secondary)',
+                // ⚠️ **⭐ 玻璃面板** —— ⚠️ **规范：「玻璃面板 + shadow-float」**
+                // ⚠️ **⚠️ 之前是纯色，⚠️ **在深色背景上很「重」**。
+                background: 'color-mix(in srgb, var(--ant-color-bg-elevated) 88%, transparent)',
+                backdropFilter: 'blur(16px) saturate(180%)',
+                WebkitBackdropFilter: 'blur(16px) saturate(180%)',
+                border: '1px solid var(--color-border-subtle)',
+                boxShadow: 'var(--shadow-float)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: space.sm,
                 fontSize: 13,
+                // ⚠️ **⭐ 进度条要能画在底部**（⚠️ **需要 relative + overflow hidden**）
+                position: 'relative',
+                overflow: 'hidden',
               }}
             >
+              {/* ⚠️ **⭐ 进度条** —— ⚠️ **倒计时可视**。
+                  ⚠️ **⚠️ 用 `motion` 的 scaleX 动画** ——
+                  ⚠️ **⚠️ `transform` 不触发重排，⚠️ **流畅**。 */}
+              <motion.span
+                aria-hidden
+                initial={{ scaleX: 1 }}
+                animate={{ scaleX: 0 }}
+                transition={{
+                  duration: (item.duration ?? 4000) / 1000,
+                  ease: 'linear',
+                }}
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  bottom: 0,
+                  height: 2,
+                  width: '100%',
+                  transformOrigin: 'left center',
+                  backgroundImage: 'var(--gradient-primary)',
+                }}
+              />
+
               <ToastDot tone={item.tone} />
               <span style={{ flex: 1 }}>{item.content}</span>
 

@@ -953,3 +953,12 @@ export type { DocPageProps, DocSection } from './doc-page';
  *   ⚠️ **⚠️ 如果每个站自己写，⚠️ **6 个站做出 6 种样子**。
  */
 export { DocAccordion, DocPage } from './doc-page';
+export type { DocTocItem, DocTocProps } from './doc-toc';
+/**
+ * ⭐ **文档目录** —— 站点级固定左栏 + 内嵌目录。
+ *
+ * ⚠️ **⚠️ 为什么单独一个文件** ——
+ *   ⚠️ **「固定左栏」和「内嵌目录」⚠️ **必须长得一样**，
+ *   ⚠️ **⚠️ 否则用户会以为是两个东西**。
+ */
+export { DocToc, useScrollSpy } from './doc-toc';

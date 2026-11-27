@@ -1,0 +1,343 @@
+/* ══════════════════════════════════════════════════════════
+ * ⭐ 弹层样式 —— V3（Drawer / Modal / BottomSheet / Toast / CommandPalette）
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⚠️ 为什么单独一个文件** ——
+ *   ⚠️ **弹层样式要「重写 AntD 的类名」**（`.ant-drawer-content` 等），
+ *   ⚠️ **而 AntD 用 cssVar 时类名带 hash**（⚠️ **`.css-var-xxx`**），
+ *   ⚠️ **⚠️ 所以我们用「结构选择器」而不是「hash 类名」**。
+ */
+
+/* ══════════════════════════════════════════════════════════
+ * ① 遮罩 —— 深紫黑 + 模糊（⚠️ **不是纯黑**）
+ * ══════════════════════════════════════════════════════════ */
+
+.ant-drawer-mask,
+.ant-modal-mask {
+  background-color: rgb(20 18 40 / 0.55);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  /* ⚠️ **入场淡入** —— ⚠️ **AntD 默认是直接出现** */
+  animation: ss-overlay-fade-in var(--duration-base) var(--ease-emphasized);
+}
+
+@keyframes ss-overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ② Drawer —— 面板 + 渐变边 + 错峰内容
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **面板** ——
+ * · `ss-surface-elevated` 的底色
+ * · `shadow-float` 的悬浮感
+ * · ⚠️ **左侧 1px 渐变边**（⚠️ **「面板从边缘滑入」的视觉暗示**）
+ */
+.ant-drawer .ant-drawer-content {
+  background-color: var(--color-surface-elevated);
+  /* ⚠️ **⭐ 左侧渐变边** —— ⚠️ **2px**
+     ⚠️ **⚠️ 用 `box-shadow` 而不是 `border-image`** ——
+     ⚠️ **`border-image` 会覆盖 `border-radius` 的裁切**（⚠️ **圆角会变直角**），
+     ⚠️ **而且 ⚠️ **不能同时写两次 `border-image`**（⚠️ **Biome 会报「重复属性」**）。 */
+  box-shadow:
+    var(--shadow-float),
+    inset 2px 0 0 0 color-mix(in srgb, var(--ant-color-primary) 60%, transparent);
+}
+
+/**
+ * ⚠️ **⚠️ 入场动画** ——
+ * ⚠️ **AntD 的 `.ant-drawer-content-wrapper` 用 transform 滑入**，
+ * ⚠️ **⚠️ 我们要「边缘滑入 + 内容延迟 80ms 错峰淡入」**。
+ */
+.ant-drawer .ant-drawer-content-wrapper {
+  animation: ss-drawer-slide-in var(--duration-base) var(--ease-emphasized);
+}
+
+@keyframes ss-drawer-slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/**
+ * ⚠️ **内容错峰** —— ⚠️ **延迟 80ms 淡入**（⚠️ **AntD 默认没有**）。
+ */
+.ant-drawer .ant-drawer-body {
+  animation: ss-content-fade-in var(--duration-base) var(--ease-emphasized) 80ms backwards;
+}
+
+@keyframes ss-content-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/**
+ * ⚠️ **顶部渐变细线** —— ⚠️ **面板上边缘一条 2px 渐变**。
+ */
+.ant-drawer .ant-drawer-header {
+  border-bottom: none;
+  position: relative;
+}
+
+.ant-drawer .ant-drawer-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-image: var(--gradient-primary);
+  opacity: 0.35;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ③ Modal —— 顶部渐变条 + 弹簧缩放
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ 弹窗面板** —— ⚠️ **顶部渐变条用伪元素画**。
+ *
+ * ⚠️ **⚠️ 为什么不用 `background-image`** ——
+ *   ⚠️ **`background-image` 里的渐变会「铺满整个面板」**，
+ *   ⚠️ **⚠️ 就算配 `background-size: 100% 3px`，⚠️ **AntD 的 content 上还有别的背景**，
+ *   ⚠️ **⚠️ 而且 ⚠️ **会写出重复的 `background-color`**（⚠️ **Biome 会报**）。
+ *   ✅ **用 `::before` 伪元素**（⚠️ **⚠️ **只画顶部那 3px**，⚠️ **干净**）。
+ */
+.ant-modal .ant-modal-content {
+  background-color: var(--color-surface-elevated);
+  box-shadow: var(--shadow-float);
+  border-radius: var(--radius-overlay);
+  position: relative;
+}
+
+/**
+ * ⚠️ **⚠️ 注意** —— `background-image` 里的渐变会铺满整个面板，
+ * ⚠️ **所以用 `background-size: 100% 3px` + `no-repeat` 只画顶部那条**，
+ * ⚠️ **⚠️ 但 AntD 的 `.ant-modal-content` 还有别的背景图** ——
+ * ⚠️ **所以这里改用伪元素**（⚠️ **更安全**）。
+ */
+.ant-modal .ant-modal-content::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
+  background-image: var(--gradient-primary);
+  pointer-events: none;
+}
+
+/**
+ * ⚠️ **弹簧缩放入场** —— ⚠️ **0.95 → 1**。
+ */
+.ant-modal .ant-modal-content {
+  animation: ss-modal-spring-in 400ms var(--ease-spring);
+}
+
+@keyframes ss-modal-spring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/**
+ * ⚠️ **关闭钮 —— 悬停旋转 90°**。
+ */
+.ant-modal .ant-modal-close {
+  transition: transform var(--duration-fast) var(--ease-swift);
+}
+
+.ant-modal .ant-modal-close:hover {
+  transform: rotate(90deg);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ④ Toast —— 玻璃面板 + 进度条
+ * ══════════════════════════════════════════════════════════ */
+
+.ant-message-notice-content {
+  background-color: color-mix(in srgb, var(--color-surface-elevated) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: var(--shadow-float);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+/**
+ * ⚠️ **⭐ 进度条** —— ⚠️ **倒计时条**（⚠️ **AntD 默认没有**）。
+ */
+.ant-message-notice-content {
+  position: relative;
+}
+
+.ant-message-notice-content::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left center;
+  background-image: var(--gradient-primary);
+  animation: ss-toast-progress 5s linear forwards;
+}
+
+@keyframes ss-toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑤ 通用 —— 关闭按钮 / 滚动条
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ Drawer 的关闭钮 —— 悬停旋转 90°**。
+ */
+.ant-drawer .ant-drawer-close {
+  transition:
+    transform var(--duration-fast) var(--ease-swift),
+    background-color var(--duration-fast) var(--ease-swift);
+  border-radius: var(--radius-control);
+}
+
+.ant-drawer .ant-drawer-close:hover {
+  transform: rotate(90deg);
+  background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
+}
+
+/**
+ * ⚠️ **弹层内的滚动条** —— ⚠️ **细一点 + 主色**。
+ */
+.ant-drawer .ant-drawer-body::-webkit-scrollbar,
+.ant-modal-body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ant-drawer .ant-drawer-body::-webkit-scrollbar-thumb,
+.ant-modal-body::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 30%, transparent);
+  border-radius: var(--radius-full);
+}
+
+.ant-drawer .ant-drawer-body::-webkit-scrollbar-thumb:hover,
+.ant-modal-body::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 50%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑥ Modal —— `ss-modal-content` / `ss-modal-wrapper`
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **⭐ 弹窗面板** ——
+ *
+ * ⚠️ **⚠️ 这个类之前「被引用但从没定义」**（⚠️ **实测**）——
+ * ⚠️ **所以 Modal 的「顶部渐变条」「弹簧缩放」⚠️ **实际根本没生效**。
+ *
+ * ✅ **现在补上**（⚠️ **规范 §8.2**）：
+ * · `rounded-overlay` 圆角
+ * · `shadow-float` 悬浮感
+ * · ⭐ **顶部 3px 渐变条**
+ * · ⭐ **弹簧缩放 0.95→1**
+ */
+.ss-modal-content {
+  background-color: var(--ant-color-bg-elevated);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-float);
+  position: relative;
+  overflow: hidden;
+}
+
+/**
+ * ⚠️ **⭐ 顶部 3px 渐变条** —— ⚠️ **用伪元素**（⚠️ **不用 `background-image`**，
+ * ⚠️ **⚠️ 因为 AntD 的 content 上还有别的背景**）。
+ */
+.ss-modal-content::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-image: var(--gradient-primary);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/**
+ * ⚠️ **⭐ 弹簧缩放入场** —— ⚠️ **0.95 → 1**。
+ *
+ * ⚠️ **⚠️ 为什么 `transitionName=""`** ——
+ *   ⚠️ **AntD 默认会加自己的 `.ant-zoom-*` 类**，⚠️ **两套动画会打架**。
+ *   ⚠️ **关掉它，⚠️ **我们自己做**。
+ */
+.ss-modal-wrapper {
+  animation: ss-modal-spring-in 400ms var(--ease-spring);
+}
+
+@keyframes ss-modal-spring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/**
+ * ⚠️ **⭐ 弹窗标题** —— ⚠️ **18px 600**（⚠️ **规范 §8.2**）。
+ */
+.ant-modal-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/**
+ * ⚠️ **⭐ 弹窗头部下边线** —— ⚠️ **渐变淡出**（⚠️ **比纯色好看**）。
+ */
+.ant-modal-header {
+  border-bottom: 1px solid var(--color-border-subtle);
+  margin-bottom: 0;
+}
+
+/**
+ * ⚠️ **⭐ 底部按钮** —— ⚠️ **主按钮带光晕**（⚠️ **规范 §8.2**）。
+ */
+.ant-modal-footer .ant-btn-primary {
+  box-shadow: var(--glow-primary-sm);
+}

@@ -18,6 +18,7 @@ import { Badge as AntBadge, Tag as AntTag, Tooltip as AntTooltip } from '../../a
 import { FadeIn, Magnetic, ScaleIn } from '../../motion/primitives';
 import { radius, space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
+import { BorderBeamCard } from './border-beam';
 import {
   IconBell,
   IconCheck,
@@ -41,6 +42,7 @@ import {
   IconWarning,
 } from './icons';
 
+export type { BorderBeamCardProps, BorderBeamProps, BorderBeamVariant } from './border-beam';
 export type { AppIconProps } from './icons';
 /**
  * ⚠️ **⭐ 图标集** —— ⚠️ **内联 SVG，零依赖**。
@@ -50,7 +52,11 @@ export type { AppIconProps } from './icons';
  *   · ⚠️ **风格统一**（⚠️ **同一套 stroke width / linecap**）
  *   · ⚠️ **零额外体积**
  */
+/**
+ * ⭐ **边框流光** —— ⚠️ **自研**（⚠️ **AntD v6 才有，⚠️ **我们是 v5**）。
+ */
 export {
+  BorderBeamCard,
   IconBell,
   IconCheck,
   IconChevronDown,

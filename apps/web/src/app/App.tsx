@@ -18,6 +18,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
 import { usePreferences } from '../core/preferences';
 import { APP_MESSAGES } from '../i18n';
+import { OverlayLabWithToasts } from '../pages/dev/OverlayLab';
 import { HelpPage, PrivacyPage, TermsPage } from '../pages/legal/LegalPages';
 import { AppShell } from './AppShell';
 import { DashboardPage } from './pages';
@@ -46,6 +47,8 @@ const router = createBrowserRouter([
       // ⚠️ **⭐ 信息页** —— ⚠️ **帮助 / 隐私 / 条款**
       // ⚠️ **⚠️ 三页的版式一样**，⚠️ **所以共用一个 `DocPage` 骨架**。
       { path: 'help', element: <HelpPage /> },
+      // ⚠️ **⭐ 弹层实验室** —— ⚠️ **V3 的可视化验证页**
+      { path: 'dev/overlays', element: <OverlayLabWithToasts /> },
       { path: 'privacy', element: <PrivacyPage /> },
       { path: 'terms', element: <TermsPage /> },
     ],
