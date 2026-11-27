@@ -1,0 +1,298 @@
+/* ══════════════════════════════════════════════════════════
+ * 交互层 —— 悬停/按下/聚焦的细节动效
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 这一层是「交互反馈」——
+ * 组件级的悬停、按下、聚焦、展开。
+ *
+ * 与氛围层的区别
+ *   氛围层：大面积、低频、装饰
+ *   交互层：小范围、高频、反馈
+ */
+
+/**
+ * 卡片悬停 —— 抬升 + 边框变主色 + 内发光。
+ *
+ * 三段式：阴影先变，然后边框，最后一个很淡的内发光。
+ */
+.ss-hover-lift {
+  transition:
+    box-shadow var(--duration-base) var(--ease-swift),
+    border-color var(--duration-base) var(--ease-swift),
+    transform var(--duration-base) var(--ease-swift);
+}
+
+.ss-hover-lift:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 32%, transparent);
+  box-shadow:
+    var(--shadow-lift),
+    0 0 0 1px color-mix(in srgb, var(--ant-color-primary) 12%, transparent),
+    0 0 24px -8px color-mix(in srgb, var(--ant-color-primary) 26%, transparent);
+}
+
+/**
+ * 卡片按下 —— 压下去。
+ */
+.ss-press-down {
+  transition:
+    transform var(--duration-fast) var(--ease-swift),
+    box-shadow var(--duration-fast) var(--ease-swift);
+}
+
+.ss-press-down:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: var(--shadow-resting);
+}
+
+/**
+ * 图片/插画悬停 —— 轻微放大。
+ */
+.ss-zoom-in {
+  overflow: hidden;
+}
+
+.ss-zoom-in > * {
+  transition: transform var(--duration-slow) var(--ease-swift);
+}
+
+.ss-zoom-in:hover > * {
+  transform: scale(1.04);
+}
+
+/**
+ * 侧边高亮 —— 竖线指示器。
+ *
+ * 用户明确要求：active 状态不要圆角背景，
+ * 要一条连续的竖线。
+ */
+.ss-side-indicator {
+  position: relative;
+}
+
+.ss-side-indicator::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  border-radius: 0;
+  background: transparent;
+  transition:
+    background-color var(--duration-base) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift);
+}
+
+.ss-side-indicator[data-active="true"]::before {
+  background: var(--ant-color-primary);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ant-color-primary) 60%, transparent);
+}
+
+/**
+ * 下划线指示器 —— 标签页用。
+ */
+.ss-underline-indicator {
+  position: relative;
+}
+
+.ss-underline-indicator::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 0;
+  background: var(--ant-color-primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--duration-base) var(--ease-swift);
+}
+
+.ss-underline-indicator[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/**
+ * 数字滚动 —— 统计数字变化时。
+ */
+.ss-number-roll {
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  transition: transform var(--duration-base) var(--ease-swift);
+}
+
+.ss-number-roll[data-rolling="true"] {
+  animation: ss-number-roll 420ms var(--ease-emphasized);
+}
+
+@keyframes ss-number-roll {
+  from {
+    transform: translateY(-30%);
+    opacity: 0.2;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/**
+ * 骨架屏 —— 加载时的微光扫过。
+ */
+.ss-skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.ss-skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ant-color-text) 6%, transparent) 50%,
+    transparent 100%
+  );
+  animation: ss-shimmer 1.6s var(--ease-swift) infinite;
+}
+
+@keyframes ss-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/**
+ * 打字机光标 —— 「正在生成」的提示。
+ */
+.ss-typing-cursor::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--ant-color-primary);
+  animation: ss-cursor-blink 1.1s steps(2, start) infinite;
+}
+
+@keyframes ss-cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/**
+ * 呼吸点 —— 「在线」状态的柔和脉冲。
+ */
+.ss-breathe {
+  animation: ss-breathe 2.6s var(--ease-swift) infinite;
+}
+
+@keyframes ss-breathe {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.62;
+    transform: scale(0.94);
+  }
+}
+
+/**
+ * 轻微抖动 —— 错误时的反馈。
+ */
+.ss-shake {
+  animation: ss-shake 380ms var(--ease-swift);
+}
+
+@keyframes ss-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-5px);
+  }
+
+  40% {
+    transform: translateX(4px);
+  }
+
+  60% {
+    transform: translateX(-3px);
+  }
+
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+/**
+ * 悬浮提示跟随 —— 鼠标靠近时微微前倾。
+ */
+.ss-tilt {
+  transform-style: preserve-3d;
+  transition: transform var(--duration-base) var(--ease-swift);
+}
+
+/**
+ * 光标跟随光晕 —— 跟随鼠标的柔和光点。
+ *
+ * 靠 CSS 变量传坐标（--ss-pointer-x / --ss-pointer-y），
+ * 由 React 监听 pointermove 更新。
+ */
+.ss-pointer-glow {
+  position: relative;
+}
+
+.ss-pointer-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background-image: radial-gradient(
+    circle 180px at var(--ss-pointer-x, 50%) var(--ss-pointer-y, 50%),
+    color-mix(in srgb, var(--ant-color-primary) 12%, transparent) 0%,
+    transparent 70%
+  );
+  transition: opacity var(--duration-base) var(--ease-swift);
+}
+
+.ss-pointer-glow:hover::after {
+  opacity: 1;
+}
+
+/**
+ * 降低动态偏好 —— 全部关掉。
+ */
+@media (prefers-reduced-motion: reduce) {
+  .ss-hover-lift,
+  .ss-zoom-in > *,
+  .ss-skeleton-shimmer::after,
+  .ss-breathe,
+  .ss-shake,
+  .ss-typing-cursor::after,
+  .ss-number-roll[data-rolling="true"] {
+    animation: none;
+    transition: none;
+  }
+
+  .ss-hover-lift:hover,
+  .ss-zoom-in:hover > * {
+    transform: none;
+  }
+}

@@ -391,3 +391,135 @@
   border-color: var(--ant-color-error);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ant-color-error) 12%, transparent);
 }
+/* ══════════════════════════════════════════════════════════
+ * 氛围页的演示样式
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 氛围演示框。
+ *
+ * ⚠️ **要有足够的高度** —— 氛围是大面积效果，
+ * ⚠️ **框太小就看不出「氛围」**。
+ */
+.ss-atmo-demo {
+  position: relative;
+  min-height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-surface-container);
+}
+
+/**
+ * 氛围框里的内容。
+ */
+.ss-atmo-demo-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+/**
+ * 指针演示框。
+ */
+.ss-pointer-demo {
+  cursor: crosshair;
+}
+
+/**
+ * 动效演示卡片。
+ */
+.ss-motion-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-container);
+  cursor: pointer;
+}
+
+/**
+ * 放大演示里的方块。
+ */
+.ss-motion-block {
+  height: 48px;
+  border-radius: 8px;
+  background-image: var(--gradient-primary);
+}
+
+/**
+ * 竖线指示的导航。
+ */
+.ss-motion-nav {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 2px;
+}
+
+.ss-motion-nav-item {
+  padding: 7px 12px;
+  font-size: 13px;
+  color: var(--ant-color-text-secondary);
+  border-radius: 0;
+  transition: color var(--duration-base) var(--ease-swift);
+  cursor: pointer;
+}
+
+.ss-motion-nav-item:hover {
+  color: var(--ant-color-text);
+}
+
+.ss-motion-nav-item[data-active="true"] {
+  color: var(--ant-color-primary);
+  font-weight: 600;
+}
+
+/**
+ * 呼吸点。
+ */
+.ss-motion-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--macaron-success-text);
+}
+
+/**
+ * 骨架微光。
+ */
+.ss-motion-skeleton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 56px;
+  border-radius: 10px;
+  background: var(--ant-color-fill-secondary);
+}
+
+/**
+ * 数字滚动。
+ */
+.ss-motion-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ss-motion-stat-value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ant-color-text);
+}

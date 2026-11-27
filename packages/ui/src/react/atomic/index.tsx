@@ -44,8 +44,12 @@ import {
   IconWarning,
 } from './icons';
 
+export type { AtmosphereProps, AtmosphereVariant } from './atmosphere';
+export { Atmosphere } from './atmosphere';
 export type { BorderBeamCardProps, BorderBeamProps, BorderBeamVariant } from './border-beam';
 export type { AppIconProps } from './icons';
+export type { PointerGlowProps } from './motion';
+export { PointerGlow } from './motion';
 export type { StateMarkProps } from './state-marks';
 export { StateMark } from './state-marks';
 /**

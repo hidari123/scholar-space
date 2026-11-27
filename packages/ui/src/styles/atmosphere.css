@@ -1,0 +1,259 @@
+/* ══════════════════════════════════════════════════════════
+ * 氛围层 —— 大面积的光与流动
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 这一层是给「大的 UI 框架」用的。
+ *
+ * 为什么单独一层
+ *   组件级的动效（按钮涟漪、弹窗入场）解决的是
+ *   「点下去有反馈」。但整个界面还需要一层「氛围」——
+ *   让大页面不空、不呆。
+ *
+ *   这一层的东西都是「大面积、低频、克制」的：
+ *   极光背景、网格底、聚光、噪点、扫描线。
+ */
+
+/**
+ * 极光背景 —— 页面底层的两团柔光。
+ *
+ * 用两个巨大的径向渐变叠在底色上，
+ * 一个偏主色（右上），一个偏辅色（左下）。
+ *
+ * 为什么要靠 color-mix 而不是硬编码
+ *   这样它会跟着主题走 —— 换配色时极光也跟着变。
+ */
+.ss-atmosphere-aurora {
+  position: relative;
+  isolation: isolate;
+}
+
+.ss-atmosphere-aurora::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      ellipse 72% 58% at 82% -10%,
+      color-mix(in srgb, var(--ant-color-primary) 34%, transparent) 0%,
+      transparent 64%
+    ),
+    radial-gradient(
+      ellipse 64% 54% at 2% 104%,
+      color-mix(in srgb, var(--ant-color-primary) 20%, transparent) 0%,
+      transparent 62%
+    );
+}
+
+/**
+ * 极光的「呼吸」—— 极慢的缓慢变化。
+ *
+ * 20 秒一个周期，几乎察觉不到，
+ * 但长时间盯着屏幕时会感觉画面「活着」。
+ */
+.ss-atmosphere-aurora-animated::before {
+  animation: ss-aurora-breathe 20s var(--ease-swift) infinite;
+}
+
+@keyframes ss-aurora-breathe {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.82;
+    transform: scale(1.06);
+  }
+}
+
+/**
+ * 网格底 —— 技术感。
+ *
+ * 两层网格：粗网格 + 细网格，
+ * 用 mask 让它在边缘淡出。
+ */
+.ss-atmosphere-grid {
+  position: relative;
+  isolation: isolate;
+}
+
+.ss-atmosphere-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ant-color-text) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ant-color-text) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ant-color-primary) 10%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ant-color-primary) 10%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    56px 56px,
+    56px 56px,
+    224px 224px,
+    224px 224px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 0%, transparent 78%);
+}
+
+/**
+ * 网格的缓慢漂移 —— 让它不死板。
+ */
+.ss-atmosphere-grid-animated::before {
+  animation: ss-grid-drift 40s linear infinite;
+}
+
+@keyframes ss-grid-drift {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+
+  to {
+    background-position:
+      56px 56px,
+      56px 56px;
+  }
+}
+
+/**
+ * 聚光 —— 从顶部打下来的一束光。
+ *
+ * 给「落地页 / 欢迎页」用，营造聚焦感。
+ */
+.ss-atmosphere-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+
+.ss-atmosphere-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    ellipse 46% 38% at 50% -6%,
+    color-mix(in srgb, var(--ant-color-primary) 42%, transparent) 0%,
+    transparent 72%
+  );
+}
+
+/**
+ * 噪点 —— 让大面积的纯色不那么「塑料」。
+ *
+ * 用 SVG 的 feTurbulence 生成，data-uri 内联，
+ * 不用额外的图片请求。
+ */
+.ss-atmosphere-noise {
+  position: relative;
+  isolation: isolate;
+}
+
+.ss-atmosphere-noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+}
+
+/**
+ * 扫描线 —— 科技感，但要很淡。
+ */
+.ss-atmosphere-scanlines {
+  position: relative;
+  isolation: isolate;
+}
+
+.ss-atmosphere-scanlines::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    color-mix(in srgb, var(--ant-color-text) 5%, transparent) 3px,
+    color-mix(in srgb, var(--ant-color-text) 5%, transparent) 4px
+  );
+}
+
+/**
+ * 角落光晕 —— 双角（右上 + 左下）。
+ *
+ * 这是之前定的 B 方案：双角光晕。
+ */
+.ss-atmosphere-corners {
+  position: relative;
+  isolation: isolate;
+}
+
+.ss-atmosphere-corners::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      circle 260px at 100% 0%,
+      color-mix(in srgb, var(--ant-color-primary) 34%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      circle 240px at 0% 100%,
+      color-mix(in srgb, var(--ant-color-primary) 22%, transparent) 0%,
+      transparent 72%
+    );
+}
+
+/**
+ * 全部氛围效果关掉。
+ *
+ * 给「需要专注」的场景用（比如阅读、写作）。
+ */
+.ss-atmosphere-none::before {
+  display: none;
+}
+
+/**
+ * 降低动态偏好 —— 氛围动画全部关掉。
+ *
+ * 极光和网格的静态版本保留（它们本身是装饰），
+ * 只是不呼吸、不漂移。
+ */
+@media (prefers-reduced-motion: reduce) {
+  .ss-atmosphere-aurora-animated::before,
+  .ss-atmosphere-grid-animated::before {
+    animation: none;
+  }
+}

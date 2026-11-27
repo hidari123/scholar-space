@@ -261,9 +261,13 @@
  * ⚠️ **⭐ AntD 菜单本体** —— ⚠️ **规范：「玻璃面板 + 阴影」**。
  */
 .ss-dropdown-menu {
+  /* biome-ignore lint/complexity/noImportantStyles: 覆盖 AntD 内部样式，AntD 的选择器特异性更高 */
   background-color: transparent !important;
+  /* biome-ignore lint/complexity/noImportantStyles: 覆盖 AntD 内部样式，AntD 的选择器特异性更高 */
   box-shadow: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: 覆盖 AntD 内部样式，AntD 的选择器特异性更高 */
   border: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: 覆盖 AntD 内部样式，AntD 的选择器特异性更高 */
   padding: 0 !important;
 }
 

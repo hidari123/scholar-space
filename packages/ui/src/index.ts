@@ -192,6 +192,7 @@ export type {
 } from './react/atomic';
 
 export {
+  Atmosphere,
   AtomicPopover,
   AtomicTooltip,
   Avatar,
@@ -225,6 +226,7 @@ export {
   IconWarning,
   iconSize,
   Kbd,
+  PointerGlow,
   Progress,
   Skeleton,
   Slider,
