@@ -21,7 +21,9 @@ import { APP_MESSAGES } from '../i18n';
 import AtomsPage from '../pages/dev/AtomsPage';
 import { CompositeLab } from '../pages/dev/CompositeLab';
 import { ControlLab } from '../pages/dev/ControlLab';
+import ErrorsPage from '../pages/dev/ErrorsPage';
 import GalleryPage from '../pages/dev/GalleryPage';
+import LayoutPage from '../pages/dev/LayoutPage';
 import { MobileLab } from '../pages/dev/MobileLab';
 import { OverlayLabWithToasts } from '../pages/dev/OverlayLab';
 import { PageLab } from '../pages/dev/PageLab';
@@ -65,6 +67,8 @@ const router = createBrowserRouter([
       { path: 'dev/mobile', element: <MobileLab /> },
       { path: 'dev/gallery', element: <GalleryPage /> },
       { path: 'dev/atoms', element: <AtomsPage /> },
+      { path: 'dev/layout', element: <LayoutPage /> },
+      { path: 'dev/errors', element: <ErrorsPage /> },
       { path: 'privacy', element: <PrivacyPage /> },
       { path: 'terms', element: <TermsPage /> },
     ],

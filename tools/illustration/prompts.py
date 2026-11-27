@@ -112,6 +112,26 @@ SCHEMES = {
 # ③ 24 个场景
 # ══════════════════════════════════════════════════════
 SCENES = {
+    # --- Character holding a sign board (3) ---
+    # The sign board shape is identical across all three,
+    # so the set reads as one series.
+    "sign-404": (
+        "The character holds up a large rounded rectangular sign board with both hands "
+        "above their head, and on the sign are the three big hand-drawn digits 4 0 4 "
+        "written in thick uneven ink strokes, the character looks up at the sign "
+        "with a puzzled tilted-head expression"
+    ),
+    "sign-success": (
+        "The character holds up a large rounded rectangular sign board with both hands "
+        "above their head, and on the sign is one big hand-drawn check mark in thick "
+        "uneven ink strokes, the character smiles and looks up at the sign"
+    ),
+    "sign-error": (
+        "The character holds up a large rounded rectangular sign board with both hands "
+        "above their head, and on the sign is one big hand-drawn X cross in thick "
+        "uneven ink strokes, the character looks up at the sign with a worried "
+        "slightly open-mouthed expression"
+    ),
     # ── 通用状态（12）──
     "empty-list": (
         "The character stands beside a large open empty document folder, "

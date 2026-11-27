@@ -229,3 +229,102 @@
   letter-spacing: 0.03em;
   color: var(--ant-color-text-tertiary);
 }
+
+/* ══════════════════════════════════════════════════════════
+ * 布局页的演示框
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 演示框 —— 给 header/sidebar/footer 这种「整块组件」一个容器。
+ *
+ * ⚠️ **为什么要一个框** ——
+ *   这些组件默认是「撑满父容器」的，
+ *   ⚠️ 直接放进 280px 的格子里会被压扁。
+ */
+.ss-demo-frame {
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface-container);
+}
+
+/**
+ * 高的演示框 —— 给侧栏用。
+ */
+.ss-demo-frame-tall {
+  height: 260px;
+}
+
+/**
+ * 横向排的小元素组。
+ */
+.ss-inline-gap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/**
+ * 时间线。
+ */
+.ss-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ss-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/**
+ * 时间线上的点 —— 前面有一条竖线连着。
+ */
+.ss-timeline-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--ant-color-primary);
+  box-shadow: 0 0 0 3px var(--macaron-primary-bg);
+}
+
+.ss-timeline-item:not(:last-child) .ss-timeline-dot::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 1px;
+  height: 26px;
+  transform: translateX(-50%);
+  background: var(--color-border-subtle);
+}
+
+/* Full-width demo cell -- for whole-page components. */
+.ss-lab-full {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ss-lab-full-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ss-lab-full-body {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+  background: var(--color-surface-container);
+  overflow: hidden;
+}

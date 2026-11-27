@@ -168,16 +168,24 @@
  * 之前用的是「主色 + 光晕」，光晕在浅色背景上会糊成一片。
  * 现在改成「主色渐变 + 一点点顶部高光」，干净。
  */
+/**
+ * 渐变底 —— 马卡龙色系。
+ *
+ * 之前用的是「主色 + 白色高光 + 黑色压角」，
+ * 颜色偏深、偏闷。
+ * 现在用「浅色档 -> 主色 -> 深色档」，饱和度降下来。
+ */
 .ss-avatar-gradient {
   background-image: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--ant-color-primary) 92%, #fff) 0%,
-    var(--ant-color-primary) 55%,
-    color-mix(in srgb, var(--ant-color-primary) 88%, #000) 100%
+    color-mix(in srgb, var(--ant-color-primary) 62%, #fff) 0%,
+    var(--ant-color-primary) 52%,
+    color-mix(in srgb, var(--ant-color-primary) 82%, #000) 100%
   );
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.28),
-    0 1px 3px color-mix(in srgb, var(--ant-color-primary) 22%, transparent);
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    0 1px 3px color-mix(in srgb, var(--ant-color-primary) 18%, transparent);
+  color: #fff;
 }
 
 /**
@@ -462,20 +470,28 @@
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
-  border-radius: 9999px;
+  /*
+   * The box must be taller than the thumb (20px vs 18px).
+   *
+   * If the box is only 6px (the track height), the 18px thumb
+   * overflows the box and Chrome aligns the overflow to the
+   * baseline -- that is why the thumb sat too high.
+   *
+   * A 20px box puts the track (drawn by the pseudo element) and
+   * the thumb inside the same centred box.
+   */
+  height: 20px;
+  /* Remove the browser default margin: 2px -- it offsets everything. */
+  margin: 0;
+  /* The track is drawn by the pseudo element, not the background. */
+  background: transparent;
   outline: none;
   cursor: pointer;
-  background: var(--ant-color-fill-secondary);
   transition: box-shadow var(--duration-base) var(--ease-swift);
 }
 
-/**
- * 已走过的部分 —— 主题色的渐变。
- *
- * 由组件用 inline style 设 --ss-slider-percent 来控制断点。
- */
 .ss-slider::-webkit-slider-runnable-track {
+  /* Centre the 6px track inside the 20px box. */
   height: 6px;
   border-radius: 9999px;
   background: linear-gradient(
@@ -693,4 +709,90 @@
   .ss-progress-banner-indeterminate .ss-progress-banner-fill {
     animation: none;
   }
+}
+/* ══════════════════════════════════════════════════════════
+ * Badge —— 计数徽标与状态点
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 计数徽标。
+ *
+ * 为什么不用 AntD 的默认样式
+ *   AntD 的计数徽标是深红实底 + 白字（#ff4d4f），
+ *   太扎眼，而且它跟 error 语义撞车 --
+ *   「有 3 条未读」和「出错了」用同一个红，意思完全不一样。
+ *
+ *   现在改成马卡龙的主色系：
+ *   浅底 + 主色深字 + 淡描边。
+ *   计数是「信息」，不是「警报」。
+ */
+.ant-badge .ant-badge-count {
+  background: var(--macaron-primary-bg);
+  color: var(--macaron-primary-text);
+  border: 1px solid var(--macaron-primary-border);
+  box-shadow: none;
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 16px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 9999px;
+}
+
+/**
+ * 没有内容时（只有状态点）—— 不要那个空的白底。
+ */
+.ant-badge .ant-badge-count:empty {
+  display: none;
+}
+
+/**
+ * 独立的状态点（不是计数）。
+ *
+ * 状态点用「实心小圆」，但颜色要柔和。
+ */
+.ant-badge-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+}
+
+.ant-badge-status-success .ant-badge-status-dot {
+  background: var(--macaron-success-text);
+}
+
+.ant-badge-status-processing .ant-badge-status-dot {
+  background: var(--macaron-info-text);
+}
+
+.ant-badge-status-error .ant-badge-status-dot {
+  background: var(--macaron-error-text);
+}
+
+.ant-badge-status-warning .ant-badge-status-dot {
+  background: var(--macaron-warning-text);
+}
+
+.ant-badge-status-default .ant-badge-status-dot {
+  background: var(--ant-color-text-tertiary);
+}
+
+/**
+ * 状态文字的颜色也跟着走。
+ */
+.ant-badge-status-success .ant-badge-status-text {
+  color: var(--macaron-success-text);
+}
+
+.ant-badge-status-processing .ant-badge-status-text {
+  color: var(--macaron-info-text);
+}
+
+.ant-badge-status-error .ant-badge-status-text {
+  color: var(--macaron-error-text);
+}
+
+.ant-badge-status-warning .ant-badge-status-text {
+  color: var(--macaron-warning-text);
 }
