@@ -20,6 +20,38 @@
  */
 
 // ⚠️ **类型也要隔离** —— 否则 `TagProps` 这类名字会跟我们的冲突
+/**
+ * ⚠️ **⚠️ React 19 兼容补丁** —— ⚠️ **必须放在最前面！**
+ *
+ * ⚠️ **为什么需要** ——
+ *   AntD v5 的**点击光圈（wave / ripple）**依赖 `unstableSetRender`，
+ *   ⚠️ **而 AntD 自带的 `defaultReactRender` 用的是 React 18 的 `ReactDOM.render`** ——
+ *   ⚠️ **React 19 移除了这个 API** → ⚠️ **光圈渲染不出来**。
+ *
+ * ⚠️ **实测证据（V3 排查）** ——
+ * ```
+ * ❌ 点击时按钮内 0 次 DOM 变化（MutationObserver 抓到空数组）
+ * ❌ 600ms 内找不到任何 .ant-wave 元素
+ * ❌ --wave-color / --ant-motion-duration-slow 都是空
+ * ```
+ *
+ * ✅ **这个包做的事** ——
+ * ```js
+ * unstableSetRender((node, container) => {
+ *   container._reactRoot ||= createRoot(container);
+ *   container._reactRoot.render(node);
+ *   return () => new Promise((resolve) => setTimeout(() => {
+ *     container._reactRoot.unmount();
+ *     resolve();
+ *   }, 0));
+ * });
+ * ```
+ *
+ * ⚠️ **⚠️ 顺序很重要** —— ⚠️ **必须在渲染任何 AntD 组件之前执行**，
+ * ⚠️ **所以放在这个文件的最顶部**（所有 `antd` import 之前）。
+ */
+import '@ant-design/v5-patch-for-react-19';
+
 export type {
   ButtonProps,
   FormInstance,

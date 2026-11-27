@@ -146,12 +146,26 @@ function applySurfaceTokens(
     ['colorBorder', () => (isDark ? brand.borderDark : brand.border)],
     ['colorBorderSecondary', () => (isDark ? brand.borderDark : brand.border)],
     ['colorSplit', () => (isDark ? brand.borderStrongDark : brand.borderStrong)],
-    // ⚠️ **文字** —— 深紫灰 / 深蓝灰（不是纯黑）
+    // ⚠️ **正文文字** —— 深紫灰 / 深蓝灰（不是纯黑）
     ['colorText', () => (isDark ? brand.textDark : brand.text)],
-    ['colorTextLightSolid', () => (isDark ? brand.textDark : brand.text)],
     ['colorTextSecondary', () => (isDark ? brand.textSecondaryDark : brand.textSecondary)],
     ['colorTextTertiary', () => (isDark ? brand.textSecondaryDark : brand.textSecondary)],
     ['colorTextQuaternary', () => (isDark ? brand.textSecondaryDark : brand.textSecondary)],
+    // ⚠️ **⚠️ `colorTextLightSolid` —— 「实心背景上的文字色」** ——
+    //   ⚠️ **语义是「反色」**，⚠️ **专门用在实心主色按钮上**。
+    //   ⚠️ **⚠️ 之前这里塞的是「正文文字色」（深紫灰）** ——
+    //   ⚠️ **结果主按钮成了「深紫底 + 深紫字」，对比度只有 2.74:1**，
+    //   ⚠️ **❌ 连 WCAG AA（4.5:1）都不到**。
+    //   ✅ **必须是浅色**。
+    ['colorTextLightSolid', () => (isDark ? brand.textDark : '#FFFFFF')],
+    // ⚠️ **⚠️ `colorPrimaryText` —— 「主色底上的文字色」** ——
+    //   ⚠️ **AntD 默认派生出来是主色本身**（`#6a57e0`），
+    //   ⚠️ **在实心主色按钮上就是「主色底 + 主色字」**。
+    ['colorPrimaryText', () => (isDark ? brand.textDark : '#FFFFFF')],
+    ['colorPrimaryTextHover', () => (isDark ? brand.textDark : '#FFFFFF')],
+    ['colorPrimaryTextActive', () => (isDark ? brand.textDark : '#FFFFFF')],
+    // ⚠️ **主色淡底上的文字** —— ⚠️ **这个才是主色本身**
+    ['colorPrimary', () => brand.colorPrimary],
   ];
 
   for (const [token, getValue] of table) {

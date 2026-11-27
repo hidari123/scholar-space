@@ -13,6 +13,8 @@
 
 import type { LocaleTable } from '@scholarspace/ui';
 
+import { legalEnUS, legalZhCN } from './legal';
+
 const zhCN = {
   'app.name': 'ScholarSpace',
   'app.tagline': '学术工作空间',
@@ -97,6 +99,6 @@ export type AppMessageKey = keyof typeof zhCN;
  *    这样 `common.*` 那些公共文案不会丢。
  */
 export const APP_MESSAGES: LocaleTable = {
-  'zh-CN': zhCN,
-  'en-US': enUS,
+  'zh-CN': { ...zhCN, ...legalZhCN },
+  'en-US': { ...enUS, ...legalEnUS },
 };

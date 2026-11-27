@@ -190,6 +190,25 @@ export function Card({
 }: CardProps) {
   const [hovered, setHovered] = React.useState(false);
 
+  // ⚠️ **⚠️ 卡片的 `styles`** ——
+  //   ⚠️ **⚠️ 为什么要「先算再展开」** ——
+  //   ⚠️ **JSX 里直接写三元 + 条件展开**，⚠️ **TS 会推成联合类型**，
+  //   ⚠️ **然后 `exactOptionalPropertyTypes` 就报「不兼容」**。
+  //   ✅ **先算成一个对象**，⚠️ **类型就确定了**。
+  //
+  //   ⚠️ **⚠️ `styles` 是「整体替换」** ——
+  //   ⚠️ **只写 `body` 会丢掉 header/footer 的样式**，
+  //   ⚠️ **所以要一起给**。
+  const cardStyles = {
+    ...(bodyPadding !== undefined ? { body: { padding: bodyPadding } } : {}),
+    ...(bordered
+      ? {
+          header: { borderColor: 'var(--color-border-subtle)' },
+          footer: { borderColor: 'var(--color-border-subtle)' },
+        }
+      : {}),
+  };
+
   return (
     <AntCard
       {...(className ? { className } : {})}
@@ -199,7 +218,11 @@ export function Card({
       {...(footer ? { footer } : {})}
       {...(bordered ? { bordered } : { variant: 'borderless' })}
       hoverable={hoverable && Boolean(onClick)}
-      {...(bodyPadding !== undefined ? { styles: { body: { padding: bodyPadding } } } : {})}
+      // ⚠️ **⚠️ 显式边框色** ——
+      //   ⚠️ **AntD 默认的边框色在 cssVar 模式下太淡**，
+      //   ⚠️ **卡片在浅色底上「浮不起来」**。
+      //   ✅ **用我们的 `--color-border-subtle`**（⚠️ **带主色倾向**，⚠️ **不是中性灰**）。
+      {...cardStyles}
       {...(onClick ? { onClick } : {})}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}

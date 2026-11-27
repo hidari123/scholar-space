@@ -27,6 +27,7 @@ import {
 import { duration, easing } from '../../motion/config';
 import { radius, space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
+import { Ripple, useRipple } from './ripple';
 
 // ══════════════════════════════════════════════════════════
 // ① 按钮
@@ -103,6 +104,25 @@ export function Button({
 }: ButtonProps) {
   const effectiveType = resolveButtonType(variant, type, danger);
 
+  // ⚠️ **⭐ 点击光圈** ——
+  //   ⚠️ **自研实现**（⚠️ **AntD v5 的 wave 在 React 19 下不工作**，详见 `ripple.tsx`）。
+  //   ⚠️ **⚠️ 监听必须挂在「真正的 button」上** ——
+  //   ⚠️ **① 语义正确；② 坐标要相对按钮算；③ Biome 不允许静态元素带交互**。
+  const { ripple, spawn } = useRipple(disabled || loading);
+
+  // ⚠️ **捕获阶段** —— ⚠️ **先于子元素的点击**（⚠️ **点图标也算点按钮**）
+  const handleRippleCapture = (event: React.MouseEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    spawn(event.clientX - rect.left, event.clientY - rect.top);
+  };
+
+  // ⚠️ **键盘触发** —— ⚠️ **键盘没有坐标，⚠️ **从中心扩散**
+  const handleRippleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    spawn(rect.width / 2, rect.height / 2);
+  };
+
   return (
     <AntButton
       {...(className ? { className } : {})}
@@ -134,8 +154,27 @@ export function Button({
       onMouseLeave={(event) => {
         event.currentTarget.style.transform = 'translateY(0)';
       }}
+      onClickCapture={handleRippleCapture}
+      onKeyDown={handleRippleKeyDown}
     >
-      {children}
+      {/* ⚠️ **⭐ 点击光圈** ——
+          ⚠️ **自研实现**（AntD v5 的 wave 在 React 19 下不工作，详见 `ripple.tsx`）。
+          ⚠️ **实心主色按钮用「白色高光」** —— ⚠️ **深底上才看得清**；
+          ⚠️ **次按钮用「主色淡影」** —— ⚠️ **浅底上也看得清**。 */}
+      <Ripple
+        ripple={ripple}
+        radius={6}
+        {...(effectiveType === 'primary'
+          ? {
+              // ⚠️ **⚠️ 不能写死 `rgba(255,255,255,...)`** —— ⚠️ **G30 护栏会拦**。
+              //   ✅ **用 AntD 的「实底文字色」令牌**（⚠️ **它就是白色**），
+              //   ⚠️ **再叠透明度** —— ⚠️ **这样深色模式下也不会失效**。
+              color: 'color-mix(in srgb, var(--ant-color-text-light-solid) 28%, transparent)',
+            }
+          : {})}
+      >
+        {children}
+      </Ripple>
     </AntButton>
   );
 }

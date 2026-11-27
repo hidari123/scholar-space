@@ -18,7 +18,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
 import { usePreferences } from '../core/preferences';
 import { APP_MESSAGES } from '../i18n';
-
+import { HelpPage, PrivacyPage, TermsPage } from '../pages/legal/LegalPages';
 import { AppShell } from './AppShell';
 import { DashboardPage } from './pages';
 
@@ -41,7 +41,14 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <AppShell />,
-    children: [{ index: true, element: <DashboardPage /> }],
+    children: [
+      { index: true, element: <DashboardPage /> },
+      // ⚠️ **⭐ 信息页** —— ⚠️ **帮助 / 隐私 / 条款**
+      // ⚠️ **⚠️ 三页的版式一样**，⚠️ **所以共用一个 `DocPage` 骨架**。
+      { path: 'help', element: <HelpPage /> },
+      { path: 'privacy', element: <PrivacyPage /> },
+      { path: 'terms', element: <TermsPage /> },
+    ],
   },
 ]);
 

@@ -34,6 +34,8 @@ export type {
   SiteId,
 } from './config';
 export { getSiteConfig, listSites, SITE_REGISTRY, SiteRegistry } from './config';
+export type { SiteUserMenuProps, UserMenuItem } from './user-menu';
+export { SiteUserMenu } from './user-menu';
 
 // ══════════════════════════════════════════════════════════
 // ① 站点上下文
@@ -204,7 +206,9 @@ export function SiteHeader({
     <header
       {...(className ? { className } : {})}
       // ⚠️ **毛玻璃** —— 顶栏浮在页面上，纯色太硬
-      className="ss-glass ss-border-subtle sticky top-0 z-[1100]
+      // ⚠️ **⚠️ 只用 `border-bottom`** ——
+      //   ⚠️ **四边都有边框 → 看起来像「一个框」**，⚠️ **很呆板**。
+      className="ss-glass sticky top-0 z-[1100]
                  flex items-center gap-6 h-[60px] px-6"
       style={{ borderBottom: '1px solid var(--ant-color-border-secondary)' }}
     >
@@ -591,71 +595,6 @@ export function SiteFooter({ config, className }: SiteFooterProps) {
         {footer.extra}
       </div>
     </footer>
-  );
-}
-
-/**
- * 用户菜单 —— **顶栏右上角的默认用户区**。
- *
- * ⚠️ **为什么要有默认实现** ——
- *   之前顶栏右侧是空的（只有调用方传了 `user` 才有），
- *   ⚠️ **每个站都要自己画一遍头像** ——
- *   ⚠️ **而且各画各的，样式不一样**。
- *
- * ✅ **统一在这里** —— 渐变底 + 姓名首字母 + 描边 + 状态点。
- */
-export function SiteUserMenu({
-  name,
-  status = 'online',
-  onClick,
-}: {
-  /** 用户名 —— ⚠️ **不给就用 i18n 的默认名**。 */
-  name?: string | undefined;
-  /** 在线状态。 */
-  status?: 'online' | 'offline' | 'busy' | undefined;
-  /** 点击回调。 */
-  onClick?: (() => void) | undefined;
-}) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
-  const t = useSafeTranslate();
-  // ⚠️ **没给名字就用 i18n 默认值** —— ⚠️ **不写死中文**（G31 护栏）。
-  const displayName = name ?? t('ui.site.user.defaultName');
-  const initial = displayName.slice(0, 1);
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={displayName}
-      className={[
-        'relative inline-flex items-center justify-center rounded-full',
-        'ss-avatar-gradient ss-avatar-ring ss-glow-sm',
-        'text-small font-medium text-white border-none cursor-pointer',
-        'ss-interactive ss-pressable',
-        // ⚠️ **悬停放大 + 光晕增强** —— 头像是很强的身份锚点
-        'hover:scale-105 hover:ss-glow',
-      ].join(' ')}
-      style={{ width: 32, height: 32 }}
-    >
-      {initial}
-
-      {/* ⚠️ **状态点** —— 右下角小圆点 */}
-      <span
-        aria-hidden
-        className="absolute -right-0.5 -bottom-0.5 rounded-full border-2"
-        style={{
-          width: 9,
-          height: 9,
-          background:
-            status === 'online'
-              ? 'var(--ant-color-success)'
-              : status === 'busy'
-                ? 'var(--ant-color-warning)'
-                : 'var(--ant-color-text-tertiary)',
-          borderColor: 'var(--ant-color-bg-container)',
-        }}
-      />
-    </button>
   );
 }
 

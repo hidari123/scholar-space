@@ -12,6 +12,11 @@
  */
 
 /* ⚠️ **Tailwind 主题层** —— 颜色/间距/圆角/阴影/动效的唯一定义处 */
+/* ⚠️ **⚠️ 顺序很重要** ——
+   ① reset —— ⚠️ **body 重置 + 层级令牌**（⚠️ **必须最先**）
+   ② theme —— ⚠️ **主题 token**
+   ③ utilities —— ⚠️ **语义工具类** */
+@import "./styles/reset.css";
 @import "./styles/theme.css";
 
 /* ⚠️ **语义工具层** —— ss-glass / ss-focus-ring / ss-brand-mark… */
@@ -122,6 +127,55 @@
   animation: ss-shake 400ms ease-in-out;
 }
 
+/* ══════════════════════════════════════════════════════════
+ * ⭐ 点击光圈（ripple）—— 自研实现
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * ⚠️ **光圈本体** ——
+ *
+ * ⚠️ **⚠️ 为什么用 `transform: scale()` 而不是改 width/height** ——
+ *   改 width/height 会触发**重排（reflow）**，
+ *   ⚠️ **`transform` 只触发合成（compositing）** —— ⚠️ **流畅得多**。
+ *
+ * ⚠️ **⚠️ 尺寸** —— ⚠️ **要足够大才能覆盖整个按钮** ——
+ *   ⚠️ **所以用「大圆 + scale 动画」**，
+ *   ⚠️ **而不是精确算出「到最远角的距离」**（⚠️ **那样每次点击都要算**）。
+ */
+.ss-ripple {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 0;
+
+  /* ⚠️ **默认是「主色淡影」** —— ⚠️ **主按钮会覆盖成白色高光** */
+  background-color: color-mix(in srgb, var(--ant-color-primary) 22%, transparent);
+
+  /* ⚠️ **扩散动画** —— ⚠️ **从 0 放大到覆盖按钮** */
+  animation: ss-ripple-expand 600ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+/**
+ * ⚠️ **扩散 + 淡出** ——
+ *
+ * ⚠️ **⚠️ 两条要同步** ——
+ *   ⚠️ **扩散（scale）0→20**，⚠️ **同时淡出（opacity）0.35→0**。
+ */
+@keyframes ss-ripple-expand {
+  0% {
+    transform: scale(0);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(20);
+    opacity: 0;
+  }
+}
+
 /**
  * ⚠️ **无障碍降级** ——
  *   用户在系统里关了动画，我们就要尊重。
@@ -142,5 +196,11 @@
 
   .ss-pulse {
     opacity: 1;
+  }
+
+  /* ⚠️ **光圈也要关** —— ⚠️ **减少动态效果的用户不该看到扩散动画** */
+  .ss-ripple {
+    animation: none;
+    opacity: 0;
   }
 }

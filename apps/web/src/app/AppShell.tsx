@@ -11,14 +11,18 @@
  */
 
 import {
-  Button,
   Drawer,
   getSiteConfig,
+  IconEdit,
+  IconLogout,
+  IconPalette,
+  IconSettings,
+  IconUser,
   SITE_REGISTRY,
   type SidebarGroup,
   SiteShell,
-  SiteUserTrigger,
-  Space,
+  SiteUserMenu,
+  type UserMenuItem,
   useTranslate,
 } from '@scholarspace/ui';
 import { useState } from 'react';
@@ -36,6 +40,40 @@ export function AppShell() {
   const location = useLocation();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+
+  // ⚠️ **⭐ 用户菜单项** ——
+  //   ⚠️ **分组**：⚠️ **同组的项之间不画分隔线**。
+  const userMenuItems: UserMenuItem[] = [
+    {
+      key: 'login',
+      label: t('ui.site.user.login'),
+      icon: <IconUser size={15} />,
+      group: 'account',
+      onClick: () => navigate('/login'),
+    },
+    {
+      key: 'settings',
+      label: t('common.action.edit'),
+      icon: <IconSettings size={15} />,
+      group: 'account',
+      onClick: () => setSettingsOpen(true),
+    },
+    {
+      key: 'theme',
+      label: t('ui.site.user.theme'),
+      icon: <IconPalette size={15} />,
+      group: 'prefs',
+      onClick: () => setSettingsOpen(true),
+    },
+    {
+      key: 'logout',
+      label: t('ui.site.user.logout'),
+      icon: <IconLogout size={15} />,
+      group: 'account',
+      danger: true,
+      onClick: () => navigate('/login'),
+    },
+  ];
 
   // ⚠️ **主站的基础配置** —— 来自注册表
   const baseConfig = getSiteConfig('main') ?? SITE_REGISTRY.main;
@@ -103,12 +141,26 @@ export function AppShell() {
       // ⚠️ **折叠切换** —— 之前 `setCollapsed` 声明了但没人用
       onSidebarCollapsedChange={setCollapsed}
       actions={
-        <Space>
-          <Button type="text" onClick={() => setSettingsOpen(true)}>
-            {t('common.action.edit')}
-          </Button>
-          <SiteUserTrigger />
-        </Space>
+        <div className="flex items-center gap-1">
+          {/* ⚠️ **⭐ 设置 —— 图标按钮** ——
+              ⚠️ **之前是「编辑」两个字**，⚠️ **占地方 + 呆板**。
+              ⚠️ **⚠️ 必须有 `aria-label`** —— ⚠️ **图标按钮对屏幕阅读器是不可见的**。 */}
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            aria-label={t('common.action.edit')}
+            title={t('common.action.edit')}
+            className="inline-flex items-center justify-center
+                       size-9 rounded-control bg-transparent border-none
+                       cursor-pointer ss-text-secondary ss-interactive ss-pressable
+                       hover:bg-surface-hover hover:text-primary"
+          >
+            <IconEdit size={18} />
+          </button>
+
+          {/* ⚠️ **⭐ 用户区** —— ⚠️ **带下拉菜单** */}
+          <SiteUserMenu name={t('ui.site.user.defaultName')} items={userMenuItems} />
+        </div>
       }
     >
       <Outlet />

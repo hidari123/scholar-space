@@ -943,3 +943,13 @@ export function AuthPage({
     </div>
   );
 }
+
+export type { DocPageProps, DocSection } from './doc-page';
+/**
+ * ⭐ **信息页骨架** —— 帮助 / 隐私 / 服务条款 等共用。
+ *
+ * ⚠️ **⚠️ 为什么放在 UI 包** ——
+ *   ⚠️ **6 个独立站都要这类页面** ——
+ *   ⚠️ **⚠️ 如果每个站自己写，⚠️ **6 个站做出 6 种样子**。
+ */
+export { DocAccordion, DocPage } from './doc-page';

@@ -9,7 +9,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "npm-run-all --sequential dev:ui dev:vite",
     "build": "tsup",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
@@ -17,7 +17,9 @@
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "test": "vitest run",
-    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test"
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test",
+    "dev:ui": "node scripts/dev-ui.mjs",
+    "dev:vite": "vite"
   },
   "dependencies": {
     "@scholarspace/ui": "workspace:*",

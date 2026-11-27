@@ -28,7 +28,7 @@
   "scripts": {
     "build": "npm-run-all --sequential clean:dist build:js build:css",
     "build:js": "tsup",
-    "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify",
+    "build:css": "node scripts/build-css.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
@@ -38,7 +38,7 @@
     "verify": "npm-run-all --sequential typecheck lint test build",
     "publish:check": "node ../../tools/codegen/dist/cli.js release-check",
     "publish:pack": "pnpm pack",
-    "clean:dist": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+    "clean:dist": "node scripts/clean-dist.mjs"
   },
   "dependencies": {
     "antd": "^5.29.3",
@@ -57,6 +57,7 @@
     }
   },
   "devDependencies": {
+    "@ant-design/v5-patch-for-react-19": "^1.0.3",
     "@biomejs/biome": "^2.6.4",
     "@tailwindcss/cli": "4.3.5",
     "@tailwindcss/vite": "4.3.5",

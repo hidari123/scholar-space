@@ -18,6 +18,60 @@ import { Badge as AntBadge, Tag as AntTag, Tooltip as AntTooltip } from '../../a
 import { FadeIn, Magnetic, ScaleIn } from '../../motion/primitives';
 import { radius, space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
+import {
+  IconBell,
+  IconCheck,
+  IconChevronDown,
+  IconClose,
+  IconCopy,
+  IconEdit,
+  IconFile,
+  IconGlobe,
+  IconHelp,
+  IconInfo,
+  IconLogout,
+  IconMenu,
+  IconPalette,
+  IconRefresh,
+  IconSearch,
+  IconSettings,
+  IconShield,
+  IconSun,
+  IconUser,
+  IconWarning,
+} from './icons';
+
+export type { AppIconProps } from './icons';
+/**
+ * ⚠️ **⭐ 图标集** —— ⚠️ **内联 SVG，零依赖**。
+ *
+ * ⚠️ **⚠️ 为什么自己画** ——
+ *   · ⚠️ **我们要「自研」** —— ⚠️ **不引入第三方图标库**
+ *   · ⚠️ **风格统一**（⚠️ **同一套 stroke width / linecap**）
+ *   · ⚠️ **零额外体积**
+ */
+export {
+  IconBell,
+  IconCheck,
+  IconChevronDown,
+  IconClose,
+  IconCopy,
+  IconEdit,
+  IconFile,
+  IconGlobe,
+  IconHelp,
+  IconInfo,
+  IconLogout,
+  IconMenu,
+  IconPalette,
+  IconRefresh,
+  IconSearch,
+  IconSettings,
+  IconShield,
+  IconSun,
+  IconUser,
+  IconWarning,
+};
 
 /**
  * ① 图标尺寸令牌。

@@ -139,6 +139,36 @@ export function ScholarThemeProvider({
         //   这种类名会让调试和覆盖样式都很痛苦。
         hashed: false,
       }}
+      // ⚠️ **⚠️ 点击光圈（wave / ripple）** ——
+      //   ⚠️ **AntD 默认就开着**，⚠️ **但光圈是「白色半透明圆」**，
+      //   ⚠️ **在浅色按钮上几乎看不见**。
+      //   ✅ **按主题定制** —— ⚠️ **让每个按钮都有「反馈」**。
+      //
+      //   ⚠️ **⚠️ `showEffect` 的参数** ——
+      //   `(element, event) => { key: 'createElement' | 'nodeName' }`
+      //   ⚠️ **AntD 用它决定「光圈从哪个元素发出」**。
+      wave={{
+        disabled: false,
+        // ⚠️ **光圈从按钮本身发出**（⚠️ **不是从图标**）
+        showEffect: (element) => {
+          // ⚠️ **⚠️ 实心主色按钮** —— ⚠️ **用「白色高光」**，
+          //   ⚠️ **深底上才看得清**。
+          const isPrimary = element.classList.contains('ant-btn-primary');
+          if (isPrimary) {
+            return {
+              key: 'createElement',
+              type: 'div',
+              style: { backgroundColor: 'rgba(255,255,255,0.25)' },
+            };
+          }
+          // ⚠️ **其他按钮** —— ⚠️ **用「主色调」**。
+          return {
+            key: 'createElement',
+            type: 'div',
+            style: { backgroundColor: 'var(--ant-color-primary)', opacity: 0.15 },
+          };
+        },
+      }}
       {...localeProps}
     >
       {/* ⚠️ **额外套一层 Context** ——

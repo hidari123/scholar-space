@@ -165,6 +165,7 @@ export type { ScholarSpaceProviderProps } from './provider';
 export { ScholarSpaceProvider } from './provider';
 // ── L1 原子组件 ─────────────────────────────────────────
 export type {
+  AppIconProps,
   AtomicPopoverProps,
   AtomicTooltipProps,
   AvatarGroupProps,
@@ -185,6 +186,7 @@ export type {
   SwitchProps,
   TagProps,
 } from './react/atomic';
+
 export {
   AtomicPopover,
   AtomicTooltip,
@@ -195,7 +197,27 @@ export {
   Divider,
   FadeInContainer,
   Icon,
+  IconBell,
   IconButton,
+  IconCheck,
+  IconChevronDown,
+  IconClose,
+  IconCopy,
+  IconEdit,
+  IconFile,
+  IconGlobe,
+  IconHelp,
+  IconInfo,
+  IconLogout,
+  IconMenu,
+  IconPalette,
+  IconRefresh,
+  IconSearch,
+  IconSettings,
+  IconShield,
+  IconSun,
+  IconUser,
+  IconWarning,
   iconSize,
   Kbd,
   Progress,
@@ -205,6 +227,7 @@ export {
   Switch,
   Tag,
 } from './react/atomic';
+
 // ── L3 复合组件 ─────────────────────────────────────────
 export type {
   CardProps as CompositeCardProps,
@@ -435,16 +458,21 @@ export type {
   AuthPageProps,
   DashboardPageProps,
   DetailPageProps,
+  DocPageProps,
+  DocSection,
   EditorPageProps,
   FormPageProps,
   ListPageProps,
   SettingsPageProps,
   StatItem,
 } from './react/page';
+
 export {
   AuthPage,
   DashboardPage,
   DetailPage,
+  DocAccordion,
+  DocPage,
   EditorPage,
   FormPage,
   ListPage,
@@ -492,7 +520,10 @@ export type {
   SiteShellProps,
   SiteSidebarProps,
   SiteSwitcherProps,
+  SiteUserMenuProps,
+  UserMenuItem,
 } from './react/site';
+
 export {
   Backdrop,
   CommandPalette,
