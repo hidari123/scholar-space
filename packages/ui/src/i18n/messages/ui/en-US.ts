@@ -40,6 +40,7 @@ export const enUSUi = {
   'ui.site.nav.footer': 'Footer navigation',
   'ui.site.sidebar.collapse': 'Collapse',
   'ui.site.sidebar.expand': 'Expand sidebar',
+  'ui.site.user.defaultName': 'Researcher',
   'ui.site.footer.copyright': '© {year} ScholarSpace',
   'ui.site.command.placeholder': 'Search commands…',
   'ui.site.command.empty': 'No matching commands',

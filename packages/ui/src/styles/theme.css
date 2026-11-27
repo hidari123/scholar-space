@@ -19,8 +19,8 @@
    Tailwind v4 的 `@import "tailwindcss"` **默认带全局 reset**，
    ⚠️ **会和 AntD 自己的 reset 打架**（实测侧栏/按钮位置都变了）。
    ⚠️ **AntD 已经有一套 reset 了**，⚠️ **不需要两份**。 */
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities);
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 
 /* ══════════════════════════════════════════════════════════
  * ① 颜色 —— 从 AntD 的 CSS 变量取

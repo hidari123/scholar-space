@@ -9,15 +9,17 @@
 import { AnimatePresence, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';
-import { Flex } from '../../antd';
-import { duration, easing } from '../../motion/config';
+import { duration } from '../../motion/config';
 import { space } from '../../tokens';
 import { Kbd } from '../atomic';
 import { SearchInput } from '../control';
 import { useSafeTranslate } from '../i18n-safe';
+import { Backdrop, type BackdropVariant } from './backdrop';
 import type { SidebarGroup, SidebarNavItem, SiteConfig, SiteId } from './config';
 import { SITE_REGISTRY } from './config';
 
+export type { BackdropProps, BackdropVariant } from './backdrop';
+export { Backdrop, getBackdropStyle, gridBackdropStyle } from './backdrop';
 /**
  * ⚠️ **重新导出配置类型** ——
  *   消费方应该从 `@scholarspace/ui` 拿，而不是从深路径 import。
@@ -103,35 +105,32 @@ export function SiteBrand({ config, label, showTagline = false, className }: Sit
   return (
     <span
       {...(className ? { className } : {})}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: space.sm, minWidth: 0 }}
+      className="inline-flex items-center gap-2 min-w-0 ss-interactive"
     >
-      {site.brandIcon}
-
-      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      {/* ⚠️ **品牌标记** ——
+          ⚠️ **纯文字 logo 太单薄** ——
+          ⚠️ **给它一个「渐变方块 + 首字母」**，视觉上有个「锚点」。
+          ⚠️ **`ss-brand-mark` = 渐变底 + 光晕 + 白色首字母**。 */}
+      {site.brandIcon ?? (
         <span
-          style={{
-            fontSize: 16,
-            fontWeight: 600,
-            lineHeight: 1.2,
-            color: 'var(--ant-color-text)',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}
+          aria-hidden
+          className="ss-brand-mark ss-glow-sm"
+          style={{ fontSize: 15, lineHeight: 1 }}
+        >
+          {name.slice(0, 1)}
+        </span>
+      )}
+
+      <span className="flex flex-col min-w-0">
+        <span
+          className="text-subtitle font-semibold leading-tight truncate
+                     transition-colors duration-200 hover:text-primary"
         >
           {name}
         </span>
 
         {showTagline && site.brandTagline ? (
-          <span
-            style={{
-              fontSize: 11,
-              color: 'var(--ant-color-text-tertiary)',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
+          <span className="text-caption ss-text-tertiary truncate">
             {/* ⚠️ **tagline 也可能是 key** */}
             {resolveLabel(site.brandTagline, t)}
           </span>
@@ -204,27 +203,19 @@ export function SiteHeader({
   return (
     <header
       {...(className ? { className } : {})}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: space.lg,
-        height: 56,
-        padding: `0 ${space.lg}`,
-        borderBottom: '1px solid var(--ant-color-border-secondary)',
-        background: 'var(--ant-color-bg-container)',
-        position: 'sticky',
-        top: 0,
-        zIndex: 1100,
-      }}
+      // ⚠️ **毛玻璃** —— 顶栏浮在页面上，纯色太硬
+      className="ss-glass ss-border-subtle sticky top-0 z-[1100]
+                 flex items-center gap-6 h-[60px] px-6"
+      style={{ borderBottom: '1px solid var(--ant-color-border-secondary)' }}
     >
-      {menuButton ? <span>{menuButton}</span> : null}
+      {menuButton ? <span className="shrink-0">{menuButton}</span> : null}
 
       <SiteBrand config={site} />
 
       {nav.length > 0 ? (
         <nav
           aria-label={t('ui.site.nav.primary')}
-          style={{ display: 'flex', alignItems: 'center', gap: space.lg, flexShrink: 0 }}
+          className="hidden items-center gap-6 shrink-0 md:flex"
         >
           {nav.map((item) => {
             // ⚠️ **有 href 用 `<a>`，没有用 `<button>`** ——
@@ -235,52 +226,39 @@ export function SiteHeader({
                 {resolveLabel(item.label, t)}
               </>
             );
-            const style = {
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              fontSize: 14,
-              color: 'var(--ant-color-text-secondary)',
-              textDecoration: 'none',
-              opacity: item.disabled ? 0.5 : 1,
-              transition: `color ${duration.fast}ms ${easing.swift}`,
-            };
+            // ⚠️ **导航项** —— 悬停变主色 + 下方渐变指示条
+            const cls = [
+              'relative inline-flex items-center gap-1.5 text-body font-medium',
+              'text-secondary hover:text-primary transition-colors duration-200',
+              'no-underline cursor-pointer',
+              item.disabled ? 'opacity-50 cursor-not-allowed' : '',
+            ].join(' ');
 
             return item.href ? (
-              <a
-                key={item.key}
-                href={item.href}
-                aria-disabled={item.disabled}
-                style={style}
-                onMouseEnter={(event) => {
-                  event.currentTarget.style.color = 'var(--ant-color-text)';
-                }}
-                onMouseLeave={(event) => {
-                  event.currentTarget.style.color = 'var(--ant-color-text-secondary)';
-                }}
-              >
+              <a key={item.key} href={item.href} aria-disabled={item.disabled} className={cls}>
                 {content}
+                {/* ⚠️ **渐变指示条** —— 当前项下方那道 */}
+                <span
+                  aria-hidden
+                  className="absolute -bottom-2 left-0 h-0.5 w-full rounded-full
+                             ss-gradient-primary opacity-0 transition-opacity duration-200
+                             hover:opacity-100"
+                />
               </a>
             ) : (
               <button
                 key={item.key}
                 type="button"
                 disabled={item.disabled}
-                style={{
-                  ...style,
-                  border: 'none',
-                  background: 'transparent',
-                  cursor: item.disabled ? 'not-allowed' : 'pointer',
-                  font: 'inherit',
-                }}
-                onMouseEnter={(event) => {
-                  event.currentTarget.style.color = 'var(--ant-color-text)';
-                }}
-                onMouseLeave={(event) => {
-                  event.currentTarget.style.color = 'var(--ant-color-text-secondary)';
-                }}
+                className={`${cls} bg-transparent border-none font-inherit`}
               >
                 {content}
+                <span
+                  aria-hidden
+                  className="absolute -bottom-2 left-0 h-0.5 w-full rounded-full
+                             ss-gradient-primary opacity-0 transition-opacity duration-200
+                             hover:opacity-100"
+                />
               </button>
             );
           })}
@@ -288,15 +266,15 @@ export function SiteHeader({
       ) : null}
 
       {search ? (
-        <div style={{ flex: 1, minWidth: 0, maxWidth: 480 }}>{search}</div>
+        <div className="flex-1 min-w-0 max-w-[480px]">{search}</div>
       ) : (
-        <span style={{ flex: 1 }} />
+        <span className="flex-1" />
       )}
 
-      <Flex gap={space.sm} align="center" style={{ flexShrink: 0 }}>
+      <div className="flex items-center gap-2 shrink-0">
         {actions}
         {user}
-      </Flex>
+      </div>
     </header>
   );
 }
@@ -349,17 +327,14 @@ export function SiteSidebar({
     <aside
       {...(className ? { className } : {})}
       aria-label={t('ui.site.nav.sidebar')}
+      // ⚠️ **毛玻璃侧栏** —— 和顶栏呼应，页面滚动时内容从下面滑过去
+      className="ss-glass-strong shrink-0 flex flex-col overflow-auto"
       style={{
         width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH,
-        flexShrink: 0,
         borderRight: '1px solid var(--ant-color-border-secondary)',
-        background: 'var(--ant-color-bg-container)',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'auto',
       }}
     >
-      <nav style={{ flex: 1, padding: `${space.md} ${space.sm}` }}>
+      <nav className="flex-1 py-3 px-2">
         {groups.map((group) => (
           <SidebarGroupBlock
             key={group.title ?? 'default'}
@@ -377,27 +352,17 @@ export function SiteSidebar({
           之前 `collapsed` 只是个状态，没有任何东西能改它 ——
           ⚠️ **侧栏永远展开，折叠功能等于没有。** */}
       {onCollapseChange ? (
-        <div
-          style={{ padding: space.sm, borderTop: '1px solid var(--ant-color-border-secondary)' }}
-        >
+        <div className="p-2" style={{ borderTop: '1px solid var(--ant-color-border-secondary)' }}>
           <button
             type="button"
             aria-label={collapsed ? t('ui.site.sidebar.expand') : t('ui.site.sidebar.collapse')}
             onClick={() => onCollapseChange(!collapsed)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: collapsed ? 'center' : 'flex-start',
-              gap: space.sm,
-              width: '100%',
-              padding: `${space.sm} ${space.md}`,
-              border: 'none',
-              borderRadius: 6,
-              background: 'transparent',
-              color: 'var(--ant-color-text-tertiary)',
-              fontSize: 13,
-              cursor: 'pointer',
-            }}
+            className={[
+              'flex items-center gap-2 w-full px-3 py-2 rounded-control',
+              'text-small ss-text-tertiary ss-interactive ss-pressable',
+              'bg-transparent border-none cursor-pointer',
+              collapsed ? 'justify-center' : 'justify-start',
+            ].join(' ')}
           >
             <span aria-hidden>{collapsed ? '»' : '«'}</span>
             {collapsed ? null : <span>{t('ui.site.sidebar.collapse')}</span>}
@@ -428,15 +393,7 @@ function SidebarGroupBlock({
   return (
     <div style={{ marginBottom: space.md }}>
       {group.title && !collapsed ? (
-        <div
-          style={{
-            padding: `${space.sm} ${space.md} ${space.xs}`,
-            fontSize: 11,
-            fontWeight: 600,
-            color: 'var(--ant-color-text-tertiary)',
-            letterSpacing: 0.4,
-          }}
-        >
+        <div className="px-3 pt-2 pb-1 text-caption font-semibold tracking-wide ss-text-tertiary">
           {resolveLabel(group.title, t)}
         </div>
       ) : null}
@@ -459,52 +416,37 @@ function SidebarGroupBlock({
  *
  * ⚠️ **拆成模块级函数** —— 放函数体会让 `SidebarItemBlock`
  *    的认知复杂度超限（Biome 上限 15）。
+ *
+ * ⚠️ **⚠️ 这里只留「Tailwind 表达不了」的部分** ——
+ *   ⚠️ **类名在 JSX 里写**（`sidebarItemClass`），
+ *   ⚠️ **这里只放动态的布局属性**。
  */
-function sidebarItemStyle(
-  active: boolean,
-  disabled: boolean | undefined,
-  collapsed: boolean,
-): React.CSSProperties {
+function sidebarItemStyle(collapsed: boolean): React.CSSProperties {
   return {
-    display: 'flex',
-    alignItems: 'center',
-    gap: space.sm,
-    padding: `${space.sm} ${space.md}`,
     marginBottom: 2,
-    borderRadius: 6,
-    fontSize: 13,
-    textDecoration: 'none',
-    color: active ? 'var(--ant-color-primary)' : 'var(--ant-color-text-secondary)',
-    background: active ? 'var(--ant-color-primary-bg)' : 'transparent',
-    opacity: disabled ? 0.5 : 1,
-    cursor: disabled ? 'not-allowed' : 'pointer',
     justifyContent: collapsed ? 'center' : 'flex-start',
-    transition: `background ${duration.fast}ms ${easing.swift}, color ${duration.fast}ms ${easing.swift}`,
   };
 }
 
 /**
- * 内部 —— 侧栏条目的悬停效果。
+ * 侧栏条目的类名。
  *
- * @param event 鼠标事件
+ * ⚠️ **拆出来是为了让 JSX 干净** ——
+ *   ⚠️ **选中态 = 主色文字 + 主色淡底**（不是纯色块，太重）。
+ *
  * @param active 是否选中
  * @param disabled 是否禁用
- * @param entering 是否移入
+ * @returns 类名
  */
-function handleSidebarHover(
-  event: React.MouseEvent<HTMLElement>,
-  active: boolean,
-  disabled: boolean | undefined,
-  entering: boolean,
-): void {
-  if (disabled) return;
-  event.currentTarget.style.background = entering
-    ? active
-      ? 'var(--ant-color-primary-bg)'
-      : 'var(--ant-color-fill-quaternary)'
-    : active
-      ? 'var(--ant-color-primary-bg)'
-      : 'transparent';
+function sidebarItemClass(active: boolean, disabled: boolean | undefined): string {
+  return [
+    'flex items-center gap-2 px-3 py-2 rounded-control text-small',
+    'no-underline ss-interactive ss-pressable',
+    active
+      ? 'text-primary bg-primary-bg font-medium'
+      : 'text-secondary hover:text-primary hover:bg-surface-hover',
+    disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+  ].join(' ');
 }
 
 /**
@@ -524,13 +466,9 @@ function SidebarItemBlock({
   // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
-  const style = sidebarItemStyle(active, item.disabled, collapsed);
-  const onEnter = (event: React.MouseEvent<HTMLElement>) => {
-    handleSidebarHover(event, active, item.disabled, true);
-  };
-  const onLeave = (event: React.MouseEvent<HTMLElement>) => {
-    handleSidebarHover(event, active, item.disabled, false);
-  };
+  const style = sidebarItemStyle(collapsed);
+  // ⚠️ **悬停交给 Tailwind 的 `hover:` 类** —— ⚠️ **不用 JS 改 style**。
+  const cls = sidebarItemClass(active, item.disabled);
 
   const content = (
     <>
@@ -540,14 +478,8 @@ function SidebarItemBlock({
 
       {item.badge !== undefined ? (
         <span
-          style={{
-            padding: '0 space.xs',
-            borderRadius: 999,
-            background: 'var(--ant-color-fill-secondary)',
-            color: 'var(--ant-color-text-tertiary)',
-            fontSize: 11,
-            lineHeight: '16px',
-          }}
+          className="px-1.5 rounded-full text-caption leading-4
+                     bg-surface-hover ss-text-tertiary"
         >
           {item.badge}
         </span>
@@ -571,8 +503,7 @@ function SidebarItemBlock({
       }}
       title={collapsed ? item.label : undefined}
       style={style}
-      onMouseEnter={onEnter}
-      onMouseLeave={onLeave}
+      className={cls}
     >
       {content}
     </a>
@@ -589,16 +520,8 @@ function SidebarItemBlock({
         else onSelect?.(item.key);
       }}
       title={collapsed ? item.label : undefined}
-      style={{
-        ...style,
-        width: '100%',
-        border: 'none',
-        background: active ? 'var(--ant-color-primary-bg)' : 'transparent',
-        font: 'inherit',
-        textAlign: 'left',
-      }}
-      onMouseEnter={onEnter}
-      onMouseLeave={onLeave}
+      style={style}
+      className={`${cls} w-full bg-transparent border-none font-inherit text-left`}
     >
       {content}
     </button>
@@ -629,40 +552,110 @@ export function SiteFooter({ config, className }: SiteFooterProps) {
   return (
     <footer
       {...(className ? { className } : {})}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: space.lg,
-        flexWrap: 'wrap',
-        height: 48,
-        padding: `0 ${space.lg}`,
-        borderTop: '1px solid var(--ant-color-border-secondary)',
-        background: 'var(--ant-color-bg-container)',
-        fontSize: 12,
-        color: 'var(--ant-color-text-tertiary)',
-      }}
+      className="relative ss-surface-container text-caption ss-text-tertiary"
     >
-      <span>{footer.copyright ?? ''}</span>
+      {/* ⚠️ **顶部渐变分隔线** —— 页脚和正文之间有个「过渡」
+          ⚠️ **用伪元素画「一条线」**，⚠️ **不是铺满整个背景**
+          （⚠️ **铺满的话整条页脚都是紫的，太重**）。 */}
+      <span
+        aria-hidden
+        className="absolute top-0 left-0 h-px w-full"
+        style={{
+          backgroundImage:
+            'linear-gradient(90deg, var(--ant-color-primary) 0%, color-mix(in srgb, var(--ant-color-info) 45%, transparent) 38%, transparent 78%)',
+        }}
+      />
 
-      {links.length > 0 ? (
-        <nav aria-label={t('ui.site.nav.footer')} style={{ display: 'flex', gap: space.lg }}>
-          {links.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              {...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-              style={{ color: 'inherit', textDecoration: 'none' }}
-            >
-              {resolveLabel(link.label, t)}
-            </a>
-          ))}
-        </nav>
-      ) : null}
+      {/* ⚠️ **内层** —— 让内容和渐变线错开一点 */}
+      <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-3">
+        <span>{footer.copyright ?? ''}</span>
 
-      {footer.version ? <span>{footer.version}</span> : null}
-      {footer.extra}
+        {links.length > 0 ? (
+          <nav aria-label={t('ui.site.nav.footer')} className="flex flex-wrap gap-6">
+            {links.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                {...(link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                // ⚠️ **悬停左移 2px** —— 一点点动效就有「活着」的感觉
+                className="text-inherit no-underline transition-transform duration-200
+                           hover:translate-x-0.5 hover:text-primary"
+              >
+                {resolveLabel(link.label, t)}
+              </a>
+            ))}
+          </nav>
+        ) : null}
+
+        {footer.version ? <span>{footer.version}</span> : null}
+        {footer.extra}
+      </div>
     </footer>
+  );
+}
+
+/**
+ * 用户菜单 —— **顶栏右上角的默认用户区**。
+ *
+ * ⚠️ **为什么要有默认实现** ——
+ *   之前顶栏右侧是空的（只有调用方传了 `user` 才有），
+ *   ⚠️ **每个站都要自己画一遍头像** ——
+ *   ⚠️ **而且各画各的，样式不一样**。
+ *
+ * ✅ **统一在这里** —— 渐变底 + 姓名首字母 + 描边 + 状态点。
+ */
+export function SiteUserMenu({
+  name,
+  status = 'online',
+  onClick,
+}: {
+  /** 用户名 —— ⚠️ **不给就用 i18n 的默认名**。 */
+  name?: string | undefined;
+  /** 在线状态。 */
+  status?: 'online' | 'offline' | 'busy' | undefined;
+  /** 点击回调。 */
+  onClick?: (() => void) | undefined;
+}) {
+  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  const t = useSafeTranslate();
+  // ⚠️ **没给名字就用 i18n 默认值** —— ⚠️ **不写死中文**（G31 护栏）。
+  const displayName = name ?? t('ui.site.user.defaultName');
+  const initial = displayName.slice(0, 1);
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={displayName}
+      className={[
+        'relative inline-flex items-center justify-center rounded-full',
+        'ss-avatar-gradient ss-avatar-ring ss-glow-sm',
+        'text-small font-medium text-white border-none cursor-pointer',
+        'ss-interactive ss-pressable',
+        // ⚠️ **悬停放大 + 光晕增强** —— 头像是很强的身份锚点
+        'hover:scale-105 hover:ss-glow',
+      ].join(' ')}
+      style={{ width: 32, height: 32 }}
+    >
+      {initial}
+
+      {/* ⚠️ **状态点** —— 右下角小圆点 */}
+      <span
+        aria-hidden
+        className="absolute -right-0.5 -bottom-0.5 rounded-full border-2"
+        style={{
+          width: 9,
+          height: 9,
+          background:
+            status === 'online'
+              ? 'var(--ant-color-success)'
+              : status === 'busy'
+                ? 'var(--ant-color-warning)'
+                : 'var(--ant-color-text-tertiary)',
+          borderColor: 'var(--ant-color-bg-container)',
+        }}
+      />
+    </button>
   );
 }
 
@@ -998,6 +991,13 @@ export interface SiteShellProps {
   showFooter?: boolean | undefined;
   /** 顶部横幅（公告等）。 */
   banner?: ReactNode | undefined;
+  /**
+   * 背景层变体。
+   *
+   * ⚠️ **默认 `standard`** —— 双色光晕，
+   * ⚠️ **不然页面就是一张纯色纸**。
+   */
+  backdrop?: BackdropVariant | undefined;
   /** 主内容。 */
   children?: ReactNode;
   className?: string | undefined;
@@ -1021,6 +1021,7 @@ export function SiteShell({
   onSidebarCollapsedChange,
   showFooter = true,
   banner,
+  backdrop = 'standard',
   children,
   className,
 }: SiteShellProps) {
@@ -1044,26 +1045,29 @@ export function SiteShell({
 
   return (
     <SiteProvider config={site}>
-      <div
-        {...(className ? { className } : {})}
-        style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}
-      >
-        {banner}
+      {/* ⚠️ **背景层在最外层** ——
+          光晕/网格要在所有内容「下面」，⚠️ **不能包在壳内部**。 */}
+      <Backdrop variant={backdrop}>
+        <div {...(className ? { className } : {})} className="flex flex-col min-h-screen">
+          {banner}
 
-        <SiteHeader config={site} {...headerProps} />
+          <SiteHeader config={site} {...headerProps} />
 
-        <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
-          {hasSidebar ? (
-            <SiteSidebar config={site} collapsed={sidebarCollapsed} {...sidebarProps} />
-          ) : null}
+          <div className="flex flex-1 min-h-0">
+            {hasSidebar ? (
+              <SiteSidebar config={site} collapsed={sidebarCollapsed} {...sidebarProps} />
+            ) : null}
 
-          <main style={{ flex: 1, minWidth: 0, padding: space.lg, overflow: 'auto' }}>
-            {children}
-          </main>
+            {/* ⚠️ **内容区** ——
+                ⚠️ **`min-w-0` 是关键** —— flex 子项默认 `min-width: auto`，
+                ⚠️ **内容一宽就会把侧栏挤爆**（横向溢出）。
+                ⚠️ **内边距用响应式**：窄屏 16px，宽屏 24px。 */}
+            <main className="flex-1 min-w-0 overflow-auto p-4 lg:p-6">{children}</main>
+          </div>
+
+          {showFooter ? <SiteFooter config={site} /> : null}
         </div>
-
-        {showFooter ? <SiteFooter config={site} /> : null}
-      </div>
+      </Backdrop>
     </SiteProvider>
   );
 }

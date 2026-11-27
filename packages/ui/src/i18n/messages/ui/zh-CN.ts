@@ -43,6 +43,7 @@ export const zhCNUi = {
   'ui.site.nav.footer': '页脚导航',
   'ui.site.sidebar.collapse': '收起',
   'ui.site.sidebar.expand': '展开侧栏',
+  'ui.site.user.defaultName': '研究员',
   'ui.site.footer.copyright': '© {year} ScholarSpace',
   'ui.site.command.placeholder': '搜索命令…',
   'ui.site.command.empty': '没有匹配的命令',

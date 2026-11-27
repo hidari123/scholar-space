@@ -4,9 +4,7 @@
   "description": "scholarspace 共享设计系统 —— AntD 基座 + 品牌主题 + 多语言",
   "license": "UNLICENSED",
   "type": "module",
-  "sideEffects": [
-    "**/*.css"
-  ],
+  "sideEffects": ["**/*.css"],
   "engines": {
     "node": ">=22.13.0"
   },
@@ -26,12 +24,9 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": [
-    "dist",
-    "assets/illustrations"
-  ],
+  "files": ["dist", "assets/illustrations"],
   "scripts": {
-    "build": "npm-run-all --sequential build:js build:css",
+    "build": "npm-run-all --sequential clean:dist build:js build:css",
     "build:js": "tsup",
     "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify",
     "typecheck": "tsc --noEmit",
@@ -42,7 +37,8 @@
     "test:coverage": "vitest run --coverage",
     "verify": "npm-run-all --sequential typecheck lint test build",
     "publish:check": "node ../../tools/codegen/dist/cli.js release-check",
-    "publish:pack": "pnpm pack"
+    "publish:pack": "pnpm pack",
+    "clean:dist": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
     "antd": "^5.29.3",

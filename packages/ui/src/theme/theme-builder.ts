@@ -129,31 +129,36 @@ function applySurfaceTokens(
   brand: BrandConfig,
   isDark: boolean,
 ): void {
-  // ⚠️ **暗色模式用另一组值**
-  const bgBase = isDark ? brand.bgBaseDark : brand.bgBase;
-  const bgContainer = isDark ? brand.bgContainerDark : brand.bgContainer;
-  const bgElevated = isDark ? brand.bgElevatedDark : brand.bgElevated;
-  const border = isDark ? brand.borderDark : brand.border;
-  const borderStrong = isDark ? brand.borderStrongDark : brand.borderStrong;
-  const text = isDark ? brand.textDark : brand.text;
-  const textSecondary = isDark ? brand.textSecondaryDark : brand.textSecondary;
+  // ⚠️ **⚠️ 表驱动** ——
+  //   ⚠️ **原来是一串 `if`**（12 个分支 → 复杂度 18，超过 Biome 的 15）。
+  //   ⚠️ **改成「表 + 循环」** —— ⚠️ **分支数降到 1，⚠️ **而且更好读**。
+  //
+  //   表的每一项：[AntD token 名, 取值函数]
+  //   ⚠️ **取值函数是「惰性的」** —— ⚠️ **这样 `undefined` 的项会被自动跳过**。
+  const table: [keyof NonNullable<ThemeConfig['token']>, () => string | undefined][] = [
+    // ⚠️ **页面底色** —— 比容器色深一档，卡片浮在上面才有层次
+    ['colorBgLayout', () => (isDark ? brand.bgBaseDark : brand.bgBase)],
+    // ⚠️ **容器底色** —— 卡片、面板
+    ['colorBgContainer', () => (isDark ? brand.bgContainerDark : brand.bgContainer)],
+    // ⚠️ **浮层底色** —— 弹窗、下拉
+    ['colorBgElevated', () => (isDark ? brand.bgElevatedDark : brand.bgElevated)],
+    // ⚠️ **边框** —— 带主色倾向（不是中性灰）
+    ['colorBorder', () => (isDark ? brand.borderDark : brand.border)],
+    ['colorBorderSecondary', () => (isDark ? brand.borderDark : brand.border)],
+    ['colorSplit', () => (isDark ? brand.borderStrongDark : brand.borderStrong)],
+    // ⚠️ **文字** —— 深紫灰 / 深蓝灰（不是纯黑）
+    ['colorText', () => (isDark ? brand.textDark : brand.text)],
+    ['colorTextLightSolid', () => (isDark ? brand.textDark : brand.text)],
+    ['colorTextSecondary', () => (isDark ? brand.textSecondaryDark : brand.textSecondary)],
+    ['colorTextTertiary', () => (isDark ? brand.textSecondaryDark : brand.textSecondary)],
+    ['colorTextQuaternary', () => (isDark ? brand.textSecondaryDark : brand.textSecondary)],
+  ];
 
-  // ⚠️ **页面底色** —— 比容器色深一档，卡片浮在上面才有层次
-  if (bgBase !== undefined) seed.colorBgLayout = bgBase;
-  // ⚠️ **容器底色** —— 卡片、面板
-  if (bgContainer !== undefined) seed.colorBgContainer = bgContainer;
-  // ⚠️ **浮层底色** —— 弹窗、下拉
-  if (bgElevated !== undefined) seed.colorBgElevated = bgElevated;
-  // ⚠️ **边框** —— 带主色倾向（不是中性灰）
-  if (border !== undefined) seed.colorBorder = border;
-  if (border !== undefined) seed.colorBorderSecondary = border;
-  if (borderStrong !== undefined) seed.colorSplit = borderStrong;
-  // ⚠️ **文字** —— 深紫灰 / 深蓝灰（不是纯黑）
-  if (text !== undefined) seed.colorText = text;
-  if (text !== undefined) seed.colorTextLightSolid = text;
-  if (textSecondary !== undefined) seed.colorTextSecondary = textSecondary;
-  if (textSecondary !== undefined) seed.colorTextTertiary = textSecondary;
-  if (textSecondary !== undefined) seed.colorTextQuaternary = textSecondary;
+  for (const [token, getValue] of table) {
+    const value = getValue();
+    if (value === undefined) continue;
+    (seed as Record<string, unknown>)[token] = value;
+  }
 }
 
 /**

@@ -167,7 +167,9 @@ export { ScholarSpaceProvider } from './provider';
 export type {
   AtomicPopoverProps,
   AtomicTooltipProps,
+  AvatarGroupProps,
   AvatarProps,
+  AvatarSizeToken,
   BadgeProps,
   CodeProps,
   DividerProps,
@@ -187,6 +189,7 @@ export {
   AtomicPopover,
   AtomicTooltip,
   Avatar,
+  AvatarGroup,
   Badge,
   Code,
   Divider,
@@ -471,6 +474,8 @@ export {
  *   5 个独立站共用一套壳，只喂不同的 `SiteConfig`。
  */
 export type {
+  BackdropProps,
+  BackdropVariant,
   CommandItem,
   CommandPaletteProps,
   HeaderNavItem,
@@ -489,6 +494,7 @@ export type {
   SiteSwitcherProps,
 } from './react/site';
 export {
+  Backdrop,
   CommandPalette,
   getSiteConfig,
   listSites,
@@ -502,6 +508,7 @@ export {
   SiteShell,
   SiteSidebar,
   SiteSwitcher,
+  SiteUserMenu,
   useSite,
 } from './react/site';
 export type { BrandConfig, UserPreferences } from './theme/brand';

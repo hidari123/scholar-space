@@ -16,7 +16,15 @@ export default defineConfig({
   entry: ['src/index.ts'],
   format: ['esm'],
   dts: true,
-  clean: true,
+  // ⚠️ **⚠️ 不要 `clean: true`** ——
+  //   ⚠️ **tsup 会清空整个 `dist/`**，
+  //   ⚠️ **而 CSS 是单独用 `@tailwindcss/cli` 编译的** ——
+  //   ⚠️ **一旦顺序出问题，CSS 就会被删掉**
+  //   （⚠️ **实测踩过：`dist/styles.css` 不见了，Vite 报「Failed to resolve」**）。
+  //
+  //   ✅ **清理挪到 `build` 脚本的第一步**（`prebuild`）——
+  //   ⚠️ **这样清理只发生一次，⚠️ **且在两个编译之前**。
+  clean: false,
   sourcemap: true,
   treeshake: true,
   external: ['react', 'react-dom', 'antd'],

@@ -14,12 +14,7 @@
 import { AnimatePresence, type MotionStyle, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';
-import {
-  Avatar as AntAvatar,
-  Badge as AntBadge,
-  Tag as AntTag,
-  Tooltip as AntTooltip,
-} from '../../antd';
+import { Badge as AntBadge, Tag as AntTag, Tooltip as AntTooltip } from '../../antd';
 import { FadeIn, Magnetic, ScaleIn } from '../../motion/primitives';
 import { radius, space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
@@ -97,44 +92,172 @@ export function Icon({
   );
 }
 
+/**
+ * 头像尺寸令牌（px）。
+ *
+ * ⚠️ **为什么要有令牌** ——
+ *   之前 `size` 是个裸数字，⚠️ **各站传的值都不一样**（28/30/32/36…），
+ *   ⚠️ **结果头像大小参差不齐**。
+ */
+export const avatarSize = {
+  xs: 20,
+  sm: 24,
+  md: 32,
+  lg: 40,
+  xl: 48,
+} as const;
+
+/** 头像尺寸令牌类型。 */
+export type AvatarSizeToken = keyof typeof avatarSize;
+
 export interface AvatarProps {
   /** 文字（通常是姓名首字母）。 */
   text?: string | undefined;
   /** 自定义内容（图片等）。 */
   children?: ReactNode;
-  /** 尺寸（像素）—— 用 avatarSize 令牌。 */
+  /** 尺寸（像素）—— ⚠️ **优先用 `avatarSize` 令牌**。 */
   size?: number | undefined;
-  /** 背景色 —— ⚠️ **默认跟随主题主色**。 */
+  /**
+   * 尺寸令牌。
+   *
+   * ⚠️ **和 `size` 同时给时 `size` 优先** ——
+   *   ⚠️ **`size` 是历史 API**，⚠️ **新代码用 `sizeToken`**。
+   */
+  sizeToken?: AvatarSizeToken | undefined;
+  /** 背景色 —— ⚠️ **不给就用主渐变**。 */
   color?: string | undefined;
   /** 形状。 */
   shape?: 'circle' | 'square' | undefined;
   /** 在线状态点。 */
   status?: 'online' | 'offline' | 'busy' | undefined;
+  /**
+   * 变体。
+   *
+   * ⚠️ **`gradient`（默认）** —— 主渐变底 + 光晕（用户感知最强的形态）
+   * ⚠️ **`plain`** —— 淡底 + 主色文字（列表里的次要头像）
+   */
+  variant?: 'gradient' | 'plain' | undefined;
   className?: string | undefined;
 }
 
 /**
- * ② 头像。
+ * ② 头像 —— ⭐ **渐变 + 光晕 + 状态点**。
+ *
+ * ⚠️ **为什么不用 AntD 的 `Avatar`** ——
+ *   AntD 的只有纯色底，
+ *   ⚠️ **在彩色背景上会「陷进去」** ——
+ *   ✅ **我们加：渐变底 + 光晕 + 描边 + 状态点 + 悬停放大**。
  */
 export function Avatar({
   text,
   children,
-  size = 32,
+  size,
+  sizeToken = 'md',
   color,
   shape = 'circle',
   status,
+  variant = 'gradient',
   className,
 }: AvatarProps) {
+  const px = size ?? avatarSize[sizeToken];
+  const radiusClass = shape === 'square' ? 'rounded-control' : 'rounded-full';
+
+  // ⚠️ **渐变变体** —— 主渐变 + 光晕 + 描边
+  // ⚠️ **基础变体** —— 淡底 + 主色文字
+  const baseClass = [
+    'relative inline-flex items-center justify-center overflow-visible',
+    radiusClass,
+    'font-medium ss-interactive ss-pressable select-none',
+    variant === 'gradient'
+      ? 'ss-avatar-gradient ss-avatar-ring ss-glow-sm text-white hover:scale-105 hover:ss-glow'
+      : 'bg-surface-hover text-primary',
+    className ?? '',
+  ].join(' ');
+
   return (
-    <AntAvatar
-      {...(className ? { className } : {})}
-      size={size}
-      shape={shape}
-      {...(color ? { style: { backgroundColor: color } } : {})}
-      {...(status ? { status } : {})}
+    <span
+      {...(className ? { className: baseClass } : {})}
+      className={baseClass}
+      style={{
+        width: px,
+        height: px,
+        ...(color ? { background: color } : {}),
+      }}
     >
-      {children ?? text}
-    </AntAvatar>
+      <span
+        className="inline-flex items-center justify-center w-full h-full overflow-hidden"
+        style={{ borderRadius: shape === 'square' ? 'inherit' : '9999px' }}
+      >
+        {children ?? text}
+      </span>
+
+      {/* ⚠️ **状态点** —— 右下角小圆点 + 描边分隔 */}
+      {status ? (
+        <span
+          aria-hidden
+          className="absolute rounded-full border-2"
+          style={{
+            width: Math.max(8, Math.round(px * 0.28)),
+            height: Math.max(8, Math.round(px * 0.28)),
+            right: -1,
+            bottom: -1,
+            background:
+              status === 'online'
+                ? 'var(--ant-color-success)'
+                : status === 'busy'
+                  ? 'var(--ant-color-warning)'
+                  : 'var(--ant-color-text-tertiary)',
+            borderColor: 'var(--ant-color-bg-container)',
+          }}
+        />
+      ) : null}
+    </span>
+  );
+}
+
+export interface AvatarGroupProps {
+  /** 头像列表（每人一个 `text`）。 */
+  people: readonly { text?: string | undefined; key?: string | undefined }[];
+  /** 尺寸。 */
+  sizeToken?: AvatarSizeToken | undefined;
+  /** 最多显示几个（其余折叠成 `+N`）。 */
+  max?: number | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * ③ 头像组 —— ⭐ **重叠排列**。
+ *
+ * ⚠️ **为什么需要** ——
+ *   「团队成员」这类场景需要展示多人，
+ *   ⚠️ **但横向平铺太占地方** —— ✅ **重叠 + `+N`**。
+ */
+export function AvatarGroup({ people, sizeToken = 'sm', max = 4, className }: AvatarGroupProps) {
+  const shown = people.slice(0, max);
+  const rest = people.length - shown.length;
+
+  return (
+    <span className={`inline-flex items-center ${className ?? ''}`}>
+      {shown.map((person, index) => (
+        <span
+          key={person.key ?? person.text ?? index}
+          // ⚠️ **重叠** —— 负 margin 让头像叠在一起
+          style={{ marginLeft: index === 0 ? 0 : -8, zIndex: shown.length - index }}
+        >
+          <Avatar text={person.text} sizeToken={sizeToken} />
+        </span>
+      ))}
+
+      {rest > 0 ? (
+        <span
+          className="inline-flex items-center justify-center rounded-full
+                     ss-surface-hover ss-text-tertiary text-caption font-medium"
+          style={{ marginLeft: -8, width: avatarSize[sizeToken], height: avatarSize[sizeToken] }}
+        >
+          {`+${rest}`}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
