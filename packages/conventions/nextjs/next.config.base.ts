@@ -137,10 +137,20 @@ export function createNextConfig(options: NextConfigOptions): NextConfigShape {
     },
 
     // ⚠️ **`experimental.optimizePackageImports`** ——
-    //   AntD and our ui package are big; Next can tree-shake the
-    //   barrel exports when this is on.
+    //   AntD is big and its package layout is flat, so Next can
+    //   tree-shake the barrel safely.
+    //
+    //   DO NOT add @scholarspace/ui here --
+    //   optimizePackageImports rewrites barrel imports to point at
+    //   files inside the package, bypassing the `exports` map.
+    //   Our exports point at source (src/index.ts) so that every
+    //   module keeps its own 'use client' boundary.
+    //   Rewriting to dist/index.js flattens the module graph and
+    //   the RSC boundary is lost -- Next then errors with
+    //   "importing a module that depends on useState into a
+    //   React Server Component module".
     experimental: {
-      optimizePackageImports: ['antd', '@scholarspace/ui'],
+      optimizePackageImports: ['antd'],
     },
 
     ...overrides,

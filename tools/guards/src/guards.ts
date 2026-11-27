@@ -59,6 +59,9 @@ export function walkFiles(dir: string, extensions: string[]): string[] {
     '__pycache__',
     'coverage',
     'build',
+    // Next.js build output -- .next holds a package.json (standalone
+    // output) and would be mistaken for a real package.
+    '.next',
   ]);
   const results: string[] = [];
 
@@ -98,6 +101,9 @@ export function walkFilesByName(dir: string, names: string[]): string[] {
     '__pycache__',
     'coverage',
     'build',
+    // Next.js build output -- .next holds a package.json (standalone
+    // output) and would be mistaken for a real package.
+    '.next',
   ]);
   const results: string[] = [];
 

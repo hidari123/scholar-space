@@ -1,7 +1,7 @@
 {
   "name": "@scholarspace/ui",
   "version": "0.1.0",
-  "description": "scholarspace \u5171\u4eab\u8bbe\u8ba1\u7cfb\u7edf \u2014\u2014 AntD \u57fa\u5ea7 + \u54c1\u724c\u4e3b\u9898 + \u591a\u8bed\u8a00",
+  "description": "scholarspace 共享设计系统 —— AntD 基座 + 品牌主题 + 多语言",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": ["**/*.css"],
@@ -15,12 +15,18 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./src/index.ts",
+      "require": "./src/index.ts",
+      "default": "./src/index.ts"
     },
-    "./styles.css": "./dist/styles.css",
+    "./styles.css": {
+      "style": "./src/styles.css",
+      "default": "./src/styles.css"
+    },
     "./theme": {
       "types": "./src/theme/index.ts",
-      "import": "./src/theme/index.ts"
+      "import": "./src/theme/index.ts",
+      "default": "./src/theme/index.ts"
     },
     "./assets/illustrations/*": "./assets/illustrations/*",
     "./package.json": "./package.json"
@@ -28,7 +34,7 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": ["dist", "assets/illustrations"],
+  "files": ["dist", "src", "assets/illustrations"],
   "scripts": {
     "build": "npm-run-all --sequential clean:dist build:js build:css",
     "build:js": "tsup",

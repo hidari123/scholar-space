@@ -18,6 +18,10 @@ htmlcov/
 node_modules/
 .pnpm-store/
 *.tsbuildinfo
+# Next.js 构建产物（.next 里有 package.json，会被误认成包）
+.next/
+# Next.js 自动生成的类型声明（每次 dev/build 都会重写）
+next-env.d.ts
 
 # 编辑器
 .vscode/

@@ -80,7 +80,7 @@ export const g38: Guard = {
       const abs = join(root, rel);
 
       if (!existsSync(abs)) {
-        violations.push(rel + ': file missing (entry removed?)');
+        violations.push(`${rel}: file missing (entry removed?)`);
         continue;
       }
 
@@ -100,7 +100,7 @@ export const g38: Guard = {
       const abs = join(root, rel);
 
       if (!existsSync(abs)) {
-        violations.push(rel + ': file missing (entry removed?)');
+        violations.push(`${rel}: file missing (entry removed?)`);
         continue;
       }
 
@@ -257,7 +257,7 @@ export const g41: Guard = {
     const entryAbs = join(root, SERVER_ENTRY);
 
     if (!existsSync(entryAbs)) {
-      violations.push(SERVER_ENTRY + ': file missing (the server-safe entry was removed?)');
+      violations.push(`${SERVER_ENTRY}: file missing (the server-safe entry was removed?)`);
       return violations;
     }
 
@@ -352,7 +352,7 @@ export const g42: Guard = {
     const abs = join(root, THEME_FILE);
 
     if (!existsSync(abs)) {
-      violations.push(THEME_FILE + ': file missing (the theme file was removed?)');
+      violations.push(`${THEME_FILE}: file missing (the theme file was removed?)`);
       return violations;
     }
 

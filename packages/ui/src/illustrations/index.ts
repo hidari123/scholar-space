@@ -62,19 +62,26 @@ export function isIllustrationScene(value: string): value is IllustrationScene {
 /**
  * 插画路径基础前缀。
  *
- * ⚠️ **用 `import.meta.env.BASE_URL`** ——
- *   部署到子路径（GitHub Pages）时，静态资源路径要跟着变。
- *   ⚠️ **打包成库时 `import.meta` 会被替换成空对象** ——
- *   所以要用可选链兜底。
+ * ⚠️ **⚠️ 不用 `import.meta`** ——
+ *   在 Next.js 的 server bundle 里，`import.meta` 不是普通对象，
+ *   顶层访问 `.env` 会让整个模块初始化失败，
+ *   ⚠️ **结果就是组件变成 undefined，报「Element type is invalid」**。
+ *
+ * ⚠️ **所以改成读环境变量** ——
+ *   · Next.js：读 `NEXT_PUBLIC_BASE_PATH`（部署到子路径时设）
+ *   · 其他环境：读 `BASE_URL`（Vite 等）
+ *   都没有就兜底成根路径。
  */
 const BASE_URL = (() => {
-  try {
-    const meta = import.meta as unknown as { env?: { BASE_URL?: string } };
-    return meta.env?.BASE_URL ?? '/';
-  } catch {
-    // ⚠️ **打包环境可能没有 import.meta** —— 兜底成根路径
-    return '/';
-  }
+  // ⚠️ **process.env 在浏览器里会被内联** —— ⚠️ **所以要写成属性访问**，
+  // ⚠️ **不能解构**（解构会让 webpack 静态分析失败）。
+  const fromNext = process.env.NEXT_PUBLIC_BASE_PATH;
+  const fromGeneric = process.env.BASE_URL;
+
+  const value = fromNext || fromGeneric || '/';
+
+  // ⚠️ **保证末尾有斜杠** —— 后面拼的是 `assets/...`。
+  return value.endsWith('/') ? value : `${value}/`;
 })();
 
 /**

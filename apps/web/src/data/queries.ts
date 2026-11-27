@@ -77,14 +77,14 @@ export const SITES: SiteDefinition[] = [
  */
 export function siteUrl(id: SiteId): string {
   // ⚠️ **显式列出每个站的变量** ——
-  //    `import.meta.env[key]` 动态索引在 `ImportMetaEnv` 上不合法
+  //    `process.env[key]` 动态索引在 NodeJS.ProcessEnv 上不合法
   //    （TS 不知道 key 是不是合法的 key）。
   const urls: Record<SiteId, string | undefined> = {
-    identity: import.meta.env.VITE_SITE_IDENTITY_URL,
-    paper: import.meta.env.VITE_SITE_PAPER_URL,
-    slides: import.meta.env.VITE_SITE_SLIDES_URL,
-    orchestra: import.meta.env.VITE_SITE_ORCHESTRA_URL,
-    community: import.meta.env.VITE_SITE_COMMUNITY_URL,
+    identity: process.env.NEXT_PUBLIC_SITE_IDENTITY_URL,
+    paper: process.env.NEXT_PUBLIC_SITE_PAPER_URL,
+    slides: process.env.NEXT_PUBLIC_SITE_SLIDES_URL,
+    orchestra: process.env.NEXT_PUBLIC_SITE_ORCHESTRA_URL,
+    community: process.env.NEXT_PUBLIC_SITE_COMMUNITY_URL,
   };
 
   const value = urls[id];

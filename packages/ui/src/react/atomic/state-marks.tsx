@@ -1,4 +1,6 @@
-/* biome-ignore-all lint/a11y/noSvgWithoutTitle: 状态标记的无障碍标签走 aria-label，有 label 时才渲染 title */
+/* biome-ignore-all lint/a11y/noSvgWithoutTitle: 状态标记的无障碍标签走 svg 上的 title，有 label 时才渲染 */
+
+'use client';
 
 /**
  * ② 状态标记 —— 成功 / 失败。
@@ -46,7 +48,11 @@ export function StateMark({ status, size = 56, label, className }: StateMarkProp
         viewBox="0 0 56 56"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
+        {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       >
+        {/* 无障碍标题 —— 有 label 时才渲染 */}
+        {label ? <title>{label}</title> : null}
+
         {/* 柔和的圆底 */}
         <circle cx="28" cy="28" r="26" fill="currentColor" opacity="0.14" />
         <circle cx="28" cy="28" r="26" stroke="currentColor" strokeWidth="1.6" opacity="0.28" />
