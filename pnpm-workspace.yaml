@@ -10,6 +10,13 @@ packages:
 allowBuilds:
   core-js: true
   esbuild: true
+  # ⚠️ Next.js 的文件监听器 ——
+  # ⚠️ 不装它的原生绑定，next dev 的热更新会不工作。
+  '@parcel/watcher': true
+  # ⚠️ Next.js 的 SWC 原生绑定 ——
+  # ⚠️ 不装的话 Next 会退回 wasm 版本，编译会慢很多。
+  '@next/swc-win32-x64-msvc': true
+  sharp: true
 
 # ⚠️ **供应链策略：拒绝 24 小时内发布的包** ——
 # pnpm 12 默认开启（minimumReleaseAge）。

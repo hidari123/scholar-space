@@ -2,7 +2,7 @@
   "name": "scholarspace",
   "version": "0.0.0",
   "private": true,
-  "description": "scholarspace — 平台级学术工作空间（组装主项目）",
+  "description": "scholarspace \u2014 \u5e73\u53f0\u7ea7\u5b66\u672f\u5de5\u4f5c\u7a7a\u95f4\uff08\u7ec4\u88c5\u4e3b\u9879\u76ee\uff09",
   "license": "UNLICENSED",
   "packageManager": "pnpm@12.21.0",
   "engines": {

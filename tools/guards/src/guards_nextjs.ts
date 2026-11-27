@@ -1,33 +1,36 @@
 /**
- * G38 -- RSC boundary check.
+ * G38, G39, G41 -- the Next.js guards.
  *
- * Why this guard exists:
- *   ADR-0020 decided that all 6 sites migrate to Next.js App Router.
- *   Next.js RSC treats any module without a client directive as a Server
- *   Component, then crashes at render time (useState / document / antd).
+ * G38 -- RSC boundary: packages/ui entry files must declare 'use client'.
+ * G39 -- Next config baseline: site configs derive from the shared base.
+ * G41 -- Server-safe theme entry: the theme helpers a server component
+ *        calls must stay free of client directives and React hooks.
  *
- * Why only entry files:
- *   Entry files are the only public surface -- consumers import from
- *   the package root, never from deep paths.
- *   Any internal module re-exported from an entry inherits the client boundary.
- *   So "entry has the directive" means "the whole package is a client library".
+ * Why these exist
+ *   ADR-0020 moved all 6 sites to Next.js App Router. Under RSC a module
+ *   without a client directive is a Server Component, so a module that
+ *   uses hooks or browser APIs must declare one -- and a module that a
+ *   server component has to CALL must not.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import type { Guard } from './guards';
 
+// ══════════════════════════════════════════════════════════
+// ① G38 -- RSC 边界
+// ══════════════════════════════════════════════════════════
+
 /** Directive that marks a module as a Client Component. */
 const CLIENT_DIRECTIVE = /^\s*(['"])use client\1\s*;?/m;
 
 /**
- * Entry files that must carry the client directive.
+ * Per-layer entry files that MUST carry the client directive.
  *
- * - src/index.ts is the package root entry.
- * - each react layer folder has its own index.tsx entry.
+ * These export the components, and the components are client
+ * components (AntD, motion, browser APIs).
  */
-const ENTRY_FILES = [
-  'packages/ui/src/index.ts',
+const CLIENT_ENTRY_FILES = [
   'packages/ui/src/react/atomic/index.tsx',
   'packages/ui/src/react/composite/index.tsx',
   'packages/ui/src/react/control/index.tsx',
@@ -43,6 +46,23 @@ const ENTRY_FILES = [
 ];
 
 /**
+ * The package root entry, which must NOT carry the client directive.
+ *
+ * ⚠️ **Why** ——
+ *   ⚠️ The root re-exports the theme helpers (buildAntdTheme,
+ *   ⚠️ buildGlobalCssVars), and a Next.js server layout has to CALL
+ *   ⚠️ them to build the CSS text for the initial HTML.
+ *   ⚠️ A root-level 'use client' turns every re-export into a client
+ *   ⚠️ reference, and the call fails with:
+ *   ⚠️   "Attempted to call buildAntdTheme() from the server but
+ *   ⚠️    buildAntdTheme is on the client."
+ *
+ *   ⚠️ The boundary is per-module, not per-package: each component
+ *   ⚠️ module keeps its own directive.
+ */
+const SERVER_ENTRY_FILES = ['packages/ui/src/index.ts'];
+
+/**
  * G38 -- check every entry file carries the client directive.
  */
 export const g38: Guard = {
@@ -56,7 +76,7 @@ export const g38: Guard = {
   run(root) {
     const violations: string[] = [];
 
-    for (const rel of ENTRY_FILES) {
+    for (const rel of CLIENT_ENTRY_FILES) {
       const abs = join(root, rel);
 
       if (!existsSync(abs)) {
@@ -75,9 +95,34 @@ export const g38: Guard = {
       }
     }
 
+    // ⚠️ **The root entry must stay server-callable.**
+    for (const rel of SERVER_ENTRY_FILES) {
+      const abs = join(root, rel);
+
+      if (!existsSync(abs)) {
+        violations.push(rel + ': file missing (entry removed?)');
+        continue;
+      }
+
+      const content = readFileSync(abs, 'utf8');
+
+      if (CLIENT_DIRECTIVE.test(content)) {
+        violations.push(
+          relative(root, abs).replace(/\\/g, '/') +
+            ": has a 'use client' directive -- the theme helpers re-exported " +
+            'from the root become client references and a server component ' +
+            'cannot call them',
+        );
+      }
+    }
+
     return violations;
   },
 };
+
+// ══════════════════════════════════════════════════════════
+// ② G39 -- Next 配置基线
+// ══════════════════════════════════════════════════════════
 
 /**
  * Next site configs that must derive from the baseline.
@@ -128,5 +173,142 @@ export const g39: Guard = {
   },
 };
 
+// ══════════════════════════════════════════════════════════
+// ③ G41 -- 服务端安全的主题入口
+// ══════════════════════════════════════════════════════════
+
+/** The server-safe entry file. */
+const SERVER_ENTRY = 'packages/ui/src/theme/index.ts';
+
+/** React hooks that make a module client-only. */
+const HOOKS = [
+  'useState',
+  'useEffect',
+  'useLayoutEffect',
+  'useMemo',
+  'useCallback',
+  'useRef',
+  'useContext',
+  'useReducer',
+  'useSyncExternalStore',
+  'useId',
+  'useTransition',
+];
+
+/**
+ * Does this source have a client directive?
+ *
+ * Only a standalone line counts -- a mention inside a comment does not.
+ *
+ * @param source the file content
+ * @returns true when the file declares itself a Client Component
+ */
+function hasClientDirective(source: string): boolean {
+  return source
+    .split('\n')
+    .some((line) => line.trim() === "'use client';" || line.trim() === '"use client";');
+}
+
+/**
+ * List the modules an entry file re-exports.
+ *
+ * The character class needs the hyphen: a plain word class does not
+ * include it, so `./theme-builder` would not match and the module list
+ * would always be empty -- the guard would check nothing.
+ *
+ * @param source the entry file content
+ * @returns the module names
+ */
+function collectReExports(source: string): string[] {
+  const names = new Set<string>();
+
+  for (const match of source.matchAll(/from '\.\/([\w-]+)'/g)) {
+    names.add(match[1] ?? '');
+  }
+
+  return [...names];
+}
+
+/**
+ * Find a React hook used in the source.
+ *
+ * @param source the file content
+ * @returns the hook name, or undefined
+ */
+function findHook(source: string): string | undefined {
+  return HOOKS.find((hook) => source.includes(`${hook}(`) || source.includes(`${hook} (`));
+}
+
+/**
+ * G41 -- check the server-safe theme entry only pulls server-safe modules.
+ */
+export const g41: Guard = {
+  id: 'G41',
+  name: 'Server-safe theme entry check',
+  description:
+    'packages/ui/src/theme/index.ts must only export modules without a ' +
+    "'use client' directive and without React hooks, so a Next.js server " +
+    'component can call them',
+  severity: 'error',
+  scope: 'packages/ui',
+  run(root) {
+    const violations: string[] = [];
+
+    const entryAbs = join(root, SERVER_ENTRY);
+
+    if (!existsSync(entryAbs)) {
+      violations.push(SERVER_ENTRY + ': file missing (the server-safe entry was removed?)');
+      return violations;
+    }
+
+    const entryText = readFileSync(entryAbs, 'utf8');
+
+    // The entry itself must not be a client module.
+    if (hasClientDirective(entryText)) {
+      violations.push(
+        SERVER_ENTRY +
+          ': has a client directive -- the whole entry would become a client ' +
+          'module and the helpers could not be called from the server',
+      );
+    }
+
+    // Every module it re-exports must be server-safe.
+    const themeDir = join(root, 'packages/ui/src/theme');
+
+    for (const mod of collectReExports(entryText)) {
+      const modPath = join(themeDir, `${mod}.ts`);
+      if (!existsSync(modPath)) continue;
+
+      const modText = readFileSync(modPath, 'utf8');
+      const rel = relative(root, modPath).replace(/\\/g, '/');
+
+      // A client directive anywhere in the module disqualifies it.
+      if (hasClientDirective(modText)) {
+        violations.push(
+          rel +
+            ': has a client directive -- it cannot be re-exported from the ' +
+            'server-safe theme entry',
+        );
+        continue;
+      }
+
+      // Hooks disqualify it too.
+      const foundHook = findHook(modText);
+
+      if (foundHook) {
+        violations.push(
+          rel +
+            ': uses ' +
+            foundHook +
+            ' -- a module with React hooks is a Client Component and cannot ' +
+            'be called from a server component',
+        );
+      }
+    }
+
+    return violations;
+  },
+};
+
 /** Next.js-related guards. */
-export const NEXTJS_GUARDS: Guard[] = [g38, g39];
+export const NEXTJS_GUARDS: Guard[] = [g38, g39, g41];

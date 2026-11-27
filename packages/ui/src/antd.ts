@@ -50,6 +50,21 @@
  * ⚠️ **⚠️ 顺序很重要** —— ⚠️ **必须在渲染任何 AntD 组件之前执行**，
  * ⚠️ **所以放在这个文件的最顶部**（所有 `antd` import 之前）。
  */
+/**
+ * ⚠️ **⚠️ Why this file is a Client Component** ——
+ *   ⚠️ It imports `@ant-design/v5-patch-for-react-19`, which calls
+ *   ⚠️ `unstableSetRender()` at module scope.
+ *
+ *   ⚠️ **Without the directive, a server component that imports this
+ *   ⚠️ file evaluates the import chain on the server, and Next.js fails:
+ *   ⚠️   "Attempted to call unstableSetRender() from the server but
+ *   ⚠️    unstableSetRender is on the client."
+ *
+ *   ⚠️ The patch package itself already has 'use client', but that only
+ *   ⚠️ helps when the importer is a client module too.
+ */
+'use client';
+
 import '@ant-design/v5-patch-for-react-19';
 
 export type {

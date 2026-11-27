@@ -29,6 +29,22 @@
  *    ③ 背景用 50/50 档而不是纯白（纯白 + 高饱和主色对比刺眼）
  */
 
+/**
+ * ⚠️ **⚠️ Why this file is a Client Component** ——
+ *   ⚠️ It uses `useState` / `useContext` / `useEffect` / `useMemo`.
+ *
+ *   ⚠️ **Without the directive, a server component that imports this
+ *   ⚠️ file fails under Next.js RSC:
+ *   ⚠️   "You're importing a module that depends on `useState` into a
+ *   ⚠️    React Server Component module."
+ *
+ *   ⚠️ **⚠️ The theme HELPERS are not affected** ——
+ *   ⚠️ `buildAntdTheme` and `buildGlobalCssVars` live in
+ *   ⚠️ `theme/theme-builder.ts`, which has no directive, so a server
+ *   ⚠️ layout can still CALL them.
+ */
+'use client';
+
 import { ConfigProvider, type ThemeConfig } from 'antd';
 import type { Locale } from 'antd/es/locale';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';

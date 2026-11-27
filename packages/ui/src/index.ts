@@ -12,8 +12,6 @@
  *    T7 业务组件 —— **不进这个包**（各站自己写）
  */
 
-'use client';
-
 export type {
   ButtonProps,
   FormInstance,

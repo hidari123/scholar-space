@@ -17,7 +17,53 @@
  * ```
  */
 
-import type { NextConfig } from 'next';
+/**
+ * The Next config shape.
+ *
+ * ⚠️ **Why not `import type { NextConfig } from 'next'`** ——
+ *   `packages/conventions` is a pure config directory with no
+ *   dependencies. Importing from `next` here would make every
+ *   consumer need `next` installed just to type check this file,
+ *   including the Python-only repos.
+ *
+ *   The shape below is structurally compatible with NextConfig, and
+ *   each site casts it when handing it to Next.
+ */
+export interface NextConfigShape {
+  /** Packages to transpile from source. */
+  transpilePackages?: string[] | undefined;
+  /** Output mode for the production build. */
+  output?: 'standalone' | 'export' | undefined;
+  /** Strict mode. */
+  reactStrictMode?: boolean | undefined;
+  /** Whether to send the X-Powered-By header. */
+  poweredByHeader?: boolean | undefined;
+  /** Root for file tracing. */
+  outputFileTracingRoot?: string | undefined;
+  /** Environment variables exposed to the build. */
+  env?: Record<string, string | undefined> | undefined;
+  /** Image optimization config. */
+  images?: {
+    formats?: string[] | undefined;
+    remotePatterns?: unknown[] | undefined;
+    localPatterns?: unknown[] | undefined;
+    minimumCacheTTL?: number | undefined;
+    qualities?: number[] | undefined;
+    dangerouslyAllowLocalIP?: boolean | undefined;
+    maximumRedirects?: number | undefined;
+  } | undefined;
+  /** Experimental features. */
+  experimental?: {
+    optimizePackageImports?: string[] | undefined;
+    [key: string]: unknown;
+  } | undefined;
+  /** Turbopack config. */
+  turbopack?: Record<string, unknown> | undefined;
+  /** Cache Components (PPR). */
+  cacheComponents?: boolean | undefined;
+  /** Anything else the site needs. */
+  [key: string]: unknown;
+}
 
 /** Options a site may override. */
 export interface NextConfigOptions {
@@ -26,7 +72,7 @@ export interface NextConfigOptions {
   /** Backend API base URL, exposed as `NEXT_PUBLIC_API_BASE_URL`. */
   backendUrl?: string | undefined;
   /** Extra Next config merged last. */
-  overrides?: Partial<NextConfig> | undefined;
+  overrides?: Partial<NextConfigShape> | undefined;
 }
 
 /**
@@ -48,7 +94,7 @@ const TRANSPILE_PACKAGES = ['@scholarspace/ui'];
  * @param options site-specific options
  * @returns a Next config object
  */
-export function createNextConfig(options: NextConfigOptions): NextConfig {
+export function createNextConfig(options: NextConfigOptions): NextConfigShape {
   const { siteId, backendUrl, overrides } = options;
 
   return {

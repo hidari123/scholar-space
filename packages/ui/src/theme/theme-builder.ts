@@ -7,7 +7,27 @@
  *    拆开才能给「主题预览」工具和测试复用。
  */
 
-import { theme as antdTheme, type ThemeConfig } from 'antd';
+import type { ThemeConfig } from 'antd';
+// ⚠️ **⚠️ 深路径 import，不是从 `antd` 根导入** ——
+//   ⚠️ `antd/es/theme/index.js` 带 `'use client'`，
+//   ⚠️ **所以从根导入的 `theme.getDesignToken` 在 Next.js 的 RSC 下
+//   ⚠️ **⚠️ **⚠️ **变成 client reference**，⚠️ **⚠️ **⚠️ **⚠️ **调用会报：
+//   ⚠️ **⚠️ **⚠️   "theme.getDesignToken is not a function"**。
+//   ⚠️
+//   ⚠️ **⚠️ 而 `getDesignToken.js` 本身没有 `'use client'`**，
+//   ⚠️ **它只依赖 `@ant-design/cssinjs`（纯 token 计算库）**，
+//   ⚠️ **⚠️ **⚠️ **⚠️ **所以服务端可以直接调用**。
+//   ⚠️
+//   ⚠️ AntD 的 package.json 没有 exports map（实测是 `{}`），
+//   ⚠️ **所以深路径 import 是允许的**。
+import getDesignToken from 'antd/es/theme/getDesignToken';
+// ⚠️ **⚠️ The algorithms come from deep paths too** ——
+//   ⚠️ The root export `antd/es/theme/index.js` carries 'use client',
+//   ⚠️ but these three algorithm files do not (verified). They only
+//   ⚠️ depend on pure computation libraries.
+import compactAlgorithm from 'antd/es/theme/themes/compact';
+import darkAlgorithm from 'antd/es/theme/themes/dark';
+import defaultAlgorithm from 'antd/es/theme/themes/default';
 
 import type { BrandConfig } from './brand';
 import type { ColorScheme } from './palettes';
@@ -73,8 +93,8 @@ export function buildAntdTheme(brand: BrandConfig, isDark: boolean): ThemeConfig
   const baseTheme: ThemeConfig = {
     // ① 算法：暗色 + 可选紧凑（可组合）
     algorithm: [
-      isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-      ...(brand.density === 'compact' ? [antdTheme.compactAlgorithm] : []),
+      isDark ? darkAlgorithm : defaultAlgorithm,
+      ...(brand.density === 'compact' ? [compactAlgorithm] : []),
     ],
 
     // ② 种子令牌
@@ -438,7 +458,7 @@ export function buildGlobalCssVars(
   // ⚠️ **getDesignToken 返回解析后的完整 token** ——
   //   ⚠️ **包括 AntD 派生的所有浅色档/暗色档**，
   //   ⚠️ **不用自己算**。
-  const token = antdTheme.getDesignToken(config);
+  const token = getDesignToken(config);
 
   // ⚠️ **挑出要暴露的** ——
   //   ⚠️ **只暴露「Tailwind 用得到的」** ——

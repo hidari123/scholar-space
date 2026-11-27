@@ -38,9 +38,35 @@ export default defineConfig({
   // ⚠️ **⭐ banner —— 保住 `'use client'` 指令** ——
   //   ⚠️ **⚠️ esbuild 的 banner 是「原样贴在产物最前面」**，
   //   ⚠️ **⚠️ **⚠️ **不经过指令处理**，⚠️ **所以 `'use client'` 一定在最顶上**。
-  banner: {
-    js: "'use client';",
-  },
+  // ⚠️ **⚠️ **⚠️ Do NOT add a `banner` here** ——
+  //   ⚠️ **⚠️ A banner would put `'use client'` at the top of the bundle.**
+  //
+  //   ⚠️ **⚠️ Why that is wrong now** ——
+  //     ⚠️ The package root (`src/index.ts`) must NOT be a client module.
+  //     ⚠️ The pure theme helpers (`buildAntdTheme`, `buildGlobalCssVars`,
+  //     ⚠️ `DEFAULT_BRAND`) are re-exported from the root, and a server
+  //     ⚠️ component has to be able to CALL them:
+  //
+  //       const themeConfig = buildAntdTheme(DEFAULT_BRAND, false);
+  //       const themeCss = buildGlobalCssVars(themeConfig, DEFAULT_BRAND, false);
+  //
+  //     ⚠️ With a root-level `'use client'`, Next.js turns every
+  //     ⚠️ re-export into a client reference and that call fails with:
+  //       "Attempted to call buildAntdTheme() from the server but
+  //        buildAntdTheme is on the client."
+  //
+  //   ⚠️ **⚠️ The boundary is per-module, not per-package** ——
+  //     ⚠️ Each component module keeps its own `'use client'`
+  //     ⚠️ (`react/*/index.tsx` and the implementation files).
+  //     ⚠️ Those are what make the components client components.
+  //     ⚠️ The theme modules stay server-safe.
+  //
+  //   ⚠️ **treeshake stays off** ——
+  //     ⚠️ With treeshake on, rollup rewrites the bundle and drops the
+  //     ⚠️ per-module `'use client'` directives. That would break the
+  //     ⚠️ client boundary in the published package.
+  //     ⚠️ Verified: the built `dist/index.js` keeps the directives.
+
   external: ['react', 'react-dom', 'antd'],
   injectStyle: false,
   // ⚠️ **⭐ `banner` —— 保住 `'use client'` 指令** ——
