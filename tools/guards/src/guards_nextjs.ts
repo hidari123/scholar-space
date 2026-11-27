@@ -13,7 +13,7 @@
  *   server component has to CALL must not.
  */
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import type { Guard } from './guards';
 
@@ -310,5 +310,177 @@ export const g41: Guard = {
   },
 };
 
+/** The theme file that holds the design tokens. */
+const THEME_FILE = 'packages/ui/src/styles/theme.css';
+
+/**
+ * Namespaces Tailwind v4 does NOT let you redefine.
+ *
+ * ⚠️ **Only `--spacing-*` belongs here** ——
+ *   ⚠️ The other prefixes are namespaces Tailwind *invites* you to use:
+ *   ⚠️   `--color-primary` -> gives you `bg-primary` / `text-primary`
+ *   ⚠️   `--radius-card`   -> gives you `rounded-card`
+ *   ⚠️   `--shadow-lift`   -> gives you `shadow-lift`
+ *
+ * ⚠️ **`--spacing-*` is different** ——
+ *   ⚠️ Tailwind v4 uses it as the *width scale*:
+ *   ⚠️   `.max-w-5xl { max-width: var(--spacing-5xl) }`
+ *   ⚠️ and it defines `--spacing: 0.25rem` as the base multiplier.
+ *   ⚠️ Defining `--spacing-5xl` therefore silently redefines what
+ *   ⚠️ `max-w-5xl` means.
+ *
+ * ⚠️ Measured damage: the page rendered 80px wide with one character
+ * ⚠️ per line, because `max-w-5xl` resolved to our 4rem spacing token.
+ */
+const RESERVED_PREFIXES = ['spacing'];
+
+/**
+ * G42 -- the @theme block must not occupy Tailwind's reserved namespaces.
+ */
+export const g42: Guard = {
+  id: 'G42',
+  name: 'Tailwind namespace check (theme tokens must not collide)',
+  description:
+    'The theme block must not define tokens under --spacing-* -- ' +
+    'Tailwind v4 uses that namespace as the width scale, so a token ' +
+    'there silently changes what .max-w-* means',
+  severity: 'error',
+  scope: 'packages/ui',
+  run(root) {
+    const violations: string[] = [];
+
+    const abs = join(root, THEME_FILE);
+
+    if (!existsSync(abs)) {
+      violations.push(THEME_FILE + ': file missing (the theme file was removed?)');
+      return violations;
+    }
+
+    const content = readFileSync(abs, 'utf8');
+    const rel = relative(root, abs).replace(/\\/g, '/');
+
+    // ⚠️ **The base `--spacing` is Tailwind's own multiplier** -- it is fine.
+    // ⚠️ **What is not fine is `--spacing-<name>`.**
+    const pattern = /--([a-z0-9]+)-([a-z0-9-]+)\s*:/g;
+
+    for (const match of content.matchAll(pattern)) {
+      const namespace = match[1] ?? '';
+      const name = match[2] ?? '';
+
+      if (!RESERVED_PREFIXES.includes(namespace)) continue;
+
+      // ⚠️ **The bare `--spacing` multiplier is Tailwind's own.**
+      if (namespace === 'spacing' && name === '') continue;
+
+      violations.push(
+        rel +
+          ': defines --' +
+          namespace +
+          '-' +
+          name +
+          ' -- Tailwind v4 uses --spacing-* as the width scale, so ' +
+          '.max-w-' +
+          name +
+          ' would resolve to this token (use --space-* instead)',
+      );
+    }
+
+    return violations;
+  },
+};
+
+/**
+ * The source-level spacing reference check.
+ */
+export const g43: Guard = {
+  id: 'G43',
+  name: 'Spacing reference check (source must use var(--space-*))',
+  description:
+    'Source files must reference var(--space-*) for the spacing scale, ' +
+    'not var(--spacing-*) -- the latter is Tailwind width-scale territory',
+  severity: 'error',
+  scope: 'packages/ui',
+  run(root) {
+    const violations: string[] = [];
+
+    const srcDir = join(root, 'packages/ui/src');
+
+    if (!existsSync(srcDir)) return violations;
+
+    const files = collectFiles(srcDir);
+
+    for (const file of files) {
+      const content = readFileSync(file, 'utf8');
+      const rel = relative(root, file).replace(/\\/g, '/');
+
+      const pattern = /var\(--spacing-([a-z0-9-]+)\)/g;
+
+      for (const match of content.matchAll(pattern)) {
+        violations.push(
+          rel +
+            ': references var(--spacing-' +
+            (match[1] ?? '') +
+            ') -- use var(--space-*) for the spacing scale',
+        );
+      }
+    }
+
+    return violations;
+  },
+};
+
+/**
+ * Is this path a directory?
+ *
+ * @param path - the path to check
+ * @returns true when it is a directory
+ */
+function isDirectory(path: string): boolean {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Collect every source file under a directory.
+ *
+ * @param dir - the directory to walk
+ * @returns the file paths
+ */
+function collectFiles(dir: string): string[] {
+  const out: string[] = [];
+
+  const walk = (current: string) => {
+    for (const entry of readDirSafe(current)) {
+      if (entry === 'node_modules' || entry === 'dist') continue;
+      const full = join(current, entry);
+      if (isDirectory(full)) {
+        walk(full);
+      } else if (/\.(css|ts|tsx)$/.test(entry)) {
+        out.push(full);
+      }
+    }
+  };
+
+  walk(dir);
+  return out;
+}
+
+/**
+ * List a directory, tolerating a missing one.
+ *
+ * @param dir - the directory to list
+ * @returns the entry names
+ */
+function readDirSafe(dir: string): string[] {
+  try {
+    return readdirSync(dir);
+  } catch {
+    return [];
+  }
+}
+
 /** Next.js-related guards. */
-export const NEXTJS_GUARDS: Guard[] = [g38, g39, g41];
+export const NEXTJS_GUARDS: Guard[] = [g38, g39, g41, g42, g43];

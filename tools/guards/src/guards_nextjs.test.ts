@@ -14,7 +14,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { g38, g39, g41 } from './guards_nextjs';
+import { g38, g39, g41, g42, g43 } from './guards_nextjs';
 
 /**
  * Build a temporary root holding every entry file G38 inspects.
@@ -227,5 +227,97 @@ describe('G41 -- server-safe theme entry check', () => {
     const violations = g41.run(root);
     expect(violations).toHaveLength(1);
     expect(violations[0]).toContain('file missing');
+  });
+});
+
+/**
+ * Build a temporary root with a theme file and optional sources.
+ *
+ * @param theme - the theme file content
+ * @param sources - extra source files, path relative to packages/ui/src
+ * @returns the temporary root directory
+ */
+function makeNsRoot(theme: string, sources: Record<string, string> = {}): string {
+  const root = mkdtempSync(join(tmpdir(), 'guards-g42-'));
+
+  const themeDir = join(root, 'packages/ui/src/styles');
+  mkdirSync(themeDir, { recursive: true });
+  writeFileSync(join(themeDir, 'theme.css'), theme, 'utf8');
+
+  for (const [rel, content] of Object.entries(sources)) {
+    const full = join(root, 'packages/ui/src', rel);
+    mkdirSync(join(full, '..'), { recursive: true });
+    writeFileSync(full, content, 'utf8');
+  }
+
+  return root;
+}
+
+describe('G42 -- Tailwind namespace check', () => {
+  it('passes when the theme uses the --space-* namespace', () => {
+    const root = makeNsRoot(
+      ':root {\n  --space-sm: 0.5rem;\n  --space-5xl: 4rem;\n  --spacing: 0.25rem;\n}\n',
+    );
+    expect(g42.run(root)).toEqual([]);
+  });
+
+  it('fails when the theme defines a --spacing-* token', () => {
+    const root = makeNsRoot(':root {\n  --spacing-5xl: 4rem;\n}\n');
+    const violations = g42.run(root);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('--spacing-5xl');
+    expect(violations[0]).toContain('--space-*');
+  });
+
+  it('allows the other Tailwind namespaces', () => {
+    const root = makeNsRoot(
+      ':root {\n' +
+        '  --color-primary: #611f6a;\n' +
+        '  --radius-card: 0.75rem;\n' +
+        '  --shadow-lift: 0 8px 24px rgb(0 0 0 / 0.08);\n' +
+        '  --font-sans: "Noto Sans SC";\n' +
+        '}\n',
+    );
+    expect(g42.run(root)).toEqual([]);
+  });
+
+  it('reports a missing theme file', () => {
+    const root = mkdtempSync(join(tmpdir(), 'guards-g42-'));
+    const violations = g42.run(root);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('file missing');
+  });
+});
+
+describe('G43 -- spacing reference check', () => {
+  it('passes when the source uses var(--space-*)', () => {
+    const root = makeNsRoot(':root {\n}\n', {
+      'styles/controls.css': '.x {\n  padding: var(--space-sm);\n}\n',
+    });
+    expect(g43.run(root)).toEqual([]);
+  });
+
+  it('fails when the source references var(--spacing-*)', () => {
+    const root = makeNsRoot(':root {\n}\n', {
+      'styles/controls.css': '.x {\n  padding: var(--spacing-sm);\n}\n',
+    });
+    const violations = g43.run(root);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('var(--spacing-sm)');
+    expect(violations[0]).toContain('var(--space-*)');
+  });
+
+  it('checks TypeScript sources too', () => {
+    const root = makeNsRoot(':root {\n}\n', {
+      'react/control/index.tsx': "export const x = { padding: 'var(--spacing-md)' };\n",
+    });
+    const violations = g43.run(root);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('var(--spacing-md)');
+  });
+
+  it('passes when there is no source directory at all', () => {
+    const root = mkdtempSync(join(tmpdir(), 'guards-g42-'));
+    expect(g43.run(root)).toEqual([]);
   });
 });
