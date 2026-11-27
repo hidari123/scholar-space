@@ -21,6 +21,7 @@ import { APP_MESSAGES } from '../i18n';
 import { CompositeLab } from '../pages/dev/CompositeLab';
 import { ControlLab } from '../pages/dev/ControlLab';
 import { OverlayLabWithToasts } from '../pages/dev/OverlayLab';
+import { PageLab } from '../pages/dev/PageLab';
 import { HelpPage, PrivacyPage, TermsPage } from '../pages/legal/LegalPages';
 import { AppShell } from './AppShell';
 import { DashboardPage } from './pages';
@@ -55,6 +56,8 @@ const router = createBrowserRouter([
       { path: 'dev/controls', element: <ControlLab /> },
       // ⚠️ **⭐ 复合层实验室** —— ⚠️ **L3 复合组件的可视化验证页**
       { path: 'dev/composite', element: <CompositeLab /> },
+      // ⚠️ **⭐ 页面骨架实验室** —— ⚠️ **L4 页面骨架的可视化验证页**
+      { path: 'dev/pages', element: <PageLab /> },
       { path: 'privacy', element: <PrivacyPage /> },
       { path: 'terms', element: <TermsPage /> },
     ],

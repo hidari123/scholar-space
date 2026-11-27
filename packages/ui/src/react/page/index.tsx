@@ -18,6 +18,8 @@ import { FadeIn, Stagger, StaggerItem } from '../../motion/primitives';
 import { space } from '../../tokens';
 import { EmptyState } from '../composite';
 
+import { PageTransition, type PageTransitionProps } from './page-transition';
+
 // ══════════════════════════════════════════════════════════
 // ① 内部工具
 // ══════════════════════════════════════════════════════════
@@ -37,32 +39,10 @@ function PageHeader({
   actions?: ReactNode | undefined;
 }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'flex-start',
-        justifyContent: 'space-between',
-        gap: space.lg,
-        flexWrap: 'wrap',
-      }}
-    >
+    <div className="ss-page-header">
       <div style={{ minWidth: 0, flex: 1 }}>
-        <div
-          style={{ fontSize: 20, fontWeight: 600, lineHeight: 1.3, color: 'var(--ant-color-text)' }}
-        >
-          {title}
-        </div>
-        {description ? (
-          <div
-            style={{
-              marginTop: 4,
-              fontSize: 13,
-              color: 'var(--ant-color-text-secondary)',
-            }}
-          >
-            {description}
-          </div>
-        ) : null}
+        <div className="ss-page-title">{title}</div>
+        {description ? <div className="ss-page-description">{description}</div> : null}
       </div>
 
       {actions ? (
@@ -158,32 +138,18 @@ export function ListPage({
   className,
 }: ListPageProps) {
   return (
-    <div
-      {...(className ? { className } : {})}
-      style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}
-    >
+    <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
       <FadeIn>
         <PageHeader title={title} description={description} actions={actions} />
       </FadeIn>
 
       {toolbar ? (
         <FadeIn delay={60}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: space.sm,
-              flexWrap: 'wrap',
-              paddingBottom: space.md,
-              borderBottom: '1px solid var(--ant-color-border-secondary)',
-            }}
-          >
-            {toolbar}
-          </div>
+          <div className="ss-page-toolbar">{toolbar}</div>
         </FadeIn>
       ) : null}
 
-      <div style={{ flex: 1, minHeight: 0 }}>
+      <div className="ss-page-content">
         <ListPageContent loading={loading} empty={empty}>
           {children}
         </ListPageContent>
@@ -191,15 +157,7 @@ export function ListPage({
 
       {pagination ? (
         <FadeIn delay={120}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              paddingTop: space.sm,
-            }}
-          >
-            {pagination}
-          </div>
+          <div className="ss-page-pagination">{pagination}</div>
         </FadeIn>
       ) : null}
 
@@ -313,10 +271,7 @@ export function DetailPage({
   className,
 }: DetailPageProps) {
   return (
-    <div
-      {...(className ? { className } : {})}
-      style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}
-    >
+    <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
       {breadcrumb ? (
         <FadeIn>
           <div style={{ fontSize: 13, color: 'var(--ant-color-text-tertiary)' }}>{breadcrumb}</div>
@@ -420,8 +375,8 @@ export function FormPage({
 }: FormPageProps) {
   return (
     <div
-      {...(className ? { className } : {})}
-      style={{ display: 'flex', flexDirection: 'column', gap: space.lg, minHeight: 0 }}
+      className={['ss-page', className ?? ''].filter(Boolean).join(' ')}
+      style={{ minHeight: 0 }}
     >
       <FadeIn>
         <PageHeader title={title} description={description} actions={actions} />
@@ -515,23 +470,14 @@ export function DashboardPage({
   className,
 }: DashboardPageProps) {
   return (
-    <div
-      {...(className ? { className } : {})}
-      style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}
-    >
+    <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
       <FadeIn>
         <PageHeader title={title} description={description} actions={actions} />
       </FadeIn>
 
       {stats && stats.length > 0 ? (
         <Stagger>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: `repeat(auto-fit, minmax(180px, 1fr))`,
-              gap: space.md,
-            }}
-          >
+          <div className="ss-dashboard-grid">
             {stats.map((stat) => (
               <StaggerItem key={stat.label}>
                 <StatCard stat={stat} />
@@ -569,28 +515,10 @@ function StatCard({ stat }: { stat: StatItem }) {
   const trendUp = (stat.trend ?? 0) >= 0;
 
   return (
-    <div
-      style={{
-        padding: space.lg,
-        borderRadius: 8,
-        border: '1px solid var(--ant-color-border-secondary)',
-        background: 'var(--ant-color-bg-container)',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 4,
-      }}
-    >
-      <span style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)' }}>{stat.label}</span>
+    <div className="ss-stat-tile">
+      <span className="ss-stat-label">{stat.label}</span>
 
-      <span
-        style={{
-          fontSize: 26,
-          fontWeight: 700,
-          lineHeight: 1.2,
-          color: 'var(--ant-color-text)',
-          fontVariantNumeric: 'tabular-nums',
-        }}
-      >
+      <span className="ss-stat-value">
         {stat.value}
         {stat.suffix ? (
           <span style={{ fontSize: 13, fontWeight: 400, marginLeft: 2 }}>{stat.suffix}</span>
@@ -598,12 +526,7 @@ function StatCard({ stat }: { stat: StatItem }) {
       </span>
 
       {stat.trend !== undefined ? (
-        <span
-          style={{
-            fontSize: 12,
-            color: trendUp ? 'var(--ant-color-success)' : 'var(--ant-color-error)',
-          }}
-        >
+        <span className="ss-stat-trend" data-trend={trendUp ? 'up' : 'down'}>
           {trendUp ? '↑' : '↓'} {Math.abs(stat.trend)}%
           {stat.trendLabel ? ` · ${stat.trendLabel}` : ''}
         </span>
@@ -666,13 +589,8 @@ export function EditorPage({
 }: EditorPageProps) {
   return (
     <div
-      {...(className ? { className } : {})}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        minHeight: 0,
-      }}
+      className={['ss-page', 'ss-page--flush', className ?? ''].filter(Boolean).join(' ')}
+      style={{ height: '100%' }}
     >
       {toolbar || title ? (
         <div
@@ -704,31 +622,17 @@ export function EditorPage({
         </div>
       ) : null}
 
-      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+      <div className="ss-editor">
         {leftPanel ? (
-          <aside
-            style={{
-              width: leftWidth,
-              flexShrink: 0,
-              borderRight: '1px solid var(--ant-color-border-secondary)',
-              overflow: 'auto',
-            }}
-          >
+          <aside className="ss-editor-side" style={{ width: leftWidth }}>
             {leftPanel}
           </aside>
         ) : null}
 
-        <div style={{ flex: 1, minWidth: 0, overflow: 'auto' }}>{children}</div>
+        <div className="ss-editor-main">{children}</div>
 
         {rightPanel ? (
-          <aside
-            style={{
-              width: rightWidth,
-              flexShrink: 0,
-              borderLeft: '1px solid var(--ant-color-border-secondary)',
-              overflow: 'auto',
-            }}
-          >
+          <aside className="ss-editor-side ss-editor-side--right" style={{ width: rightWidth }}>
             {rightPanel}
           </aside>
         ) : null}
@@ -785,10 +689,7 @@ export function SettingsPage({
   className,
 }: SettingsPageProps) {
   return (
-    <div
-      {...(className ? { className } : {})}
-      style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}
-    >
+    <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
       <FadeIn>
         <PageHeader title={title} />
       </FadeIn>
@@ -877,20 +778,7 @@ export function AuthPage({
   className,
 }: AuthPageProps) {
   return (
-    <div
-      {...(className ? { className } : {})}
-      style={{
-        position: 'relative',
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: space.xl,
-        padding: space['3xl'],
-        overflow: 'hidden',
-      }}
-    >
+    <div className={['ss-auth', className ?? ''].filter(Boolean).join(' ')}>
       {background ? (
         <div
           aria-hidden
@@ -912,19 +800,7 @@ export function AuthPage({
         </div>
       ) : null}
 
-      <div
-        style={{
-          position: 'relative',
-          zIndex: 1,
-          width: '100%',
-          maxWidth: 400,
-          padding: space['2xl'],
-          borderRadius: 12,
-          border: '1px solid var(--ant-color-border-secondary)',
-          background: 'var(--ant-color-bg-container)',
-          boxShadow: 'var(--ant-box-shadow-secondary)',
-        }}
-      >
+      <div className="ss-auth-panel">
         <FadeIn delay={80}>{children}</FadeIn>
       </div>
 
@@ -962,3 +838,5 @@ export type { DocTocItem, DocTocProps } from './doc-toc';
  *   ⚠️ **⚠️ 否则用户会以为是两个东西**。
  */
 export { DocToc, useScrollSpy } from './doc-toc';
+export type { PageTransitionProps };
+export { PageTransition };
