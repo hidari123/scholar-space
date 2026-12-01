@@ -24,6 +24,7 @@ export const zhCN = {
   'common.action.import': '导入',
   'common.action.refresh': '刷新',
   'common.action.more': '更多',
+  'common.action.filter': '筛选',
 
   'common.state.loading': '加载中…',
   'common.state.empty': '暂无数据',

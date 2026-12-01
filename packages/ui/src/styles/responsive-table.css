@@ -137,3 +137,53 @@
     overflow-x: auto;
   }
 }
+
+/* ══════════════════════════════════════════════════════════
+ * ③ 筛选条
+ * ══════════════════════════════════════════════════════════
+ *
+ * 窄屏时筛选控件收进底部弹层，
+ * 这里负责「把横排的控件藏起来，把「筛选」按钮露出来」。
+ *
+ * **为什么用 CSS 而不是 JS 判断** ——
+ * 「控件藏起来」是纯排版，CSS 就够。
+ * 而「弹层打开」是交互，由 JS 管（`FilterBar` 里）。
+ * 两者分工明确。
+ */
+
+/**
+ * 宽屏 —— 控件显示，「筛选」按钮藏起来。
+ *
+ * **为什么选择器要写两遍** ——
+ * AntD 的 `.ant-btn { display: inline-flex }` 是**运行时注入**的
+ * （**cssinjs**），**注入时机在我��样式表之后**，
+ * **同优先级时它赢**（**实测：宽屏下「筛选」按钮还是显示**）。
+ *
+ * **提高一级特异性**（`.ss-filter-bar-trigger.ss-filter-bar-trigger`）
+ * **就一定压得住**， **不用 `!important`**。
+ */
+.ss-filter-bar-trigger.ss-filter-bar-trigger {
+  display: none;
+}
+
+/**
+ * 窄屏 —— 控件藏起来（内容在弹层里），「筛选」按钮露出来。
+ */
+@media (width < 768px) {
+  .ss-filter-bar-controls {
+    display: none;
+  }
+
+  .ss-filter-bar-trigger.ss-filter-bar-trigger {
+    display: inline-flex;
+  }
+}
+
+/**
+ * 弹层里的按钮组 —— 等宽并排。
+ */
+.ss-filter-sheet-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}

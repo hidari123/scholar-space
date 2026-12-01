@@ -208,7 +208,17 @@ export function IconMenu(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑬ 关闭（叉）。*/
+/** ⑬ 筛选（漏斗）。*/
+export function IconFilter(props: AppIconProps): ReactNode {
+  return (
+    <svg {...svgProps(props)}>
+      <SvgTitle label={props.label} />
+      <path d="M3 4h18l-7 8v7l-4 2v-9z" />
+    </svg>
+  );
+}
+
+/** ⑭ 关闭（叉）。*/
 export function IconClose(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -218,7 +228,7 @@ export function IconClose(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑭ 日/月（明暗切换）。*/
+/** ⑮ 日/月（明暗切换）。*/
 export function IconSun(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -229,7 +239,7 @@ export function IconSun(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑮ 箭头（返回/前进）。*/
+/** ⑯ 箭头（返回/前进）。*/
 export function IconChevronDown(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -239,7 +249,7 @@ export function IconChevronDown(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑯ 勾（确认）。*/
+/** ⑰ 勾（确认）。*/
 export function IconCheck(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -249,7 +259,7 @@ export function IconCheck(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑰ 警告。*/
+/** ⑱ 警告。*/
 export function IconWarning(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -260,7 +270,7 @@ export function IconWarning(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑱ 信息。*/
+/** ⑲ 信息。*/
 export function IconInfo(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -271,7 +281,7 @@ export function IconInfo(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑲ 复制。*/
+/** ⑳ 复制。*/
 export function IconCopy(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -282,7 +292,7 @@ export function IconCopy(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑳ 刷新。*/
+/** ㉑ 刷新。*/
 export function IconRefresh(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>

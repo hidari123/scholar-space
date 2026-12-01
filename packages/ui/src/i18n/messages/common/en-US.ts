@@ -24,6 +24,7 @@ export const enUS = {
   'common.action.import': 'Import',
   'common.action.refresh': 'Refresh',
   'common.action.more': 'More',
+  'common.action.filter': 'Filter',
 
   'common.state.loading': 'Loading…',
   'common.state.empty': 'No data',

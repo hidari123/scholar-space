@@ -15,8 +15,9 @@
 import { AnimatePresence, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';
+import { Button as AntButton } from '../../antd';
 import { duration } from '../../motion/config';
-import { radius, space } from '../../tokens';
+import { space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
 import { SAFE_AREA_BOTTOM_PADDING, useIsMobile } from './breakpoint';
 
@@ -448,45 +449,30 @@ export function FilterSheet({
       height="80vh"
       {...(className ? { className } : {})}
       footer={
-        <div style={{ display: 'flex', gap: space.sm }}>
+        /**
+         * **用 AntD 的 `Button`** —— **不自己画按钮**。
+         *
+         * **为什么** ——
+         * **自研按钮的圆角、边框、状态色全都要自己维护**，
+         * **而且跟主题对不上**（**主色是 CSS 变量，主题一换就脱节**）。
+         * **AntD 的 `Button` 自带全部状态**（**hover / active / disabled / loading**）。
+         */
+        <div className="ss-filter-sheet-actions">
           {onReset ? (
-            <button
-              type="button"
-              onClick={onReset}
-              style={{
-                flex: 1,
-                height: 44,
-                border: '1px solid var(--ant-color-border)',
-                borderRadius: radius.md,
-                background: 'transparent',
-                color: 'var(--ant-color-text)',
-                fontSize: 14,
-                cursor: 'pointer',
-              }}
-            >
+            <AntButton block onClick={onReset}>
               {t('ui.mobile.filter.reset')}
-            </button>
+            </AntButton>
           ) : null}
-          <button
-            type="button"
+          <AntButton
+            block
+            type="primary"
             onClick={() => {
               onApply?.();
               onClose();
             }}
-            style={{
-              flex: 1,
-              height: 44,
-              border: 'none',
-              borderRadius: radius.md,
-              background: 'var(--ant-color-primary)',
-              color: '#fff',
-              fontSize: 14,
-              fontWeight: 500,
-              cursor: 'pointer',
-            }}
           >
             {applyText ?? t('ui.mobile.filter.apply')}
-          </button>
+          </AntButton>
         </div>
       }
     >
