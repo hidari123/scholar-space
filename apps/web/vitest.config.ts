@@ -1,7 +1,7 @@
-/**
+ /* *
  * Vitest 配置。
  *
- * ⚠️ **jsdom 环境** —— 组件测试需要 DOM。
+ * **jsdom 环境**—— 组件测试需要 DOM。
  */
 
 import { defineConfig } from 'vitest/config';

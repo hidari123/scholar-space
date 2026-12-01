@@ -24,7 +24,7 @@ describe('L1 原子组件', () => {
       expect(icon).toBeTruthy();
     });
 
-    it('⚠️ 没有 label 时标记为装饰性（不打扰屏幕阅读器）', () => {
+    it(' 没有 label 时标记为装饰性（不打扰屏幕阅读器）', () => {
       const { container } = render(<Icon icon={<span>x</span>} />);
       expect(container.querySelector('[aria-hidden="true"]')).toBeTruthy();
     });
@@ -36,7 +36,7 @@ describe('L1 原子组件', () => {
   });
 
   describe('IconButton', () => {
-    it('⚠️ 图标按钮必须有无障碍标签', () => {
+    it(' 图标按钮必须有无障碍标签', () => {
       render(<IconButton icon={<span>x</span>} label="删除" />);
       expect(screen.getByRole('button', { name: '删除' })).toBeTruthy();
     });
@@ -80,7 +80,7 @@ describe('L1 原子组件', () => {
       expect(bar.getAttribute('aria-valuenow')).toBe('42');
     });
 
-    it('⚠️ 百分比被夹在 0-100', () => {
+    it(' 百分比被夹在 0-100', () => {
       render(<Progress percent={150} label="超了" />);
       expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('100');
     });
@@ -144,7 +144,7 @@ describe('L1 原子组件', () => {
 
     it('Divider 竖向模式用 span（不是 hr —— hr 只能表达水平分隔）', () => {
       const { container } = render(<Divider direction="vertical" />);
-      // ⚠️ **竖向不用 <hr>** —— <hr> 语义上是水平分隔线
+      // **竖向不用 <hr>**—— <hr> 语义上是水平分隔线
       expect(container.querySelector('hr')).toBeNull();
       expect(container.querySelector('span')).toBeTruthy();
     });

@@ -1,31 +1,31 @@
-/**
- * orchestra 客户端 —— 由契约生成，不要手改。
+ /* *
+ * orchestra 客户端—— 由契约生成，不要手改。
  *
  * 契约：orchestra.yaml
  *
- * ⚠️ **改了会被下次生成覆盖** —— 要定制行为，改生成器。
+ * **改了会被下次生成覆盖**—— 要定制行为，改生成器。
  */
 import { type RequestOptions, request, toWireBody } from '../core/api-client';
-/** CreateFlowRequest —— 由契约生成，不要手改。 */
+/** CreateFlowRequest—— 由契约生成，不要手改。*/
 export type CreateFlowRequest = {
   name: string;
   description?: string;
   nodes?: NodeSpec[];
   edges?: EdgeSpec[];
 };
-/** NodeSpec —— 由契约生成，不要手改。 */
+/** NodeSpec—— 由契约生成，不要手改。*/
 export type NodeSpec = {
   nodeId: string;
   nodeType: string;
   config?: Record<string, unknown>;
 };
-/** EdgeSpec —— 由契约生成，不要手改。 */
+/** EdgeSpec—— 由契约生成，不要手改。*/
 export type EdgeSpec = {
   fromNode: string;
   toNode: string;
   condition?: string;
 };
-/** FlowResponse —— 由契约生成，不要手改。 */
+/** FlowResponse—— 由契约生成，不要手改。*/
 export type FlowResponse = {
   flowId: string;
   name: string;
@@ -37,12 +37,12 @@ export type FlowResponse = {
   createdAt?: string | null;
   updatedAt?: string | null;
 };
-/** CreateRunRequest —— 由契约生成，不要手改。 */
+/** CreateRunRequest—— 由契约生成，不要手改。*/
 export type CreateRunRequest = {
   flowId: string;
   inputs?: Record<string, unknown>;
 };
-/** RunResponse —— 由契约生成，不要手改。 */
+/** RunResponse—— 由契约生成，不要手改。*/
 export type RunResponse = {
   runId: string;
   flowId: string;
@@ -54,17 +54,17 @@ export type RunResponse = {
   startedAt?: string | null;
   finishedAt?: string | null;
 };
-/** CreateSessionRequest —— 由契约生成，不要手改。 */
+/** CreateSessionRequest—— 由契约生成，不要手改。*/
 export type CreateSessionRequest = {
   flowId: string;
   title?: string;
 };
-/** AppendMessageRequest —— 由契约生成，不要手改。 */
+/** AppendMessageRequest—— 由契约生成，不要手改。*/
 export type AppendMessageRequest = {
   content: string;
   role?: 'user' | 'assistant' | 'system' | 'tool';
 };
-/** SessionResponse —— 由契约生成，不要手改。 */
+/** SessionResponse—— 由契约生成，不要手改。*/
 export type SessionResponse = {
   sessionId: string;
   flowId: string;
@@ -73,13 +73,13 @@ export type SessionResponse = {
   createdAt: string;
   updatedAt?: string | null;
 };
-/** SessionMessage —— 由契约生成，不要手改。 */
+/** SessionMessage—— 由契约生成，不要手改。*/
 export type SessionMessage = {
   role: 'user' | 'assistant' | 'system' | 'tool';
   content: string;
   createdAt?: string | null;
 };
-/** NodeSpecResponse —— 由契约生成，不要手改。 */
+/** NodeSpecResponse—— 由契约生成，不要手改。*/
 export type NodeSpecResponse = {
   nodeType: string;
   category: string;
@@ -88,7 +88,7 @@ export type NodeSpecResponse = {
   icon?: string;
   ports?: PortSpec[];
 };
-/** PortSpec —— 由契约生成，不要手改。 */
+/** PortSpec—— 由契约生成，不要手改。*/
 export type PortSpec = {
   name: string;
   portType: string;
@@ -116,7 +116,7 @@ export async function getFlow(flowId: string, options?: RequestOptions): Promise
     ...options,
   });
 }
-/** 删除流程（幂等） */
+/** 删除流程（幂等）*/
 export async function deleteFlow(flowId: string, options?: RequestOptions): Promise<unknown> {
   return request<unknown>(`/v1/orchestra/flows/${encodeURIComponent(flowId)}`, {
     method: 'DELETE',
@@ -152,7 +152,7 @@ export async function cancelRun(runId: string, options?: RequestOptions): Promis
     ...options,
   });
 }
-/** 订阅运行事件（SSE） */
+/** 订阅运行事件（SSE）*/
 export async function streamRunEvents(runId: string, options?: RequestOptions): Promise<unknown> {
   return request<unknown>(`/v1/orchestra/runs/${encodeURIComponent(runId)}/events`, {
     method: 'GET',

@@ -1,6 +1,6 @@
 'use client';
 
-/**
+/* *
  * 原子层 · 状态与交互。
  *
  * 主流 UI 库的组件总览页不只展示「正常长什么样」，
@@ -26,7 +26,7 @@ import {
 } from '@scholarspace/ui';
 import { useState } from 'react';
 
-/**
+/* *
  * A labelled group of components.
  *
  * @param props the component props
@@ -52,7 +52,7 @@ function Group({
   );
 }
 
-/**
+/* *
  * A single demo cell.
  *
  * @param props the component props
@@ -67,7 +67,7 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/**
+/* *
  * 原子层 · 状态与交互。
  *
  * 主流 UI 库的组件总览页不只展示「正常长什么样」，
@@ -93,7 +93,7 @@ export default function StatesPage() {
         hint="默认 / 悬停 / 按下 / 聚焦 / 禁用 / 加载 —— 每个变体都要有"
       >
         <Cell label="主按钮">
-          <div className="flex flex-col gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2">
             <Button variant="primary">正常</Button>
             <Button variant="primary" className="ss-state-hover">
               悬停态
@@ -114,7 +114,7 @@ export default function StatesPage() {
         </Cell>
 
         <Cell label="次按钮">
-          <div className="flex flex-col gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2">
             <Button variant="default">正常</Button>
             <Button variant="default" className="ss-state-hover">
               悬停态
@@ -132,7 +132,7 @@ export default function StatesPage() {
         </Cell>
 
         <Cell label="危险按钮">
-          <div className="flex flex-col gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2">
             <Button variant="danger">正常</Button>
             <Button variant="danger" className="ss-state-hover">
               悬停态
@@ -147,7 +147,7 @@ export default function StatesPage() {
         </Cell>
 
         <Cell label="文字按钮">
-          <div className="flex flex-col gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2">
             <Button variant="text">正常</Button>
             <Button variant="text" className="ss-state-hover">
               悬停态
@@ -164,14 +164,25 @@ export default function StatesPage() {
         <Cell label="输入框">
           <div className="flex flex-col gap-2">
             <Input placeholder="空（占位符）" value="" onChange={() => undefined} />
-            <Input placeholder="已填写" value="已填的内容" onChange={() => undefined} />
+            <Input
+              placeholder="已填写"
+              value="已填的内容"
+              onChange={() => undefined}
+              className="ss-state-filled"
+            />
             <Input
               placeholder="聚焦态"
               value=""
               onChange={() => undefined}
               className="ss-state-focus"
             />
-            <Input placeholder="禁用" value="禁用" onChange={() => undefined} disabled />
+            <Input
+              placeholder="禁用"
+              value="禁用"
+              onChange={() => undefined}
+              disabled
+              className="ss-state-disabled"
+            />
             <Input
               placeholder="错误态"
               value={error}
@@ -297,7 +308,9 @@ export default function StatesPage() {
         </Cell>
 
         <Cell label="空数据">
+          {/**空数据也要有插画**——**之前没给 `illustration`，只有一行字**/}
           <EmptyState
+            illustration="empty-list"
             title="还没有内容"
             description="创建第一条记录试试。"
             action={<Button variant="primary">新建</Button>}

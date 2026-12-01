@@ -1,8 +1,8 @@
 /* ══════════════════════════════════════════════════════════
- * 交互层 —— 悬停/按下/聚焦的细节动效
+ * 交互层—— 悬停/按下/聚焦的细节动效
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 这一层是「交互反馈」——
  * 组件级的悬停、按下、聚焦、展开。
  *
@@ -11,8 +11,8 @@
  *   交互层：小范围、高频、反馈
  */
 
-/**
- * 卡片悬停 —— 抬升 + 边框变主色 + 内发光。
+/* *
+ * 卡片悬停—— 抬升 + 边框变主色 + 内发光。
  *
  * 三段式：阴影先变，然后边框，最后一个很淡的内发光。
  */
@@ -32,8 +32,8 @@
     0 0 24px -8px color-mix(in srgb, var(--ant-color-primary) 26%, transparent);
 }
 
-/**
- * 卡片按下 —— 压下去。
+/* *
+ * 卡片按下—— 压下去。
  */
 .ss-press-down {
   transition:
@@ -46,23 +46,120 @@
   box-shadow: var(--shadow-resting);
 }
 
-/**
- * 图片/插画悬停 —— 轻微放大。
+/* *
+ * 图片/插画悬停—— 轻微放大。
+ *
+ * **为什么只放大「直接子元素」**——
+ * **因为「图片 + 文案」往往不是同一个元素**，
+ * **只放大图片才好看**。
+ * **但如果内容是「几个平级子元素」，就该用 `.ss-zoom-in-content` 包一层**——
+ * **实测踩过**：**色块放大了、文字没放，看起来像没反应**。
  */
 .ss-zoom-in {
   overflow: hidden;
 }
 
 .ss-zoom-in > * {
-  transition: transform var(--duration-slow) var(--ease-swift);
+  transform-origin: center center;
+  will-change: transform;
+  transition: transform var(--duration-base) var(--ease-emphasized);
 }
 
 .ss-zoom-in:hover > * {
-  transform: scale(1.04);
+  /** 1.03 倍 + 上浮 2px**——**理由见 `.ss-zoom-in-content` 的注释**/
+  transform: translateY(-2px) scale(1.03);
 }
 
 /**
- * 侧边高亮 —— 竖线指示器。
+ **整体放大**——**给「多个平级子元素」用**。
+ *
+ **用法**：**把要一起缩放的内容包进这个 div**。
+ *
+ **为什么不是「单纯 scale」**——
+ **用户反馈：「放大效果现在有点僵硬」**。
+ **原因**：
+ **① `scale(1.06)` 幅度太大**——**看着像「跳了一下」**；
+ **② 纯缩放是机械的**——**真实世界里「靠近」总是伴随一点点位移**；
+ **③ `--duration-slow`（500ms）太慢**——**鼠标已经移开了它还在动**。
+ **解法**：**缩一点 + 抬一点 + 快一点 + 缓一点**。
+ */
+/**
+ **三个放大变体共用一套规则**——**避免特异度混乱**。
+ *
+ **为什么都用「`.ss-zoom-in-content`」**——
+ **Biome 的 `noDescendingSpecificity`**——
+ **「`.xx > *`」是 (0,1,0)，「`.xx .yy`」是 (0,2,0)**，
+ **两者混着写，低的写在高的后面就永远不生效**。
+ **统一成「容器 + 内容类」**，**特异度全部一致 (0,2,0)**。
+ *
+ **用法**：**把要缩放的内容包进 `.ss-zoom-in-content`**。
+ */
+.ss-zoom-in-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  /*
+   * **`transform-origin` 要写死**——**否则子元素各自按自己的中心缩，
+   *    整体看起来会「散开」**。
+   */
+  transform-origin: center center;
+  will-change: transform;
+  transition: transform var(--duration-base) var(--ease-emphasized);
+}
+
+/**
+ **轻微放大**——**给密集列表用**。
+ *
+ **1.015 倍**——**在列表里放大太多会「撞到邻居」**。
+ */
+.ss-zoom-in-subtle {
+  overflow: hidden;
+}
+
+.ss-zoom-in-subtle .ss-zoom-in-content {
+  transform-origin: center center;
+  will-change: transform;
+  transition: transform var(--duration-base) var(--ease-emphasized);
+}
+
+/**
+ **强放大**——**给大卡片用**（**配阴影扩散**）。
+ */
+.ss-zoom-in-strong {
+  overflow: hidden;
+}
+
+.ss-zoom-in-strong .ss-zoom-in-content {
+  transform-origin: center center;
+  will-change: transform;
+  transition:
+    transform var(--duration-base) var(--ease-emphasized),
+    filter var(--duration-base) var(--ease-emphasized);
+}
+
+/* ═══════════**悬停态**——**统一放在最后**═══════════
+**为什么 hover 规则要集中放最后**——
+**低特异度的规则如果写在高特异度后面，永远不生效**。
+**所以「基础样式」全在前，「悬停样式」全在后**。
+ */
+
+.ss-zoom-in:hover .ss-zoom-in-content {
+  /** 1.03 倍 + 上浮 2px**——**「靠近 + 浮起」，比纯缩放自然**/
+  transform: translateY(-2px) scale(1.03);
+}
+
+.ss-zoom-in-subtle:hover .ss-zoom-in-content {
+  transform: translateY(-1px) scale(1.015);
+}
+
+.ss-zoom-in-strong:hover .ss-zoom-in-content {
+  transform: translateY(-3px) scale(1.05);
+  filter: drop-shadow(0 8px 20px color-mix(in srgb, var(--ant-color-text) 12%, transparent));
+}
+
+/* *
+ * 侧边高亮—— 竖线指示器。
  *
  * 用户明确要求：active 状态不要圆角背景，
  * 要一条连续的竖线。
@@ -90,8 +187,8 @@
   box-shadow: 0 0 8px color-mix(in srgb, var(--ant-color-primary) 60%, transparent);
 }
 
-/**
- * 下划线指示器 —— 标签页用。
+/* *
+ * 下划线指示器—— 标签页用。
  */
 .ss-underline-indicator {
   position: relative;
@@ -115,8 +212,8 @@
   transform: scaleX(1);
 }
 
-/**
- * 数字滚动 —— 统计数字变化时。
+/* *
+ * 数字滚动—— 统计数字变化时。
  */
 .ss-number-roll {
   font-variant-numeric: tabular-nums;
@@ -140,8 +237,14 @@
   }
 }
 
-/**
- * 骨架屏 —— 加载时的微光扫过。
+/* *
+ * 骨架屏—— 加载时的微光扫过。
+ *
+ * **为什么亮度提高了**——
+ * **实测踩过：微光「看不出来」**。
+ * **原来的高光只有 6% 透明度**——**肉眼几乎看不见**，
+ * **尤其在浅色背景上**。
+ * **改成 14%**——**刚好能看见，但不刺眼**。
  */
 .ss-skeleton-shimmer {
   position: relative;
@@ -156,7 +259,7 @@
   background-image: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--ant-color-text) 6%, transparent) 50%,
+    color-mix(in srgb, var(--ant-color-text) 14%, transparent) 50%,
     transparent 100%
   );
   animation: ss-shimmer 1.6s var(--ease-swift) infinite;
@@ -168,8 +271,8 @@
   }
 }
 
-/**
- * 打字机光标 —— 「正在生成」的提示。
+/* *
+ * 打字机光标——「正在生成」的提示。
  */
 .ss-typing-cursor::after {
   content: "";
@@ -188,8 +291,8 @@
   }
 }
 
-/**
- * 呼吸点 —— 「在线」状态的柔和脉冲。
+/* *
+ * 呼吸点——「在线」状态的柔和脉冲。
  */
 .ss-breathe {
   animation: ss-breathe 2.6s var(--ease-swift) infinite;
@@ -208,8 +311,8 @@
   }
 }
 
-/**
- * 轻微抖动 —— 错误时的反馈。
+/* *
+ * 轻微抖动—— 错误时的反馈。
  */
 .ss-shake {
   animation: ss-shake 380ms var(--ease-swift);
@@ -238,16 +341,16 @@
   }
 }
 
-/**
- * 悬浮提示跟随 —— 鼠标靠近时微微前倾。
+/* *
+ * 悬浮提示跟随—— 鼠标靠近时微微前倾。
  */
 .ss-tilt {
   transform-style: preserve-3d;
   transition: transform var(--duration-base) var(--ease-swift);
 }
 
-/**
- * 光标跟随光晕 —— 跟随鼠标的柔和光点。
+/* *
+ * 光标跟随光晕—— 跟随鼠标的柔和光点。
  *
  * 靠 CSS 变量传坐标（--ss-pointer-x / --ss-pointer-y），
  * 由 React 监听 pointermove 更新。
@@ -277,22 +380,103 @@
 }
 
 /**
- * 降低动态偏好 —— 全部关掉。
+ **降低动态偏好**——**「不位移」，但「有反馈」**。
+ *
+ **为什么不是「全部关掉」**——
+ **用户反馈：「状态动效为什么还是没动」**。
+ **原来的写法是 `animation: none` + `transition: none`**，
+ **结果：内容变了但「完全没提示」**——
+ **用户以为页面卡住了**。
+ **正确做法**：**去掉「位移」，保留「变化」**——
+ **呼吸 → 只留 opacity**（不缩放）；
+ **抖动 → 改成背景色闪**（不位移）；
+ **骨架微光 → 改成整体 opacity 呼吸**（不扫光）；
+ **放大 → 只变边框色**（不缩放）；
+ **光标闪烁 → 保留**（**它不动，只是闪烁**）。
+ *
+ **注意：**headless Chrome 默认就是 `reduce`**——
+ **所以截图 / 自动化测试里看不到动效是「正常的」**，
+ **真机浏览器默认是 `no-preference`**。
  */
 @media (prefers-reduced-motion: reduce) {
+  /** 只关「位移类」动画，保留「透明度类」**/
   .ss-hover-lift,
   .ss-zoom-in > *,
-  .ss-skeleton-shimmer::after,
-  .ss-breathe,
+  .ss-zoom-in-content,
   .ss-shake,
-  .ss-typing-cursor::after,
   .ss-number-roll[data-rolling="true"] {
     animation: none;
-    transition: none;
   }
 
+  /** 光标闪烁  保留**——**它不位移，只是闪**，
+   **而且它是「正在打字」的唯一直觉信号**/
+
+  /** 呼吸 → 只留 opacity**/
+  .ss-breathe {
+    animation: ss-breathe-reduced 2.6s var(--ease-swift) infinite;
+  }
+
+  /** 骨架微光 → 改成整体 opacity 呼吸**/
+  .ss-skeleton-shimmer::after {
+    animation: ss-shimmer-reduced 1.8s var(--ease-swift) infinite;
+  }
+
+  /** 抖动 → 改成背景色闪一下**/
+  .ss-shake {
+    animation: ss-shake-reduced 480ms var(--ease-swift);
+  }
+
+  /** 悬停 → 只变边框色，不位移**/
   .ss-hover-lift:hover,
-  .ss-zoom-in:hover > * {
+  .ss-zoom-in:hover > *,
+  .ss-zoom-in:hover .ss-zoom-in-content {
     transform: none;
+  }
+
+  .ss-hover-lift:hover {
+    border-color: color-mix(in srgb, var(--ant-color-primary) 32%, transparent);
+  }
+}
+
+/**
+ **呼吸（降级版）**——**只闪透明度，不缩放**。
+ */
+@keyframes ss-breathe-reduced {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/**
+ **骨架微光（降级版）**——**整体闪，不扫光**。
+ */
+@keyframes ss-shimmer-reduced {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/**
+ **抖动（降级版）**——**用底色闪代替位移**。
+ */
+@keyframes ss-shake-reduced {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+
+  25%,
+  75% {
+    background-color: color-mix(in srgb, var(--ant-color-error) 12%, transparent);
   }
 }

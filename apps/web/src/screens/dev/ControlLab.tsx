@@ -1,15 +1,15 @@
 'use client';
 
 /**
- * ⭐ **控件实验室** —— L2 控件 18 个的可视化验证页。
+ **控件实验室**—— L2 控件 18 个的可视化验证页。
  *
- * ⚠️ **⚠️ 为什么要有这个页面** ——
- *   ⚠️ **规范 §5.2 给每个控件指定了「关键设计」**，
- *   ⚠️ **⚠️ 光看代码看不出来，⚠️ **必须眼见为实**。
- *   ⚠️ **而且 6 个独立站都要用这些控件**，⚠️ **一个「总览页」最省事**。
+ **为什么要有这个页面**——
+ **规范 §5.2 给每个控件指定了「关键设计」**，
+ **光看代码看不出来，**必须眼见为实**。
+ **而且 6 个独立站都要用这些控件**，**一个「总览页」最省事**。
  *
- * ⚠️ **⚠️ 这不是「示例页」** ——
- *   ⚠️ **它是「视觉回归测试页」**，⚠️ **每次改设计语言都该看一眼**。
+ **这不是「示例页」**——
+ **它是「视觉回归测试页」**，**每次改设计语言都该看一眼**。
  */
 
 import {
@@ -31,7 +31,7 @@ import {
 } from '@scholarspace/ui';
 import { useState } from 'react';
 
-/** ⭐ **控件实验室**。 */
+/** 控件实验室**。*/
 export function ControlLab() {
   const [input, setInput] = useState('');
   const [textarea, setTextarea] = useState('');
@@ -52,7 +52,7 @@ export function ControlLab() {
         </p>
       </header>
 
-      {/* ⚠️ **① Button** */}
+      {/**① Button**/}
       <section className="rounded-card p-6 ss-surface-container ss-border-subtle ss-shadow-resting">
         <h2 className="text-title font-semibold mb-1">Button</h2>
         <p className="text-small ss-text-tertiary mb-4">
@@ -81,7 +81,7 @@ export function ControlLab() {
         </div>
       </section>
 
-      {/* ⚠️ **② Input 系列** */}
+      {/**② Input 系列**/}
       <section className="rounded-card p-6 ss-surface-container ss-border-subtle ss-shadow-resting">
         <h2 className="text-title font-semibold mb-1">Input / Textarea / NumberInput</h2>
         <p className="text-small ss-text-tertiary mb-4">深底 + 聚焦主色边框 + 聚焦光晕。</p>
@@ -95,7 +95,7 @@ export function ControlLab() {
         </div>
       </section>
 
-      {/* ⚠️ **③ Select / Checkbox / Radio** */}
+      {/**③ Select / Checkbox / Radio**/}
       <section className="rounded-card p-6 ss-surface-container ss-border-subtle ss-shadow-resting">
         <h2 className="text-title font-semibold mb-1">Select / Checkbox / Radio</h2>
         <p className="text-small ss-text-tertiary mb-4">
@@ -127,7 +127,7 @@ export function ControlLab() {
         </div>
       </section>
 
-      {/* ⚠️ **④ Segmented / Tabs** */}
+      {/**④ Segmented / Tabs**/}
       <section className="rounded-card p-6 ss-surface-container ss-border-subtle ss-shadow-resting">
         <h2 className="text-title font-semibold mb-1">SegmentedControl / Tabs</h2>
         <p className="text-small ss-text-tertiary mb-4">
@@ -155,7 +155,7 @@ export function ControlLab() {
         </div>
       </section>
 
-      {/* ⚠️ **⑤ Dropdown / Swatch** */}
+      {/**⑤ Dropdown / Swatch**/}
       <section className="rounded-card p-6 ss-surface-container ss-border-subtle ss-shadow-resting">
         <h2 className="text-title font-semibold mb-1">DropdownMenu / SwatchPicker</h2>
         <p className="text-small ss-text-tertiary mb-4">

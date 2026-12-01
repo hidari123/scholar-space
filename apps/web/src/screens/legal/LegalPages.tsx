@@ -1,22 +1,22 @@
 'use client';
 
 /**
- * ⭐ **静态信息页** —— 帮助 / 隐私 / 服务条款。
+ **静态信息页**—— 帮助 / 隐私 / 服务条款。
  *
- * ⚠️ **⚠️ 为什么要「一个文件三个页面」** ——
- *   ⚠️ **三页的版式完全一样**（⚠️ **用 `DocPage` 骨架**），
- *   ⚠️ **⚠️ 分成三个文件会重复三遍**。
- *   ✅ **一个文件 + 三份内容数据**。
+ **为什么要「一个文件三个页面」**——
+ **三页的版式完全一样**（**用 `DocPage` 骨架**），
+ **分成三个文件会重复三遍**。
+ **一个文件 + 三份内容数据**。
  *
- * ⚠️ **⚠️ 内容是「占位」** ——
- *   ⚠️ **⚠️ 法律条款必须由法务起草**，⚠️ **这里只给结构和示例**。
- *   ⚠️ **上线前必须替换**（⚠️ **见文件末尾的 TODO**）。
+ **内容是「占位」**——
+ **法律条款必须由法务起草**，**这里只给结构和示例**。
+ **上线前必须替换**（**见文件末尾的 TODO**）。
  */
 
 import { DocAccordion, DocPage, useTranslate } from '@scholarspace/ui';
 
-/**
- * ⭐ 帮助中心。
+/* *
+ *  帮助中心。
  */
 export function HelpPage() {
   const t = useTranslate();
@@ -56,7 +56,7 @@ export function HelpPage() {
         ]}
       />
 
-      {/* ⚠️ **⭐ 常见问题** —— 折叠面板 */}
+      {/**常见问题**—— 折叠面板 */}
       <div className="mt-8">
         <h2 className="text-title font-semibold mb-3">{t('app.help.faq.title')}</h2>
         <DocAccordion
@@ -80,8 +80,8 @@ export function HelpPage() {
   );
 }
 
-/**
- * ⭐ 隐私政策。
+/* *
+ *  隐私政策。
  */
 export function PrivacyPage() {
   const t = useTranslate();
@@ -128,8 +128,8 @@ export function PrivacyPage() {
   );
 }
 
-/**
- * ⭐ 服务条款。
+/* *
+ *  服务条款。
  */
 export function TermsPage() {
   const t = useTranslate();
@@ -177,5 +177,5 @@ export function TermsPage() {
   );
 }
 
-// ⚠️ **⚠️ TODO** —— ⚠️ **上线前必须让法务替换全部条款内容**。
-// ⚠️ **⚠️ 现在的文案只是「示例」，⚠️ **不构成有效条款**。
+// **TODO**——**上线前必须让法务替换全部条款内容**。
+// **现在的文案只是「示例」，**不构成有效条款**。

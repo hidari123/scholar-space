@@ -1,29 +1,29 @@
-/**
- * 配色预览 —— 整套配色方案并排对比。
+/* *
+ * 配色预览—— 整套配色方案并排对比。
  *
- * ⚠️ **为什么要「预览页」而不是只给 hex** ——
+ * **为什么要「预览页」而不是只给 hex**——
  *    颜色好不好看是**看到才知道**的。
  *    光给一堆 hex 值没法判断：
  *    主色和背景的对比够不够、状态色搭不搭、
  *    卡片和边框分不分得开。
  *
- * ⚠️ **预览要展示真实场景** ——
+ * **预览要展示真实场景**——
  *    所以这里渲染的是真的组件（Button / Card / Tag / Table），
  *    不是色块。色块好看但组件难看 = 白搭。
  *
- * ⚠️ **要展示「整套」** ——
+ * **要展示「整套」**——
  *    主色阶（AntD 派生的 10 档）+ 语义色 + 背景层次 + 文本层次。
  *    只看主色会漏掉「背景层次对不对」这个问题。
  */
 
-/**
- * ⚠️ **Why this file is a Client Component** ——
- *   ⚠️ It uses useState / useMemo —— 配色预览交互.
+/* *
+ * **Why this file is a Client Component**——
+ *    It uses useState / useMemo—— 配色预览交互.
  *
- *   ⚠️ **Without the directive, a server component that imports this
- *   ⚠️ file fails under Next.js RSC:
- *   ⚠️   "You're importing a module that depends on `useState` into a
- *   ⚠️    React Server Component module."
+ * **Without the directive, a server component that imports this
+ *    file fails under Next.js RSC:
+ *      "You're importing a module that depends on `useState` into a
+ *       React Server Component module."
  */
 'use client';
 
@@ -49,10 +49,10 @@ import {
 import { COLOR_SCHEMES, type ColorScheme } from './palettes';
 import { buildAntdTheme, schemeSurfaces, schemeToBrand } from './theme-builder';
 
-/**
+/* *
  * 造预览主题。
  *
- * ⚠️ **用 AntD 的 `getDesignToken` 拿到派生的 10 档色阶** ——
+ * **用 AntD 的 `getDesignToken` 拿到派生的 10 档色阶**——
  *    这才是真实渲染用的值，不是我们自己算的。
  */
 function buildPreviewTheme(scheme: ColorScheme, isDark: boolean) {
@@ -75,24 +75,24 @@ function buildPreviewTheme(scheme: ColorScheme, isDark: boolean) {
     },
   };
 
-  // ⚠️ **拿到 AntD 真正派生的色阶** ——
+  // **拿到 AntD 真正派生的色阶**——
   const tokens = theme.getDesignToken(config);
 
   return { config, tokens, surfaces };
 }
 
-/**
+/* *
  * 链接色四档的「全部值」—— 给 `uniqueKey` 用。
  *
- * ⚠️ **实际值随方案变** —— 但这四个色相+明度不同，
+ * **实际值随方案变**—— 但这四个色相+明度不同，
  *    不会重复，所以用固定的占位长度就够。
  */
 const LINK_COLORS = ['a', 'b', 'c', 'd'];
 
-/**
+/* *
  * 生成列表项的唯一 key。
  *
- * ⚠️ **不能用数组下标** —— biome 的 `noArrayIndexKey` 会拦，
+ * **不能用数组下标**—— biome 的 `noArrayIndexKey` 会拦，
  *    而且下标会随插入变化，React 会误认成同一项。
  */
 function uniqueKey(text: string, all: string[], index: number): string {
@@ -100,8 +100,8 @@ function uniqueKey(text: string, all: string[], index: number): string {
   return `${text}#${seen}`;
 }
 
-/**
- * 色阶条 —— 展示 AntD 派生的主色档位。
+/* *
+ * 色阶条—— 展示 AntD 派生的主色档位。
  */
 function ColorScale({
   tokens,
@@ -110,7 +110,7 @@ function ColorScale({
   tokens: ReturnType<typeof theme.getDesignToken>;
   scheme: ColorScheme;
 }) {
-  // ⚠️ **浅档用「覆盖后的实际值」** ——
+  // **浅档用「覆盖后的实际值」**——
   //    AntD 派生的浅档在绿/青/橙上是脏灰，
   //    方案里显式给了干净的值，要展示那个。
   const scale = [
@@ -130,7 +130,7 @@ function ColorScale({
     <Flex gap={2} style={{ width: '100%' }}>
       {scale.map((color, index) => (
         <div
-          // ⚠️ **key 不能只带下标** ——
+          // **key 不能只带下标**——
           // biome 的 `noArrayIndexKey` 会拦。
           // 颜色本身可能重复（AntD 派生的浅色档偶尔撞色），
           // 所以内容 + 出现次数。
@@ -148,10 +148,10 @@ function ColorScale({
   );
 }
 
-/** ⚠️ **链接色四档的标签** —— 主色 + 正常 + hover + active */
+/** 链接色四档的标签**—— 主色 + 正常 + hover + active */
 const LINK_LABELS = ['主', 'link', 'hover', 'active'] as const;
 
-/**
+/* *
  * 取色相（HSV 的 H，0~360）。
  */
 function hueOf(color: string): number {
@@ -179,10 +179,10 @@ function hueOf(color: string): number {
   return hue < 0 ? hue + 360 : hue;
 }
 
-/**
- * 色相环示意 —— 主色和 info 在环上的相对位置。
+/* *
+ * 色相环示意—— 主色和 info 在环上的相对位置。
  *
- * ⚠️ **为什么要这个** ——
+ * **为什么要这个**——
  *    光看 6 个色块看不出「info 是紫的还是蓝的」。
  *    环上一画就一目了然。
  */
@@ -203,13 +203,13 @@ function HueRing({ primary, info }: { primary: string; info: string }) {
       <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#e8e8f0" strokeWidth={2} />
       {/* 主色 */}
       <circle cx={primaryPoint.x} cy={primaryPoint.y} r={5} fill={primary} />
-      {/* info —— 用空心圈，表示「同一家但略偏」 */}
+      {/* info—— 用空心圈，表示「同一家但略偏」*/}
       <circle cx={infoPoint.x} cy={infoPoint.y} r={4} fill="none" stroke={info} strokeWidth={2} />
     </svg>
   );
 }
 
-/**
+/* *
  * 单个方案的预览卡片。
  */
 function SchemeCard({
@@ -311,7 +311,7 @@ function SchemeCard({
                 </div>
               ))}
             </Flex>
-            {/* ⚠️ **色相环示意** —— 一眼看出 info 和主色的关系 */}
+            {/**色相环示意**—— 一眼看出 info 和主色的关系 */}
             <HueRing primary={scheme.colorPrimary} info={scheme.colorInfo} />
           </div>
 
@@ -321,7 +321,7 @@ function SchemeCard({
               链接色三档 —— 浅色底**变深**，暗色底**变浅**
             </Typography.Text>
 
-            {/* ⚠️ **两套都展示** —— 方向相反，要能对照看 */}
+            {/**两套都展示**—— 方向相反，要能对照看 */}
             <Flex vertical gap={4}>
               <Flex gap={4} wrap align="center">
                 <Typography.Text type="secondary" style={{ fontSize: 11 }}>
@@ -334,7 +334,7 @@ function SchemeCard({
                   scheme.colorLinkActive,
                 ].map((color, index) => (
                   <div
-                    // ⚠️ **key 不能只带下标** —— biome 会拦。
+                    // **key 不能只带下标**—— biome 会拦。
                     key={uniqueKey(color, LINK_COLORS, index)}
                     title={`浅色 ${LINK_LABELS[index]} ${color}`}
                     style={{
@@ -424,7 +424,7 @@ function SchemeCard({
             <Button type="primary">主按钮</Button>
             <Button>次按钮</Button>
             <Button type="text">文字按钮</Button>
-            {/* ⚠️ **真的链接** —— 看 hover 是不是变深 */}
+            {/**真的链接**—— 看 hover 是不是变深 */}
             <Typography.Link href="#preview">这是链接（hover 看颜色变深）</Typography.Link>
           </Space>
 
@@ -459,7 +459,7 @@ function SchemeCard({
   );
 }
 
-/**
+/* *
  * 配色预览页。
  */
 export function PalettePreview() {

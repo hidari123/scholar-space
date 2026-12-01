@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * ⭐ **移动端实验室** —— L6 移动端 13 个组件的可视化验证页。
+ **移动端实验室**—— L6 移动端 13 个组件的可视化验证页。
  *
- * ⚠️ **不是示例页，⚠️ **是「视觉回归测试页」**（⚠️ **和 OverlayLab / ControlLab / CompositeLab / PageLab 一个思路**）。
+ **不是示例页，**是「视觉回归测试页」**（**和 OverlayLab / ControlLab / CompositeLab / PageLab 一个思路**）。
  */
 
 import {
@@ -22,7 +22,7 @@ import {
 import { useState } from 'react';
 
 /**
- * ⭐ **移动端实验室**。
+ **移动端实验室**。
  */
 export function MobileLab() {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -39,7 +39,7 @@ export function MobileLab() {
         </p>
       </header>
 
-      {/* ⚠️ **① BottomSheet** */}
+      {/**① BottomSheet**/}
       <section>
         <h2 className="text-title mb-1 font-semibold">BottomSheet</h2>
         <p className="ss-text-tertiary mb-4 text-small">
@@ -50,7 +50,7 @@ export function MobileLab() {
         </Button>
       </section>
 
-      {/* ⚠️ **② BottomNav** */}
+      {/**② BottomNav**/}
       <section>
         <h2 className="text-title mb-1 font-semibold">BottomNav</h2>
         <p className="ss-text-tertiary mb-4 text-small">
@@ -72,7 +72,7 @@ export function MobileLab() {
         <p className="ss-text-tertiary mt-2 text-caption">当前：{navKey}</p>
       </section>
 
-      {/* ⚠️ **③ Carousel** */}
+      {/**③ Carousel**/}
       <section>
         <h2 className="text-title mb-1 font-semibold">Carousel</h2>
         <p className="ss-text-tertiary mb-4 text-small">指示点激活时渐变 + 放大。</p>
@@ -91,7 +91,7 @@ export function MobileLab() {
         </div>
       </section>
 
-      {/* ⚠️ **④ PullToRefresh / ⑤ InfiniteScroll** */}
+      {/**④ PullToRefresh / ⑤ InfiniteScroll**/}
       <section>
         <h2 className="text-title mb-1 font-semibold">PullToRefresh / InfiniteScroll</h2>
         <p className="ss-text-tertiary mb-4 text-small">旋转渐变环 + 渐变加载条。</p>
@@ -111,11 +111,11 @@ export function MobileLab() {
         </div>
       </section>
 
-      {/* ⚠️ **⑥ StickyActionBar** */}
+      {/**⑥ StickyActionBar**/}
       <section>
         <h2 className="text-title mb-1 font-semibold">StickyActionBar</h2>
         <p className="ss-text-tertiary mb-4 text-small">
-          玻璃底 + 顶部渐变分隔线（⚠️ **只在移动端宽度下出现**）。
+          玻璃底 + 顶部渐变分隔线（**只在移动端宽度下出现**）。
         </p>
         <div className="rounded-card border border-subtle">
           <p className="ss-text-secondary p-6 text-body">
@@ -127,7 +127,7 @@ export function MobileLab() {
         </div>
       </section>
 
-      {/* ⚠️ **⑦ SafeArea** */}
+      {/**⑦ SafeArea**/}
       <section>
         <h2 className="text-title mb-1 font-semibold">SafeArea</h2>
         <p className="ss-text-tertiary mb-4 text-small">四边安全区内缩。</p>
@@ -138,7 +138,7 @@ export function MobileLab() {
         </div>
       </section>
 
-      {/* ⚠️ **⑧ ResponsiveDialog / ⑨ FilterSheet** */}
+      {/**⑧ ResponsiveDialog / ⑨ FilterSheet**/}
       <section>
         <h2 className="text-title mb-1 font-semibold">ResponsiveDialog / FilterSheet</h2>
         <p className="ss-text-tertiary mb-4 text-small">桌面居中 / 移动贴底。</p>
@@ -148,7 +148,7 @@ export function MobileLab() {
         </div>
       </section>
 
-      {/* ⚠️ **弹层挂载点** */}
+      {/**弹层挂载点**/}
       <BottomSheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}

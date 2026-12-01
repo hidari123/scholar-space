@@ -1,7 +1,7 @@
-/**
- * 设置面板 —— 语言 / 配色方案 / 品牌色。
+/* *
+ * 设置面板—— 语言 / 配色方案 / 品牌色。
  *
- * ⚠️ **用 `@scholarspace/ui` 的组件** ——
+ * **用 `@scholarspace/ui` 的组件**——
  * 业务代码不直接 import antd（护栏 G7）。
  */
 
@@ -9,9 +9,9 @@ import {
   Button,
   COLOR_SCHEMES,
   /**
-   * ⚠️ **用 AntD 原版的 `ColorPicker`** ——
+   * **用 AntD 原版的 `ColorPicker`**——
    *   这是完整的颜色选择器（吸管 + 渐变面板），回调给的是 `Color` 对象。
-   *   ⚠️ **我们封装的是 `SwatchPicker`**（预设色板），不是同一个东西。
+   * **我们封装的是 `SwatchPicker`**（预设色板），不是同一个东西。
    */
   AntdColorPicker as ColorPicker,
   Divider,
@@ -26,7 +26,7 @@ import { useMemo } from 'react';
 
 import { type ColorSchemeId, usePreferences } from '../core/preferences';
 
-/** 可选界面语言。 */
+/** 可选界面语言。*/
 const LOCALES = [
   { value: 'zh-CN', label: '简体中文' },
   { value: 'en-US', label: 'English' },
@@ -38,20 +38,20 @@ const LOCALES = [
   { value: 'ar-EG', label: 'العربية (RTL)' },
 ] as const;
 
-/** 可选视觉风格。 */
+/** 可选视觉风格。*/
 const VISUAL_PRESETS = [
   { value: 'modern', label: '现代', hint: '圆润 · 轻阴影 · 半粗字重' },
   { value: 'conservative', label: '经典', hint: '方正 · 克制 · 期刊风格' },
 ] as const;
 
-/** 可选颜色模式。 */
+/** 可选颜色模式。*/
 const COLOR_MODES = [
   { value: 'light', label: '浅色' },
   { value: 'dark', label: '深色' },
   { value: 'system', label: '跟随系统' },
 ] as const;
 
-/**
+/* *
  * 设置面板。
  */
 export function SettingsPanel() {
@@ -77,7 +77,7 @@ export function SettingsPanel() {
         />
       </div>
 
-      {/* ⚠️ **配色方案用「卡片列表」而不是下拉** ——
+      {/**配色方案用「卡片列表」而不是下拉**——
           6 个方案各带一整套色，下拉里看不清。 */}
       <div>
         <Typography.Text strong>配色方案</Typography.Text>
@@ -103,7 +103,7 @@ export function SettingsPanel() {
                   background: active ? `${scheme.colorPrimary}0d` : 'transparent',
                 }}
               >
-                {/* ⚠️ **色块展示整套** —— 主色 + 4 个语义色 */}
+                {/**色块展示整套**—— 主色 + 4 个语义色 */}
                 <Flex gap={2} style={{ flexShrink: 0 }}>
                   <span
                     style={{
@@ -152,7 +152,7 @@ export function SettingsPanel() {
                     <Typography.Text strong style={{ fontSize: 13 }}>
                       {scheme.name}
                     </Typography.Text>
-                    {/* ⚠️ **色相标签** —— 让用户一眼知道这是哪一系 */}
+                    {/**色相标签**—— 让用户一眼知道这是哪一系 */}
                     <Tag style={{ marginInlineEnd: 0 }}>{scheme.hue}</Tag>
                     {active ? <Tag color="processing">当前</Tag> : null}
                   </Space>
@@ -181,7 +181,7 @@ export function SettingsPanel() {
         </div>
       </div>
 
-      {/* ⚠️ **视觉风格** —— 圆角/阴影/字重的整体档位 */}
+      {/**视觉风格**—— 圆角/阴影/字重的整体档位 */}
       <div>
         <Typography.Text strong>视觉风格</Typography.Text>
         <div style={{ marginTop: 8 }}>
@@ -205,7 +205,7 @@ export function SettingsPanel() {
       <div>
         <Typography.Text strong>自定义主色</Typography.Text>
         <Space>
-          {/* ⚠️ **没有自定义色时不传 value** ——
+          {/**没有自定义色时不传 value**——
               `exactOptionalPropertyTypes` 下，
               传 `undefined` 不等于不传。 */}
           {preferences.brandColor ? (

@@ -1,18 +1,18 @@
-/**
+/* *
  * Server-safe theme entry point.
  *
- * ⚠️ **Why a separate entry** ——
- *   ⚠️ The package root barrel re-exports both client components and
- *   ⚠️ server-safe helpers. Under Next.js RSC a barrel that mixes the
- *   ⚠️ two becomes a client module, and then a server component cannot
- *   ⚠️ CALL the helpers:
- *   ⚠️   "Attempted to call buildAntdTheme() from the server but
- *   ⚠️    buildAntdTheme is on the client."
+ * **Why a separate entry**——
+ *    The package root barrel re-exports both client components and
+ *    server-safe helpers. Under Next.js RSC a barrel that mixes the
+ *    two becomes a client module, and then a server component cannot
+ *    CALL the helpers:
+ *      "Attempted to call buildAntdTheme() from the server but
+ *       buildAntdTheme is on the client."
  *
- * ⚠️ **This entry exports ONLY server-safe helpers** ——
- *   ⚠️ no React hooks, no browser APIs, no AntD components.
+ * **This entry exports ONLY server-safe helpers**——
+ *    no React hooks, no browser APIs, no AntD components.
  *
- * ⚠️ Everything re-exported here must stay free of 'use client'.
+ *  Everything re-exported here must stay free of 'use client'.
  */
 
 export type { BrandConfig, UserPreferences } from './brand';

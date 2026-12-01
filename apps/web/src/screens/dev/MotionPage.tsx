@@ -1,13 +1,13 @@
 'use client';
 
-/**
- * 氛围层与动效 —— 大面积的光 + 交互反馈。
+/* *
+ * 氛围层与动效—— 大面积的光 + 交互反馈。
  */
 
-import { Atmosphere, Button, CountUp, PointerGlow } from '@scholarspace/ui';
+import { Atmosphere, Button, CountUp, PointerGlow, Typewriter } from '@scholarspace/ui';
 import { useState } from 'react';
 
-/**
+/* *
  * A labelled group of components.
  *
  * @param props the component props
@@ -33,7 +33,7 @@ function Group({
   );
 }
 
-/**
+/* *
  * A single demo cell.
  *
  * @param props the component props
@@ -48,14 +48,14 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/**
+/* *
  * 氛围层与动效。
  *
- * ⚠️ **为什么单独一页** ——
+ * **为什么单独一页**——
  *   用户反馈：「请再次完善所有的组件 包括动态效果
  *   大的 ui 框架效果 看看是否齐全」。
  *
- *   这一页把「氛围」和「动效」摊开 ——
+ *   这一页把「氛围」和「动效」摊开——
  *   大面积的光、流动、网格、指针跟随、数字滚动。
  */
 
@@ -70,6 +70,8 @@ const ATMOSPHERES = [
 
 export default function MotionPage() {
   const [count, setCount] = useState(128);
+  // **抖动要能反复触发**——**原来的 CSS 只跑一次，截图时就结束了**
+  const [shakeKey, setShakeKey] = useState(0);
 
   return (
     <div className="ss-gallery">
@@ -109,7 +111,7 @@ export default function MotionPage() {
       </Group>
 
       {/* ═══════════ 悬停与按下 ═══════════ */}
-      <Group title="悬停与按下" hint="卡片类组件的反馈动效">
+      <Group title="悬停与按下" hint="卡片类组件的反馈动效 —— 把鼠标移上去看">
         <Cell label="抬升">
           <div className="ss-hover-lift ss-motion-card">
             <div className="text-body font-medium">悬停抬升</div>
@@ -124,10 +126,17 @@ export default function MotionPage() {
           </div>
         </Cell>
 
+        {/**放大为什么之前「看不出效果」**——
+         **`.ss-zoom-in:hover > *` 只放大「直接子元素」**，
+         **而演示里色块和文字是「两个平级子元素」**——
+         **色块放大了、文字没放**，**看起来就像没反应**。
+         **修法**：**把内容包进一个 div**，**整体缩放**。*/}
         <Cell label="放大">
           <div className="ss-zoom-in ss-motion-card">
-            <div className="ss-motion-block" />
-            <div className="text-small ss-text-secondary">内容放大 1.04 倍</div>
+            <div className="ss-zoom-in-content">
+              <div className="ss-motion-block" />
+              <div className="text-small ss-text-secondary">整体放大 1.06 倍</div>
+            </div>
           </div>
         </Cell>
 
@@ -150,20 +159,31 @@ export default function MotionPage() {
       <Group title="状态动效" hint="呼吸 / 抖动 / 打字机 / 骨架微光">
         <Cell label="呼吸">
           <div className="flex items-center gap-3">
+            {/**并排放两个**——**一个动、一个不动，一眼就看出差别**/}
             <span className="ss-breathe ss-motion-dot" />
-            <span className="text-small ss-text-secondary">在线状态点</span>
+            <span className="ss-motion-dot" />
+            <span className="text-small ss-text-secondary">左：呼吸（2.6s）｜右：静止</span>
           </div>
         </Cell>
 
         <Cell label="抖动">
-          <div className="ss-motion-card ss-shake">
-            <div className="text-body">保存失败</div>
-            <div className="text-small ss-text-secondary">横向抖动 380ms</div>
+          {/**用 key 重挂载来反复触发**——
+           **CSS 动画只跑一次，「再点一次」不会有反应**。
+           **换 key = 换元素 = 动画重跑**。*/}
+          <div className="flex flex-col gap-3">
+            <div key={shakeKey} className="ss-motion-card ss-shake">
+              <div className="text-body">保存失败</div>
+              <div className="text-small ss-text-secondary">横向抖动 380ms</div>
+            </div>
+            <Button variant="default" onClick={() => setShakeKey((k) => k + 1)}>
+              再抖一次
+            </Button>
           </div>
         </Cell>
 
         <Cell label="打字机">
-          <span className="ss-typing-cursor text-body">正在生成演示文稿</span>
+          {/**真的打字**——**原来只有光标闪，文字是死的**/}
+          <Typewriter text="正在生成演示文稿" speed={90} className="text-body ss-text-secondary" />
         </Cell>
 
         <Cell label="骨架微光">

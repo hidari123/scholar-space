@@ -1,11 +1,11 @@
 'use client';
 
 /**
- * ⭐ **复合层实验室** —— L3 复合 11 个的可视化验证页。
+ **复合层实验室**—— L3 复合 11 个的可视化验证页。
  *
- * ⚠️ **⚠️ 为什么要有这个页面** ——
- *   ⚠️ **规范 §5.3 的设计（卡片扫光、表格选中条、空态光晕、成功对勾）**
- *   ⚠️ **⚠️ 全是「AntD 的 class 做不到」的**，⚠️ **必须眼见为实**。
+ **为什么要有这个页面**——
+ **规范 §5.3 的设计（卡片扫光、表格选中条、空态光晕、成功对勾）**
+ **全是「AntD 的 class 做不到」的**，**必须眼见为实**。
  */
 
 import {
@@ -16,7 +16,7 @@ import {
   ResultPage,
   Space,
   SuccessCheck,
-  // ⚠️ **⭐ AntD 的类型也要从 UI 包拿** —— ⚠️ **G7 护栏禁止直接 import antd**
+  // **AntD 的类型也要从 UI 包拿**——**G7 护栏禁止直接 import antd**
   type TableProps,
 } from '@scholarspace/ui';
 import { useState } from 'react';
@@ -28,7 +28,7 @@ interface PaperRow {
   year: number;
 }
 
-/** ⭐ **复合层实验室**。 */
+/** 复合层实验室**。*/
 export function CompositeLab() {
   const [selected, setSelected] = useState<string | undefined>(undefined);
 
@@ -58,7 +58,7 @@ export function CompositeLab() {
         </p>
       </header>
 
-      {/* ⚠️ **① Card** */}
+      {/**① Card**/}
       <section>
         <h2 className="text-title font-semibold mb-1">Card</h2>
         <p className="text-small ss-text-tertiary mb-4">悬停看顶部渐变条 + 扫光 + 抬升。</p>
@@ -74,7 +74,7 @@ export function CompositeLab() {
         </div>
       </section>
 
-      {/* ⚠️ **② DataTable** */}
+      {/**② DataTable**/}
       <section>
         <h2 className="text-title font-semibold mb-1">DataTable</h2>
         <p className="text-small ss-text-tertiary mb-4">
@@ -95,7 +95,7 @@ export function CompositeLab() {
         </div>
       </section>
 
-      {/* ⚠️ **③ EmptyState** */}
+      {/**③ EmptyState**/}
       <section>
         <h2 className="text-title font-semibold mb-1">EmptyState</h2>
         <p className="text-small ss-text-tertiary mb-4">插画带光晕背景 + 渐变标题。</p>
@@ -109,7 +109,7 @@ export function CompositeLab() {
         </Card>
       </section>
 
-      {/* ⚠️ **④ ResultPage + SuccessCheck** */}
+      {/**④ ResultPage + SuccessCheck**/}
       <section>
         <h2 className="text-title font-semibold mb-1">ResultPage / SuccessCheck</h2>
         <p className="text-small ss-text-tertiary mb-4">状态色光晕 + 成功对勾的环形扩散。</p>
@@ -126,7 +126,7 @@ export function CompositeLab() {
         </div>
       </section>
 
-      {/* ⚠️ **⑤ Space / 间距校验** */}
+      {/**⑤ Space / 间距校验**/}
       <section>
         <h2 className="text-title font-semibold mb-4">Space（间距）</h2>
         <Space wrap>

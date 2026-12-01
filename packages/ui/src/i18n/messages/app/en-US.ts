@@ -1,9 +1,9 @@
-/**
+/* *
  * Application messages — English (L2).
  *
- * ⚠️ **Why a separate namespace** ——
+ * **Why a separate namespace**——
  *   `app.*` is used by site configuration (nav, footer, brand taglines),
- * ⚠️ **which follow the site, not the component library**.
+ * **which follow the site, not the component library**.
  */
 
 export const enUSApp = {

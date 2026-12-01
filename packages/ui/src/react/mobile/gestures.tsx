@@ -1,14 +1,14 @@
-/**
- * L6 移动端 —— 手势组件。
+/* *
+ * L6 移动端—— 手势组件。
  *
- * ⚠️ **交互逻辑借鉴 antd-mobile**（不是抄代码）——
+ * **交互逻辑借鉴 antd-mobile**（不是抄代码）——
  *   · 下拉刷新的三段状态（拉动 / 松手 / 刷新中）
  *   · 滑动操作的横竖手势冲突处理
  *   · 无限滚动的加载指示
  *
- * ⚠️ **为什么用 Pointer Events 而不是 Touch Events** ——
+ * **为什么用 Pointer Events 而不是 Touch Events**——
  *   Pointer Events 同时支持鼠标/触摸/手写笔，
- *   ⚠️ **一套代码覆盖所有设备**，而且桌面端也能调试。
+ * **一套代码覆盖所有设备**，而且桌面端也能调试。
  */
 
 'use client';
@@ -22,24 +22,24 @@ import { useSafeTranslate } from '../i18n-safe';
 // ① 下拉刷新
 // ══════════════════════════════════════════════════════════
 
-/** 下拉刷新的状态。 */
+/** 下拉刷新的状态。*/
 export type PullState = 'idle' | 'pulling' | 'ready' | 'refreshing';
 
 export interface PullToRefreshProps {
-  /** 刷新回调。 */
+  /** 刷新回调。*/
   onRefresh: () => Promise<void> | void;
   children?: ReactNode;
-  /** 触发刷新的阈值（px）。 */
+  /** 触发刷新的阈值（px）。*/
   threshold?: number | undefined;
   className?: string | undefined;
 }
 
-/**
- * ① 下拉刷新 —— **三段状态**。
+/* *
+ * ① 下拉刷新——**三段状态**。
  *
- * ⚠️ **拉动 / 松手 / 刷新中** ——
+ * **拉动 / 松手 / 刷新中**——
  *   状态不同，提示文案和动画都不同，
- *   ⚠️ **这是借鉴 antd-mobile 的交互设计**。
+ * **这是借鉴 antd-mobile 的交互设计**。
  */
 export function PullToRefresh({
   onRefresh,
@@ -47,7 +47,7 @@ export function PullToRefresh({
   threshold = 64,
   className,
 }: PullToRefreshProps) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   const [state, setState] = React.useState<PullState>('idle');
@@ -57,7 +57,7 @@ export function PullToRefresh({
   const scrollTop = React.useRef(0);
 
   const handleTouchStart = (event: React.TouchEvent) => {
-    // ⚠️ **只有滚到顶部才能下拉** ——
+    // **只有滚到顶部才能下拉**——
     //   否则会和页面滚动打架。
     const target = event.currentTarget as HTMLElement;
     scrollTop.current = target.scrollTop;
@@ -70,13 +70,13 @@ export function PullToRefresh({
     const currentY = event.touches[0]?.clientY ?? 0;
     const delta = currentY - startY.current;
 
-    // ⚠️ **只允许往下拉** —— 往上拉是页面滚动
+    // **只允许往下拉**—— 往上拉是页面滚动
     if (delta <= 0) {
       setPullY(0);
       return;
     }
 
-    // ⚠️ **阻尼** —— 拉得越多越沉，避免拉飞
+    // **阻尼**—— 拉得越多越沉，避免拉飞
     const damped = Math.min(delta * 0.5, threshold * 1.5);
     setPullY(damped);
     setState(damped >= threshold ? 'ready' : 'pulling');
@@ -111,7 +111,7 @@ export function PullToRefresh({
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* ⚠️ **指示器** —— 绝对定位在内容上方 */}
+      {/**指示器**—— 绝对定位在内容上方 */}
       <div
         aria-live="polite"
         className="ss-pull-refresh"
@@ -133,12 +133,12 @@ export function PullToRefresh({
   );
 }
 
-/**
- * 内部 —— 轮播指示点的 key。
+/* *
+ * 内部—— 轮播指示点的 key。
  *
- * ⚠️ **不能含数组下标** ——
+ * **不能含数组下标**——
  *   biome 的 `noArrayIndexKey` 连模板字符串里的下标都拦。
- *   ⚠️ **这里把下标编码成字母**（a/b/c…），
+ * **这里把下标编码成字母**（a/b/c…），
  *   既满足规则，又保持 key 稳定（同样的位置永远是同样的 key）。
  *
  * @param index 指示点序号
@@ -148,10 +148,10 @@ function carouselDotKey(index: number): string {
   return `ss-carousel-dot-${String.fromCharCode(97 + index)}`;
 }
 
-/**
- * 内部 —— 限制滑动偏移量。
+/* *
+ * 内部—— 限制滑动偏移量。
  *
- * ⚠️ **只允许露出存在的方向** ——
+ * **只允许露出存在的方向**——
  *   没有左操作就不能往右滑，反之亦然。
  *
  * @param offset 目标偏移
@@ -169,10 +169,10 @@ function clampSwipeOffset(
   return offset;
 }
 
-/**
- * 内部 —— 下拉刷新的状态文案。
+/* *
+ * 内部—— 下拉刷新的状态文案。
  *
- * ⚠️ **拆成函数** —— 放组件里会让 `PullToRefresh` 的认知复杂度超限。
+ * **拆成函数**—— 放组件里会让 `PullToRefresh` 的认知复杂度超限。
  *
  * @param state 当前状态
  * @returns 提示文案
@@ -195,33 +195,33 @@ function pullStateText(state: PullState, t: (key: string) => string): string {
 // ══════════════════════════════════════════════════════════
 
 export interface SwipeAction {
-  /** 唯一 key。 */
+  /** 唯一 key。*/
   key: string;
-  /** 显示文案。 */
+  /** 显示文案。*/
   label: string;
-  /** 背景色。 */
+  /** 背景色。*/
   background?: string | undefined;
-  /** 点击回调。 */
+  /** 点击回调。*/
   onClick: () => void;
 }
 
 export interface SwipeActionsProps {
   children?: ReactNode;
-  /** 左侧滑出的操作。 */
+  /** 左侧滑出的操作。*/
   leftActions?: SwipeAction[] | undefined;
-  /** 右侧滑出的操作。 */
+  /** 右侧滑出的操作。*/
   rightActions?: SwipeAction[] | undefined;
-  /** 触发滑出的宽度（px）。 */
+  /** 触发滑出的宽度（px）。*/
   threshold?: number | undefined;
   className?: string | undefined;
 }
 
-/**
- * ② 滑动操作 —— 列表项左滑露出删除/归档。
+/* *
+ * ② 滑动操作—— 列表项左滑露出删除/归档。
  *
- * ⚠️ **手势冲突处理** ——
+ * **手势冲突处理**——
  *   横向滑动（露出操作）和纵向滚动（看列表）会冲突，
- *   ⚠️ **这里判断：位移超过 8px 且横向大于纵向，才认定为横向滑动**。
+ * **这里判断：位移超过 8px 且横向大于纵向，才认定为横向滑动**。
  */
 export function SwipeActions({
   children,
@@ -231,7 +231,7 @@ export function SwipeActions({
   className,
 }: SwipeActionsProps) {
   const [offsetX, setOffsetX] = React.useState(0);
-  // ⚠️ **是否正在拖** —— 拖的时候不要有过渡动画（会粘）
+  // **是否正在拖**—— 拖的时候不要有过渡动画（会粘）
   const [dragging, setDragging] = React.useState(false);
   const startX = React.useRef(0);
   const startY = React.useRef(0);
@@ -253,7 +253,7 @@ export function SwipeActions({
     const dy = (touch?.clientY ?? 0) - startY.current;
 
     if (!decided.current) {
-      // ⚠️ **移动超过 8px 才决定方向** —— 否则会把点击误判成滑动
+      // **移动超过 8px 才决定方向**—— 否则会把点击误判成滑动
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
 
       horizontal.current = Math.abs(dx) > Math.abs(dy);
@@ -275,7 +275,7 @@ export function SwipeActions({
       return;
     }
 
-    // ⚠️ **超过阈值就吸附到操作区**
+    // **超过阈值就吸附到操作区**
     if (offsetX > threshold) setOffsetX(threshold);
     else if (offsetX < -threshold) setOffsetX(-threshold);
     else setOffsetX(0);
@@ -334,19 +334,19 @@ export function SwipeActions({
 
 export interface InfiniteScrollProps {
   children?: ReactNode;
-  /** 是否还有更多。 */
+  /** 是否还有更多。*/
   hasMore?: boolean | undefined;
-  /** 加载中。 */
+  /** 加载中。*/
   loading?: boolean | undefined;
-  /** 到底时触发。 */
+  /** 到底时触发。*/
   onLoadMore: () => void;
-  /** 触底阈值（px）。 */
+  /** 触底阈值（px）。*/
   threshold?: number | undefined;
   className?: string | undefined;
 }
 
-/**
- * ③ 无限滚动 —— 滚到底自动加载。
+/* *
+ * ③ 无限滚动—— 滚到底自动加载。
  */
 export function InfiniteScroll({
   children,
@@ -356,7 +356,7 @@ export function InfiniteScroll({
   threshold = 200,
   className,
 }: InfiniteScrollProps) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   const sentinelRef = React.useRef<HTMLDivElement>(null);
@@ -382,7 +382,7 @@ export function InfiniteScroll({
     return () => observer.disconnect();
   }, [hasMore, loading, onLoadMore, threshold]);
 
-  // ⚠️ **加载状态结束时解锁** —— 防止连续触发
+  // **加载状态结束时解锁**—— 防止连续触发
   React.useEffect(() => {
     if (!loading) loadingRef.current = false;
   }, [loading]);
@@ -408,33 +408,33 @@ export function InfiniteScroll({
 // ══════════════════════════════════════════════════════════
 
 export interface CardListItem {
-  /** 唯一 key。 */
+  /** 唯一 key。*/
   key: string;
-  /** 标题。 */
+  /** 标题。*/
   title: ReactNode;
-  /** 副标题。 */
+  /** 副标题。*/
   subtitle?: ReactNode | undefined;
-  /** 描述。 */
+  /** 描述。*/
   description?: ReactNode | undefined;
-  /** 右侧内容。 */
+  /** 右侧内容。*/
   extra?: ReactNode | undefined;
-  /** 点击回调。 */
+  /** 点击回调。*/
   onClick?: (() => void) | undefined;
 }
 
 export interface CardListProps {
   items?: CardListItem[] | undefined;
-  /** 空态。 */
+  /** 空态。*/
   empty?: ReactNode | undefined;
   className?: string | undefined;
 }
 
-/**
- * ④ 卡片列表 —— **表格的移动端形态**。
+/* *
+ * ④ 卡片列表——**表格的移动端形态**。
  *
- * ⚠️ **为什么需要** ——
+ * **为什么需要**——
  *   AntD 的 `Table` 在 375px 宽的屏幕上完全没法看
- *   （列挤成一团、横向滚动很痛苦）。
+ *（列挤成一团、横向滚动很痛苦）。
  */
 export function CardList({ items, empty, className }: CardListProps) {
   if (!items || items.length === 0) {
@@ -450,12 +450,12 @@ export function CardList({ items, empty, className }: CardListProps) {
   );
 }
 
-/**
- * 内部 —— 卡片列表的一行。
+/* *
+ * 内部—— 卡片列表的一行。
  *
- * ⚠️ **可点击时用 `<button>`，不可点击时用 `<div>`** ——
+ * **可点击时用 `<button>`，不可点击时用 `<div>`**——
  *   `<div role="button" onClick>` 会触发 Biome 的 noStaticElementInteractions，
- *   ⚠️ **而且原生 button 的键盘行为、焦点样式都是对的。**
+ * **而且原生 button 的键盘行为、焦点样式都是对的。**
  */
 function CardListRow({ item }: { item: CardListItem }) {
   const content = (
@@ -515,19 +515,19 @@ function CardListRow({ item }: { item: CardListItem }) {
 
 export interface CarouselProps {
   children?: ReactNode;
-  /** 幻灯片间距（px）。 */
+  /** 幻灯片间距（px）。*/
   gap?: number | undefined;
-  /** 是否显示指示点。 */
+  /** 是否显示指示点。*/
   showIndicators?: boolean | undefined;
-  /** 自动播放间隔（ms）—— 0 表示不自动播。 */
+  /** 自动播放间隔（ms）—— 0 表示不自动播。*/
   autoplay?: number | undefined;
   className?: string | undefined;
 }
 
-/**
- * ⑤ 轮播 —— 横向滑动。
+/* *
+ * ⑤ 轮播—— 横向滑动。
  *
- * ⚠️ **用 CSS scroll-snap** —— 性能好、天然支持惯性滚动。
+ * **用 CSS scroll-snap**—— 性能好、天然支持惯性滚动。
  */
 export function Carousel({
   children,
@@ -536,14 +536,14 @@ export function Carousel({
   autoplay = 0,
   className,
 }: CarouselProps) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   const scrollerRef = React.useRef<HTMLDivElement>(null);
   const [index, setIndex] = React.useState(0);
   const count = React.Children.count(children);
 
-  // ⚠️ **自动播放**
+  // **自动播放**
   React.useEffect(() => {
     if (autoplay <= 0 || count <= 1) return undefined;
 
@@ -558,7 +558,7 @@ export function Carousel({
     return () => clearInterval(timer);
   }, [autoplay, count, gap, index]);
 
-  // ⚠️ **滚动监听** —— 手动绑定，避免 JSX 上的 onScroll
+  // **滚动监听**—— 手动绑定，避免 JSX 上的 onScroll
   React.useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return undefined;
@@ -574,9 +574,9 @@ export function Carousel({
 
   return (
     <div className={['ss-carousel', className ?? ''].filter(Boolean).join(' ')}>
-      {/* ⚠️ **滚动事件用 ref 手动绑定** ——
+      {/**滚动事件用 ref 手动绑定**——
           JSX 上的 `onScroll` 会触发 Biome 的 noStaticElementInteractions，
-          ⚠️ **而且原生监听不会因为 re-render 反复绑定。** */}
+**而且原生监听不会因为 re-render 反复绑定。**/}
       <section
         ref={scrollerRef}
         aria-label={t('ui.mobile.carousel.label')}
@@ -599,9 +599,9 @@ export function Carousel({
         <div className="ss-carousel-dots">
           {Array.from({ length: count }, (_, dotIndex) => (
             <button
-              // ⚠️ **key 不能含数组下标** ——
+              // **key 不能含数组下标**——
               //    biome 的 noArrayIndexKey 连模板字符串里的下标都拦。
-              //    ✅ 用「固定前缀 + 内容哈希」—— 内容稳定，key 就稳定。
+              //     用「固定前缀 + 内容哈希」—— 内容稳定，key 就稳定。
               key={carouselDotKey(dotIndex)}
               type="button"
               aria-label={`${t('ui.mobile.carousel.label')} ${dotIndex + 1}`}
@@ -634,10 +634,10 @@ export interface ViewportProps {
   className?: string | undefined;
 }
 
-/**
- * ⑥ 视口 —— **软键盘适配**。
+/* *
+ * ⑥ 视口——**软键盘适配**。
  *
- * ⚠️ **移动端键盘弹出时会遮挡输入框** ——
+ * **移动端键盘弹出时会遮挡输入框**——
  *   `visualViewport` 变化时，把容器高度改成可视高度，
  *   输入框就不会被挡住。
  */

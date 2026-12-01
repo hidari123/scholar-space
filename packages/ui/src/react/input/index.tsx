@@ -1,7 +1,7 @@
-/**
- * T5 输入层 —— 搜索栏 / 筛选条 / 标签输入 / 表单项。
+/* *
+ * T5 输入层—— 搜索栏 / 筛选条 / 标签输入 / 表单项。
  *
- * ⚠️ **「已选条件」要显式显示** ——
+ * **「已选条件」要显式显示**——
  *    用户改了筛选条件但没点提交，就不知道当前筛的是什么。
  */
 
@@ -12,26 +12,26 @@ import { Button, Flex, Input, Select, Space, Tag, Typography } from '../../antd'
 import { useSafeTranslate } from '../i18n-safe';
 
 export interface SearchBarProps {
-  /** 当前值。 */
+  /** 当前值。*/
   value: string;
-  /** 值变化。 */
+  /** 值变化。*/
   onChange: (value: string) => void;
-  /** 回车 / 点按钮提交。 */
+  /** 回车 / 点按钮提交。*/
   onSearch?: (value: string) => void;
-  /** 占位文案。 */
+  /** 占位文案。*/
   placeholder?: string | undefined;
-  /** 正在搜。 */
+  /** 正在搜。*/
   loading?: boolean | undefined;
-  /** 右侧额外内容。 */
+  /** 右侧额外内容。*/
   extra?: ReactNode;
-  /** 宽度。 */
+  /** 宽度。*/
   width?: number | string | undefined;
 }
 
-/**
+/* *
  * 搜索栏。
  *
- * ⚠️ **回车就提交** —— 用户不一定去点按钮。
+ * **回车就提交**—— 用户不一定去点按钮。
  */
 export function SearchBar({
   value,
@@ -42,7 +42,7 @@ export function SearchBar({
   extra,
   width = 320,
 }: SearchBarProps) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   const submit = (): void => {
@@ -70,16 +70,16 @@ export function SearchBar({
 }
 
 export interface FilterChip {
-  /** 标签文案。 */
+  /** 标签文案。*/
   label: string;
-  /** 字段名（回传用）。 */
+  /** 字段名（回传用）。*/
   field: string;
-  /** 值。 */
+  /** 值。*/
   value: string | number | boolean;
 }
 
-/**
- * 已选条件 —— 可删除的 Chip。
+/* *
+ * 已选条件—— 可删除的 Chip。
  */
 export function FilterChips({
   chips,
@@ -106,23 +106,23 @@ export function FilterChips({
 }
 
 export interface FilterBarProps {
-  /** 筛选控件组。 */
+  /** 筛选控件组。*/
   children: ReactNode;
-  /** 已选条件。 */
+  /** 已选条件。*/
   chips?: FilterChip[] | undefined;
-  /** 移除条件。 */
+  /** 移除条件。*/
   onRemoveChip?: ((field: string) => void) | undefined;
-  /** 重置。 */
+  /** 重置。*/
   onReset?: (() => void) | undefined;
-  /** 右侧内容（结果计数等）。 */
+  /** 右侧内容（结果计数等）。*/
   extra?: ReactNode;
 }
 
-/**
+/* *
  * 筛选条。
  */
 export function FilterBar({ children, chips, onRemoveChip, onReset, extra }: FilterBarProps) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   return (
@@ -151,24 +151,24 @@ export function FilterBar({ children, chips, onRemoveChip, onReset, extra }: Fil
 }
 
 export interface TagInputProps {
-  /** 当前标签。 */
+  /** 当前标签。*/
   value: string[];
-  /** 变化。 */
+  /** 变化。*/
   onChange: (tags: string[]) => void;
-  /** 占位文案。 */
+  /** 占位文案。*/
   placeholder?: string | undefined;
-  /** 最大数量。 */
+  /** 最大数量。*/
   max?: number | undefined;
 }
 
-/**
+/* *
  * 标签输入。
  *
- * ⚠️ **回车添加 + 自动去重** ——
+ * **回车添加 + 自动去重**——
  *    重复标签会让筛选结果莫名其妙。
  */
 export function TagInput({ value, onChange, placeholder, max = 20 }: TagInputProps) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   const [draft, setDraft] = useState('');
@@ -213,22 +213,22 @@ export function TagInput({ value, onChange, placeholder, max = 20 }: TagInputPro
 }
 
 export interface FormFieldProps {
-  /** 标签。 */
+  /** 标签。*/
   label: string;
-  /** 控件。 */
+  /** 控件。*/
   children: ReactNode;
-  /** 错误信息。 */
+  /** 错误信息。*/
   error?: string | undefined;
-  /** 提示信息。 */
+  /** 提示信息。*/
   hint?: string | undefined;
-  /** 必填。 */
+  /** 必填。*/
   required?: boolean | undefined;
 }
 
-/**
- * 表单项 —— label + 控件 + 错误 + 提示。
+/* *
+ * 表单项—— label + 控件 + 错误 + 提示。
  *
- * ⚠️ **垂直排列** —— 横向排列在中文标签下会挤。
+ * **垂直排列**—— 横向排列在中文标签下会挤。
  */
 export function FormField({ label, children, error, hint, required }: FormFieldProps) {
   return (
@@ -258,8 +258,8 @@ export interface SelectOption {
   label: string;
 }
 
-/**
- * 下拉选择 —— 统一空态文案。
+/* *
+ * 下拉选择—— 统一空态文案。
  */
 export function FilterSelect({
   value,
@@ -276,7 +276,7 @@ export function FilterSelect({
   allowClear?: boolean | undefined;
   width?: number | undefined;
 }) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   return (

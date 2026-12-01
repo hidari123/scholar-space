@@ -1,24 +1,24 @@
-/**
- * i18n Provider —— 界面语言上下文。
+/* *
+ * i18n Provider—— 界面语言上下文。
  *
  * 用法：
  *   <I18nProvider locale="zh-CN" messages={customMessages}>
  *     <App />
  *   </I18nProvider>
  *
- * ⚠️ 与 AntD 的 ConfigProvider 必须用同一个 locale，
+ *  与 AntD 的 ConfigProvider 必须用同一个 locale，
  *    否则会出现「分页是中文、按钮是英文」的割裂。
  *    见 `ScholarSpaceProvider` 的组合用法。
  */
 
-/**
- * ⚠️ **Why this file is a Client Component** ——
- *   ⚠️ It uses createContext / useContext / useMemo —— i18n 上下文.
+/* *
+ * **Why this file is a Client Component**——
+ *    It uses createContext / useContext / useMemo—— i18n 上下文.
  *
- *   ⚠️ **Without the directive, a server component that imports this
- *   ⚠️ file fails under Next.js RSC:
- *   ⚠️   "You're importing a module that depends on `useState` into a
- *   ⚠️    React Server Component module."
+ * **Without the directive, a server component that imports this
+ *    file fails under Next.js RSC:
+ *      "You're importing a module that depends on `useState` into a
+ *       React Server Component module."
  */
 'use client';
 
@@ -42,40 +42,40 @@ import {
 } from './resolver';
 
 export interface I18nContextValue {
-  /** 当前界面语言。 */
+  /** 当前界面语言。*/
   locale: string;
-  /** 当前语言的文案表（含回退链的 level 2-3）。 */
+  /** 当前语言的文案表（含回退链的 level 2-3）。*/
   table: LocaleTable;
-  /** 解析文案。 */
+  /** 解析文案。*/
   t: (key: string, vars?: MessageVars) => string;
-  /** 当前语言的书写方向。 */
+  /** 当前语言的书写方向。*/
   dir: 'ltr' | 'rtl';
-  /** 当前语言的 AntD locale。 */
+  /** 当前语言的 AntD locale。*/
   antdLocale: ReturnType<typeof getLocaleDefinition>['antd'];
 }
 
-/**
+/* *
  * i18n 上下文。
  *
- * ⚠️ **导出给「安全版 hook」用** ——
+ * **导出给「安全版 hook」用**——
  *   `useTranslate()` 没有 Provider 会抛错，
- *   ⚠️ **但组件库里的组件不该因为宿主没包 Provider 就整个崩掉**。
+ * **但组件库里的组件不该因为宿主没包 Provider 就整个崩掉**。
  */
 export const I18nContext = createContext<I18nContextValue | null>(null);
 
 export interface I18nProviderProps {
-  /** 当前界面语言。 */
+  /** 当前界面语言。*/
   locale?: string | undefined;
-  /** 运行时注册的语言表（自定义语言）。 */
+  /** 运行时注册的语言表（自定义语言）。*/
   messages?: LocaleTable | undefined;
-  /** 当前 locale 的运行时覆盖（最高优先级）。 */
+  /** 当前 locale 的运行时覆盖（最高优先级）。*/
   overrides?: PartialMessageTable | undefined;
-  /** 额外的内置文案（业务包命名空间合并进来）。 */
+  /** 额外的内置文案（业务包命名空间合并进来）。*/
   builtin?: LocaleTable | undefined;
   children: ReactNode;
 }
 
-/**
+/* *
  * i18n Provider。
  */
 export function I18nProvider({
@@ -108,10 +108,10 @@ export function I18nProvider({
   return createElement(I18nContext.Provider, { value }, children);
 }
 
-/**
+/* *
  * 获取 i18n 上下文。
  *
- * @throws 未包裹 I18nProvider 时抛错 —— 避免静默返回 undefined。
+ * @throws 未包裹 I18nProvider 时抛错—— 避免静默返回 undefined。
  */
 export function useI18n(): I18nContextValue {
   const context = useContext(I18nContext);
@@ -121,7 +121,7 @@ export function useI18n(): I18nContextValue {
   return context;
 }
 
-/**
+/* *
  * 获取文案解析函数的简写。
  *
  * 用法：`const t = useTranslate(); t('common.action.confirm')`

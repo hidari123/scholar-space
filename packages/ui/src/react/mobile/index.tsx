@@ -1,10 +1,10 @@
-/**
- * L6 移动端 —— 底部弹层 / 底部导航 / 固定操作栏。
+/* *
+ * L6 移动端—— 底部弹层 / 底部导航 / 固定操作栏。
  *
- * ⚠️ **这是移动端的主力交互** ——
- *   AntD 只有侧滑 `Drawer`，⚠️ **移动端用户习惯的是底部弹层**。
+ * **这是移动端的主力交互**——
+ *   AntD 只有侧滑 `Drawer`，**移动端用户习惯的是底部弹层**。
  *
- * ⚠️ **交互逻辑借鉴 antd-mobile**（不是抄代码）——
+ * **交互逻辑借鉴 antd-mobile**（不是抄代码）——
  *   · 下拉关闭手势
  *   · 三段式下拉刷新状态
  *   · 滑动操作的横竖手势冲突处理
@@ -21,8 +21,8 @@ import { useSafeTranslate } from '../i18n-safe';
 import { SAFE_AREA_BOTTOM_PADDING, useIsMobile } from './breakpoint';
 
 export type { Breakpoint, BreakpointState } from './breakpoint';
-/**
- * ⚠️ **重新导出断点相关** ——
+/* *
+ * **重新导出断点相关**——
  *   消费方应该从 `@scholarspace/ui` 拿，而不是从深路径 import。
  */
 export {
@@ -40,34 +40,34 @@ export {
 // ══════════════════════════════════════════════════════════
 
 export interface BottomSheetProps {
-  /** 是否打开。 */
+  /** 是否打开。*/
   open: boolean;
-  /** 关闭回调。 */
+  /** 关闭回调。*/
   onClose: () => void;
-  /** 标题。 */
+  /** 标题。*/
   title?: ReactNode | undefined;
-  /** 内容。 */
+  /** 内容。*/
   children?: ReactNode;
-  /** 底部固定操作区。 */
+  /** 底部固定操作区。*/
   footer?: ReactNode | undefined;
-  /** 高度（'auto' | 百分比 | px）。 */
+  /** 高度（'auto' | 百分比 | px）。*/
   /**
    * 高度。
    *
-   * ⚠️ **⚠️ 规范 §8.3 定义了 3 档** —— ⚠️ **40% / 60% / 90%**。
-   * ⚠️ **⚠️ 写死 px 会让不同设备表现不一致**，
-   * ⚠️ **⚠️ 所以给「档位」而不是「像素」**。
+   * **规范 §8.3 定义了 3 档**——**40% / 60% / 90%**。
+   * **写死 px 会让不同设备表现不一致**，
+   * **所以给「档位」而不是「像素」**。
    */
   height?: 'auto' | 'sm' | 'md' | 'lg' | number | string | undefined;
-  /** 是否点遮罩关闭。 */
+  /** 是否点遮罩关闭。*/
   maskClosable?: boolean | undefined;
   className?: string | undefined;
 }
 
-/**
- * ① 底部弹层 —— **移动端主力浮层**。
+/* *
+ * ① 底部弹层——**移动端主力浮层**。
  *
- * ⚠️ **下拉关闭手势** —— 用户往下拉就关闭，这是移动端的标准习惯。
+ * **下拉关闭手势**—— 用户往下拉就关闭，这是移动端的标准习惯。
  */
 export function BottomSheet({
   open,
@@ -81,7 +81,7 @@ export function BottomSheet({
 }: BottomSheetProps) {
   const [dragY, setDragY] = React.useState(0);
 
-  // ⚠️ **⭐ 高度档位 → 实际高度**（⚠️ **规范 §8.3：40% / 60% / 90%**）
+  // **高度档位 → 实际高度**（**规范 §8.3：40% / 60% / 90%**）
   const HEIGHT_RATIO = { sm: '40%', md: '60%', lg: '90%' } as const;
   const resolvedHeight =
     height === 'auto'
@@ -100,13 +100,13 @@ export function BottomSheet({
   const handlePointerMove = (event: React.PointerEvent) => {
     if (!dragging.current) return;
     const delta = event.clientY - startY.current;
-    // ⚠️ **只允许往下拉** —— 往上拉不该关掉弹层
+    // **只允许往下拉**—— 往上拉不该关掉弹层
     setDragY(Math.max(0, delta));
   };
 
   const handlePointerUp = () => {
     dragging.current = false;
-    // ⚠️ **拖过 80px 才关** —— 防止误触
+    // **拖过 80px 才关**—— 防止误触
     if (dragY > 80) {
       setDragY(0);
       onClose();
@@ -123,8 +123,8 @@ export function BottomSheet({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: duration.fast / 1000 }}
-          // ⚠️ **⭐ 遮罩模糊** —— ⚠️ **底下内容「失去焦点」**，
-          // ⚠️ **弹层和背景就不会糊在一起**。
+          // **遮罩模糊**——**底下内容「失去焦点」**，
+          // **弹层和背景就不会糊在一起**。
           className="ss-sheet-mask"
           style={{ zIndex: 1320 }}
           onClick={maskClosable ? onClose : undefined}
@@ -133,8 +133,8 @@ export function BottomSheet({
             initial={{ y: '100%' }}
             animate={{ y: dragY }}
             exit={{ y: '100%' }}
-            // ⚠️ **⚠️ 拖拽中「跟手」** —— ⚠️ **不有过渡**（⚠️ **有过渡会「粘手」**），
-            // ⚠️ **松手才用弹簧**。
+            // **拖拽中「跟手」**——**不有过渡**（**有过渡会「粘手」**），
+            // **松手才用弹簧**。
             transition={
               dragY > 0 ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 36 }
             }
@@ -145,7 +145,7 @@ export function BottomSheet({
             className="ss-sheet"
             style={{ maxHeight: resolvedHeight }}
           >
-            {/* ⚠️ **拖拽把手** —— 告诉用户这里可以拖 */}
+            {/**拖拽把手**—— 告诉用户这里可以拖 */}
             <div
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -172,36 +172,36 @@ export function BottomSheet({
 // ══════════════════════════════════════════════════════════
 
 export interface BottomNavItem {
-  /** 唯一 key。 */
+  /** 唯一 key。*/
   key: string;
-  /** 显示文案。 */
+  /** 显示文案。*/
   label: string;
-  /** 图标。 */
+  /** 图标。*/
   icon?: ReactNode | undefined;
-  /** 是否是中间突出按钮。 */
+  /** 是否是中间突出按钮。*/
   prominent?: boolean | undefined;
-  /** 徽标。 */
+  /** 徽标。*/
   badge?: number | undefined;
 }
 
 export interface BottomNavProps {
-  /** 导航项。 */
+  /** 导航项。*/
   items: BottomNavItem[];
-  /** 当前选中。 */
+  /** 当前选中。*/
   activeKey: string;
-  /** 切换回调。 */
+  /** 切换回调。*/
   onChange: (key: string) => void;
   className?: string | undefined;
 }
 
-/**
- * ② 底部导航 —— **移动端主导航**。
+/* *
+ * ② 底部导航——**移动端主导航**。
  *
- * ⚠️ **中间可以放一个突出按钮**（比如「新建」）——
+ * **中间可以放一个突出按钮**（比如「新建」）——
  *   这是移动端的高频操作，放在拇指最容易够到的地方。
  */
 export function BottomNav({ items, activeKey, onChange, className }: BottomNavProps) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   return (
@@ -223,7 +223,7 @@ export function BottomNav({ items, activeKey, onChange, className }: BottomNavPr
             className="ss-bottom-nav-item"
           >
             {item.prominent ? (
-              // ⚠️ **突出按钮** —— 圆形，浮在导航栏上方
+              // **突出按钮**—— 圆形，浮在导航栏上方
               <span aria-hidden className="ss-bottom-nav-prominent">
                 {item.icon}
               </span>
@@ -249,16 +249,16 @@ export function BottomNav({ items, activeKey, onChange, className }: BottomNavPr
 
 export interface StickyActionBarProps {
   children?: ReactNode;
-  /** 左侧内容。 */
+  /** 左侧内容。*/
   left?: ReactNode | undefined;
   className?: string | undefined;
 }
 
-/**
- * ③ 底部固定操作栏 —— **移动端提交按钮的归宿**。
+/* *
+ * ③ 底部固定操作栏——**移动端提交按钮的归宿**。
  *
- * ⚠️ **避开安全区** —— iPhone 底部横条会挡住按钮。
- * ⚠️ **只在移动端出现** —— 桌面端用别的形态。
+ * **避开安全区**—— iPhone 底部横条会挡住按钮。
+ * **只在移动端出现**—— 桌面端用别的形态。
  */
 export function StickyActionBar({ children, left, className }: StickyActionBarProps) {
   const isMobile = useIsMobile();
@@ -283,13 +283,13 @@ export function StickyActionBar({ children, left, className }: StickyActionBarPr
 
 export interface SafeAreaProps {
   children?: ReactNode;
-  /** 哪几边需要安全区。 */
+  /** 哪几边需要安全区。*/
   edges?: ('top' | 'right' | 'bottom' | 'left')[] | undefined;
   className?: string | undefined;
 }
 
-/**
- * ④ 安全区容器 —— 刘海屏 / 底部横条。
+/* *
+ * ④ 安全区容器—— 刘海屏 / 底部横条。
  */
 export function SafeArea({ children, edges = ['bottom'], className }: SafeAreaProps) {
   return (
@@ -307,25 +307,25 @@ export function SafeArea({ children, edges = ['bottom'], className }: SafeAreaPr
 // ══════════════════════════════════════════════════════════
 
 export interface ResponsiveDialogProps {
-  /** 是否打开。 */
+  /** 是否打开。*/
   open: boolean;
-  /** 关闭回调。 */
+  /** 关闭回调。*/
   onClose: () => void;
-  /** 标题。 */
+  /** 标题。*/
   title?: ReactNode | undefined;
-  /** 内容。 */
+  /** 内容。*/
   children?: ReactNode;
-  /** 底部操作。 */
+  /** 底部操作。*/
   footer?: ReactNode | undefined;
-  /** 桌面端宽度。 */
+  /** 桌面端宽度。*/
   width?: number | undefined;
   className?: string | undefined;
 }
 
-/**
- * ⑤ 响应式对话框 —— **桌面居中 / 移动底部全屏**。
+/* *
+ * ⑤ 响应式对话框——**桌面居中 / 移动底部全屏**。
  *
- * ⚠️ **这是「同一组件两种形态」的第一个例子** ——
+ * **这是「同一组件两种形态」的第一个例子**——
  *   业务代码不用判断断点，组件内部判断。
  */
 export function ResponsiveDialog({
@@ -410,23 +410,23 @@ export function ResponsiveDialog({
 // ══════════════════════════════════════════════════════════
 
 export interface FilterSheetProps {
-  /** 是否打开。 */
+  /** 是否打开。*/
   open: boolean;
-  /** 关闭回调。 */
+  /** 关闭回调。*/
   onClose: () => void;
-  /** 筛选内容。 */
+  /** 筛选内容。*/
   children?: ReactNode;
-  /** 应用回调。 */
+  /** 应用回调。*/
   onApply?: (() => void) | undefined;
-  /** 重置回调。 */
+  /** 重置回调。*/
   onReset?: (() => void) | undefined;
-  /** 底部按钮文案。 */
+  /** 底部按钮文案。*/
   applyText?: string | undefined;
   className?: string | undefined;
 }
 
-/**
- * ⑥ 筛选抽屉 —— 移动端替代桌面工具栏。
+/* *
+ * ⑥ 筛选抽屉—— 移动端替代桌面工具栏。
  */
 export function FilterSheet({
   open,
@@ -437,7 +437,7 @@ export function FilterSheet({
   applyText,
   className,
 }: FilterSheetProps) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   return (

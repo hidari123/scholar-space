@@ -1,18 +1,20 @@
 'use client';
 
 /**
- * ⭐ **弹层实验室** —— V3 / V4 的可视化验证页。
+ **弹层实验室**—— V3 / V4 的可视化验证页。
  *
- * ⚠️ **⚠️ 为什么要有这个页面** ——
- *   ⚠️ **规范 §8 的设计（遮罩模糊、渐变顶条、弹簧缩放、拖拽把手、流光边框）**
- *   ⚠️ **⚠️ 光看代码看不出来，⚠️ **必须眼见为实**。
- *   ⚠️ **⚠️ 而且 6 个独立站都要用这些组件**，⚠️ **一个「总览页」最省事**。
+ **为什么要有这个页面**——
+ **规范 §8 的设计（遮罩模糊、渐变顶条、弹簧缩放、拖拽把手、流光边框）**
+ **光看代码看不出来，**必须眼见为实**。
+ **而且 6 个独立站都要用这些组件**，**一个「总览页」最省事**。
  *
- * ⚠️ **⚠️ 这不是「示例页」** ——
- *   ⚠️ **它是「视觉回归测试页」**，⚠️ **每次改设计语言都该看一眼**。
+ **这不是「示例页」**——
+ **它是「视觉回归测试页」**，**每次改设计语言都该看一眼**。
  */
 
 import {
+  BEAM_PRESETS,
+  type BeamPresetKey,
   BorderBeamCard,
   BottomSheet,
   Button,
@@ -20,21 +22,24 @@ import {
   CommandPalette,
   Drawer,
   Modal,
+  Segmented,
   Space,
   ToastProvider,
   useToast,
 } from '@scholarspace/ui';
 import { useState } from 'react';
 
-/** ⭐ **弹层实验室**。 */
+/** 弹层实验室**。*/
 export function OverlayLab() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // **流光预设**——**和 AntD 官方 demo 一样**
+  const [beamPreset, setBeamPreset] = useState<BeamPresetKey>('aurora');
   const toast = useToast();
 
-  // ⚠️ **命令列表** —— ⚠️ **故意包含「模糊匹配」的测试项**
+  // **命令列表**——**故意包含「模糊匹配」的测试项**
   const commands: CommandItem[] = [
     {
       id: 'new',
@@ -103,51 +108,43 @@ export function OverlayLab() {
         </Space>
       </section>
 
-      {/* ⚠️ **⭐ 边框流光** —— ⚠️ **自研**（⚠️ **AntD v6 才有 BorderBeam**） */}
+      {/**边框流光**——**直接用 AntD 6 的 `BorderBeam`**/}
       <section className="rounded-card p-6 ss-surface-container ss-border-subtle ss-shadow-resting">
         <h2 className="text-title font-semibold mb-1">边框流光</h2>
         <p className="text-small ss-text-tertiary mb-5">
-          用 mask-composite 挖出边框环 + offset-path 让光点沿着边框跑。
+          AntD 6 原生 BorderBeam —— 渐变边框 + 光点沿边框跑，color 吃 0-100 百分比。
         </p>
 
+        {/**预设切换**——**和 AntD 官方 demo 一样**/}
+        <div className="mb-5">
+          <Segmented
+            block
+            options={BEAM_PRESETS.map((preset) => ({
+              label: preset.name,
+              value: preset.key,
+            }))}
+            value={beamPreset}
+            onChange={(value) => setBeamPreset(value as BeamPresetKey)}
+          />
+        </div>
+
         <div className="flex flex-wrap items-center gap-6">
-          <BorderBeamCard
-            variant="primary"
-            containerClassName="px-6 py-4 rounded-[12px] ss-surface-elevated ss-border-subtle"
-          >
-            <div className="text-body font-semibold">主色流光</div>
-            <div className="text-caption ss-text-tertiary mt-1">5 秒一圈</div>
+          {/**跟随主题**——**配色跟着当前主题变**/}
+          <BorderBeamCard containerClassName="min-w-[220px]">
+            <div className="text-body font-semibold">跟随主题</div>
+            <div className="text-caption ss-text-tertiary mt-1">当前配色方案的流光</div>
           </BorderBeamCard>
 
-          <BorderBeamCard
-            variant="subtle"
-            containerClassName="px-6 py-4 rounded-[12px] ss-surface-elevated ss-border-subtle"
-          >
-            <div className="text-body font-semibold">柔和流光</div>
-            <div className="text-caption ss-text-tertiary mt-1">7 秒一圈</div>
-          </BorderBeamCard>
-
-          <BorderBeamCard
-            variant="fast"
-            containerClassName="px-6 py-4 rounded-[12px] ss-surface-elevated ss-border-subtle"
-          >
-            <div className="text-body font-semibold">快速流光</div>
-            <div className="text-caption ss-text-tertiary mt-1">2.5 秒一圈</div>
-          </BorderBeamCard>
-
-          {/* ⚠️ **⭐ 错峰延迟** —— ⚠️ **多个流光要错开，⚠️ **不然会同相位** */}
-          <BorderBeamCard
-            variant="primary"
-            delay={1.6}
-            containerClassName="px-6 py-4 rounded-[12px] ss-surface-elevated ss-border-subtle"
-          >
-            <div className="text-body font-semibold">延迟 1.6s</div>
-            <div className="text-caption ss-text-tertiary mt-1">错峰用</div>
-          </BorderBeamCard>
+          {BEAM_PRESETS.map((preset) => (
+            <BorderBeamCard key={preset.key} preset={preset.key} containerClassName="min-w-[220px]">
+              <div className="text-body font-semibold">{preset.name}</div>
+              <div className="text-caption ss-text-tertiary mt-1">{preset.usage}</div>
+            </BorderBeamCard>
+          ))}
         </div>
       </section>
 
-      {/* ⚠️ **抽屉** */}
+      {/**抽屉**/}
       <Drawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
@@ -167,14 +164,14 @@ export function OverlayLab() {
         </p>
       </Drawer>
 
-      {/* ⚠️ **弹窗** */}
+      {/**弹窗**/}
       <Modal open={modalOpen} onCancel={() => setModalOpen(false)} onOk={() => setModalOpen(false)}>
         <p className="text-body ss-text-secondary">
           弹窗内容 —— 顶部 3px 渐变条，弹簧缩放 0.95→1，关闭钮悬停旋转 90°，主按钮带光晕。
         </p>
       </Modal>
 
-      {/* ⚠️ **底部弹层** */}
+      {/**底部弹层**/}
       <BottomSheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
@@ -187,13 +184,13 @@ export function OverlayLab() {
         </p>
       </BottomSheet>
 
-      {/* ⚠️ **命令面板** */}
+      {/**命令面板**/}
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} items={commands} />
     </div>
   );
 }
 
-/** ⚠️ **带 ToastProvider 的包装** —— ⚠️ **给路由用**。 */
+/** 带 ToastProvider 的包装**——**给路由用**。*/
 export function OverlayLabWithToasts() {
   return (
     <ToastProvider>

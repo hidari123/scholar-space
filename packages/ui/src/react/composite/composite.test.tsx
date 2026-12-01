@@ -14,16 +14,16 @@ import {
   useToast,
 } from './index';
 
-/**
- * 内部 —— 没有 Provider 时读 useToast。
+/* *
+ * 内部—— 没有 Provider 时读 useToast。
  */
 function ToastProbeWithoutProvider() {
   const toast = useToast();
   return <span>{typeof toast.show}</span>;
 }
 
-/**
- * 内部 —— 触发一条普通提示。
+/* *
+ * 内部—— 触发一条普通提示。
  */
 function ToastProbe() {
   const toast = useToast();
@@ -34,8 +34,8 @@ function ToastProbe() {
   );
 }
 
-/**
- * 内部 —— 触发一条带撤销的提示。
+/* *
+ * 内部—— 触发一条带撤销的提示。
  */
 function ToastUndoProbe() {
   const toast = useToast();
@@ -54,20 +54,26 @@ describe('L3 复合组件', () => {
       expect(screen.getByText('创建一个开始吧')).toBeTruthy();
     });
 
-    it('⚠️ **有 illustration 时加载对应图片**', () => {
+    it(' **有 illustration 时加载对应图片**', () => {
       const { container } = renderWithI18n(<EmptyState illustration="empty-list" title="空的" />);
       const image = container.querySelector('img');
       expect(image).toBeTruthy();
-      // ⚠️ **路径里要有配色和场景**
+      // **路径里要有配色和场景**
       expect(image?.getAttribute('src')).toContain('empty-list.webp');
     });
 
-    it('⚠️ **没给 illustration 时不渲染 img**', () => {
+    it(' **没给 illustration 时用默认的空态插画**', () => {
+      // **实测踩过：空数据的时候「没有插画」**——
+      // **之前不给 `illustration` 就不渲染 `<img>`**，
+      // **于是空态只有一行字**，**看着很「空」**。
+      // **现在默认给一张 `empty-list`**。
       const { container } = renderWithI18n(<EmptyState title="空的" />);
-      expect(container.querySelector('img')).toBeNull();
+      const image = container.querySelector('img');
+      expect(image).toBeTruthy();
+      expect(image?.getAttribute('src')).toContain('empty-list.webp');
     });
 
-    it('⚠️ **插画是装饰性的**（空 alt，避免读屏重复念）', () => {
+    it(' **插画是装饰性的**（空 alt，避免读屏重复念）', () => {
       const { container } = renderWithI18n(<EmptyState illustration="empty-list" title="空的" />);
       const image = container.querySelector('img');
       expect(image?.getAttribute('alt')).toBe('');
@@ -79,7 +85,7 @@ describe('L3 复合组件', () => {
     it('按当前配色加载', () => {
       const { container } = renderWithI18n(<Illustration scene="not-found" />);
       const src = container.querySelector('img')?.getAttribute('src') ?? '';
-      // ⚠️ **默认是 aurora（极光紫）**
+      // **默认是 aurora（极光紫）**
       expect(src).toContain('aurora');
     });
   });
@@ -148,7 +154,7 @@ describe('L3 复合组件', () => {
       expect(screen.getByText('第一项')).toBeTruthy();
     });
 
-    it('⚠️ **空数据时显示插画空态**', () => {
+    it(' **空数据时显示插画空态**', () => {
       renderWithI18n(
         <DataTable
           columns={[{ title: '名称', dataIndex: 'name' }]}
@@ -164,13 +170,13 @@ describe('L3 复合组件', () => {
   });
 
   describe('ResultPage', () => {
-    it('⚠️ **status=404 自动选 not-found 插画**', () => {
+    it(' **status=404 自动选 not-found 插画**', () => {
       const { container } = renderWithI18n(<ResultPage status="404" title="页面不存在" />);
       const src = container.querySelector('img')?.getAttribute('src') ?? '';
       expect(src).toContain('not-found.webp');
     });
 
-    it('⚠️ **status=500 自动选 server-error 插画**', () => {
+    it(' **status=500 自动选 server-error 插画**', () => {
       const { container } = renderWithI18n(<ResultPage status="500" title="服务器错误" />);
       const src = container.querySelector('img')?.getAttribute('src') ?? '';
       expect(src).toContain('server-error.webp');
@@ -193,7 +199,7 @@ describe('L3 复合组件', () => {
   });
 
   describe('Toast', () => {
-    it('⚠️ **没有 Provider 时不崩**', () => {
+    it(' **没有 Provider 时不崩**', () => {
       renderWithI18n(<ToastProbeWithoutProvider />);
       expect(screen.getByText('function')).toBeTruthy();
     });
@@ -204,7 +210,7 @@ describe('L3 复合组件', () => {
           <ToastProbe />
         </ToastProvider>,
       );
-      // ⚠️ **act() 包住点击** —— toast.show() 会触发状态更新，
+      // **act() 包住点击**—— toast.show() 会触发状态更新，
       //    不包的话 React 会警告「not wrapped in act(...)」
       act(() => {
         screen.getByRole('button', { name: '触发' }).click();
@@ -212,7 +218,7 @@ describe('L3 复合组件', () => {
       expect(screen.getByText('已保存')).toBeTruthy();
     });
 
-    it('⚠️ **带撤销的提示显示撤销按钮**', () => {
+    it(' **带撤销的提示显示撤销按钮**', () => {
       renderWithI18n(
         <ToastProvider>
           <ToastUndoProbe />

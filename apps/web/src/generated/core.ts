@@ -1,14 +1,14 @@
-/**
- * core 客户端 —— 由契约生成，不要手改。
+ /* *
+ * core 客户端—— 由契约生成，不要手改。
  *
  * 契约：core.yaml
  *
- * ⚠️ **改了会被下次生成覆盖** —— 要定制行为，改生成器。
+ * **改了会被下次生成覆盖**—— 要定制行为，改生成器。
  */
 import { type RequestOptions, request } from '../core/api-client';
-/** HealthStatus —— 由契约生成，不要手改。 */
+/** HealthStatus—— 由契约生成，不要手改。*/
 export type HealthStatus = unknown;
-/** BrandingConfig —— 由契约生成，不要手改。 */
+/** BrandingConfig—— 由契约生成，不要手改。*/
 export type BrandingConfig = {
   colorPrimary: string;
   colors?: {
@@ -36,7 +36,7 @@ export async function getHealth(options?: RequestOptions): Promise<HealthStatus>
     ...options,
   });
 }
-/** 就绪检查（依赖是否可用） */
+/** 就绪检查（依赖是否可用）*/
 export async function getReady(options?: RequestOptions): Promise<HealthStatus> {
   return request<HealthStatus>(`/v1/ready`, {
     method: 'GET',

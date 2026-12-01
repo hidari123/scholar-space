@@ -1,9 +1,9 @@
-/**
+/* *
  * UI component messages — English (L2).
  *
- * ⚠️ **Why a separate namespace** ——
+ * **Why a separate namespace**——
  *   `common.*` is for business code (Confirm / Cancel / Save…).
- *   ⚠️ **`ui.*` is for the components themselves** (Loading / Pull to refresh…),
+ * **`ui.*` is for the components themselves**(Loading / Pull to refresh…),
  *   which business packages should never need.
  *
  * Key spec: <domain>.<section>.<element>[.<state>]

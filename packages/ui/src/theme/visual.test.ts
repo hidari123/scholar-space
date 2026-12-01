@@ -1,9 +1,9 @@
-/**
+/* *
  * B8 视觉调优测试。
  *
- * ⚠️ **重点测「合并」这个真 bug** ——
+ * **重点测「合并」这个真 bug**——
  *   AntD 的 `ConfigProvider` 对 `components` 是浅合并，
- *   ⚠️ **视觉层如果整块覆盖，选中态背景就没了**。
+ * **视觉层如果整块覆盖，选中态背景就没了**。
  */
 
 import type { ThemeConfig } from 'antd';
@@ -18,12 +18,12 @@ import {
   mergeComponentTokens,
 } from './visual';
 
-/**
+/* *
  * 找出组件级令牌里的硬编码颜色。
  *
- * ⚠️ **护栏 G11 的检查逻辑** ——
+ * **护栏 G11 的检查逻辑**——
  *   `colorText` / `colorBgContainer` 这类中性色允许（值是 CSS 变量），
- *   ⚠️ **但硬编码的 hex 不允许**。
+ * **但硬编码的 hex 不允许**。
  *
  * @param theme 主题配置
  * @returns 违规说明数组
@@ -52,13 +52,13 @@ describe('B8 —— 视觉调优', () => {
       expect(getVisualTokens('modern')).toBe(MODERN_VISUAL);
     });
 
-    it('⚠️ **保守档更方正**', () => {
+    it(' **保守档更方正**', () => {
       const conservative = getVisualTokens('conservative');
       expect(conservative.radius.control).toBeLessThan(MODERN_VISUAL.radius.control);
       expect(conservative.radius.card).toBeLessThan(MODERN_VISUAL.radius.card);
     });
 
-    it('⚠️ **圆角分三档且递增**', () => {
+    it(' **圆角分三档且递增**', () => {
       for (const visual of [MODERN_VISUAL, CONSERVATIVE_VISUAL]) {
         expect(visual.radius.control).toBeLessThan(visual.radius.card);
         expect(visual.radius.card).toBeLessThan(visual.radius.overlay);
@@ -67,13 +67,13 @@ describe('B8 —— 视觉调优', () => {
   });
 
   describe('mergeComponentTokens', () => {
-    it('⚠️ **深合并而不是覆盖**', () => {
+    it(' **深合并而不是覆盖**', () => {
       const merged = mergeComponentTokens(
         { Menu: { itemSelectedBg: 'red', itemHeight: 38 } },
         { Menu: { itemBorderRadius: 8 } },
       );
 
-      // ⚠️ **关键断言** —— itemSelectedBg 没被覆盖掉
+      // **关键断言**—— itemSelectedBg 没被覆盖掉
       expect(merged?.Menu?.itemSelectedBg).toBe('red');
       expect(merged?.Menu?.itemBorderRadius).toBe(8);
     });
@@ -104,24 +104,24 @@ describe('B8 —— 视觉调优', () => {
       expect(theme.token?.fontWeightStrong).toBe(MODERN_VISUAL.strongWeight);
     });
 
-    it('⚠️ **品牌显式圆角优先于档位**', () => {
+    it(' **品牌显式圆角优先于档位**', () => {
       const theme = applyVisualTokens({}, MODERN_VISUAL, false, 14);
       expect(theme.token?.borderRadius).toBe(14);
     });
 
-    it('⚠️ **过渡更快**（跟手）', () => {
+    it(' **过渡更快**（跟手）', () => {
       const theme = applyVisualTokens({}, MODERN_VISUAL, false);
-      // ⚠️ **AntD 默认 0.3s，我们要 0.2s**
+      // **AntD 默认 0.3s，我们要 0.2s**
       expect(theme.token?.motionDurationMid).toBe('0.2s');
     });
 
-    it('⚠️ **组件级圆角分档**', () => {
+    it(' **组件级圆角分档**', () => {
       const theme = applyVisualTokens({}, MODERN_VISUAL, false);
       expect(theme.components?.Card?.borderRadiusLG).toBe(MODERN_VISUAL.radius.card);
       expect(theme.components?.Modal?.borderRadiusLG).toBe(MODERN_VISUAL.radius.overlay);
     });
 
-    it('⚠️ **暗色模式阴影不同**（更重）', () => {
+    it(' **暗色模式阴影不同**（更重）', () => {
       const light = applyVisualTokens({}, MODERN_VISUAL, false);
       const dark = applyVisualTokens({}, MODERN_VISUAL, true);
 
@@ -130,8 +130,8 @@ describe('B8 —— 视觉调优', () => {
   });
 
   describe('buildAntdTheme 集成', () => {
-    it('⚠️ **视觉调优不破坏配色方案的浅色档**', () => {
-      // ⚠️ **这是 B8 修的真 bug** ——
+    it(' **视觉调优不破坏配色方案的浅色档**', () => {
+      // **这是 B8 修的真 bug**——
       //   视觉层整块覆盖 `Menu` → `itemSelectedBg` 丢了
       //   → 绿/青/橙的「干净淡底」变回脏灰。
       const theme = buildAntdTheme({ colorPrimary: '#611F6A' }, false);
@@ -139,18 +139,18 @@ describe('B8 —— 视觉调优', () => {
       expect(theme.components?.Menu?.itemSelectedColor).toBe('#611F6A');
     });
 
-    it('⚠️ **品牌显式圆角仍然生效**', () => {
+    it(' **品牌显式圆角仍然生效**', () => {
       const theme = buildAntdTheme({ colorPrimary: '#611F6A', borderRadius: 12 }, false);
       expect(theme.token?.borderRadius).toBe(12);
       expect((theme.components?.Button as { borderRadius?: number })?.borderRadius).toBe(12);
     });
 
-    it('⚠️ **默认档位是「现代」**（圆角 8）', () => {
+    it(' **默认档位是「现代」**（圆角 8）', () => {
       const theme = buildAntdTheme({ colorPrimary: '#611F6A' }, false);
       expect(theme.token?.borderRadius).toBe(MODERN_VISUAL.radius.control);
     });
 
-    it('⚠️ **保守档位生效**', () => {
+    it(' **保守档位生效**', () => {
       const theme = buildAntdTheme(
         { colorPrimary: '#611F6A', visualPreset: 'conservative' },
         false,
@@ -158,7 +158,7 @@ describe('B8 —— 视觉调优', () => {
       expect(theme.token?.borderRadius).toBe(CONSERVATIVE_VISUAL.radius.control);
     });
 
-    it('⚠️ **组件级不得写颜色（护栏 G11）**', () => {
+    it(' **组件级不得写颜色（护栏 G11）**', () => {
       const theme = buildAntdTheme({ colorPrimary: '#611F6A' }, false);
       expect(findHardcodedColors(theme)).toEqual([]);
     });

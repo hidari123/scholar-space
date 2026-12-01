@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "npm-run-all --sequential dev:ui dev:next",
-    "build": "next build --webpack",
+    "build": "next build --webpack && node scripts/copy-standalone-static.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",

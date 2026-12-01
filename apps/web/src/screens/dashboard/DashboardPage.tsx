@@ -1,15 +1,15 @@
 'use client';
 
-/**
- * 工作台页 —— 主仓（集成壳）的首页。
+/* *
+ * 工作台页—— 主仓（集成壳）的首页。
  *
- * ⚠️ **这里不放业务数据** ——
+ * **这里不放业务数据**——
  *    论文库 / 演示文稿 / 编排 / 社区都在各自的独立站里。
  *    工作台只做两件事：
  *      ① 展示各独立站是否在线
  *      ② 提供跳转入口
  *
- * ⚠️ **不聚合业务数据** ——
+ * **不聚合业务数据**——
  *    要聚合就得主仓装 5 个 Python 服务，
  *    那就破坏了「独立部署」的意义。
  *    各站自己有自己的首页。
@@ -21,17 +21,17 @@ import {
   Button,
   Col,
   EmptyState,
+  EntityCard,
   Flex,
   PageFrame,
   Row,
   Space,
   StatTile,
-  Typography,
   useTranslate,
 } from '@scholarspace/ui';
 import { SITES, useSiteStatus } from '../../data/queries';
 
-/**
+/* *
  * 工作台页。
  */
 export function DashboardPage() {
@@ -85,18 +85,13 @@ export function DashboardPage() {
 
               return (
                 <Col xs={24} md={12} lg={8} key={site.id}>
-                  <Flex
-                    vertical
-                    gap="small"
-                    style={{
-                      width: '100%',
-                      padding: 16,
-                      border: '1px solid #f0f0f0',
-                      borderRadius: 8,
-                    }}
-                  >
-                    <Flex justify="space-between" align="center">
-                      <Typography.Text strong>{t(site.labelKey)}</Typography.Text>
+                  {/**用组件，不在页面里写样式**——
+                   **用户要求：「演示页面只是展示出来，不要在演示页面上加任何多余样式」**。
+                   **之前这里是一堆 inline style，边框颜色还写死了 `#f0f0f0`**。*/}
+                  <EntityCard
+                    title={t(site.labelKey)}
+                    summary={t('app.dashboard.site.description', { label: t(site.labelKey) })}
+                    badge={
                       <Badge
                         status={available ? 'success' : 'default'}
                         text={
@@ -105,13 +100,8 @@ export function DashboardPage() {
                             : t('app.dashboard.site.offline')
                         }
                       />
-                    </Flex>
-
-                    <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-                      {t('app.dashboard.site.description', { label: t(site.labelKey) })}
-                    </Typography.Text>
-
-                    <div>
+                    }
+                    actions={
                       <Button
                         type="primary"
                         disabled={!available}
@@ -121,18 +111,18 @@ export function DashboardPage() {
                       >
                         {t('app.dashboard.site.open')}
                       </Button>
-                    </div>
-                  </Flex>
+                    }
+                  />
                 </Col>
               );
             })}
           </Row>
         </AsyncBoundary>
 
-        {/* 空态提示 —— 没有站上线时 */}
+        {/* 空态提示—— 没有站上线时 */}
         {status.data && online === 0 ? (
           <EmptyState
-            // ⚠️ **接插画** —— 按当前配色自动加载对应的 webp
+            // **接插画**—— 按当前配色自动加载对应的 webp
             illustration="no-projects"
             title={t('app.dashboard.site.noneOnline')}
             description={t('app.dashboard.site.noneOnlineHint')}

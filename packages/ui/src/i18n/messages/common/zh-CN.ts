@@ -1,5 +1,5 @@
-/**
- * 通用文案 —— 简体中文（L1）。
+/* *
+ * 通用文案—— 简体中文（L1）。
  *
  * key 规范：<domain>.<section>.<element>[.<state>]
  * 规范来源：packages/conventions/i18n/key-patterns.json

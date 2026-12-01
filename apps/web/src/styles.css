@@ -1,4 +1,4 @@
-/**
+/* *
  * App-level stylesheet entry.
  *
  * Tailwind v4 scans files for class names. The ui package has its own
@@ -25,7 +25,7 @@
 /* ══════════════════════════════════════════════════════════
  * 组件总览页的样式
  *
- * ⚠️ **设计要点** ——
+ * **设计要点**——
  *   1. 底色用「页面底」而不是纯白，让卡片有层次
  *   2. 单元格用极淡的边框 + 圆角，视觉上安静
  *   3. 标签用小号字 + 弱化色，不抢组件的戏
@@ -107,7 +107,7 @@
   gap: 10px;
 }
 
-/* ⚠️ **⚠️ 单元格里的卡片不要有边框** —— ⚠️ 双层边框会显得脏 */
+/**单元格里的卡片不要有边框**——  双层边框会显得脏 */
 .ss-lab-cell-body .ss-card {
   border: none;
   background: transparent;
@@ -119,14 +119,14 @@
   border-bottom-color: var(--color-border-subtle);
 }
 
-/* ⚠️ **⚠️ 空态在单元格里要缩小** —— ⚠️ 否则撑爆格子 */
+/**空态在单元格里要缩小**——  否则撑爆格子 */
 .ss-lab-cell-body .ss-empty-state {
   transform: scale(0.62);
   transform-origin: top left;
   width: 161%;
 }
 
-/* ⚠️ **⚠️ 错误态现在本身就是紧凑的横向卡片** —— ⚠️ 不用再缩放了 */
+/**错误态现在本身就是紧凑的横向卡片**——  不用再缩放了 */
 .ss-lab-cell-body .ss-error-state {
   width: 100%;
   padding: 14px 16px;
@@ -159,11 +159,171 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * 设计令牌展示盒
+ * 设计实验室总目录（/dev）
  * ══════════════════════════════════════════════════════════ */
 
 /**
- * 令牌展示盒 —— 把 CSS 变量直接画出来。
+ **总目录页**——**给 11 个实验室一个入口**。
+ */
+.ss-dev-index {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 32px 28px 64px;
+  max-width: 1200px;
+}
+
+.ss-dev-index-header {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.ss-dev-index-kicker {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ant-color-primary);
+}
+
+.ss-dev-index-title h1 {
+  margin: 0;
+}
+
+.ss-dev-index-title p {
+  margin: 8px 0 0;
+  max-width: 620px;
+}
+
+.ss-dev-index-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.ss-dev-index-group-title {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ant-color-text-tertiary);
+}
+
+.ss-dev-index-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.ss-dev-index-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-container);
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+  transition:
+    transform var(--duration-base) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift),
+    border-color var(--duration-base) var(--ease-swift);
+}
+
+.ss-dev-index-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 40%, var(--color-border-subtle));
+  box-shadow: var(--shadow-lift);
+}
+
+.ss-dev-index-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ss-dev-index-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ant-color-text);
+}
+
+.ss-dev-index-badge {
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ant-color-primary);
+  background-color: color-mix(in srgb, var(--ant-color-primary) 12%, transparent);
+}
+
+.ss-dev-index-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ant-color-text-tertiary);
+}
+
+.ss-dev-index-card-go {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  font-size: 14px;
+  color: var(--ant-color-text-tertiary);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity var(--duration-base) var(--ease-swift),
+    transform var(--duration-base) var(--ease-swift);
+}
+
+.ss-dev-index-card:hover .ss-dev-index-card-go {
+  opacity: 1;
+  transform: translateX(0);
+  color: var(--ant-color-primary);
+}
+
+.ss-dev-index-footer {
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 13px;
+  color: var(--ant-color-text-tertiary);
+}
+
+.ss-dev-index-footer p {
+  margin: 0;
+}
+
+.ss-dev-index-footer code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 12px;
+  background-color: var(--color-surface-sunken);
+  color: var(--ant-color-text-secondary);
+}
+
+@media (width <= 768px) {
+  .ss-dev-index {
+    gap: 32px;
+    padding: 24px 16px 60px;
+  }
+
+  .ss-dev-index-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+ * 设计令牌展示盒
+ * ══════════════════════════════════════════════════════════ */
+
+/* *
+ * 令牌展示盒—— 把 CSS 变量直接画出来。
  */
 .ss-token-box {
   display: inline-flex;
@@ -220,7 +380,7 @@
   background-image: var(--gradient-sheen);
 }
 
-/**
+/* *
  * 小组件下面的小标注。
  */
 .ss-lab-note {
@@ -234,12 +394,12 @@
  * 布局页的演示框
  * ══════════════════════════════════════════════════════════ */
 
-/**
- * 演示框 —— 给 header/sidebar/footer 这种「整块组件」一个容器。
+/* *
+ * 演示框—— 给 header/sidebar/footer 这种「整块组件」一个容器。
  *
- * ⚠️ **为什么要一个框** ——
+ * **为什么要一个框**——
  *   这些组件默认是「撑满父容器」的，
- *   ⚠️ 直接放进 280px 的格子里会被压扁。
+ *    直接放进 280px 的格子里会被压扁。
  */
 .ss-demo-frame {
   width: 100%;
@@ -249,14 +409,14 @@
   background: var(--color-surface-container);
 }
 
-/**
- * 高的演示框 —— 给侧栏用。
+/* *
+ * 高的演示框—— 给侧栏用。
  */
 .ss-demo-frame-tall {
   height: 260px;
 }
 
-/**
+/* *
  * 横向排的小元素组。
  */
 .ss-inline-gap {
@@ -265,7 +425,7 @@
   gap: 8px;
 }
 
-/**
+/* *
  * 时间线。
  */
 .ss-timeline {
@@ -284,8 +444,8 @@
   gap: 10px;
 }
 
-/**
- * 时间线上的点 —— 前面有一条竖线连着。
+/* *
+ * 时间线上的点—— 前面有一条竖线连着。
  */
 .ss-timeline-dot {
   position: relative;
@@ -332,7 +492,7 @@
  * 强制状态演示
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 强制把组件改成某个状态，用来在总览页展示。
  *
  * 为什么要这个
@@ -395,11 +555,11 @@
  * 氛围页的演示样式
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 氛围演示框。
  *
- * ⚠️ **要有足够的高度** —— 氛围是大面积效果，
- * ⚠️ **框太小就看不出「氛围」**。
+ * **要有足够的高度**—— 氛围是大面积效果，
+ * **框太小就看不出「氛围」**。
  */
 .ss-atmo-demo {
   position: relative;
@@ -412,7 +572,7 @@
   background: var(--color-surface-container);
 }
 
-/**
+/* *
  * 氛围框里的内容。
  */
 .ss-atmo-demo-content {
@@ -425,14 +585,14 @@
   text-align: center;
 }
 
-/**
+/* *
  * 指针演示框。
  */
 .ss-pointer-demo {
   cursor: crosshair;
 }
 
-/**
+/* *
  * 动效演示卡片。
  */
 .ss-motion-card {
@@ -447,7 +607,7 @@
   cursor: pointer;
 }
 
-/**
+/* *
  * 放大演示里的方块。
  */
 .ss-motion-block {
@@ -456,7 +616,7 @@
   background-image: var(--gradient-primary);
 }
 
-/**
+/* *
  * 竖线指示的导航。
  */
 .ss-motion-nav {
@@ -484,7 +644,7 @@
   font-weight: 600;
 }
 
-/**
+/* *
  * 呼吸点。
  */
 .ss-motion-dot {
@@ -495,7 +655,7 @@
   background: var(--macaron-success-text);
 }
 
-/**
+/* *
  * 骨架微光。
  */
 .ss-motion-skeleton {
@@ -508,7 +668,7 @@
   background: var(--ant-color-fill-secondary);
 }
 
-/**
+/* *
  * 数字滚动。
  */
 .ss-motion-stat {

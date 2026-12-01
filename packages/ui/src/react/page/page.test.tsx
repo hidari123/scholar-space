@@ -37,7 +37,7 @@ describe('L4 页面骨架', () => {
       expect(screen.getByText('列表项')).toBeTruthy();
     });
 
-    it('⚠️ **空态会真的渲染出来**（含插画）', () => {
+    it(' **空态会真的渲染出来**（含插画）', () => {
       const { container } = render(
         <ListPage title="列表" empty={{ illustration: 'empty-list', title: '还没有项目' }} />,
       );
@@ -46,7 +46,7 @@ describe('L4 页面骨架', () => {
       expect(image?.getAttribute('src')).toContain('empty-list.webp');
     });
 
-    it('⚠️ **有内容时不显示空态**', () => {
+    it(' **有内容时不显示空态**', () => {
       render(
         <ListPage title="列表" empty={{ title: '空的' }}>
           <span>有内容</span>
@@ -108,7 +108,7 @@ describe('L4 页面骨架', () => {
       expect(screen.getByRole('button', { name: '保存' })).toBeTruthy();
     });
 
-    it('⚠️ **提交中显示加载指示**', () => {
+    it(' **提交中显示加载指示**', () => {
       const { container } = render(
         <FormPage title="表单" submitting footer={<span>操作</span>}>
           <span>内容</span>
@@ -134,7 +134,7 @@ describe('L4 页面骨架', () => {
       expect(screen.getByText('340')).toBeTruthy();
     });
 
-    it('⚠️ **趋势有涨跌方向和颜色**', () => {
+    it(' **趋势有涨跌方向和颜色**', () => {
       render(
         <DashboardPage
           title="总览"
@@ -195,7 +195,7 @@ describe('L4 页面骨架', () => {
       expect(screen.getByRole('button', { name: '外观' })).toBeTruthy();
     });
 
-    it('⚠️ **当前分组有 aria-current**', () => {
+    it(' **当前分组有 aria-current**', () => {
       render(
         <SettingsPage
           title="设置"

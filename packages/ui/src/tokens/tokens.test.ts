@@ -34,9 +34,9 @@ describe('设计令牌', () => {
       }
     });
 
-    it('⚠️ 移动端输入框字号 ≥ 16px（iOS 会自动放大）', () => {
+    it(' 移动端输入框字号 ≥ 16px（iOS 会自动放大）', () => {
       expect(MOBILE_MIN_INPUT_FONT_SIZE).toBeGreaterThanOrEqual(16);
-      // ⚠️ **正文以下的字号不能用于移动端输入框**
+      // **正文以下的字号不能用于移动端输入框**
       expect(fontSize.body).toBeLessThan(MOBILE_MIN_INPUT_FONT_SIZE);
       expect(fontSize['body-lg']).toBeLessThan(MOBILE_MIN_INPUT_FONT_SIZE);
     });
@@ -50,11 +50,11 @@ describe('设计令牌', () => {
   });
 
   describe('控件尺寸', () => {
-    it('⚠️ 主操作按钮 ≥ 44px（移动端触控规范）', () => {
+    it(' 主操作按钮 ≥ 44px（移动端触控规范）', () => {
       expect(control.xl).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
     });
 
-    it('⚠️ 默认尺寸 36px（和 AntD 一致）', () => {
+    it(' 默认尺寸 36px（和 AntD 一致）', () => {
       expect(control.lg).toBe(36);
     });
 
@@ -73,8 +73,8 @@ describe('设计令牌', () => {
   });
 
   describe('层级', () => {
-    it('⚠️ 顺序正确（下层必须小于上层）', () => {
-      // ⚠️ **这个顺序错了会出现「模态框被下拉菜单盖住」的 bug**
+    it(' 顺序正确（下层必须小于上层）', () => {
+      // **这个顺序错了会出现「模态框被下拉菜单盖住」的 bug**
       expect(zIndex.base).toBeLessThan(zIndex.raised);
       expect(zIndex.raised).toBeLessThan(zIndex.sticky);
       expect(zIndex.sticky).toBeLessThan(zIndex.dropdown);
@@ -89,7 +89,7 @@ describe('设计令牌', () => {
       expect(zIndex.notification).toBeLessThan(zIndex.command);
     });
 
-    it('⚠️ 下拉/气泡要盖过 AntD 的 1050 基准', () => {
+    it(' 下拉/气泡要盖过 AntD 的 1050 基准', () => {
       expect(zIndex.dropdown).toBeGreaterThanOrEqual(1050);
       expect(zIndex.popover).toBeGreaterThanOrEqual(1060);
     });

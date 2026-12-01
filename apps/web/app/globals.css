@@ -1,23 +1,38 @@
-/**
+/* *
  * 全局样式。
  *
- * ⚠️ **必须 import 源码版样式表** ——
+ * **必须 import 源码版样式表**——
  *   实测：import `@scholarspace/ui/styles.css`（dist 产物）
- *   ⚠️ **不会生成 app 目录里的 Tailwind 类**，
- *   ⚠️ **因为产物里没有 `@import "tailwindcss"`**。
+ * **不会生成 app 目录里的 Tailwind 类**，
+ * **因为产物里没有 `@import "tailwindcss"`**。
  *
- * ⚠️ **为什么用 `@tailwindcss/postcss` 而不是 `@tailwindcss/vite`** ——
+ * **为什么用 `@tailwindcss/postcss` 而不是 `@tailwindcss/vite`**——
  *   Next.js 16 + Turbopack 不支持 Vite 插件。
  *
- * ⚠️ **`@source` 相对于本文件所在目录** —— 不是项目根。
+ * **`@import` 必须在文件最前面**——
+ * **CSS 规范要求**：**`@import` 之后不能再有别的规则**，
+ * **否则浏览器会直接忽略这条 `@import`**。
+ * **所以「所有 import」都堆在顶部**，**`@source` 放它们后面**。
+ *
+ * **`@source` 相对于本文件所在目录**—— 不是项目根。
  */
 
-/* ⚠️ **UI 包的样式** —— ⚠️ **必须用源码路径** */
+/* *App 自己的样式表**——**必须 import**——
+ * **为什么 `@source` 不够**——
+ *    `@source` 只让 Tailwind**扫描**这些目录里的**类名**，
+ * **它不会把目录里的 `.ss-gallery { ... }` 这种规则打进产物**。
+ * **实测踩过**：`/dev/gallery` 页面完全没样式（全是裸 HTML）。
+ * **所以手写的 CSS 规则必须靠 `@import` 引入**。
+ * **放在 UI 包样式之前**——**这样 app 级规则能覆盖 UI 包的默认样式**。
+ */
+@import "../src/styles.css";
+
+/**UI 包的样式**——**必须用源码路径**/
 @import "@scholarspace/ui/styles.css";
 
-/* ⚠️ **Tailwind** —— ⚠️ **Next.js 走 PostCSS 插件** */
+/**Tailwind**——**Next.js 走 PostCSS 插件**/
 @import "tailwindcss";
 
-/* ⚠️ **扫描范围** —— ⚠️ **相对于本文件** */
+/**扫描范围**——**相对于本文件**/
 @source "../src";
 @source "../app";

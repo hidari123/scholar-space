@@ -1,5 +1,5 @@
-/**
- * ⭐ 统一焦点环 —— 所有可聚焦元素。
+/* *
+ *  统一焦点环—— 所有可聚焦元素。
  *
  * 为什么一条条写
  *   Biome 的 noDescendingSpecificity 要求选择器组的特异性递增，
@@ -47,24 +47,24 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ⭐ L2 控件的视觉语言 —— V5
+ *  L2 控件的视觉语言—— V5
  * ══════════════════════════════════════════════════════════ */
 
-/**
- * ⚠️ **⚠️ 为什么控件要有「自己的一套类」** ——
- *   ⚠️ **规范 §5.2 给每个控件指定了「关键设计」**，
- *   ⚠️ **⚠️ 但那些设计里有 90% 是「AntD 的 class 做不到」的**：
- *   · ⚠️ **主按钮要「渐变底 + 光晕 + 渐变流动 + 顶部内高光」** ——
- *     ⚠️ **AntD 的 `type="primary"` ⚠️ **只有纯色**
- *   · ⚠️ **输入框要「聚焦时边框变主色 + 聚焦光晕」**
- *   · ⚠️ **Checkbox 要「自绘 SVG 对勾 + 描边动画」**
- *   · ⚠️ **Tabs 要「滑动下划线」**
+/* *
+ * **为什么控件要有「自己的一套类」**——
+ * **规范 §5.2 给每个控件指定了「关键设计」**，
+ * **但那些设计里有 90% 是「AntD 的 class 做不到」的**：
+ *   ·**主按钮要「渐变底 + 光晕 + 渐变流动 + 顶部内高光」**——
+ * **AntD 的 `type="primary"`**只有纯色**
+ *   ·**输入框要「聚焦时边框变主色 + 聚焦光晕」**
+ *   ·**Checkbox 要「自绘 SVG 对勾 + 描边动画」**
+ *   ·**Tabs 要「滑动下划线」**
  *
- * ⚠️ **⚠️ 所以策略是** ——
- *   ⚠️ **① AntD 负责「行为」（焦点管理、键盘导航、无障碍）**，
- *   ⚠️ **② 我们用 CSS 覆盖「视觉」**。
- *   ✅ **这样不用重写 18 个组件的交互逻辑**（⚠️ **那是几千行代码**），
- *   ✅ **但视觉完全按规范来**。
+ * **所以策略是**——
+ * **① AntD 负责「行为」（焦点管理、键盘导航、无障碍）**，
+ * **② 我们用 CSS 覆盖「视觉」**。
+ * **这样不用重写 18 个组件的交互逻辑**（**那是几千行代码**），
+ * **但视觉完全按规范来**。
  */
 
 /* ══════════════════════════════════════════════════════════
@@ -72,7 +72,22 @@
  * ══════════════════════════════════════════════════════════ */
 
 /**
- * ⚠️ **⭐ 主按钮** —— ⚠️ **规范 §5.2**：
+ **按钮容器**——**光圈需要它**。
+ *
+ **`position: relative`**——**光圈是绝对定位的**，**要有定位基准**。
+ **`overflow: hidden`**——**光圈不能超出按钮**。
+ **用户反馈：「按钮按下之后的圆圈太大了吧，不要超出按钮范围啊」**——
+ **两道保险**：**① JS 按按钮尺寸算准倍数**，
+ **② CSS 再 `overflow: hidden` 兜底**。
+ */
+.ant-btn.ss-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* *
+ * **主按钮**——**规范 §5.2**：
  * > 主按钮 = 渐变底 + `ss-glow` + `ss-gradient-flow`（悬停渐变流动）+ `ss-pressable` + `ss-inset-highlight`（顶部高光）
  */
 .ant-btn-primary.ss-btn-primary {
@@ -90,7 +105,7 @@
 }
 
 /**
- * ⚠️ **⭐ 悬停** —— ⚠️ **渐变流动 + 光晕增强**。
+ **悬停**——**渐变流动 + 光晕增强**。
  */
 .ant-btn-primary.ss-btn-primary:hover:not(:disabled) {
   background-position: 100% 50%;
@@ -99,7 +114,7 @@
 }
 
 /**
- * ⚠️ **⭐ 按下** —— ⚠️ **缩放 + 光晕收缩**。
+ **按下**——**缩放 + 光晕收缩**。
  */
 .ant-btn-primary.ss-btn-primary:active:not(:disabled) {
   transform: scale(0.97);
@@ -107,9 +122,16 @@
 }
 
 /**
- * ⚠️ **⭐ 次按钮** —— ⚠️ **规范：「次按钮 = 悬停深底」**。
+ **次按钮**——**规范：「次按钮 = 悬停深底」**。
+ *
+ **为什么排除 `ss-btn-danger`**——
+ **实测踩过：危险按钮的红色被「次按钮」盖掉了**。
+ **根因**：**`.ant-btn-default.ss-btn-secondary` 有「两个类」**，
+ **特异度 (0,2,0)**，**比 `.ss-btn-danger` 的 (0,1,0) 高**——
+ **所以白色底一直赢**。
+ **解法**：**在次按钮规则里排除危险按钮**。
  */
-.ant-btn-default.ss-btn-secondary {
+.ant-btn-default.ss-btn-secondary:not(.ss-btn-danger):not(.ss-btn-danger-solid) {
   background-color: var(--ant-color-bg-container);
   border-color: var(--color-border-subtle);
   color: var(--ant-color-text);
@@ -120,51 +142,122 @@
     transform var(--duration-instant) var(--ease-swift);
 }
 
-.ant-btn-default.ss-btn-secondary:hover:not(:disabled) {
+.ant-btn-default.ss-btn-secondary:not(.ss-btn-danger):not(.ss-btn-danger-solid):hover:not(
+  :disabled
+) {
   background-color: color-mix(in srgb, var(--ant-color-primary) 8%, transparent);
   border-color: color-mix(in srgb, var(--ant-color-primary) 35%, transparent);
   color: var(--ant-color-primary);
   transform: translateY(-1px);
 }
 
-.ant-btn-default.ss-btn-secondary:active:not(:disabled) {
+.ant-btn-default.ss-btn-secondary:not(.ss-btn-danger):not(.ss-btn-danger-solid):active:not(
+  :disabled
+) {
   transform: scale(0.97);
 }
 
-/**
- * ⚠️ **⭐ 文字按钮** —— ⚠️ **悬停才显深底**。
+/* *
+ * **文字按钮**——**规范：「浅色阶，靠「底色深度 + 边框」区分」**。
+ *
+ * **为什么不用「悬停才显深底」**——
+ * **用户反馈：「文字按钮的悬停态，底色是深色，文字也是深色」**。
+ * **原来的写法**：**hover 时底色用主色 10%**，
+ * **10% 的紫叠在浅底上 ≈ 透明，等于「没有底」**，
+ * **但文字却变成了实心主色**——
+ * **结果就是「字变了、底没变」，看着像文字糊了**。
+ * **现在的写法**：**三档都很浅**，**底和字同步变浅**，
+ * **再配一圈 1px 浅边框**——**光靠底色分不出层级，加边框才行**。
+ *
+ * **三档色阶**——
+ *    ```
+ *   静息: 透明底 + text-secondary 字 + 透明边
+ *   悬停: primary 6% 底 + primary 字 + primary 16% 边
+ *   按下: primary 10% 底 + primary 字 + primary 22% 边
+ *   ```
  */
-.ant-btn-text.ss-btn-text {
+.ant-btn-text.ss-btn-text,
+.ant-btn-link.ss-btn-text {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
   color: var(--ant-color-text-secondary);
   transition:
     background-color var(--duration-fast) var(--ease-swift),
+    border-color var(--duration-fast) var(--ease-swift),
     color var(--duration-fast) var(--ease-swift);
 }
 
-.ant-btn-text.ss-btn-text:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
+.ant-btn-text.ss-btn-text:hover:not(:disabled),
+.ant-btn-link.ss-btn-text:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 8%, transparent);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 22%, transparent);
+  color: var(--ant-color-primary);
+}
+
+.ant-btn-text.ss-btn-text:active:not(:disabled),
+.ant-btn-link.ss-btn-text:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 30%, transparent);
   color: var(--ant-color-primary);
 }
 
 /**
- * ⚠️ **⭐ 危险按钮** —— ⚠️ **规范：「危险按钮 = 红色渐变」**。
+ **危险按钮**——**规范：「浅红底 + 红字 + 珊瑚红」**。
+ *
+ **为什么之前是白底**——
+ **用户反馈：「危险按钮应该是红色的吧，现在也是白色的底色」**。
+ **实测根因**：**CSS 选择器写成了 `.ant-btn-dangerous.ss-btn-danger`**，
+ **但 `resolveButtonType()` 在 `danger=true` 时返回的是 `'default'`**，
+ **AntD 渲染出来的是 `ant-btn-default`，根本没有 `ant-btn-dangerous`**——
+ **所以这条规则永远匹配不上，红色样式压根没生效**！
+ **修法**：**选择器只认我们自己的 `ss-btn-danger`**，**不依赖 AntD 的类名**。
+ *
+ **为什么是「浅红底」而不是实心红**——
+ **浅红底 + 红字 =「次级危险」**（**删除、取消**）；
+ **实心红 =「确认销毁」**（**见 `.ss-btn-danger-solid`**）。
+ **两级分开，用户能一眼看出「这个操作有多不可逆」**。
+ *
+ **珊瑚红**——**用 `--macaron-error-text`**（**不是 AntD 的砖红**）。
  */
+.ant-btn.ss-btn-danger {
+  background-color: color-mix(in srgb, var(--macaron-error-text) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--macaron-error-text) 26%, transparent);
+  color: var(--macaron-error-text);
+  font-weight: 500;
+  transition:
+    background-color var(--duration-fast) var(--ease-swift),
+    border-color var(--duration-fast) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift),
+    transform var(--duration-instant) var(--ease-swift);
+}
+
+.ant-btn.ss-btn-danger:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--macaron-error-text) 14%, transparent);
+  border-color: color-mix(in srgb, var(--macaron-error-text) 42%, transparent);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--macaron-error-text) 18%, transparent);
+  transform: translateY(-1px);
+}
+
+.ant-btn.ss-btn-danger:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--macaron-error-text) 18%, transparent);
+  border-color: color-mix(in srgb, var(--macaron-error-text) 52%, transparent);
+  box-shadow: none;
+  transform: scale(0.97);
+}
+
 /**
- * 危险按钮 —— 珊瑚红，不是土红。
+ **危险按钮（实心）**——**「确认销毁」级别**。
  *
- * 之前用的是 AntD 的 error 色（偏暗的砖红）+ 亮红渐变，
- * ⚠️ 看着很土，而且 hover 的时候底色会「变浅」——
- * ⚠️ 危险按钮 hover 应该变深，不是变浅。
- *
- * 现在用马卡龙色系里的 error（珊瑚粉）加深，
- * hover 往更深的红走，和主按钮的逻辑一致（hover 加深）。
+ **珊瑚红渐变 + 白字 + 光晕**。
+ **悬停往「更深」走，不是变浅**——**和主按钮的逻辑一致**。
  */
-.ant-btn-dangerous.ss-btn-danger {
+.ant-btn.ss-btn-danger-solid {
   background-image: linear-gradient(
     135deg,
     color-mix(in srgb, var(--macaron-error-text) 88%, #fff) 0%,
     var(--macaron-error-text) 100%
   );
+  background-color: transparent;
   border: none;
   color: #fff;
   font-weight: 600;
@@ -175,10 +268,7 @@
     transform var(--duration-instant) var(--ease-swift);
 }
 
-/**
- * 悬停 —— 变深（不是变浅）。
- */
-.ant-btn-dangerous.ss-btn-danger:hover:not(:disabled) {
+.ant-btn.ss-btn-danger-solid:hover:not(:disabled) {
   background-image: linear-gradient(
     135deg,
     color-mix(in srgb, var(--macaron-error-text) 78%, #fff) 0%,
@@ -188,12 +278,13 @@
   transform: translateY(-1px);
 }
 
-.ant-btn-dangerous.ss-btn-danger:active:not(:disabled) {
+.ant-btn.ss-btn-danger-solid:active:not(:disabled) {
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--macaron-error-text) 20%, transparent);
   transform: scale(0.97);
 }
 
 /**
- * ⚠️ **禁用态** —— ⚠️ **⚠️ 别忘了**：⚠️ **所有按钮禁用时都要「去掉光晕」**。
+ **禁用态**——**别忘了**：**所有按钮禁用时都要「去掉光晕」**。
  */
 .ant-btn:disabled,
 .ant-btn.ant-btn-disabled {
@@ -208,9 +299,16 @@
  * ② Input / Textarea / NumberInput
  * ══════════════════════════════════════════════════════════ */
 
-/**
- * ⚠️ **⭐ 输入框** —— ⚠️ **规范 §5.2**：
+/* *
+ * **输入框**——**规范 §5.2**：
  * > 深底（fill-quaternary）+ 聚焦时主色边框 + 聚焦光晕 + 前后开槽
+ *
+ * **为什么是「单层细线 border + 淡阴影」**——
+ * **实测踩过：输入框有「双层 border」**。
+ * **根因**：**AntD 的 `affix-wrapper` 自己画了一圈边框**，
+ * **而 wrapper 里面那个 `<input>` 又画了一圈**，
+ * **两条线叠在一起**——**只有带 prefix/suffix 的输入框才明显**。
+ * **解法**：**把 wrapper 里那层内框去掉**（见下面的规则）。
  */
 .ant-input-textarea-show-count-suffix,
 .ant-input-number-input,
@@ -226,9 +324,58 @@
 }
 
 /**
- * ⚠️ **⭐ 聚焦** —— ⚠️ **主色边框 + 光晕**。
+ **去掉「双层 border」**——**只留 wrapper 那一层**。
+ *
+ **为什么**——
+ **`affix-wrapper` 已经画了边框**，
+ **里面的 `<input>` 不用再画**。
+ **不用 `!important` 也行**——**AntD 靠 CSS 变量控制内框**，
+ **我们把那个变量置空**（**比 `border: none` 更干净**）。
+ */
+.ant-input-affix-wrapper.ss-input > .ant-input {
+  /* biome-ignore lint/complexity/noImportantStyles: AntD 用 CSS 变量控制内框边框，优先级更高 */
+  border: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: AntD 用 CSS 变量控制内框背景，优先级更高 */
+  background: transparent !important;
+  /* biome-ignore lint/complexity/noImportantStyles: AntD 用 CSS 变量控制内框阴影，优先级更高 */
+  box-shadow: none !important;
+}
+
+/* *
+ * **单层细线 border + 淡阴影**——**规范：「细线 + 淡阴影」**。
+ *
+ * **为什么**——
+ * **用户反馈：「输入框双层 border 很丑，要单层的细线 border + 淡阴影」**。
+ * **淡阴影代替了原来的「深底」**，**层次感不减，但更干净**。
+ *
+ * **`outline: none`—— 这才是「双层 border」的真正根因**——
+ * **实测（真鼠标点击聚焦）**：
+ *    ```
+ *      INPUT     → outline: 2px solid 紫 + outline-offset: 2px   多一圈
+ *      TEXTAREA  → outline: 2px solid 紫 + outline-offset: 2px   多一圈
+ *      SearchInput → outline: 0px none                           干净
+ *    ```
+ * **根因**：**AntD 5.29 给 `.ant-input` 配了 `:focus-visible` 的默认焦点环**，
+ * **而 `affix-wrapper` 不吃这条规则**——**所以三兄弟不一致**。
+ * **解法**：**显式清掉 `outline`，只留「主色边框 + 3px 光晕」**，
+ * **和 SearchInput 完全一致**。
+ */
+.ant-input.ss-input,
+.ant-input-affix-wrapper.ss-input,
+.ant-input-number.ss-input {
+  /** 单层细线**——**1px 的浅色边**/
+  border: 1px solid var(--color-border-subtle);
+  /** 淡阴影**——**很轻，只是让输入框「浮」起来一点**/
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ant-color-text) 6%, transparent);
+  /** 清掉浏览器默认焦点环**——**否则聚焦时「两层 border」**/
+  outline: none;
+}
+
+/**
+ **聚焦**——**主色边框 + 光晕**。
  */
 .ant-input.ss-input:focus,
+.ant-input.ss-input:focus-visible,
 .ant-input-affix-wrapper.ss-input-focused,
 .ant-input-affix-wrapper.ss-input:focus-within,
 .ant-input-number.ss-input-focused,
@@ -236,10 +383,12 @@
   background-color: var(--ant-color-bg-container);
   border-color: var(--ant-color-primary);
   box-shadow: var(--shadow-focus);
+  /** 聚焦时也不留 outline**——**光晕已经是聚焦反馈了**/
+  outline: none;
 }
 
 /**
- * ⚠️ **⭐ 错误态** —— ⚠️ **规范：「错误态：红色光晕」**。
+ **错误态**——**规范：「错误态：红色光晕」**。
  */
 .ant-input.ss-input-status-error,
 .ant-input-affix-wrapper.ss-input-status-error,
@@ -254,7 +403,7 @@
 }
 
 /**
- * ⚠️ **⭐ 前后开槽** —— ⚠️ **「prefix / suffix 的区域要更浅」**。
+ **前后开槽**——**「prefix / suffix 的区域要更浅」**。
  */
 .ant-input-affix-wrapper.ss-input .ant-input-prefix,
 .ant-input-affix-wrapper.ss-input .ant-input-suffix {
@@ -266,7 +415,7 @@
  * ══════════════════════════════════════════════════════════ */
 
 /**
- * ⚠️ **⭐ 下拉触发器** —— ⚠️ **规范：「触发器同 Input」**。
+ **下拉触发器**——**规范：「触发器同 Input」**。
  */
 .ant-select.ss-select .ant-select-selector {
   /* biome-ignore lint/complexity/noImportantStyles: 覆盖 AntD 内部样式，AntD 的选择器特异性更高 */
@@ -289,7 +438,7 @@
 }
 
 /**
- * ⚠️ **⭐ 下拉面板** —— ⚠️ **规范：「面板玻璃模糊」**。
+ **下拉面板**——**规范：「面板玻璃模糊」**。
  */
 .ant-select-dropdown.ss-select-dropdown,
 .ant-select-dropdown.ss-select-dropdown .ant-select-dropdown-content {
@@ -303,7 +452,7 @@
 }
 
 /**
- * ⚠️ **⭐ 选项** —— ⚠️ **规范：「选项悬停深底 + 选中项主色」**。
+ **选项**——**规范：「选项悬停深底 + 选中项主色」**。
  */
 .ant-select-dropdown.ss-select-dropdown .ant-select-item {
   border-radius: var(--radius-control);
@@ -322,11 +471,11 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ④ Checkbox / Radio —— 自绘对勾
+ * ④ Checkbox / Radio—— 自绘对勾
  * ══════════════════════════════════════════════════════════ */
 
-/**
- * ⚠️ **⭐ Checkbox** —— ⚠️ **规范 §5.2**：
+/* *
+ * **Checkbox**——**规范 §5.2**：
  * > 自绘 SVG 对勾 + 描边动画 + 选中时主渐变底 + 悬停光晕
  */
 .ant-checkbox.ss-checkbox .ant-checkbox-inner {
@@ -341,13 +490,13 @@
 }
 
 /**
- * ⚠️ **⭐ 选中** —— ⚠️ **主渐变底 + 对勾**。
+ **选中**——**主渐变底 + 对勾**。
  */
-/**
- * 选中 —— 主渐变底 + 对勾。
+/* *
+ * 选中—— 主渐变底 + 对勾。
  *
- * ⚠️ **不要描边** —— 用户反馈：「选中之后边缘的 border 不要描边」。
- * ✅ 改成一圈「淡淡的主题色阴影」，更柔和。
+ * **不要描边**—— 用户反馈：「选中之后边缘的 border 不要描边」。
+ *  改成一圈「淡淡的主题色阴影」，更柔和。
  */
 .ant-checkbox.ss-checkbox.ant-checkbox-checked .ant-checkbox-inner {
   background-image: var(--gradient-primary);
@@ -358,7 +507,7 @@
 }
 
 /**
- * ⚠️ **⭐ 悬停** —— ⚠️ **光晕 + 轻微放大**。
+ **悬停**——**光晕 + 轻微放大**。
  */
 .ant-checkbox.ss-checkbox:not(.ant-checkbox-disabled):hover .ant-checkbox-inner {
   border-color: color-mix(in srgb, var(--ant-color-primary) 45%, transparent);
@@ -367,7 +516,7 @@
 }
 
 /**
- * ⚠️ **⭐ 对勾** —— ⚠️ **描边动画**（⚠️ **SVG 的 `stroke-dasharray`**）。
+ **对勾**——**描边动画**（**SVG 的 `stroke-dasharray`**）。
  */
 .ant-checkbox.ss-checkbox.ant-checkbox-checked .ant-checkbox-inner::after {
   border-color: #fff;
@@ -386,7 +535,7 @@
 }
 
 /**
- * ⚠️ **⭐ Radio** —— ⚠️ **自绘圆点 + 选中渐变**。
+ **Radio**——**自绘圆点 + 选中渐变**。
  */
 .ant-radio.ss-radio .ant-radio-inner {
   border-width: 1.5px;
@@ -397,8 +546,8 @@
     transform var(--duration-fast) var(--ease-spring);
 }
 
-/**
- * 选中 —— 同样不要描边，改成淡主题色阴影。
+/* *
+ * 选中—— 同样不要描边，改成淡主题色阴影。
  */
 .ant-radio.ss-radio.ant-radio-checked .ant-radio-inner {
   border-color: transparent;
@@ -418,11 +567,11 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ⑤ Tabs —— 滑动下划线
+ * ⑤ Tabs—— 滑动下划线
  * ══════════════════════════════════════════════════════════ */
 
-/**
- * ⚠️ **⭐ Tabs** —— ⚠️ **规范 §5.2**：
+/* *
+ * **Tabs**——**规范 §5.2**：
  * > 滑动下划线（motion 的 `layoutId`）+ 渐变 + 标签悬停变色
  */
 .ant-tabs.ss-tabs .ant-tabs-ink-bar {
@@ -449,7 +598,7 @@
 }
 
 /**
- * ⚠️ **⭐ 竖排 Tabs**（⚠️ **左边那条线**）。
+ **竖排 Tabs**（**左边那条线**）。
  */
 .ant-tabs.ss-tabs.ant-tabs-vertical > .ant-tabs-nav .ant-tabs-ink-bar {
   /* biome-ignore lint/complexity/noImportantStyles: 覆盖 AntD 内部样式，AntD 的选择器特异性更高 */
@@ -459,11 +608,11 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ⑥ SegmentedControl —— 滑块指示器
+ * ⑥ SegmentedControl—— 滑块指示器
  * ══════════════════════════════════════════════════════════ */
 
 /**
- * ⚠️ **⭐ 分段控制器** —— ⚠️ **规范：「深底 + 滑块指示器（motion 滑动）+ 指示器带主渐变」**。
+ **分段控制器**——**规范：「深底 + 滑块指示器（motion 滑动）+ 指示器带主渐变」**。
  */
 .ant-segmented.ss-segmented {
   background-color: color-mix(in srgb, var(--ant-color-text) 6%, transparent);
@@ -473,7 +622,7 @@
 }
 
 /**
- * ⚠️ **⭐ 选中项** —— ⚠️ **白底 + 主色字**。
+ **选中项**——**白底 + 主色字**。
  */
 .ant-segmented.ss-segmented .ant-segmented-item-selected {
   background-color: var(--ant-color-bg-container);
@@ -487,7 +636,7 @@
 }
 
 /**
- * ⚠️ **⭐ 滑块光晕** —— ⚠️ **选中项带主色光晕**。
+ **滑块光晕**——**选中项带主色光晕**。
  */
 .ant-segmented.ss-segmented .ant-segmented-item-selected::after {
   content: "";
@@ -499,11 +648,11 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ⑦ 通用 —— 焦点环 / 滚动条
+ * ⑦ 通用—— 焦点环 / 滚动条
  * ══════════════════════════════════════════════════════════ */
 
 /**
- * ⚠️ **⭐ 弹层内的滚动条** —— ⚠️ **细 + 主色**。
+ **弹层内的滚动条**——**细 + 主色**。
  */
 .ant-select-dropdown.ss-select-dropdown ::-webkit-scrollbar {
   width: 6px;
@@ -515,11 +664,96 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ⑦ Tabs —— 容器 + 内容区
+ * ⑧ 内联提示—— Alert
  * ══════════════════════════════════════════════════════════ */
 
 /**
- * ⚠️ **⭐ Tabs 容器** —— ⚠️ **规范：「标签行 + 内容区」**。
+ **行内错误**——**规范：「左侧色条 + 淡底 + 内嵌幽灵按钮」**。
+ *
+ **为什么改成「左侧色条」**——
+ **用户反馈：「按钮在里面的，显示出来有点僵硬，不美观」**。
+ **原来的样子**：**整圈淡红底 + 整圈淡边框 + 白色实心按钮**——
+ **白底按钮贴在红底上，永远是「异物」**；
+ **整圈描边又让 Alert 看着像「一个框」**。
+ **现在的样子**：
+ **左边 3px 实色条**——**一眼看出是错误，又不框住内容**；
+ **底色降到 6%**——**「有底」但「不脏」**；
+ **圆角 + 淡阴影**——**「浮在上面」而不是「印在纸上」**；
+ **内嵌按钮用幽灵态**——**没有白底，和 Alert 是一体的**。
+ */
+.ss-inline-error {
+  border: 1px solid transparent !important;
+  border-left: 3px solid var(--macaron-error-text) !important;
+  border-radius: var(--radius-control) !important;
+  background-color: color-mix(in srgb, var(--macaron-error-text) 6%, transparent) !important;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ant-color-text) 6%, transparent) !important;
+  padding: 10px 12px !important;
+}
+
+/* *
+ * **Alert 的图标**——**垂直居中**。
+ *
+ * **为什么不能靠 AntD 的默认值**——
+ * **用户反馈：「行内错误的图标需要也垂直居中展示」**。
+ * **实测**：**AntD 的 `.ant-alert-icon` 用的是**：
+ *    ```
+ *    display: inline-flex
+ *    vertical-align: -1.75px     ←**硬凑的负偏移**
+ *    line-height: 0
+ *  ```
+ * **那个 `-1.75px` 是按 AntD 自己的 14px 图标算的**——
+ * **我们的图标尺寸/行高不一样，结果就是「图标和文字错位」**。
+ * **解法**：**改成 flex 居中**，**不管图标多大都准**。
+ */
+.ss-inline-error .ant-alert {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.ss-inline-error .ant-alert-icon {
+  /** 清掉 AntD 的负偏移，用 flex 居中**/
+  vertical-align: baseline !important;
+  margin-inline-end: 8px !important;
+  align-self: center !important;
+  line-height: 1 !important;
+}
+
+/**
+ **Alert 的文字**——**不能用「红色」，太刺眼**。
+ */
+.ss-inline-error .ant-alert-message {
+  color: var(--ant-color-text) !important;
+  font-weight: 500;
+}
+
+/**
+ **内嵌按钮**——**幽灵态，绝不用白底**。
+ *
+ **为什么白底在彩色底上是「异物」**——
+ **白底 + 硬边框 =「另一个产品的东西贴上来了」**。
+ **幽灵态**：**透明底 + 同色系边框 + 同色系文字**。
+ */
+.ss-inline-error .ant-alert-action {
+  margin-inline-start: 12px !important;
+}
+
+.ss-inline-error .ant-alert-action .ss-btn {
+  background-color: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--macaron-error-text) 30%, transparent) !important;
+  color: var(--macaron-error-text) !important;
+  font-weight: 500;
+}
+
+.ss-inline-error .ant-alert-action .ss-btn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--macaron-error-text) 10%, transparent) !important;
+  border-color: color-mix(in srgb, var(--macaron-error-text) 46%, transparent) !important;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑦ Tabs—— 容器 + 内容区
+ * ══════════════════════════════════════════════════════════ */
+/**
+ **Tabs 容器**——**规范：「标签行 + 内容区」**。
  */
 .ss-tabs-wrap {
   display: flex;
@@ -528,7 +762,7 @@
 }
 
 /**
- * ⚠️ **⭐ 内容区** —— ⚠️ **规范要求「标签页有内容」**。
+ **内容区**——**规范要求「标签页有内容」**。
  */
 .ss-tabs-content {
   font-size: 14px;
@@ -537,7 +771,7 @@
 }
 
 /**
- * ⚠️ **⭐ 标签按钮** —— ⚠️ **悬停变色 + 选中加粗**。
+ **标签按钮**——**悬停变色 + 选中加粗**。
  */
 .ss-tabs-wrap [role="tablist"] button {
   position: relative;

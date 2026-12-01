@@ -1,10 +1,10 @@
-/**
- * 错误与状态页 —— 整页状态的完整清单。
+/* *
+ * 错误与状态页—— 整页状态的完整清单。
  */
 
 import { Button, Callout, InlineError, ResultPage } from '@scholarspace/ui';
 
-/**
+/* *
  * A labelled group of components.
  *
  * @param props the component props
@@ -30,7 +30,7 @@ function Group({
   );
 }
 
-/**
+/* *
  * A single demo cell.
  *
  * @param props the component props
@@ -45,13 +45,13 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/**
+/* *
  * 错误与状态页。
  *
- * ⚠️ **为什么单独一页** ——
+ * **为什么单独一页**——
  *   用户反馈：「404 以及各种报错页面需要设计」。
  *
- *   这一页把「整页状态」全部摊开 ——
+ *   这一页把「整页状态」全部摊开——
  *   404 / 403 / 500 / 离线 / 搜索无结果 / 无权限 / 处理中 / 成功。
  */
 
@@ -100,7 +100,7 @@ const ERROR_PAGES = [
   },
 ] as const;
 
-/**
+/* *
  * 错误页展示。
  *
  * @returns the page markup

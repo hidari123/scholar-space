@@ -1,14 +1,14 @@
-/**
- * 主仓文案 —— 集成壳专用。
+/* *
+ * 主仓文案—— 集成壳专用。
  *
- * ⚠️ **主仓只有集成壳** ——
+ * **主仓只有集成壳**——
  *    论文库 / 演示文稿 / 编排 / 社区的文案
  *    在各自的独立仓里（各自独立部署，各自打包）。
  *
- * ⚠️ **只有 zh-CN 和 en-US 两套** ——
+ * **只有 zh-CN 和 en-US 两套**——
  *    其余 10 种界面语言靠 ui 包的 5 级回退链兜底
- *    （overrides → locales[locale] → BUILTIN[locale] → BUILTIN['en-US'] → key）。
- *    ⚠️ **不写 12 套** —— 那是假本地化，比只支持两种更糟。
+ *（overrides → locales[locale] → BUILTIN[locale] → BUILTIN['en-US'] → key）。
+ * **不写 12 套**—— 那是假本地化，比只支持两种更糟。
  */
 
 import type { LocaleTable } from '@scholarspace/ui';
@@ -88,13 +88,13 @@ const enUS = {
 
 export { enUS, zhCN };
 
-/** 主仓文案 key。 */
+/** 主仓文案 key。*/
 export type AppMessageKey = keyof typeof zhCN;
 
-/**
+/* *
  * 主仓文案表。
  *
- * ⚠️ **通过 `namespaces` 传给 Provider** ——
+ * **通过 `namespaces` 传给 Provider**——
  *    Provider 内部会和 `BUILTIN_MESSAGES` 合并，
  *    这样 `common.*` 那些公共文案不会丢。
  */

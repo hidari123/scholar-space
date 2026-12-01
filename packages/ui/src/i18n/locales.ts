@@ -1,5 +1,5 @@
-/**
- * 语言注册表 —— 12 种内置界面语言。
+/* *
+ * 语言注册表—— 12 种内置界面语言。
  *
  * 遵循 ADR-0006：
  *   - 界面语言与内容语言完全解耦
@@ -21,23 +21,23 @@ import zhCN from 'antd/locale/zh_CN.js';
 import zhHK from 'antd/locale/zh_HK.js';
 import zhTW from 'antd/locale/zh_TW.js';
 
-/** 语言定义。 */
+/** 语言定义。*/
 export interface LocaleDefinition {
-  /** BCP 47 语言标签。 */
+  /** BCP 47 语言标签。*/
   readonly code: string;
-  /** 母语名称（永远用该语言自身显示，不翻译）。 */
+  /** 母语名称（永远用该语言自身显示，不翻译）。*/
   readonly label: string;
-  /** 书写方向。 */
+  /** 书写方向。*/
   readonly dir: 'ltr' | 'rtl';
-  /** AntD 内置 locale（组件自身文案）。 */
+  /** AntD 内置 locale（组件自身文案）。*/
   readonly antd?: Locale | undefined;
-  /** 是否为平台内置。 */
+  /** 是否为平台内置。*/
   readonly builtin: boolean;
-  /** 覆盖层级：L1 强制 100% 覆盖，L2 目标 80%。 */
+  /** 覆盖层级：L1 强制 100% 覆盖，L2 目标 80%。*/
   readonly tier?: 'L1' | 'L2' | undefined;
 }
 
-/**
+/* *
  * 内置语言注册表。
  *
  * L1（100% 覆盖，CI 强制）：zh-CN / en-US
@@ -142,16 +142,16 @@ export const LOCALES: Record<string, LocaleDefinition> = {
   },
 };
 
-/** 全部内置语言代码。 */
+/** 全部内置语言代码。*/
 export const BUILTIN_LOCALES = Object.keys(LOCALES);
 
-/** L1 核心语言（CI 强制 100% 覆盖）。 */
+/** L1 核心语言（CI 强制 100% 覆盖）。*/
 export const L1_LOCALES = BUILTIN_LOCALES.filter((code) => LOCALES[code]?.tier === 'L1');
 
-/** 默认界面语言。 */
+/** 默认界面语言。*/
 export const DEFAULT_LOCALE = 'zh-CN';
 
-/**
+/* *
  * 判断某语言是否可用。
  *
  * @param locale 语言代码
@@ -165,7 +165,7 @@ export function isLocaleSupported(
   return !!customLocales && locale in customLocales;
 }
 
-/**
+/* *
  * 获取语言定义（内置或运行时注册的）。
  *
  * 运行时注册的语言没有 AntD locale → 组件文案回退到 en-US。
@@ -189,7 +189,7 @@ export function getLocaleDefinition(
   };
 }
 
-/**
+/* *
  * 从浏览器偏好推断初始语言。
  *
  * 匹配顺序：完全匹配 → 主语言匹配（如 zh-CN → zh）→ 默认。

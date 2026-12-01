@@ -24,13 +24,13 @@ describe('L2 控件组件', () => {
       expect(screen.getByRole('button', { name: '主要操作' })).toBeTruthy();
     });
 
-    it('⚠️ AntD 兼容 —— type="primary" 也认', () => {
+    it(' AntD 兼容 —— type="primary" 也认', () => {
       renderWithI18n(<Button type="primary">兼容写法</Button>);
       const button = screen.getByRole('button', { name: '兼容写法' });
       expect(button.className).toContain('ant-btn-primary');
     });
 
-    it('⚠️ variant 优先于 type', () => {
+    it(' variant 优先于 type', () => {
       renderWithI18n(
         <Button variant="text" type="primary">
           优先
@@ -49,7 +49,7 @@ describe('L2 控件组件', () => {
 
     it('danger 变体', () => {
       renderWithI18n(<Button danger>删除</Button>);
-      // ⚠️ **AntD 会在两个汉字之间插空格**（自动加的两端间距），
+      // **AntD 会在两个汉字之间插空格**（自动加的两端间距），
       //    所以用正则匹配而不是精确字符串。
       expect(screen.getByRole('button', { name: /删\s*除/ }).className).toContain(
         'ant-btn-dangerous',
@@ -76,7 +76,7 @@ describe('L2 控件组件', () => {
       expect(screen.getByRole('textbox', { name: '用户名' })).toBeTruthy();
     });
 
-    it('⚠️ 密码输入带显示/隐藏切换', () => {
+    it(' 密码输入带显示/隐藏切换', () => {
       renderWithI18n(<Input password label="密码" />);
       const toggle = screen.getByRole('button', { name: '显示密码' });
       expect(toggle).toBeTruthy();
@@ -86,7 +86,7 @@ describe('L2 控件组件', () => {
       const onChange = vi.fn();
       renderWithI18n(<Input onChange={onChange} label="测试" />);
       const input = screen.getByRole('textbox');
-      // ⚠️ **用 fireEvent.change** ——
+      // **用 fireEvent.change**——
       //    AntD 的 Input 监听的是 React 的 onChange（合成 change 事件），
       //    手动 dispatch 原生 Event 不会触发。
       fireEvent.change(input, { target: { value: 'hello' } });
@@ -118,8 +118,8 @@ describe('L2 控件组件', () => {
   describe('Checkbox / Radio', () => {
     it('Checkbox 正确暴露选中态', () => {
       renderWithI18n(<Checkbox checked onChange={() => {}} label="同意" />);
-      // ⚠️ **AntD 的 Checkbox 用原生 input 的 `checked` 属性**，
-      //    不是 `aria-checked` —— 原生控件本身就带选中语义。
+      // **AntD 的 Checkbox 用原生 input 的 `checked` 属性**，
+      //    不是 `aria-checked`—— 原生控件本身就带选中语义。
       const checkbox = screen.getByRole('checkbox', { name: '同意' }) as HTMLInputElement;
       expect(checkbox.checked).toBe(true);
     });
@@ -247,7 +247,7 @@ describe('L2 控件组件', () => {
       expect(screen.getAllByRole('button')).toHaveLength(5);
     });
 
-    it('⚠️ 再次点击当前分 = 清空', () => {
+    it(' 再次点击当前分 = 清空', () => {
       const onChange = vi.fn();
       renderWithI18n(<Rate value={3} onChange={onChange} />);
       screen.getByRole('button', { name: '3 星' }).click();
@@ -256,7 +256,7 @@ describe('L2 控件组件', () => {
   });
 
   describe('SwatchPicker（我们封装的色板）', () => {
-    it('⚠️ 选中项用 aria-pressed 表达（不是 role=radio）', () => {
+    it(' 选中项用 aria-pressed 表达（不是 role=radio）', () => {
       renderWithI18n(
         <SwatchPicker value="#ff0000" presets={['#ff0000', '#00ff00']} onChange={() => {}} />,
       );
@@ -267,7 +267,7 @@ describe('L2 控件组件', () => {
       );
     });
 
-    it('⚠️ 是 fieldset（语义正确的一组按钮）', () => {
+    it(' 是 fieldset（语义正确的一组按钮）', () => {
       const { container } = renderWithI18n(
         <SwatchPicker value="#ff0000" presets={['#ff0000']} onChange={() => {}} />,
       );

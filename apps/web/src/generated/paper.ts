@@ -1,12 +1,12 @@
-/**
- * paper 客户端 —— 由契约生成，不要手改。
+ /* *
+ * paper 客户端—— 由契约生成，不要手改。
  *
  * 契约：paper.yaml
  *
- * ⚠️ **改了会被下次生成覆盖** —— 要定制行为，改生成器。
+ * **改了会被下次生成覆盖**—— 要定制行为，改生成器。
  */
 import { type RequestOptions, request, toWireBody } from '../core/api-client';
-/** SearchRequest —— 由契约生成，不要手改。 */
+/** SearchRequest—— 由契约生成，不要手改。*/
 export type SearchRequest = {
   query?: string;
   author?: string;
@@ -19,14 +19,14 @@ export type SearchRequest = {
   offset?: number;
   includeExternal?: boolean;
 };
-/** AuthorResponse —— 由契约生成，不要手改。 */
+/** AuthorResponse—— 由契约生成，不要手改。*/
 export type AuthorResponse = {
   authorId: string;
   name: string;
   orcid: string;
   institutions: string[];
 };
-/** PaperResponse —— 由契约生成，不要手改。 */
+/** PaperResponse—— 由契约生成，不要手改。*/
 export type PaperResponse = {
   paperId: string;
   title: string;
@@ -53,13 +53,13 @@ export type PaperResponse = {
   createdAt?: string | null;
   updatedAt?: string | null;
 };
-/** ImportRequest —— 由契约生成，不要手改。 */
+/** ImportRequest—— 由契约生成，不要手改。*/
 export type ImportRequest = {
   source: string;
   query?: string;
   limit?: number;
 };
-/** ImportReportResponse —— 由契约生成，不要手改。 */
+/** ImportReportResponse—— 由契约生成，不要手改。*/
 export type ImportReportResponse = {
   fetched: number;
   inserted: number;
@@ -67,7 +67,7 @@ export type ImportReportResponse = {
   skipped: number;
   details: string[];
 };
-/** DedupDecisionResponse —— 由契约生成，不要手改。 */
+/** DedupDecisionResponse—— 由契约生成，不要手改。*/
 export type DedupDecisionResponse = {
   isSame: boolean;
   reason: string;
@@ -96,7 +96,7 @@ export async function getPaper(paperId: string, options?: RequestOptions): Promi
     ...options,
   });
 }
-/** 删除论文（幂等） */
+/** 删除论文（幂等）*/
 export async function deletePaper(paperId: string, options?: RequestOptions): Promise<unknown> {
   return request<unknown>(`/v1/papers/${encodeURIComponent(paperId)}`, {
     method: 'DELETE',

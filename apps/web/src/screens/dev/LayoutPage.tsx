@@ -1,7 +1,7 @@
 'use client';
 
-/**
- * 布局层与导航层 —— 剩下的组件全摊开。
+/* *
+ * 布局层与导航层—— 剩下的组件全摊开。
  */
 
 import {
@@ -36,7 +36,7 @@ import {
 } from '@scholarspace/ui';
 import { useState } from 'react';
 
-/**
+/* *
  * A labelled group of components.
  *
  * @param props the component props
@@ -62,7 +62,7 @@ function Group({
   );
 }
 
-/**
+/* *
  * A single demo cell.
  *
  * @param props the component props
@@ -77,20 +77,20 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/**
+/* *
  * 布局与导航层。
  *
- * ⚠️ **为什么单独一页** ——
+ * **为什么单独一页**——
  *   总览页（/dev/gallery）和原子页（/dev/atoms）之外，
- *   ⚠️ **布局层和导航层还没有被完整展示过**。
+ * **布局层和导航层还没有被完整展示过**。
  *
  *   这一页把剩下的组件全部摊开。
  */
 
-/**
+/* *
  * 演示用的站点配置。
  *
- * ⚠️ **站点层是「配置驱动」的** —— 传一份配置就得到标准布局，
+ * **站点层是「配置驱动」的**—— 传一份配置就得到标准布局，
  * 各站不用自己拼头部/侧栏/页脚。
  */
 const DEMO_SITE: SiteConfig = {
@@ -131,7 +131,7 @@ const PALETTE_ITEMS = [
   { key: 'slate', label: '黛蓝', hint: '高级灰蓝' },
 ];
 
-/**
+/* *
  * 布局与导航页。
  *
  * @returns the page markup

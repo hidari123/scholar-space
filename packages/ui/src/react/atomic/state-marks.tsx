@@ -2,12 +2,12 @@
 
 'use client';
 
-/**
- * ② 状态标记 —— 成功 / 失败。
+/* *
+ * ② 状态标记—— 成功 / 失败。
  *
  * 为什么不用 AntD 的 Result 图标
  *   AntD 的 status="error" 是一个大红色的叉，
- *   直径 72px，颜色是纯红 —— 在页面上非常刺眼，
+ *   直径 72px，颜色是纯红—— 在页面上非常刺眼，
  *   而且和我们的插画风格（手绘、柔和）完全不搭。
  *
  * 现在的设计
@@ -16,16 +16,16 @@
  *   大小可调，默认 56px。
  */
 export interface StateMarkProps {
-  /** 状态。 */
+  /** 状态。*/
   status: 'success' | 'error';
-  /** 尺寸（px）—— 圆的直径。 */
+  /** 尺寸（px）—— 圆的直径。*/
   size?: number | undefined;
-  /** 无障碍标签 —— 不给就是纯装饰。 */
+  /** 无障碍标签—— 不给就是纯装饰。*/
   label?: string | undefined;
   className?: string | undefined;
 }
 
-/**
+/* *
  * 状态标记。
  *
  * @param props the component props
@@ -50,7 +50,7 @@ export function StateMark({ status, size = 56, label, className }: StateMarkProp
         xmlns="http://www.w3.org/2000/svg"
         {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       >
-        {/* 无障碍标题 —— 有 label 时才渲染 */}
+        {/* 无障碍标题—— 有 label 时才渲染 */}
         {label ? <title>{label}</title> : null}
 
         {/* 柔和的圆底 */}

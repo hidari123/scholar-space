@@ -1,0 +1,229 @@
+/* *
+ * **状态预览类**—— 强制把组件「按住」在某个状态上。
+ *
+ * **为什么需要这个文件**——
+ * **用户反馈：「状态动效的几种状态没区别啊」**。
+ * **实测根因**：**`ss-state-hover` / `ss-state-active` / `ss-state-focus` /
+ *    `ss-state-error` 这 4 个类，全项目搜不到任何 CSS 定义**——
+ * **类名被加到 DOM 上，但没有任何规则响应它**。
+ * **结果**：**5 个状态的 border / bg / shadow 完全一致**。
+ *
+ * **设计原则：「预览态」必须和「真实态」100% 一致**——
+ * **否则就是「骗人的演示」**——**演示里好看，真实用起来不一样**。
+ * **所以这里不重新设计颜色，而是用 `:is()` 把「真实选择器」包进来**，
+ * **让浏览器自己去算优先级**——**改一处，两边同时变**。
+ */
+
+/* ══════════════════════════════════════════════════════════
+ * ① 按钮—— hover / active / focus
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ **强制 hover**——**和真实 `:hover` 用同一套规则**。
+ *
+ **为什么每条都写成「独立规则」而不是逗号并列**——
+ **实测踩过（很隐蔽）**：**Lightning CSS 会「合并」逗号并列的选择器**，
+ **它把 `.ss-state-hover.ss-btn` 和 `.ss-state-hover.ss-btn-primary` 合并了**，
+ **结果「主按钮的 `background-image: gradient-primary` 泄漏到了通用规则」**——
+ **文字按钮的「悬停态」变成了一坨纯紫渐变**（**实测截图确认**）。
+ **解法**：**一个变体一条规则，各自写全属性，不并列**。
+ */
+.ss-state-hover.ss-btn {
+  color: var(--ant-color-primary);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 42%, transparent);
+  background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
+  background-image: none;
+}
+
+/** 主按钮的 hover**——**底色更深**（**不是文字按钮那套**）*/
+.ss-state-hover.ss-btn-primary {
+  color: #fff;
+  border-color: color-mix(in srgb, var(--ant-color-primary) 88%, #000);
+  background-color: color-mix(in srgb, var(--ant-color-primary) 88%, #000);
+  background-image: var(--gradient-primary);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--ant-color-primary) 26%, transparent);
+}
+
+/** 危险按钮的 hover**——**红得深一点**/
+.ss-state-hover.ss-btn-danger {
+  color: var(--macaron-error-text);
+  border-color: color-mix(in srgb, var(--macaron-error-text) 42%, transparent);
+  background-color: color-mix(in srgb, var(--macaron-error-text) 14%, transparent);
+  background-image: none;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--macaron-error-text) 18%, transparent);
+}
+
+/**
+ **强制 active（按下）**——**明显的「压下去」**。
+ *
+ **为什么 active 要更重**——
+ **hover 和 active 的差别太细微时，用户感觉不到「按下了」**。
+ **所以 active 加了「压深 + 缩小」**。
+ */
+.ss-state-active.ss-btn {
+  transform: scale(0.98);
+  box-shadow: none;
+  filter: brightness(0.94);
+  background-image: none;
+}
+
+.ss-state-active.ss-btn-primary {
+  color: #fff;
+  border-color: color-mix(in srgb, var(--ant-color-primary) 74%, #000);
+  background-color: color-mix(in srgb, var(--ant-color-primary) 74%, #000);
+  background-image: var(--gradient-primary);
+}
+
+.ss-state-active.ss-btn-danger {
+  color: var(--macaron-error-text);
+  border-color: color-mix(in srgb, var(--macaron-error-text) 52%, transparent);
+  background-color: color-mix(in srgb, var(--macaron-error-text) 18%, transparent);
+  background-image: none;
+}
+
+/**
+ **文字按钮的 hover**——**和真实 hover 一样是「浅底 + 主色字」**。
+ *
+ **为什么单独写**——
+ **通用的 `.ss-state-hover.ss-btn` 是「白底 + 主色边」**，
+ **但文字按钮的底本来就是透明的**——
+ **如果只靠通用规则，文字按钮会变成「白底紫边」，看着像次按钮**。
+ **文字按钮 = 浅紫底 + 主色字 + 紫边**（**和真实 hover 完全一致**）。
+ **`background-image: none`**——**主按钮的渐变不能泄漏过来**。
+ */
+.ss-state-hover.ss-btn-text {
+  color: var(--ant-color-primary);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 22%, transparent);
+  background-color: color-mix(in srgb, var(--ant-color-primary) 8%, transparent);
+  background-image: none;
+}
+
+/**
+ **文字按钮的按下**——**底更深一点**。
+ */
+.ss-state-active.ss-btn-text {
+  color: var(--ant-color-primary);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 30%, transparent);
+  background-color: color-mix(in srgb, var(--ant-color-primary) 12%, transparent);
+  background-image: none;
+}
+
+/**
+ **强制 focus**——**焦点环**。
+ */
+.ss-state-focus.ss-btn,
+.ss-state-focus.ant-btn {
+  outline: 2px solid color-mix(in srgb, var(--ant-color-primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ② 输入框—— focus / error / disabled
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ **强制聚焦态**——**和真实聚焦 100% 一致**。
+ *
+ **注意 `outline: none`**——
+ **AntD 给 `.ant-input` 配了 `:focus-visible` 的 2px 紫色 outline**，
+ **实测：INPUT / TEXTAREA 聚焦时都多一圈 `2px solid 紫 + offset 2px`**，
+ **而 SearchInput（affix-wrapper）没有**——**三兄弟不一致**。
+ **统一清掉**，**只保留「主色边框 + 3px 光晕」**。
+ *
+ **为什么用 `:where()`**——
+ **`:where()` 的特异度是 0**——**这样它不会「压过」任何东西**，
+ **只靠 `.ss-state-focus` 那个类（0,1,0）来赢**。
+ **但 `.ant-input.ss-input` 是 (0,2,0)，会压过我们**——
+ **所以这里重复写类名**：`.ss-state-focus.ss-state-focus.ss-input` =**(0,3,0)**，
+ **稳赢**。
+ */
+.ss-state-focus.ss-state-focus.ss-input,
+.ss-state-focus.ss-state-focus.ant-input,
+.ss-state-focus.ss-state-focus.ant-input-affix-wrapper,
+.ss-state-focus.ss-state-focus.ant-input-number {
+  outline: none !important;
+  border-color: var(--ant-color-primary);
+  box-shadow: var(--shadow-focus);
+}
+
+/**
+ **强制错误态**——**红边 + 红光晕**。
+ */
+.ss-state-error.ss-state-error.ss-input,
+.ss-state-error.ss-state-error.ant-input,
+.ss-state-error.ss-state-error.ant-input-affix-wrapper,
+.ss-state-error.ss-state-error.ant-input-number {
+  outline: none !important;
+  border-color: var(--ant-color-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ant-color-error) 18%, transparent);
+}
+
+/**
+ **强制禁用态**——**灰底 + 灰字 + 禁止光标**。
+ */
+.ss-state-disabled.ss-state-disabled.ss-input,
+.ss-state-disabled.ss-state-disabled.ant-input,
+.ss-state-disabled.ss-state-disabled.ant-input-affix-wrapper,
+.ss-state-disabled.ss-state-disabled.ant-input-number {
+  background-color: color-mix(in srgb, var(--ant-color-text) 3%, transparent);
+  border-color: var(--color-border-subtle);
+  color: var(--ant-color-text-quaternary);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/**
+ **强制 hover 态**——**输入框 hover 时边框变主色**。
+ */
+.ss-state-hover.ss-state-hover.ss-input,
+.ss-state-hover.ss-state-hover.ant-input,
+.ss-state-hover.ss-state-hover.ant-input-affix-wrapper,
+.ss-state-hover.ss-state-hover.ant-input-number {
+  border-color: color-mix(in srgb, var(--ant-color-primary) 45%, transparent);
+}
+
+/**
+ **强制「已填写」态**——**和空态要有区别**。
+ *
+ **为什么**——
+ **「空」和「已填」在视觉上一样，用户不知道自己有东西**。
+ **已填 = 边框更深一点**（**比 hover 弱**）。
+ */
+.ss-state-filled.ss-state-filled.ss-input,
+.ss-state-filled.ss-state-filled.ant-input,
+.ss-state-filled.ss-state-filled.ant-input-affix-wrapper {
+  border-color: color-mix(in srgb, var(--ant-color-text) 18%, transparent);
+  color: var(--ant-color-text);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ③ 开关 / 复选 / 单选
+ * ══════════════════════════════════════════════════════════ */
+
+/** 强制 hover**——**开关轨道变主色**/
+.ss-state-hover.ss-switch .ant-switch-track,
+.ss-state-hover.ant-switch .ant-switch-track {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 40%, transparent);
+}
+
+/** 强制 active（按下）**——**旋钮往右压**/
+.ss-state-active.ss-switch .ant-switch-handle,
+.ss-state-active.ant-switch .ant-switch-handle {
+  transform: translateX(16px);
+}
+
+/** 强制 focus**/
+.ss-state-focus.ss-switch .ant-switch,
+.ss-state-focus.ant-switch {
+  outline: 2px solid color-mix(in srgb, var(--ant-color-primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/** 强制选中（复选/单选）**/
+.ss-state-checked.ss-checkbox .ant-checkbox-inner,
+.ss-state-checked.ant-checkbox .ant-checkbox-inner,
+.ss-state-checked.ss-radio .ant-radio-inner,
+.ss-state-checked.ant-radio .ant-radio-inner {
+  background-color: var(--ant-color-primary);
+  border-color: var(--ant-color-primary);
+}

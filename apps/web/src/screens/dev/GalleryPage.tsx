@@ -1,6 +1,6 @@
 'use client';
 
-/**
+/* *
  * The component gallery.
  *
  * Every component in `@scholarspace/ui`, grouped by layer, so the whole
@@ -52,7 +52,7 @@ import {
 } from '@scholarspace/ui';
 import { useState } from 'react';
 
-/**
+/* *
  * A labelled group of components.
  *
  * @param props the component props
@@ -78,7 +78,7 @@ function Group({
   );
 }
 
-/**
+/* *
  * A single demo cell.
  *
  * @param props the component props
@@ -93,7 +93,7 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/**
+/* *
  * The gallery page.
  *
  * @returns the page markup
@@ -280,7 +280,9 @@ export default function GalleryPage() {
           />
         </Cell>
         <Cell label="EmptyState">
+          {/**空数据也要有插画**——**之前没给 `illustration`，只有一行字**/}
           <EmptyState
+            illustration="no-papers"
             title="还没有任何论文"
             description="把你的第一篇论文拖进来，或者从 DOI 导入。"
             action={

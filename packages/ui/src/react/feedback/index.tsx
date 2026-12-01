@@ -1,7 +1,7 @@
-/**
- * T6 反馈层 —— 通知 / 轻提示 / 进度条 / 确认框 / 说明块。
+/* *
+ * T6 反馈层—— 通知 / 轻提示 / 进度条 / 确认框 / 说明块。
  *
- * ⚠️ **长任务用进度条，不要用 Toast** ——
+ * **长任务用进度条，不要用 Toast**——
  *   Toast 会消失，用户不知道进度。
  *   生成 PPT 这种要几十秒的活，必须有常驻进度。
  */
@@ -14,45 +14,45 @@ import { useTranslate } from '../../i18n/provider';
 import { useSafeTranslate } from '../i18n-safe';
 
 export interface CalloutProps {
-  /** 说明类型。 */
+  /** 说明类型。*/
   tone?: 'info' | 'success' | 'warning' | 'error' | undefined;
-  /** 标题。 */
+  /** 标题。*/
   title: string;
-  /** 内容。 */
+  /** 内容。*/
   description?: ReactNode;
-  /** 右上角操作。 */
+  /** 右上角操作。*/
   action?: ReactNode;
 }
 
-/**
+/* *
  * 说明块。
  *
- * ⚠️ **降级警告用它** —— 比如「内容超出版式容量，已自动缩小」。
+ * **降级警告用它**—— 比如「内容超出版式容量，已自动缩小」。
  */
 export function Callout({ tone = 'info', title, description, action }: CalloutProps) {
   return <Alert type={tone} showIcon message={title} description={description} action={action} />;
 }
 
 export interface ConfirmDialogProps {
-  /** 是否打开。 */
+  /** 是否打开。*/
   open: boolean;
-  /** 标题。 */
+  /** 标题。*/
   title: string;
-  /** 内容 —— ⚠️ **危险操作要带对象名**。 */
+  /** 内容——**危险操作要带对象名**。*/
   description?: string | undefined;
-  /** 确认按钮文案。 */
+  /** 确认按钮文案。*/
   okText?: string | undefined;
-  /** 取消按钮文案。 */
+  /** 取消按钮文案。*/
   cancelText?: string | undefined;
-  /** 是不是危险操作（确认按钮变红）。 */
+  /** 是不是危险操作（确认按钮变红）。*/
   danger?: boolean | undefined;
-  /** 确认回调。 */
+  /** 确认回调。*/
   onConfirm: () => void;
-  /** 取消回调。 */
+  /** 取消回调。*/
   onCancel: () => void;
 }
 
-/**
+/* *
  * 确认框。
  */
 export function ConfirmDialog({
@@ -84,15 +84,15 @@ export function ConfirmDialog({
 }
 
 export interface ProgressBannerProps {
-  /** 是不是在进行中。 */
+  /** 是不是在进行中。*/
   active: boolean;
-  /** 标题。 */
+  /** 标题。*/
   title: string;
-  /** 详情。 */
+  /** 详情。*/
   description?: string | undefined;
-  /** 进度（0-100）。 */
+  /** 进度（0-100）。*/
   percent?: number | undefined;
-  /** 取消回调。 */
+  /** 取消回调。*/
   onCancel?: (() => void) | undefined;
 }
 
@@ -103,7 +103,7 @@ export function ProgressBanner({
   percent,
   onCancel,
 }: ProgressBannerProps) {
-  // 文案走 i18n —— 我们支持 12 种 UI 语言
+  // 文案走 i18n—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   if (!active) return null;
@@ -129,7 +129,7 @@ export function ProgressBanner({
         </div>
       )}
 
-      {/* 取消 —— 用 X 图标，不要一个挤在中间的「取消」按钮 */}
+      {/* 取消—— 用 X 图标，不要一个挤在中间的「取消」按钮 */}
       {onCancel ? (
         <button
           type="button"

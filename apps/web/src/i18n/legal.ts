@@ -1,13 +1,13 @@
 /**
- * ⭐ **法律/帮助类文案** —— 帮助中心 / 隐私政策 / 服务条款。
+ **法律/帮助类文案**—— 帮助中心 / 隐私政策 / 服务条款。
  *
- * ⚠️ **为什么单独一个文件** ——
- *   ⚠️ **主文案在 `index.ts`**（⚠️ **导航/工作台**），
- *   ⚠️ **这类长文案单独放** —— ⚠️ **免得把 `index.ts` 撑爆**，
- *   ⚠️ **而且它们是「要经常改」的**（⚠️ **法务会来改**）。
+ **为什么单独一个文件**——
+ **主文案在 `index.ts`**（**导航/工作台**），
+ **这类长文案单独放**——**免得把 `index.ts` 撑爆**，
+ **而且它们是「要经常改」的**（**法务会来改**）。
  *
- * ⚠️ **⚠️ TODO** —— ⚠️ **上线前必须让法务替换全部条款内容**。
- * ⚠️ **现在的文案只是「示例」，⚠️ **不构成有效条款**。
+ **TODO**——**上线前必须让法务替换全部条款内容**。
+ **现在的文案只是「示例」，**不构成有效条款**。
  */
 
 export const legalZhCN = {
@@ -77,11 +77,11 @@ export const legalZhCN = {
   'app.terms.footer': '如有疑问，请联系 legal@scholarspace.dev。',
 };
 
-/**
+/* *
  * Legal / help copy (English).
  *
- * ⚠️ **⚠️ TODO** —— ⚠️ **must be replaced by legal counsel before launch**.
- * ⚠️ **The current text is a placeholder and does not constitute valid terms.**
+ * **TODO**——**must be replaced by legal counsel before launch**.
+ * **The current text is a placeholder and does not constitute valid terms.**
  */
 
 export const legalEnUS = {

@@ -1,13 +1,13 @@
-/**
- * L4 页面骨架 —— 列表页 / 详情页 / 表单页 / 仪表盘 / 编辑器。
+/* *
+ * L4 页面骨架—— 列表页 / 详情页 / 表单页 / 仪表盘 / 编辑器。
  *
- * ⚠️ **这一层是「标准格式」的核心** ——
+ * **这一层是「标准格式」的核心**——
  *   6 个独立站的每个页面，都是这几个骨架的组合。
- *   ⚠️ **只要骨架统一，5 个站就长得像同一个产品。**
+ * **只要骨架统一，5 个站就长得像同一个产品。**
  *
- * ⚠️ **为什么要自己写而不直接用 AntD 的 Layout** ——
+ * **为什么要自己写而不直接用 AntD 的 Layout**——
  *   AntD 的 Layout 只有 Sider/Header/Content/Footer 四个格子，
- *   ⚠️ **没有「工具栏」「分页」「固定操作栏」这些页面级约定**。
+ * **没有「工具栏」「分页」「固定操作栏」这些页面级约定**。
  *   各站自己拼 → 拼法各不相同 → 看起来不像一个产品。
  */
 
@@ -26,10 +26,10 @@ import { PageTransition, type PageTransitionProps } from './page-transition';
 // ① 内部工具
 // ══════════════════════════════════════════════════════════
 
-/**
- * 内部 —— 页面标题栏。
+/* *
+ * 内部—— 页面标题栏。
  *
- * ⚠️ **所有页面骨架共用** —— 保证标题的字号、间距、按钮位置完全一致。
+ * **所有页面骨架共用**—— 保证标题的字号、间距、按钮位置完全一致。
  */
 function PageHeader({
   title,
@@ -56,10 +56,10 @@ function PageHeader({
   );
 }
 
-/**
- * 内部 —— 加载遮罩。
+/* *
+ * 内部—— 加载遮罩。
  *
- * ⚠️ **用骨架屏而不是转圈** —— 转圈让人等，骨架屏让人知道会看到什么。
+ * **用骨架屏而不是转圈**—— 转圈让人等，骨架屏让人知道会看到什么。
  */
 function PageLoading({ children }: { children?: ReactNode }) {
   return (
@@ -79,40 +79,40 @@ function PageLoading({ children }: { children?: ReactNode }) {
 // ══════════════════════════════════════════════════════════
 
 export interface ListPageProps {
-  /** 标题。 */
+  /** 标题。*/
   title: ReactNode;
-  /** 描述。 */
+  /** 描述。*/
   description?: ReactNode | undefined;
-  /** 主操作区（标题右侧）。 */
+  /** 主操作区（标题右侧）。*/
   actions?: ReactNode | undefined;
-  /** 工具栏（搜索、筛选、视图切换）。 */
+  /** 工具栏（搜索、筛选、视图切换）。*/
   toolbar?: ReactNode | undefined;
-  /** 内容。 */
+  /** 内容。*/
   children?: ReactNode;
-  /** 加载中。 */
+  /** 加载中。*/
   loading?: boolean | undefined;
-  /** 空态。 */
+  /** 空态。*/
   empty?:
     | {
-        /** 插画场景。 */
+        /** 插画场景。*/
         illustration?: IllustrationScene | undefined;
-        /** 标题。 */
+        /** 标题。*/
         title?: string | undefined;
-        /** 说明。 */
+        /** 说明。*/
         description?: ReactNode | undefined;
-        /** 操作按钮。 */
+        /** 操作按钮。*/
         action?: ReactNode | undefined;
       }
     | undefined;
-  /** 分页。 */
+  /** 分页。*/
   pagination?: ReactNode | undefined;
-  /** 底部固定操作栏。 */
+  /** 底部固定操作栏。*/
   footer?: ReactNode | undefined;
   className?: string | undefined;
 }
 
-/**
- * ① 列表页 —— **所有列表页的标准格式**。
+/* *
+ * ① 列表页——**所有列表页的标准格式**。
  *
  * ```
  * ┌─────────────────────────────────────────────┐
@@ -164,20 +164,8 @@ export function ListPage({
       ) : null}
 
       {footer ? (
-        <div
-          style={{
-            position: 'sticky',
-            bottom: 0,
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: space.sm,
-            padding: `${space.md}px 0`,
-            background: 'var(--ant-color-bg-container)',
-            borderTop: '1px solid var(--ant-color-border-secondary)',
-          }}
-        >
-          {footer}
-        </div>
+        /** 用 `.ss-page-footer`**——**它有真毛玻璃 + 向下阴影**/
+        <div className="ss-page-footer">{footer}</div>
       ) : null}
     </div>
   );
@@ -188,30 +176,30 @@ export function ListPage({
 // ══════════════════════════════════════════════════════════
 
 export interface DetailPageProps {
-  /** 标题。 */
+  /** 标题。*/
   title: ReactNode;
-  /** 描述/副标题。 */
+  /** 描述/副标题。*/
   description?: ReactNode | undefined;
-  /** 面包屑（返回 + 路径）。 */
+  /** 面包屑（返回 + 路径）。*/
   breadcrumb?: ReactNode | undefined;
-  /** 主操作区。 */
+  /** 主操作区。*/
   actions?: ReactNode | undefined;
-  /** 主内容。 */
+  /** 主内容。*/
   children?: ReactNode;
-  /** 侧栏（窄屏会移到主内容下方）。 */
+  /** 侧栏（窄屏会移到主内容下方）。*/
   aside?: ReactNode | undefined;
-  /** 加载中。 */
+  /** 加载中。*/
   loading?: boolean | undefined;
-  /** 底部固定操作栏。 */
+  /** 底部固定操作栏。*/
   footer?: ReactNode | undefined;
   className?: string | undefined;
 }
 
-/**
- * 内部 —— 列表页的内容区。
+/* *
+ * 内部—— 列表页的内容区。
  *
- * ⚠️ **为什么拆出来** ——
- *   「加载 / 有内容 / 空态」三层嵌套判断让 `ListPage` 的认知复杂度
+ * **为什么拆出来**——
+ *「加载 / 有内容 / 空态」三层嵌套判断让 `ListPage` 的认知复杂度
  *   超过 Biome 的上限（15）。拆出来既降复杂度，又让逻辑更清楚。
  */
 function ListPageContent({
@@ -219,18 +207,18 @@ function ListPageContent({
   empty,
   children,
 }: {
-  /** 加载中。 */
+  /** 加载中。*/
   loading: boolean;
-  /** 空态。 */
+  /** 空态。*/
   empty: ListPageProps['empty'];
-  /** 内容。 */
+  /** 内容。*/
   children: ReactNode;
 }) {
   if (loading) return <PageLoading>{children}</PageLoading>;
 
   if (children) return <Stagger>{children}</Stagger>;
 
-  // ⚠️ **空态必须真的渲染出来** ——
+  // **空态必须真的渲染出来**——
   //   之前定义了 `empty` prop 但从来没显示过，
   //   结果列表页空的时候是一片空白（连插画都没有）。
   if (!empty) return null;
@@ -238,7 +226,9 @@ function ListPageContent({
   return (
     <FadeIn delay={80}>
       <EmptyState
-        {...(empty.illustration ? { illustration: empty.illustration } : {})}
+        // **默认给一张插画**——**理由见 `EmptyState` 的注释**。
+        // **不传的话，空态只有一行字，看着很「空」**。
+        illustration={empty.illustration ?? 'empty-list'}
         {...(empty.title ? { title: empty.title } : {})}
         {...(empty.description ? { description: empty.description } : {})}
         {...(empty.action ? { action: empty.action } : {})}
@@ -247,8 +237,8 @@ function ListPageContent({
   );
 }
 
-/**
- * ② 详情页 —— **所有详情页的标准格式**。
+/* *
+ * ② 详情页——**所有详情页的标准格式**。
  *
  * ```
  * ┌─────────────────────────────────────────────┐
@@ -276,7 +266,7 @@ export function DetailPage({
     <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
       {breadcrumb ? (
         <FadeIn>
-          <div style={{ fontSize: 13, color: 'var(--ant-color-text-tertiary)' }}>{breadcrumb}</div>
+          <div className="ss-page-breadcrumb">{breadcrumb}</div>
         </FadeIn>
       ) : null}
 
@@ -284,48 +274,22 @@ export function DetailPage({
         <PageHeader title={title} description={description} actions={actions} />
       </FadeIn>
 
-      <div
-        style={{
-          display: 'flex',
-          gap: space.xl,
-          alignItems: 'flex-start',
-          flex: 1,
-          minHeight: 0,
-        }}
-      >
-        <div style={{ flex: 1, minWidth: 0 }}>
+      {/**两栏布局**——**见 `styles/pages.css` 的 `.ss-page-detail`**/}
+      <div className="ss-page-detail">
+        <div className="ss-page-detail-main">
           {loading ? <PageLoading>{children}</PageLoading> : <FadeIn delay={80}>{children}</FadeIn>}
         </div>
 
         {aside ? (
-          <aside
-            style={{
-              width: 280,
-              flexShrink: 0,
-              position: 'sticky',
-              top: space.lg,
-            }}
-          >
+          <aside className="ss-page-detail-aside">
             <FadeIn delay={120}>{aside}</FadeIn>
           </aside>
         ) : null}
       </div>
 
       {footer ? (
-        <div
-          style={{
-            position: 'sticky',
-            bottom: 0,
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: space.sm,
-            padding: `${space.md}px 0`,
-            background: 'var(--ant-color-bg-container)',
-            borderTop: '1px solid var(--ant-color-border-secondary)',
-          }}
-        >
-          {footer}
-        </div>
+        /** 用 `.ss-page-footer`**——**它有真毛玻璃 + 向下阴影**/
+        <div className="ss-page-footer">{footer}</div>
       ) : null}
     </div>
   );
@@ -336,23 +300,23 @@ export function DetailPage({
 // ══════════════════════════════════════════════════════════
 
 export interface FormPageProps {
-  /** 标题。 */
+  /** 标题。*/
   title: ReactNode;
-  /** 描述。 */
+  /** 描述。*/
   description?: ReactNode | undefined;
-  /** 主操作区（标题右侧，通常是「保存」）。 */
+  /** 主操作区（标题右侧，通常是「保存」）。*/
   actions?: ReactNode | undefined;
-  /** 表单内容。 */
+  /** 表单内容。*/
   children?: ReactNode;
-  /** 底部固定操作栏。 */
+  /** 底部固定操作栏。*/
   footer?: ReactNode | undefined;
-  /** 加载中（提交中）。 */
+  /** 加载中（提交中）。*/
   submitting?: boolean | undefined;
   className?: string | undefined;
 }
 
-/**
- * ③ 表单页 —— **所有表单页的标准格式**。
+/* *
+ * ③ 表单页——**所有表单页的标准格式**。
  *
  * ```
  * ┌─────────────────────────────────────────────┐
@@ -376,34 +340,19 @@ export function FormPage({
   className,
 }: FormPageProps) {
   return (
-    <div
-      className={['ss-page', className ?? ''].filter(Boolean).join(' ')}
-      style={{ minHeight: 0 }}
-    >
+    <div className={['ss-page', 'ss-page-form', className ?? ''].filter(Boolean).join(' ')}>
       <FadeIn>
         <PageHeader title={title} description={description} actions={actions} />
       </FadeIn>
 
-      <div style={{ flex: 1, minHeight: 0 }}>
-        <FadeIn delay={60}>
-          <div style={{ maxWidth: 640 }}>{children}</div>
-        </FadeIn>
+      {/**窄栏居中**——**见 `styles/pages.css` 的 `.ss-page-form-body`**/}
+      <div className="ss-page-form-body">
+        <FadeIn delay={60}>{children}</FadeIn>
       </div>
 
       {footer ? (
-        <div
-          style={{
-            position: 'sticky',
-            bottom: 0,
-            display: 'flex',
-            justifyContent: 'flex-end',
-            alignItems: 'center',
-            gap: space.sm,
-            padding: `${space.md}px 0`,
-            background: 'var(--ant-color-bg-container)',
-            borderTop: '1px solid var(--ant-color-border-secondary)',
-          }}
-        >
+        /** 真毛玻璃的底部操作栏**/
+        <div className="ss-page-footer">
           {submitting ? <Spin size="small" /> : null}
           {footer}
         </div>
@@ -417,36 +366,36 @@ export function FormPage({
 // ══════════════════════════════════════════════════════════
 
 export interface StatItem {
-  /** 指标名。 */
+  /** 指标名。*/
   label: string;
-  /** 数值。 */
+  /** 数值。*/
   value: ReactNode;
-  /** 单位/后缀。 */
+  /** 单位/后缀。*/
   suffix?: string | undefined;
-  /** 趋势（正数=上升，负数=下降）。 */
+  /** 趋势（正数=上升，负数=下降）。*/
   trend?: number | undefined;
-  /** 趋势说明。 */
+  /** 趋势说明。*/
   trendLabel?: string | undefined;
 }
 
 export interface DashboardPageProps {
-  /** 标题。 */
+  /** 标题。*/
   title: ReactNode;
-  /** 描述。 */
+  /** 描述。*/
   description?: ReactNode | undefined;
-  /** 主操作区。 */
+  /** 主操作区。*/
   actions?: ReactNode | undefined;
-  /** 指标卡。 */
+  /** 指标卡。*/
   stats?: StatItem[] | undefined;
-  /** 图表区。 */
+  /** 图表区。*/
   charts?: ReactNode | undefined;
-  /** 列表区。 */
+  /** 列表区。*/
   list?: ReactNode | undefined;
   className?: string | undefined;
 }
 
-/**
- * ④ 仪表盘 —— **所有仪表盘的标准格式**。
+/* *
+ * ④ 仪表盘——**所有仪表盘的标准格式**。
  *
  * ```
  * ┌─────────────────────────────────────────────┐
@@ -491,15 +440,8 @@ export function DashboardPage({
 
       {charts ? (
         <FadeIn delay={160}>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-              gap: space.md,
-            }}
-          >
-            {charts}
-          </div>
+          {/**图表区**——**自适应两列**/}
+          <div className="ss-page-grid-2">{charts}</div>
         </FadeIn>
       ) : null}
 
@@ -508,10 +450,10 @@ export function DashboardPage({
   );
 }
 
-/**
- * 内部 —— 指标卡。
+/* *
+ * 内部—— 指标卡。
  *
- * ⚠️ **数字用 `NumberTicker`** —— 统计数字跳动一下很有生气。
+ * **数字用 `NumberTicker`**—— 统计数字跳动一下很有生气。
  */
 function StatCard({ stat }: { stat: StatItem }) {
   const trendUp = (stat.trend ?? 0) >= 0;
@@ -542,27 +484,27 @@ function StatCard({ stat }: { stat: StatItem }) {
 // ══════════════════════════════════════════════════════════
 
 export interface EditorPageProps {
-  /** 文件名/标题。 */
+  /** 文件名/标题。*/
   title: ReactNode;
-  /** 工具栏（返回 + 标题 + 操作）。 */
+  /** 工具栏（返回 + 标题 + 操作）。*/
   toolbar?: ReactNode | undefined;
-  /** 左侧工具面板。 */
+  /** 左侧工具面板。*/
   leftPanel?: ReactNode | undefined;
-  /** 中间画布/编辑区。 */
+  /** 中间画布/编辑区。*/
   children?: ReactNode;
-  /** 右侧属性面板。 */
+  /** 右侧属性面板。*/
   rightPanel?: ReactNode | undefined;
-  /** 底部状态栏。 */
+  /** 底部状态栏。*/
   statusBar?: ReactNode | undefined;
-  /** 左侧面板宽度。 */
+  /** 左侧面板宽度。*/
   leftWidth?: number | undefined;
-  /** 右侧面板宽度。 */
+  /** 右侧面板宽度。*/
   rightWidth?: number | undefined;
   className?: string | undefined;
 }
 
-/**
- * ⑤ 编辑器 —— **Slides / Orchestra / Paper 三站通用**。
+/* *
+ * ⑤ 编辑器——**Slides / Orchestra / Paper 三站通用**。
  *
  * ```
  * ┌─────────────────────────────────────────────┐
@@ -572,11 +514,11 @@ export interface EditorPageProps {
  * │ 面板 │      画布 / 编辑区          │ 面板     │
  * │      │                            │ (可折叠) │
  * ├──────┴────────────────────────────┴─────────┤
- * │ 状态栏（缩放 · 光标位置 · 协作状态）           │
+ * │ 状态栏（缩放 · 光标位置 · 协作状态）│
  * └─────────────────────────────────────────────┘
  * ```
  *
- * ⚠️ **这是最高杠杆的一个骨架** —— 做一次，三站通用。
+ * **这是最高杠杆的一个骨架**—— 做一次，三站通用。
  */
 export function EditorPage({
   title,
@@ -595,68 +537,34 @@ export function EditorPage({
       style={{ height: '100%' }}
     >
       {toolbar || title ? (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: space.md,
-            height: 48,
-            padding: `0 ${space.md}px`,
-            borderBottom: '1px solid var(--ant-color-border-secondary)',
-            flexShrink: 0,
-          }}
-        >
+        /** 工具条**——**sticky，滚动时一直可见**/
+        <div className="ss-page-editor-toolbar">
           {toolbar}
-          {title ? (
-            <span
-              style={{
-                fontSize: 14,
-                fontWeight: 500,
-                color: 'var(--ant-color-text)',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {title}
-            </span>
-          ) : null}
+          {title ? <span className="ss-page-editor-title">{title}</span> : null}
         </div>
       ) : null}
 
-      <div className="ss-editor">
+      {/**三栏**——**见 `styles/pages.css` 的 `.ss-page-editor`**/}
+      <div className="ss-page-editor">
         {leftPanel ? (
-          <aside className="ss-editor-side" style={{ width: leftWidth }}>
+          <aside className="ss-page-editor-side" style={{ width: leftWidth }}>
             {leftPanel}
           </aside>
         ) : null}
 
-        <div className="ss-editor-main">{children}</div>
+        <div className="ss-page-editor-main">{children}</div>
 
         {rightPanel ? (
-          <aside className="ss-editor-side ss-editor-side--right" style={{ width: rightWidth }}>
+          <aside
+            className="ss-page-editor-side ss-page-editor-side--right"
+            style={{ width: rightWidth }}
+          >
             {rightPanel}
           </aside>
         ) : null}
       </div>
 
-      {statusBar ? (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: space.md,
-            height: 28,
-            padding: `0 ${space.md}px`,
-            borderTop: '1px solid var(--ant-color-border-secondary)',
-            fontSize: 12,
-            color: 'var(--ant-color-text-tertiary)',
-            flexShrink: 0,
-          }}
-        >
-          {statusBar}
-        </div>
-      ) : null}
+      {statusBar ? <div className="ss-page-editor-status">{statusBar}</div> : null}
     </div>
   );
 }
@@ -666,21 +574,21 @@ export function EditorPage({
 // ══════════════════════════════════════════════════════════
 
 export interface SettingsPageProps {
-  /** 标题。 */
+  /** 标题。*/
   title: ReactNode;
-  /** 分组导航。 */
+  /** 分组导航。*/
   sections?: { key: string; label: string; icon?: ReactNode | undefined }[] | undefined;
-  /** 当前分组。 */
+  /** 当前分组。*/
   activeSection?: string | undefined;
-  /** 切换分组。 */
+  /** 切换分组。*/
   onSectionChange?: ((key: string) => void) | undefined;
-  /** 设置项。 */
+  /** 设置项。*/
   children?: ReactNode;
   className?: string | undefined;
 }
 
-/**
- * ⑥ 设置页 —— 6 个站都要。
+/* *
+ * ⑥ 设置页—— 6 个站都要。
  */
 export function SettingsPage({
   title,
@@ -696,19 +604,10 @@ export function SettingsPage({
         <PageHeader title={title} />
       </FadeIn>
 
-      <div style={{ display: 'flex', gap: space.xl, alignItems: 'flex-start' }}>
+      {/**左分组 + 右内容**——**见 `styles/pages.css` 的 `.ss-page-settings`**/}
+      <div className="ss-page-settings">
         {sections && sections.length > 0 ? (
-          <nav
-            style={{
-              width: 180,
-              flexShrink: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 2,
-              position: 'sticky',
-              top: space.lg,
-            }}
-          >
+          <nav className="ss-page-settings-nav">
             {sections.map((section) => {
               const active = section.key === activeSection;
               return (
@@ -717,19 +616,8 @@ export function SettingsPage({
                   type="button"
                   aria-current={active ? 'page' : undefined}
                   onClick={() => onSectionChange?.(section.key)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: space.sm,
-                    padding: `${space.sm}px ${space.md}px`,
-                    border: 'none',
-                    borderRadius: 6,
-                    background: active ? 'var(--ant-color-fill-quaternary)' : 'transparent',
-                    color: active ? 'var(--ant-color-text)' : 'var(--ant-color-text-secondary)',
-                    fontSize: 13,
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                  }}
+                  className="ss-site-nav-item"
+                  data-active={active ? 'true' : 'false'}
                 >
                   {section.icon}
                   {section.label}
@@ -739,7 +627,7 @@ export function SettingsPage({
           </nav>
         ) : null}
 
-        <div style={{ flex: 1, minWidth: 0, maxWidth: 640 }}>
+        <div className="ss-page-settings-body">
           <FadeIn delay={60}>{children}</FadeIn>
         </div>
       </div>
@@ -752,23 +640,23 @@ export function SettingsPage({
 // ══════════════════════════════════════════════════════════
 
 export interface AuthPageProps {
-  /** 品牌区（logo + 名称）。 */
+  /** 品牌区（logo + 名称）。*/
   brand?: ReactNode | undefined;
-  /** 表单内容。 */
+  /** 表单内容。*/
   children?: ReactNode;
-  /** 底部（版本号 / 链接）。 */
+  /** 底部（版本号 / 链接）。*/
   footer?: ReactNode | undefined;
-  /** 右上角（语言切换等）。 */
+  /** 右上角（语言切换等）。*/
   topRight?: ReactNode | undefined;
-  /** 背景装饰。 */
+  /** 背景装饰。*/
   background?: ReactNode | undefined;
   className?: string | undefined;
 }
 
-/**
- * ⑦ 认证页 —— identity 站专用。
+/* *
+ * ⑦ 认证页—— identity 站专用。
  *
- * ⚠️ **极简、无导航、无侧栏** —— 登录页和其他站不一样，
+ * **极简、无导航、无侧栏**—— 登录页和其他站不一样，
  *    但语言切换、品牌位置必须一致。
  */
 export function AuthPage({
@@ -824,20 +712,20 @@ export function AuthPage({
 
 export type { DocPageProps, DocSection } from './doc-page';
 /**
- * ⭐ **信息页骨架** —— 帮助 / 隐私 / 服务条款 等共用。
+ **信息页骨架**—— 帮助 / 隐私 / 服务条款 等共用。
  *
- * ⚠️ **⚠️ 为什么放在 UI 包** ——
- *   ⚠️ **6 个独立站都要这类页面** ——
- *   ⚠️ **⚠️ 如果每个站自己写，⚠️ **6 个站做出 6 种样子**。
+ **为什么放在 UI 包**——
+ **6 个独立站都要这类页面**——
+ **如果每个站自己写，**6 个站做出 6 种样子**。
  */
 export { DocAccordion, DocPage } from './doc-page';
 export type { DocTocItem, DocTocProps } from './doc-toc';
 /**
- * ⭐ **文档目录** —— 站点级固定左栏 + 内嵌目录。
+ **文档目录**—— 站点级固定左栏 + 内嵌目录。
  *
- * ⚠️ **⚠️ 为什么单独一个文件** ——
- *   ⚠️ **「固定左栏」和「内嵌目录」⚠️ **必须长得一样**，
- *   ⚠️ **⚠️ 否则用户会以为是两个东西**。
+ **为什么单独一个文件**——
+ **「固定左栏」和「内嵌目录」**必须长得一样**，
+ **否则用户会以为是两个东西**。
  */
 export { DocToc, useScrollSpy } from './doc-toc';
 export type { PageTransitionProps };

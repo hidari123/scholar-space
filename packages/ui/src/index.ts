@@ -1,15 +1,15 @@
-/**
+/* *
  * @scholarspace/ui — 共享设计系统。
  *
- * ⚠️ **铁律说「业务代码只能 import from '@scholarspace/ui'」**，
+ * **铁律说「业务代码只能 import from '@scholarspace/ui'」**，
  *    但如果 `@scholarspace/ui` 不再导出组件，业务代码就**别无选择**
  *    `import { Button, Form, Input } from '@scholarspace/ui';`
  *    并让 `@scholarspace/ui` 的体积检查（G21）失去意义。
  *
- * ⚠️ **三层结构** ——
+ * **三层结构**——
  *    T0 基础（Provider/主题/i18n）
  *    T1~T6 组件（原语/布局/导航/展示/输入/反馈）
- *    T7 业务组件 —— **不进这个包**（各站自己写）
+ *    T7 业务组件——**不进这个包**（各站自己写）
  */
 
 export type {
@@ -25,10 +25,10 @@ export type {
   TabsProps,
 } from './antd';
 // ── T0 基础 ───────────────────────────────────────────
-/**
- * AntD 底层再导出 —— **`antd.ts` 现在只给包内部用**。
+/* *
+ * AntD 底层再导出——**`antd.ts` 现在只给包内部用**。
  *
- * 为什么不在这里 `export * from './antd'` ——
+ * 为什么不在这里 `export * from './antd'`——
  * 我们封装了自己的 `Avatar` `Badge` `Divider` `Progress`
  * `Skeleton` `Switch` `Tag`，
  * 而 `export *` 遇到同名会**静默覆盖**（后者盖前者）：
@@ -39,8 +39,8 @@ export type {
  *   根导出 = 我们封装的（唯一公开 API）
  *   需要 AntD 原版的，用 `Antd` 前缀显式导出
  */
-/**
- * AntD 原版的这几个组件 —— 我们的封装还没覆盖到它们，
+/* *
+ * AntD 原版的这几个组件—— 我们的封装还没覆盖到它们，
  * 但业务代码（`apps/web` 的设置面板）已经在用。
  * 加 `Antd` 前缀避免和我们的 `Tag` / `Badge` 撞名。
  *
@@ -160,6 +160,8 @@ export {
   Stagger,
   StaggerItem,
   TextShimmer,
+  Typewriter,
+  useReducedMotion,
 } from './motion/primitives';
 export type { ScholarSpaceProviderProps } from './provider';
 export { ScholarSpaceProvider } from './provider';
@@ -172,9 +174,10 @@ export type {
   AvatarProps,
   AvatarSizeToken,
   BadgeProps,
+  BeamPreset,
+  BeamPresetKey,
   BorderBeamCardProps,
   BorderBeamProps,
-  BorderBeamVariant,
   CodeProps,
   DividerProps,
   FadeInProps,
@@ -198,10 +201,12 @@ export {
   Avatar,
   AvatarGroup,
   Badge,
+  BEAM_PRESETS,
   BorderBeamCard,
   Code,
   Divider,
   FadeInContainer,
+  getBeamPreset,
   Icon,
   IconBell,
   IconButton,
@@ -262,10 +267,10 @@ export {
   useToast,
 } from './react/composite';
 // ── L2 控件组件 ─────────────────────────────────────────
-/**
- * ⚠️ **类型名要加 `Control` 前缀** ——
+/* *
+ * **类型名要加 `Control` 前缀**——
  *   AntD 的 `ButtonProps` / `InputProps` / `SelectProps` / `TabsProps`
- *   也从根导出，⚠️ **同名会冲突**。
+ *   也从根导出，**同名会冲突**。
  *   组件名用 `Button` / `Input`（我们的是标准名），
  *   类型名用 `ControlButtonProps`（区分来源）。
  */
@@ -298,8 +303,8 @@ export {
   SearchInput,
   SegmentedControl,
   /**
-   * AntD 兼容别名 —— 业务代码原来写的是 `Segmented`。
-   * ⚠️ **指向我们的 `SegmentedControl`**（带滑块指示器）。
+   * AntD 兼容别名—— 业务代码原来写的是 `Segmented`。
+   * **指向我们的 `SegmentedControl`**（带滑块指示器）。
    */
   SegmentedControl as Segmented,
   Select,
@@ -333,8 +338,8 @@ export type {
   TimelineItem,
 } from './react/display';
 // ── T4 数据展示 ───────────────────────────────────────
-/**
- * ⚠️ **旧的 `DataTable` 不再从根导出** ——
+/* *
+ * **旧的 `DataTable` 不再从根导出**——
  *   `react/composite` 提供了更好的版本（空态接 144 张插画）。
  */
 export {
@@ -348,10 +353,10 @@ export {
 export type { CalloutProps, ConfirmDialogProps, ProgressBannerProps } from './react/feedback';
 // ── T6 反馈 ───────────────────────────────────────────
 export { Callout, ConfirmDialog, ProgressBanner } from './react/feedback';
-/**
- * ⚠️ **安全版文案 hook** ——
+/* *
+ * **安全版文案 hook**——
  *   没有 `I18nProvider` 时不抛错（返回 key 本身）。
- *   ⚠️ **组件库里的组件应该用它**，这样宿主没包 Provider 也不会崩。
+ * **组件库里的组件应该用它**，这样宿主没包 Provider 也不会崩。
  */
 export { useSafeTranslate } from './react/i18n-safe';
 export type {
@@ -404,10 +409,10 @@ export {
   StickyActionBar,
 } from './react/mobile';
 // ── L6 移动端 ─────────────────────────────────────────
-/**
- * ⚠️ **响应式契约** ——
+/* *
+ * **响应式契约**——
  *   组件内部用 `useBreakpoint()` 判断形态，
- *   ⚠️ **业务代码不用自己判断断点**。
+ * **业务代码不用自己判断断点**。
  */
 export type {
   Breakpoint,
@@ -441,11 +446,11 @@ export {
   SwipeActions,
   Viewport,
 } from './react/mobile/gestures';
-/**
- * ⚠️ **旧的插槽版 `SiteShell` / `SiteHeader` / `SiteSidebar` / `SiteFooter` / `SiteBrand`
- *    不再从根导出** ——
+/* *
+ * **旧的插槽版 `SiteShell` / `SiteHeader` / `SiteSidebar` / `SiteFooter` / `SiteBrand`
+ *    不再从根导出**——
  *   `react/site` 提供了**配置驱动**的版本（传一份 `SiteConfig` 就出标准布局）。
- *   ⚠️ **旧文件保留** —— 里面还有 `SiteUserTrigger` / `SiteHeaderAction` 在用，
+ * **旧文件保留**—— 里面还有 `SiteUserTrigger` / `SiteHeaderAction` 在用，
  *   后面 B5 会把它们也搬进 `react/site`。
  */
 export type { SidebarItem } from './react/navigation';
@@ -457,10 +462,10 @@ export {
   SiteUserTrigger,
 } from './react/navigation';
 // ── L4 页面骨架 ─────────────────────────────────────────
-/**
- * ⚠️ **页面骨架是「标准格式」的核心** ——
+/* *
+ * **页面骨架是「标准格式」的核心**——
  *   6 个独立站的每个页面都是这几个骨架的组合，
- *   ⚠️ **只要骨架统一，5 个站就长得像同一个产品。**
+ * **只要骨架统一，5 个站就长得像同一个产品。**
  */
 export type {
   AuthPageProps,
@@ -494,8 +499,8 @@ export type {
   LoadingStateProps,
 } from './react/primitives';
 // ── T1 原语 ───────────────────────────────────────────
-/**
- * ⚠️ **旧的 `EmptyState` 不再从根导出** ——
+/* *
+ * **旧的 `EmptyState` 不再从根导出**——
  *   `react/composite` 提供了更好的版本（接 144 张插画，按配色自动切换）。
  */
 export {
@@ -507,8 +512,8 @@ export {
 } from './react/primitives';
 
 // ── L5 站点层 ─────────────────────────────────────────
-/**
- * ⚠️ **配置驱动** ——
+/* *
+ * **配置驱动**——
  *   5 个独立站共用一套壳，只喂不同的 `SiteConfig`。
  */
 export type {
@@ -527,6 +532,7 @@ export type {
   SiteHeaderProps,
   SiteId,
   SiteProviderProps,
+  SiteSearchProps,
   SiteShellProps,
   SiteSidebarProps,
   SiteSwitcherProps,
@@ -546,6 +552,7 @@ export {
   SiteHeader,
   SiteProvider,
   SiteRegistry,
+  SiteSearch,
   SiteShell,
   SiteSidebar,
   SiteSwitcher,
@@ -589,8 +596,8 @@ export type {
   VisualPreset,
   VisualTokens,
 } from './theme/visual';
-/**
- * ⚠️ **视觉档位** —— 「现代」还是「保守」。
+/* *
+ * **视觉档位**——「现代」还是「保守」。
  *   圆角分级 / 阴影两档 / 字重克制 / 过渡跟手。
  */
 export {

@@ -1,40 +1,40 @@
-/* biome-ignore-all lint/complexity/noImportantStyles: AntD 把 z-index 写在内联 style 上（内联优先级最高），不用 !important 的覆盖规则根本不生效（实测：抽屉 z-index 1000 < header 1100，导致穿模） */
+/* biome-ignore-all lint/complexity/noImportantStyles: AntD 把 z-index 写在内联 style 上（内联优先级最高），不用 !important 的覆盖规则根本不生效（实测：抽屉 z-index 1000 < header 1100，导致穿模）*/
 
 /**
- * ⚠️ **页面基础重置 + 层级令牌**。
+ **页面基础重置 + 层级令牌**。
  *
- * ⚠️ **⚠️ 为什么单独一个文件** ——
- *   ⚠️ **CSS 规范要求 `@import` 必须在文件最前面**，
- *   ⚠️ **⚠️ 所以这些规则不能放在 `styles.css` 的 `@import` 之前**。
- *   ✅ **拆成独立文件**，⚠️ **由 `styles.css` 第一个 import 它**。
+ **为什么单独一个文件**——
+ **CSS 规范要求 `@import` 必须在文件最前面**，
+ **所以这些规则不能放在 `styles.css` 的 `@import` 之前**。
+ **拆成独立文件**，**由 `styles.css` 第一个 import 它**。
  */
 
-/**
- * ⚠️ **⚠️ 页面基础重置** ——
+/* *
+ * **页面基础重置**——
  *
- * ⚠️ **⚠️ 为什么需要** ——
+ * **为什么需要**——
  *   Tailwind 的 preflight 被我们**故意关掉**了
- *   （⚠️ **为了不和 AntD 自己的 reset 打架**），
- *   ⚠️ **而我们又没加载 `antd/dist/reset.css`** ——
- *   ⚠️ **结果浏览器的默认样式留了下来**：
+ *（**为了不和 AntD 自己的 reset 打架**），
+ * **而我们又没加载 `antd/dist/reset.css`**——
+ * **结果浏览器的默认样式留了下来**：
  *   ```
- *   body { margin: 8px }   ← ⚠️ 这就是「整页外边框」的真相！
+ *   body { margin: 8px }   ←  这就是「整页外边框」的真相！
  *   ```
  *
- * ✅ **只重置这几个最基础的** —— ⚠️ **不碰 AntD 的组件样式**。
+ * **只重置这几个最基础的**——**不碰 AntD 的组件样式**。
  */
-/**
- * ⚠️ **⚠️ box-sizing 必须手动声明** ——
- *   ⚠️ Tailwind 的 preflight 被我们**故意关掉了**
- *   ⚠️ （为了不和 AntD 自己的 reset 打架），
- *   ⚠️ **而 `box-sizing: border-box` 正是 preflight 提供的核心一条**。
+/* *
+ * **box-sizing 必须手动声明**——
+ *    Tailwind 的 preflight 被我们**故意关掉了**
+ *（为了不和 AntD 自己的 reset 打架），
+ * **而 `box-sizing: border-box` 正是 preflight 提供的核心一条**。
  *
- * ⚠️ **实测症状（N0-6 live demo）** ——
- *   ⚠️ 没有它的时候，`max-w-5xl + p-10` 的组合会让
- *   ⚠️ **文字竖着排成一行一个字符**：
- *   ⚠️ padding 被算到宽度外面 -> flex 子项被压到 0 宽。
+ * **实测症状（N0-6 live demo）**——
+ *    没有它的时候，`max-w-5xl + p-10` 的组合会让
+ * **文字竖着排成一行一个字符**：
+ *    padding 被算到宽度外面 -> flex 子项被压到 0 宽。
  *
- * ⚠️ **这一条不能省**。
+ * **这一条不能省**。
  */
 *,
 *::before,
@@ -51,10 +51,10 @@ body,
 }
 
 /**
- * ⚠️ **⚠️ 层级统一** ——
- * ⚠️ **AntD 的 Drawer 默认 z-index 是 1000**，
- * ⚠️ **而我们的 header 是 1100** → ⚠️ **抽屉打开时 header 会「浮在上面」**（穿模）。
- * ✅ **统一用我们的层级令牌**，⚠️ **drawer 必须比 header 高**。
+ **层级统一**——
+ **AntD 的 Drawer 默认 z-index 是 1000**，
+ **而我们的 header 是 1100**→**抽屉打开时 header 会「浮在上面」**（穿模）。
+ **统一用我们的层级令牌**，**drawer 必须比 header 高**。
  */
 :root {
   --z-header: 1100;
@@ -66,21 +66,21 @@ body,
 }
 
 /**
- * ⚠️ **⚠️ 弹层层级** —— ⚠️ **AntD 的默认值太低（1000）**，
- * ⚠️ **会被 header（1100）盖住**（⚠️ **实测：抽屉打开时 header 浮在上面**）。
+ **弹层层级**——**AntD 的默认值太低（1000）**，
+ **会被 header（1100）盖住**（**实测：抽屉打开时 header 浮在上面**）。
  *
- * ⚠️ **⚠️⚠️ 为什么必须用 `!important`** ——
- *   ⚠️ **AntD 把 `z-index` 写在「内联 style」上**，
- *   ⚠️ **内联样式的优先级高于任何 CSS 规则** ——
- *   ⚠️ **⚠️ 不加 `!important` 的规则根本不生效**（⚠️ **实测踩过**）。
+ **为什么必须用 `!important`**——
+ **AntD 把 `z-index` 写在「内联 style」上**，
+ **内联样式的优先级高于任何 CSS 规则**——
+ **不加 `!important` 的规则根本不生效**（**实测踩过**）。
  *
- * ⚠️ **⚠️ 为什么不在 ConfigProvider 里配 `zIndexPopup`** ——
- *   ⚠️ **那是全局配置**，⚠️ **⚠️ 6 个站每个都要配一遍**；
- *   ⚠️ **而且不同组件的层级不一样**（⚠️ **tooltip 该比 modal 低**）。
- *   ✅ **在 CSS 里统一覆盖** —— ⚠️ **一处生效，全局生效**。
+ **为什么不在 ConfigProvider 里配 `zIndexPopup`**——
+ **那是全局配置**，**6 个站每个都要配一遍**；
+ **而且不同组件的层级不一样**（**tooltip 该比 modal 低**）。
+ **在 CSS 里统一覆盖**——**一处生效，全局生效**。
  */
 
-/* ⚠️ **抽屉** —— ⚠️ **比 header 高** */
+/** 抽屉**——**比 header 高**/
 .ant-drawer,
 .ant-drawer-mask,
 .ant-drawer-content-wrapper,
@@ -88,21 +88,21 @@ body,
   z-index: var(--z-drawer) !important;
 }
 
-/* ⚠️ **弹窗** —— ⚠️ **比 drawer 低一点**（⚠️ **抽屉里的弹窗要盖住抽屉**） */
+/** 弹窗**——**比 drawer 低一点**（**抽屉里的弹窗要盖住抽屉**）*/
 .ant-modal-wrap,
 .ant-modal-root,
 .ant-modal-mask {
   z-index: var(--z-modal) !important;
 }
 
-/* ⚠️ **消息 / 通知** —— ⚠️ **最高的浮层** */
+/** 消息 / 通知**——**最高的浮层**/
 .ant-message,
 .ant-notification-notice,
 .ant-notification-notice-wrapper {
   z-index: var(--z-toast) !important;
 }
 
-/* ⚠️ **气泡 / 提示** —— ⚠️ **比 modal 低**（⚠️ **不该盖住弹窗**） */
+/** 气泡 / 提示**——**比 modal 低**（**不该盖住弹窗**）*/
 .ant-popover,
 .ant-tooltip {
   z-index: var(--z-modal) !important;

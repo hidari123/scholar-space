@@ -1,15 +1,15 @@
-/**
- * L2 控件层 —— 按钮 / 输入 / 选择器 / 菜单 / 标签页。
+/* *
+ * L2 控件层—— 按钮 / 输入 / 选择器 / 菜单 / 标签页。
  *
- * ⚠️ **为什么这是「统一」的核心战场** ——
+ * **为什么这是「统一」的核心战场**——
  *   按钮不统一，全站都不统一。
- *   ⚠️ **审计发现**：现状是各站直接用 AntD 的 `Button` `Input` `Select`，
- *   尺寸、圆角、动效全靠各站自己调 —— 5 个站做出 5 种样子。
+ * **审计发现**：现状是各站直接用 AntD 的 `Button` `Input` `Select`，
+ *   尺寸、圆角、动效全靠各站自己调—— 5 个站做出 5 种样子。
  *
- * ⚠️ **这一层的三个职责** ——
- *   ① **统一规格** —— 尺寸用令牌，不写魔法数字
- *   ② **统一动效** —— 用 L0 原语（按压回弹、面板弹簧、聚焦光圈）
- *   ③ **统一无障碍** —— 尺寸、标签、键盘操作
+ * **这一层的三个职责**——
+ *   ①**统一规格**—— 尺寸用令牌，不写魔法数字
+ *   ②**统一动效**—— 用 L0 原语（按压回弹、面板弹簧、聚焦光圈）
+ *   ③**统一无障碍**—— 尺寸、标签、键盘操作
  */
 
 'use client';
@@ -29,73 +29,84 @@ import {
 import { duration, easing } from '../../motion/config';
 import { radius, space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
-import { Ripple, useRipple } from './ripple';
-
+import { computeRippleScale, Ripple, useRipple } from './ripple';
 // ══════════════════════════════════════════════════════════
 // ① 按钮
 // ══════════════════════════════════════════════════════════
 
-/** 按钮类型。 */
-export type ButtonVariant = 'primary' | 'default' | 'text' | 'danger' | 'link';
+/** 按钮类型。*/
+export type ButtonVariant = 'primary' | 'default' | 'text' | 'danger' | 'danger-solid' | 'link';
 
-/**
- * 按钮尺寸 —— 对应 `control` 令牌。
+/* *
+ * 按钮尺寸—— 对应 `control` 令牌。
  *
- * ⚠️ **为什么有 `small`** ——
+ * **为什么有 `small`**——
  *   AntD 的 `size` 有 `small` / `middle` / `large`，
- *   ⚠️ **业务代码已经在用 `size="small"`** —— 保持兼容。
+ * **业务代码已经在用 `size="small"`**—— 保持兼容。
  *   映射关系：`sm`/`small` → 24px，`md` → 32px，`lg`/`middle` → 36px。
  */
 export type ButtonSize = 'small' | 'sm' | 'md' | 'lg';
 
 export interface ButtonProps {
-  /** 按钮文案。 */
+  /** 按钮文案。*/
   children?: ReactNode;
-  /** 类型。 */
+  /** 类型。*/
   variant?: ButtonVariant | undefined;
   /**
-   * AntD 兼容的类型别名 —— ⚠️ **业务代码原来写的是 `type="primary"`**。
-   * ⚠️ **和 `variant` 二选一** —— `variant` 优先。
+   * AntD 兼容的类型别名——**业务代码原来写的是 `type="primary"`**。
+   * **和 `variant` 二选一**—— `variant` 优先。
    */
   type?: 'primary' | 'default' | 'text' | 'link' | undefined;
-  /** 尺寸。 */
+  /** 尺寸。*/
   size?: ButtonSize | undefined;
-  /** 是否块级（占满宽度）。 */
+  /** 是否块级（占满宽度）。*/
   block?: boolean | undefined;
-  /** 是否加载中 —— ⚠️ **loading 时禁用点击，且显示转圈而不是文字**。 */
+  /** 是否加载中——**loading 时禁用点击，且显示转圈而不是文字**。*/
   loading?: boolean | undefined;
-  /** 是否禁用。 */
+  /** 是否禁用。*/
   disabled?: boolean | undefined;
-  /** 危险操作 —— 确认按钮变红。 */
+  /** 危险操作—— 确认按钮变红。*/
   danger?: boolean | undefined;
-  /** 图标（前置）。 */
+  /**
+   **「实心红」**——**「确认销毁」级别**。
+   *
+   **浅红底 + 红字（`danger`）=「次级危险」**——**删除、取消**；
+   **实心红（`dangerSolid`）=「不可逆」**——**注销、彻底删除**。
+   */
+  dangerSolid?: boolean | undefined;
+  /** 图标（前置）。*/
   icon?: ReactNode | undefined;
-  /** 点击回调。 */
+  /** 点击回调。*/
   onClick?: (() => void) | undefined;
-  /** 按钮类型。 */
+  /** 按钮类型。*/
   htmlType?: 'button' | 'submit' | 'reset' | undefined;
-  /** 无障碍标签 —— ⚠️ **图标按钮必填**。 */
+  /** 无障碍标签——**图标按钮必填**。*/
   label?: string | undefined;
   className?: string | undefined;
   style?: React.CSSProperties | undefined;
 }
 
-/**
+/* *
  * ① 按钮。
  *
- * ⚠️ **按压反馈** —— 用 CSS `active` 位移 1px，
+ * **按压反馈**—— 用 CSS `active` 位移 1px，
  *    比 AntD 的纯变色更有「物理感」。
- * ⚠️ **loading 时保留宽度** —— 用 spinner 替换文字但不改变尺寸，
+ * **loading 时保留宽度**—— 用 spinner 替换文字但不改变尺寸，
  *    避免按钮大小跳动。
  */
-/**
- * ⭐ **⭐ 按类型拼按钮的设计语言类**。
+/* *
+ * **按类型拼按钮的设计语言类**。
  *
- * ⚠️ **⚠️ 为什么抽出来** ——
- *   ⚠️ **Biome 的 `noExcessiveCognitiveComplexity` 上限是 15**，
- *   ⚠️ **⚠️ **而 `Button` 本来就接近上限**，
- *   ⚠️ **⚠️ **⚠️ **在 `Button` 里加「按 variant 分支」⚠️ **直接把它推到 16**。
- *   ✅ **抽出来** —— ⚠️ **Biome 只统计「当前函数体内」的分支**。
+ * **为什么抽出来**——
+ * **Biome 的 `noExcessiveCognitiveComplexity` 上限是 15**，
+ * **而 `Button` 本来就接近上限**，
+ * **在 `Button` 里加「按 variant 分支」**直接把它推到 16**。
+ * **抽出来**——**Biome 只统计「当前函数体内」的分支**。
+ *
+ * **危险按钮的选择器不能依赖 AntD 的类名**——
+ * **实测根因**：**`resolveButtonType()` 在 `danger=true` 时返回 `'default'`**，
+ * **AntD 渲染出来的是 `ant-btn-default`**，**没有 `ant-btn-dangerous`**。
+ * **所以 CSS 只能认 `ss-btn-danger`**——**这是我们自己的类，一定在**。
  *
  * @param type AntD 的按钮类型
  * @param danger 是否危险操作
@@ -106,10 +117,13 @@ function buildButtonClass(
   type: 'primary' | 'default' | 'text' | 'link',
   danger: boolean,
   extra?: string | undefined,
+  /** 「实心红」**——**「确认销毁」级别**/
+  dangerSolid = false,
 ): string {
-  // ⚠️ **⭐ 主按钮** —— ⚠️ **渐变底 + 光晕**
-  // ⚠️ **⭐ 文字/链接按钮** —— ⚠️ **悬停才显深底**
-  // ⚠️ **⭐ 其余** —— ⚠️ **次按钮**（⚠️ **悬停深底**）
+  // **主按钮**——**渐变底 + 光晕**
+  // **文字/链接按钮**——**浅色阶**
+  // **危险按钮**——**浅红底 / 实心红**
+  // **其余**——**次按钮**（**悬停深底**）
   const variantClass =
     type === 'primary'
       ? 'ss-btn-primary'
@@ -117,9 +131,9 @@ function buildButtonClass(
         ? 'ss-btn-text'
         : 'ss-btn-secondary';
 
-  return ['ss-btn', variantClass, danger ? 'ss-btn-danger' : '', extra ?? '']
-    .filter(Boolean)
-    .join(' ');
+  const dangerClass = dangerSolid ? 'ss-btn-danger-solid' : danger ? 'ss-btn-danger' : '';
+
+  return ['ss-btn', variantClass, dangerClass, extra ?? ''].filter(Boolean).join(' ');
 }
 
 export function Button({
@@ -131,6 +145,7 @@ export function Button({
   loading = false,
   disabled = false,
   danger = false,
+  dangerSolid: dangerSolidProp = false,
   icon,
   onClick,
   htmlType = 'button',
@@ -139,33 +154,45 @@ export function Button({
   style,
 }: ButtonProps) {
   const effectiveType = resolveButtonType(variant, type, danger);
+  // **「危险」的三条路都要认**——**理由见 `isDangerVariant` 的注释**
+  const isDanger = isDangerVariant(variant, danger);
+  // **「实心红」**——**「确认销毁」级别**（**浅红底是「次级危险」**）
+  const dangerSolid = variant === 'danger-solid' || dangerSolidProp;
 
-  // ⚠️ **⭐ 点击光圈** ——
-  //   ⚠️ **自研实现**（⚠️ **AntD v5 的 wave 在 React 19 下不工作**，详见 `ripple.tsx`）。
-  //   ⚠️ **⚠️ 监听必须挂在「真正的 button」上** ——
-  //   ⚠️ **① 语义正确；② 坐标要相对按钮算；③ Biome 不允许静态元素带交互**。
+  // **点击光圈**——
+  // **自研实现**（**AntD v5 的 wave 在 React 19 下不工作**，详见 `ripple.tsx`）。
+  // **监听必须挂在「真正的 button」上**——
+  // **① 语义正确；② 坐标要相对按钮算；③ Biome 不允许静态元素带交互**。
   const { ripple, spawn } = useRipple(disabled || loading);
 
-  // ⚠️ **捕获阶段** —— ⚠️ **先于子元素的点击**（⚠️ **点图标也算点按钮**）
+  // **捕获阶段**——**先于子元素的点击**（**点图标也算点按钮**）
   const handleRippleCapture = (event: React.MouseEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    spawn(event.clientX - rect.left, event.clientY - rect.top);
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    // **按按钮实际尺寸算扩散倍数**——
+    // **用户反馈：「按钮按下之后的圆圈太大了吧，不要超出按钮范围」**。
+    // **旧实现固定 `scale(20)`**——**8px × 20 = 160px**，
+    // **而按钮只有 72×36px**——**超出 2 倍多**。
+    spawn(x, y, computeRippleScale(x, y, rect.width, rect.height));
   };
 
-  // ⚠️ **键盘触发** —— ⚠️ **键盘没有坐标，⚠️ **从中心扩散**
+  // **键盘触发**——**键盘没有坐标，**从中心扩散**
   const handleRippleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     const rect = event.currentTarget.getBoundingClientRect();
-    spawn(rect.width / 2, rect.height / 2);
+    const x = rect.width / 2;
+    const y = rect.height / 2;
+    spawn(x, y, computeRippleScale(x, y, rect.width, rect.height));
   };
 
   return (
     <AntButton
       {...(style ? { style } : {})}
-      // ⚠️ **⭐ 设计语言类** ——
-      // ⚠️ **视觉全在 `styles/controls.css`**（⚠️ **AntD 负责行为，⚠️ **我们负责视觉**）。
-      // ⚠️ **⚠️ 主按钮的「渐变底 + 光晕 + 渐变流动 + 顶部高光」，⚠️ **AntD 的 `type="primary"` 给不了**。
-      className={buildButtonClass(effectiveType, danger, className)}
+      // **设计语言类**——
+      // **视觉全在 `styles/controls.css`**（**AntD 负责行为，**我们负责视觉**）。
+      // **主按钮的「渐变底 + 光晕 + 渐变流动 + 顶部高光」，**AntD 的 `type="primary"` 给不了**。
+      className={buildButtonClass(effectiveType, isDanger, className, dangerSolid)}
       type={effectiveType}
       size={size === 'lg' ? 'middle' : size === 'md' ? 'small' : 'small'}
       block={block}
@@ -177,12 +204,12 @@ export function Button({
       htmlType={htmlType}
       {...(label ? { 'aria-label': label } : {})}
       style={{
-        // ⚠️ **按压反馈** —— 位移 1px + 阴影收缩
+        // **按压反馈**—— 位移 1px + 阴影收缩
         ...(style ?? {}),
         transition: `transform ${duration.instant}ms ${easing.swift}, box-shadow ${duration.instant}ms ${easing.swift}`,
       }}
       onMouseDown={(event) => {
-        // ⚠️ **按下时缩一点** —— 这是「可点」的最强信号
+        // **按下时缩一点**—— 这是「可点」的最强信号
         if (!disabled && !loading) {
           event.currentTarget.style.transform = 'translateY(1px)';
         }
@@ -196,18 +223,18 @@ export function Button({
       onClickCapture={handleRippleCapture}
       onKeyDown={handleRippleKeyDown}
     >
-      {/* ⚠️ **⭐ 点击光圈** ——
-          ⚠️ **自研实现**（AntD v5 的 wave 在 React 19 下不工作，详见 `ripple.tsx`）。
-          ⚠️ **实心主色按钮用「白色高光」** —— ⚠️ **深底上才看得清**；
-          ⚠️ **次按钮用「主色淡影」** —— ⚠️ **浅底上也看得清**。 */}
+      {/**点击光圈**——
+       **自研实现**（AntD v5 的 wave 在 React 19 下不工作，详见 `ripple.tsx`）。
+       **实心主色按钮用「白色高光」**——**深底上才看得清**；
+       **次按钮用「主色淡影」**——**浅底上也看得清**。*/}
       <Ripple
         ripple={ripple}
         radius={6}
         {...(effectiveType === 'primary'
           ? {
-              // ⚠️ **⚠️ 不能写死 `rgba(255,255,255,...)`** —— ⚠️ **G30 护栏会拦**。
-              //   ✅ **用 AntD 的「实底文字色」令牌**（⚠️ **它就是白色**），
-              //   ⚠️ **再叠透明度** —— ⚠️ **这样深色模式下也不会失效**。
+              // **不能写死 `rgba(255,255,255,...)`**——**G30 护栏会拦**。
+              // **用 AntD 的「实底文字色」令牌**（**它就是白色**），
+              // **再叠透明度**——**这样深色模式下也不会失效**。
               color: 'color-mix(in srgb, var(--ant-color-text-light-solid) 28%, transparent)',
             }
           : {})}
@@ -218,10 +245,10 @@ export function Button({
   );
 }
 
-/**
+/* *
  * 解析按钮最终的类型。
  *
- * ⚠️ **拆出来是为了控制认知复杂度** ——
+ * **拆出来是为了控制认知复杂度**——
  *   Biome 的 `noExcessiveCognitiveComplexity` 上限是 15，
  *   `Button` 里塞太多三元表达式会超。
  *
@@ -235,10 +262,10 @@ function resolveButtonType(
   type: 'primary' | 'default' | 'text' | 'link' | undefined,
   danger: boolean,
 ): 'primary' | 'default' | 'text' | 'link' {
-  // ⚠️ **danger 覆盖一切** —— 危险操作的语义最强
+  // **danger 覆盖一切**—— 危险操作的语义最强
   if (danger) return 'default';
 
-  // ⚠️ **variant 优先于 type** —— 我们的 API 是标准名
+  // **variant 优先于 type**—— 我们的 API 是标准名
   const resolved: ButtonVariant = variant ?? type ?? 'default';
 
   if (resolved === 'primary' || resolved === 'text' || resolved === 'link') {
@@ -247,16 +274,33 @@ function resolveButtonType(
   return 'default';
 }
 
+/* *
+ * **这个按钮是不是「危险」**。
+ *
+ * **为什么不能用 `danger` 属性单独判断**——
+ * **实测踩过：`<Button variant="danger">` 的红样式没生效**。
+ * **根因**：**`danger` 属性和 `variant="danger"` 是两条路**，
+ * **而 `buildButtonClass` 只看 `danger` 属性**，
+ * **所以 `variant="danger"` 的人拿到的还是「次按钮」**。
+ * **两边都认**——**`variant="danger"` / `variant="danger-solid"` / `danger` 属性**。
+ *
+ * @param variant 我们的类型
+ * @param danger `danger` 属性
+ * @returns 是否危险
+ */
+function isDangerVariant(variant: ButtonVariant | undefined, danger: boolean): boolean {
+  return danger || variant === 'danger' || variant === 'danger-solid';
+}
 export interface ButtonGroupProps {
   children?: ReactNode;
-  /** 是否紧凑（按钮贴在一起）。 */
+  /** 是否紧凑（按钮贴在一起）。*/
   compact?: boolean | undefined;
-  /** 方向。 */
+  /** 方向。*/
   direction?: 'horizontal' | 'vertical' | undefined;
   className?: string | undefined;
 }
 
-/**
+/* *
  * ② 按钮组。
  */
 export function ButtonGroup({
@@ -268,10 +312,10 @@ export function ButtonGroup({
   return (
     <div
       {...(className ? { className } : {})}
-      // ⚠️ **不用 `role="group"`** ——
+      // **不用 `role="group"`**——
       //    Biome 的 useSemanticElements 要求 `role="group"` 用 `<fieldset>`。
-      //    ⚠️ **但这里不是表单字段组**（是按钮组），用 fieldset 会误导语义，
-      //    所以直接去掉 role —— 按钮组本身不需要额外的 ARIA 语义。
+      // **但这里不是表单字段组**（是按钮组），用 fieldset 会误导语义，
+      //    所以直接去掉 role—— 按钮组本身不需要额外的 ARIA 语义。
       style={{
         display: 'inline-flex',
         flexDirection: direction === 'vertical' ? 'column' : 'row',
@@ -288,40 +332,40 @@ export function ButtonGroup({
 // ══════════════════════════════════════════════════════════
 
 export interface InputProps {
-  /** 输入值。 */
+  /** 输入值。*/
   value?: string | undefined;
-  /** 变更回调。 */
+  /** 变更回调。*/
   onChange?: ((value: string) => void) | undefined;
-  /** 占位符。 */
+  /** 占位符。*/
   placeholder?: string | undefined;
-  /** 尺寸。 */
+  /** 尺寸。*/
   size?: ButtonSize | undefined;
-  /** 是否禁用。 */
+  /** 是否禁用。*/
   disabled?: boolean | undefined;
-  /** 前缀。 */
+  /** 前缀。*/
   prefix?: ReactNode | undefined;
-  /** 后缀。 */
+  /** 后缀。*/
   suffix?: ReactNode | undefined;
-  /** 是否可清除。 */
+  /** 是否可清除。*/
   allowClear?: boolean | undefined;
-  /** 密码输入 —— 自动带「显示/隐藏」切换。 */
+  /** 密码输入—— 自动带「显示/隐藏」切换。*/
   password?: boolean | undefined;
-  /** 最大长度。 */
+  /** 最大长度。*/
   maxLength?: number | undefined;
-  /** 是否自动聚焦。 */
+  /** 是否自动聚焦。*/
   autoFocus?: boolean | undefined;
-  /** 回车回调。 */
+  /** 回车回调。*/
   onPressEnter?: (() => void) | undefined;
-  /** 无障碍标签。 */
+  /** 无障碍标签。*/
   label?: string | undefined;
   className?: string | undefined;
   style?: React.CSSProperties | undefined;
 }
 
-/**
+/* *
  * ③ 输入框。
  *
- * ⚠️ **聚焦光圈** —— 聚焦时主色外发光，让「焦点在哪」一眼可见。
+ * **聚焦光圈**—— 聚焦时主色外发光，让「焦点在哪」一眼可见。
  */
 export function Input({
   value,
@@ -340,7 +384,7 @@ export function Input({
   className,
   style,
 }: InputProps) {
-  // ⚠️ **密码可见性** —— 用 state 管，切换时重新计算 type
+  // **密码可见性**—— 用 state 管，切换时重新计算 type
   const [visible, setVisible] = React.useState(false);
   const inputType = password ? (visible ? 'text' : 'password') : 'text';
 
@@ -359,7 +403,7 @@ export function Input({
       {...(onChange ? { onChange: (event) => onChange(event.target.value) } : {})}
       {...(onPressEnter ? { onPressEnter } : {})}
       {...(label ? { 'aria-label': label } : {})}
-      // ⚠️ **聚焦光圈** —— 让主题色参与过渡
+      // **聚焦光圈**—— 让主题色参与过渡
       style={{
         ...(style ?? {}),
         transition: `box-shadow ${duration.fast}ms ${easing.swift}, border-color ${duration.fast}ms ${easing.swift}`,
@@ -375,14 +419,14 @@ export function Input({
   );
 }
 
-/**
- * 内部 —— 密码显示/隐藏切换按钮。
+/* *
+ * 内部—— 密码显示/隐藏切换按钮。
  *
- * ⚠️ **为什么拆出来** ——
+ * **为什么拆出来**——
  *   拆出来能把 `Input` 的认知复杂度降到 Biome 的上限（15）以内。
  */
 function PasswordToggle({ visible, onToggle }: { visible: boolean; onToggle: () => void }) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   return (
@@ -408,20 +452,20 @@ export interface TextareaProps {
   value?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
   placeholder?: string | undefined;
-  /** 行数。 */
+  /** 行数。*/
   rows?: number | undefined;
-  /** 是否自动增高。 */
+  /** 是否自动增高。*/
   autoSize?: boolean | undefined;
-  /** 是否显示字数统计。 */
+  /** 是否显示字数统计。*/
   showCount?: boolean | undefined;
-  /** 最大长度。 */
+  /** 最大长度。*/
   maxLength?: number | undefined;
   disabled?: boolean | undefined;
   label?: string | undefined;
   className?: string | undefined;
 }
 
-/**
+/* *
  * ④ 多行输入。
  */
 export function Textarea({
@@ -464,7 +508,7 @@ export interface NumberInputProps {
   className?: string | undefined;
 }
 
-/**
+/* *
  * ⑤ 数字输入。
  */
 export function NumberInput({
@@ -482,7 +526,7 @@ export function NumberInput({
     <AntInputNumber
       className={['ss-input', className ?? ''].filter(Boolean).join(' ')}
       {...(value !== undefined ? { value } : {})}
-      // ⚠️ **value 要条件展开** ——
+      // **value 要条件展开**——
       //    显式传 `value: undefined` 在 exactOptionalPropertyTypes 下是类型错误，
       //    而且 AntD 会把它当成「受控但无值」。
       size={size === 'lg' ? 'middle' : 'small'}
@@ -491,9 +535,9 @@ export function NumberInput({
       {...(max !== undefined ? { max } : {})}
       {...(step !== undefined ? { step } : {})}
       {...(label ? { 'aria-label': label } : {})}
-      // ⚠️ **onChange 要包一层** ——
+      // **onChange 要包一层**——
       //    AntD 的 InputNumber 签名是 `(value: number | null) => void`，
-      //    我们的是 `(value: number | undefined) => void` —— 类型不兼容。
+      //    我们的是 `(value: number | undefined) => void`—— 类型不兼容。
       {...(onChange ? { onChange: (next: number | null) => onChange(next ?? undefined) } : {})}
     />
   );
@@ -504,44 +548,44 @@ export function NumberInput({
 // ══════════════════════════════════════════════════════════
 
 export interface SelectOption {
-  /** 选项值。 */
+  /** 选项值。*/
   value: string;
-  /** 显示文案。 */
+  /** 显示文案。*/
   label: ReactNode;
-  /** 是否禁用。 */
+  /** 是否禁用。*/
   disabled?: boolean | undefined;
 }
 
 export interface SelectProps {
-  /** 选项。 */
+  /** 选项。*/
   options: SelectOption[];
-  /** 当前值。 */
+  /** 当前值。*/
   value?: string | undefined;
-  /** 变更回调。 */
+  /** 变更回调。*/
   onChange?: ((value: string) => void) | undefined;
-  /** 占位符。 */
+  /** 占位符。*/
   placeholder?: string | undefined;
-  /** 尺寸。 */
+  /** 尺寸。*/
   size?: ButtonSize | undefined;
-  /** 是否禁用。 */
+  /** 是否禁用。*/
   disabled?: boolean | undefined;
-  /** 是否允许搜索。 */
+  /** 是否允许搜索。*/
   showSearch?: boolean | undefined;
-  /** 是否允许多选。 */
+  /** 是否允许多选。*/
   multiple?: boolean | undefined;
-  /** 无障碍标签。 */
+  /** 无障碍标签。*/
   label?: string | undefined;
-  /** 额外的内联样式 —— ⚠️ **AntD 兼容**（业务代码传 `width: '100%'`）。 */
+  /** 额外的内联样式——**AntD 兼容**（业务代码传 `width: '100%'`）。*/
   style?: React.CSSProperties | undefined;
   className?: string | undefined;
 }
 
-/**
+/* *
  * ⑥ 选择器。
  *
- * ⚠️ **面板用 AntD 的** —— 它的虚拟滚动、键盘导航、搜索过滤都很完善，
+ * **面板用 AntD 的**—— 它的虚拟滚动、键盘导航、搜索过滤都很完善，
  *    自己写要几百行且不如它好用。
- *    ⚠️ **我们只统一「外观规格」** —— 尺寸、圆角、令牌。
+ * **我们只统一「外观规格」**—— 尺寸、圆角、令牌。
  */
 export function Select({
   options,
@@ -556,7 +600,7 @@ export function Select({
   style,
   className,
 }: SelectProps) {
-  // ⚠️ **选项要重新映射** ——
+  // **选项要重新映射**——
   //    AntD 的 `DefaultOptionType` 要求 `label` 是 `ReactNode` 且 `value` 是 `string | number`，
   //    我们的 `SelectOption` 还带了 `disabled`，得显式挑出来。
   const antdOptions = options.map((option) => ({
@@ -569,7 +613,7 @@ export function Select({
     <AntSelect
       className={['ss-select', className ?? ''].filter(Boolean).join(' ')}
       {...(style ? { style } : {})}
-      // ⚠️ **可选属性全部条件展开** ——
+      // **可选属性全部条件展开**——
       //    `value: undefined` / `placeholder: undefined` / `mode: undefined`
 
       {...(value !== undefined ? { value } : {})}
@@ -587,20 +631,20 @@ export function Select({
 }
 
 export interface CheckboxProps {
-  /** 是否选中。 */
+  /** 是否选中。*/
   checked: boolean;
-  /** 变更回调。 */
+  /** 变更回调。*/
   onChange: (checked: boolean) => void;
-  /** 标签。 */
+  /** 标签。*/
   label?: ReactNode | undefined;
-  /** 是否禁用。 */
+  /** 是否禁用。*/
   disabled?: boolean | undefined;
-  /** 是否半选。 */
+  /** 是否半选。*/
   indeterminate?: boolean | undefined;
   className?: string | undefined;
 }
 
-/**
+/* *
  * ⑦ 复选框。
  */
 export function Checkbox({
@@ -625,20 +669,20 @@ export function Checkbox({
 }
 
 export interface RadioProps {
-  /** 选项组。 */
+  /** 选项组。*/
   options: SelectOption[];
-  /** 当前值。 */
+  /** 当前值。*/
   value?: string | undefined;
-  /** 变更回调。 */
+  /** 变更回调。*/
   onChange?: ((value: string) => void) | undefined;
-  /** 名称。 */
+  /** 名称。*/
   name?: string | undefined;
-  /** 是否禁用。 */
+  /** 是否禁用。*/
   disabled?: boolean | undefined;
   className?: string | undefined;
 }
 
-/**
+/* *
  * ⑧ 单选组。
  */
 export function Radio({ options, value, onChange, name, disabled = false, className }: RadioProps) {
@@ -648,7 +692,7 @@ export function Radio({ options, value, onChange, name, disabled = false, classN
       value={value}
       {...(name ? { name } : {})}
       disabled={disabled}
-      // ⚠️ **`event.target.value` 可能是 undefined** ——
+      // **`event.target.value` 可能是 undefined**——
       //    TS 的 RadioChangeEvent 把 target 标成可选。
       //    我们的 value 一定是 string，所以取不到就用空串兜底。
       {...(onChange
@@ -662,7 +706,7 @@ export function Radio({ options, value, onChange, name, disabled = false, classN
           key={option.value}
           value={option.value}
           disabled={option.disabled ?? disabled}
-          // ⚠️ **⭐ 设计语言类** —— ⚠️ **自绘圆点 + 选中渐变**
+          // **设计语言类**——**自绘圆点 + 选中渐变**
           className="ss-radio"
         >
           {option.label}
@@ -673,28 +717,28 @@ export function Radio({ options, value, onChange, name, disabled = false, classN
 }
 
 export interface SegmentedControlProps {
-  /** 选项。 */
+  /** 选项。*/
   options: SelectOption[];
-  /** 当前值。 */
+  /** 当前值。*/
   value?: string | undefined;
-  /** 变更回调。 */
+  /** 变更回调。*/
   onChange?: ((value: string) => void) | undefined;
-  /** 尺寸。 */
+  /** 尺寸。*/
   size?: ButtonSize | undefined;
-  /** 是否块级。 */
+  /** 是否块级。*/
   block?: boolean | undefined;
-  /** 无障碍标签。 */
+  /** 无障碍标签。*/
   label?: string | undefined;
   className?: string | undefined;
 }
 
-/**
+/* *
  * ⑨ 分段控件。
  *
- * ⚠️ **滑块指示器** —— AntD 的 Segmented 本身就有，
+ * **滑块指示器**—— AntD 的 Segmented 本身就有，
  *    我们只统一尺寸和配色。
  *
- * ⚠️ **是 AntD `Segmented` 的超集** —— 业务代码零改动。
+ * **是 AntD `Segmented` 的超集**—— 业务代码零改动。
  */
 export function SegmentedControl({
   options,
@@ -726,21 +770,21 @@ export interface SearchInputProps {
   value?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
   placeholder?: string | undefined;
-  /** 快捷键提示（显示在右侧）。 */
+  /** 快捷键提示（显示在右侧）。*/
   shortcut?: string | undefined;
-  /** 是否自动聚焦。 */
+  /** 是否自动聚焦。*/
   autoFocus?: boolean | undefined;
-  /** 回车回调。 */
+  /** 回车回调。*/
   onSearch?: ((value: string) => void) | undefined;
   size?: ButtonSize | undefined;
   className?: string | undefined;
 }
 
-/**
+/* *
  * ⑩ 搜索框。
  *
- * ⚠️ **⌘K 徽标** —— 让用户知道有快捷键。
- * ⚠️ **聚焦光圈** —— 和普通 Input 一致。
+ * **⌘K 徽标**—— 让用户知道有快捷键。
+ * **聚焦光圈**—— 和普通 Input 一致。
  */
 export function SearchInput({
   value,
@@ -752,7 +796,7 @@ export function SearchInput({
   size = 'lg',
   className,
 }: SearchInputProps) {
-  // ⚠️ **文案走 i18n** —— 我们支持 12 种 UI 语言
+  // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
   return (
@@ -771,8 +815,8 @@ export function SearchInput({
   );
 }
 
-/**
- * 内部 —— 放大镜图标（内联 SVG，不引图标库依赖）。
+/* *
+ * 内部—— 放大镜图标（内联 SVG，不引图标库依赖）。
  */
 function SearchGlyph() {
   return (
@@ -792,8 +836,8 @@ function SearchGlyph() {
   );
 }
 
-/**
- * 内部 —— 快捷键徽标。
+/* *
+ * 内部—— 快捷键徽标。
  */
 function ShortcutBadge({ text }: { text: string }) {
   return (
@@ -821,31 +865,31 @@ function ShortcutBadge({ text }: { text: string }) {
 // ══════════════════════════════════════════════════════════
 
 export interface TabItem {
-  /** 唯一 key。 */
+  /** 唯一 key。*/
   key: string;
-  /** 显示文案。 */
+  /** 显示文案。*/
   label: ReactNode;
-  /** 图标。 */
+  /** 图标。*/
   icon?: ReactNode | undefined;
-  /** 是否禁用。 */
+  /** 是否禁用。*/
   disabled?: boolean | undefined;
-  /** 徽标数量。 */
+  /** 徽标数量。*/
   count?: number | undefined;
   /**
-   * ⚠️ **标签页内容**。
+   **标签页内容**。
    *
-   * ⚠️ **⚠️ 为什么要有** ——
-   *   ⚠️ **AntD 的 `TabsProps['items']` ⚠️ **是** `children` 的**，
-   *   ⚠️ **⚠️ **照着 AntD 写的调用方会踩坑**（⚠️ **TS 直接报错**）。
-   *   ✅ **加上它，⚠️ **两边 API 就一致了**。
+   **为什么要有**——
+   **AntD 的 `TabsProps['items']`**是**`children` 的**，
+   **照着 AntD 写的调用方会踩坑**（**TS 直接报错**）。
+   **加上它，**两边 API 就一致了**。
    */
   children?: React.ReactNode | undefined;
 }
 
-/**
- * 内部 —— 单个标签按钮。
+/* *
+ * 内部—— 单个标签按钮。
  *
- * ⚠️ **为什么拆出来** ——
+ * **为什么拆出来**——
  *   拆出来能把 `Tabs` 的认知复杂度降到 Biome 的上限（15）以内。
  */
 function TabButton({
@@ -855,15 +899,15 @@ function TabButton({
   registerRef,
   onSelect,
 }: {
-  /** 标签数据。 */
+  /** 标签数据。*/
   item: TabItem;
-  /** 是否选中。 */
+  /** 是否选中。*/
   active: boolean;
-  /** 字号。 */
+  /** 字号。*/
   fontSizeValue: number;
-  /** 注册 ref（用于指示条定位）。 */
+  /** 注册 ref（用于指示条定位）。*/
   registerRef: (element: HTMLButtonElement | null) => void;
-  /** 点击回调。 */
+  /** 点击回调。*/
   onSelect: () => void;
 }) {
   return (
@@ -911,23 +955,23 @@ function TabButton({
 }
 
 export interface TabsProps {
-  /** 标签项。 */
+  /** 标签项。*/
   items: TabItem[];
-  /** 当前激活的 key。 */
+  /** 当前激活的 key。*/
   activeKey: string;
-  /** 变更回调。 */
+  /** 变更回调。*/
   onChange: (key: string) => void;
-  /** 尺寸。 */
+  /** 尺寸。*/
   size?: ButtonSize | undefined;
-  /** 是否块级（占满宽度）。 */
+  /** 是否块级（占满宽度）。*/
   block?: boolean | undefined;
   className?: string | undefined;
 }
 
-/**
+/* *
  * ⑪ 标签页。
  *
- * ⚠️ **自己画指示条** —— AntD 的 Tabs 指示条是 CSS 过渡，
+ * **自己画指示条**—— AntD 的 Tabs 指示条是 CSS 过渡，
  *    我们用 motion 的弹簧动画，滑动更跟手。
  */
 export function Tabs({
@@ -942,19 +986,19 @@ export function Tabs({
   const listRef = React.useRef<HTMLDivElement>(null);
   const itemRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
 
-  // ⚠️ **指示条跟随选中项** —— 首次渲染和窗口变化时重算
-  // ⚠️ **重算触发器** ——
+  // **指示条跟随选中项**—— 首次渲染和窗口变化时重算
+  // **重算触发器**——
   //   标签列表变化时把它 +1，触发下面的 effect 重算指示条位置。
-  //   ⚠️ **为什么不用 `items` 做依赖** ——
+  // **为什么不用 `items` 做依赖**——
   //   数组每次渲染都是新引用 → effect 会无限重跑。
-  //   ⚠️ **为什么不用 `items.length`** ——
+  // **为什么不用 `items.length`**——
   //   Biome 的 useExhaustiveDependencies 判定它是「多余依赖」
-  //   （它分析不出标签数量变化也需要重算）。
-  //   ✅ **用一个显式的 tick 状态**，语义清晰。
+  //（它分析不出标签数量变化也需要重算）。
+  // **用一个显式的 tick 状态**，语义清晰。
   const [measureTick, setMeasureTick] = React.useState(0);
   const itemCount = items.length;
 
-  // ⚠️ **标签数量变化时触发重算** ——
+  // **标签数量变化时触发重算**——
   // biome-ignore lint/correctness/useExhaustiveDependencies: itemCount 是刻意的依赖
   React.useEffect(() => {
     setMeasureTick((tick) => tick + 1);
@@ -981,7 +1025,7 @@ export function Tabs({
 
   const fontSizeValue = size === 'lg' ? 14 : 13;
 
-  // 当前选中的标签 —— 用来渲染内容区
+  // 当前选中的标签—— 用来渲染内容区
   const activeItem = items.find((item) => item.key === activeKey);
 
   return (
@@ -1030,7 +1074,7 @@ export function Tabs({
         ) : null}
       </div>
 
-      {/* 内容区 —— TabItem.children */}
+      {/* 内容区—— TabItem.children */}
       {activeItem?.children ? (
         <div className="ss-tabs-content" role="tabpanel">
           {activeItem.children}
@@ -1046,21 +1090,21 @@ export function Tabs({
 
 export interface ControlGroupProps {
   children?: ReactNode;
-  /** 标签（放在控件上方）。 */
+  /** 标签（放在控件上方）。*/
   label?: string | undefined;
-  /** 补充说明。 */
+  /** 补充说明。*/
   hint?: string | undefined;
-  /** 错误信息 —— ⚠️ **有错时显示，且文字变红**。 */
+  /** 错误信息——**有错时显示，且文字变红**。*/
   error?: string | undefined;
-  /** 是否必填。 */
+  /** 是否必填。*/
   required?: boolean | undefined;
   className?: string | undefined;
 }
 
-/**
+/* *
  * ⑫ 表单字段容器。
  *
- * ⚠️ **错误优先** —— 有错误时 hint 让位给 error。
+ * **错误优先**—— 有错误时 hint 让位给 error。
  */
 export function ControlGroup({
   children,
@@ -1073,10 +1117,10 @@ export function ControlGroup({
   return (
     <div {...(className ? { className } : {})} style={{ display: 'grid', gap: space.xs }}>
       {label ? (
-        // ⚠️ **用 `<span>` 而不是 `<label>`** ——
+        // **用 `<span>` 而不是 `<label>`**——
         //    我们不知道子控件的 id，`<label>` 没有 `for` 就没有关联，
         //    屏幕阅读器会读成孤立标签。
-        //    ⚠️ **真正的关联由子控件的 `aria-label` 负责**。
+        // **真正的关联由子控件的 `aria-label` 负责**。
         <span
           style={{
             display: 'flex',

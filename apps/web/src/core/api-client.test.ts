@@ -1,7 +1,7 @@
-/**
+/* *
  * API 客户端测试。
  *
- * ⚠️ **重点验证「信封语义」**：
+ * **重点验证「信封语义」**：
  *     · HTTP 200 但 code != 0 → 业务错误
  *     · code == 0 → 返回 data
  *     · 非 JSON 响应 → 明确报错
@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ApiError, buildRequest, request, unwrap } from './api-client';
 
-/** 造一个假的 fetch。 */
+/** 造一个假的 fetch。*/
 function fakeFetch(
   body: unknown,
   status = 200,
@@ -71,7 +71,7 @@ describe('unwrap', () => {
     expect(data).toEqual({ id: 1 });
   });
 
-  it('⚠️ code!=0 抛 ApiError', () => {
+  it(' code!=0 抛 ApiError', () => {
     expect(() =>
       unwrap({
         code: 40401,
@@ -83,7 +83,7 @@ describe('unwrap', () => {
     ).toThrow(ApiError);
   });
 
-  it('⚠️ code=0 但 data 为 null 也报错', () => {
+  it(' code=0 但 data 为 null 也报错', () => {
     expect(() =>
       unwrap({
         code: 0,
@@ -111,7 +111,7 @@ describe('request', () => {
     expect(result).toEqual({ title: '论文' });
   });
 
-  it('⚠️ HTTP 200 但业务失败 → 抛错', async () => {
+  it(' HTTP 200 但业务失败 → 抛错', async () => {
     const { fetchImpl } = fakeFetch({
       code: 42201,
       message: '参数错误',
@@ -123,7 +123,7 @@ describe('request', () => {
     await expect(request('/v1/x', {}, fetchImpl)).rejects.toThrow(ApiError);
   });
 
-  it('⚠️ HTTP 500 → 抛错并带状态码', async () => {
+  it(' HTTP 500 → 抛错并带状态码', async () => {
     const { fetchImpl } = fakeFetch(
       {
         code: 50000,
@@ -144,7 +144,7 @@ describe('request', () => {
     }
   });
 
-  it('⚠️ 非 JSON 响应 → 明确报错', async () => {
+  it(' 非 JSON 响应 → 明确报错', async () => {
     const fetchImpl = (async () =>
       new Response('<html>500</html>', {
         status: 502,

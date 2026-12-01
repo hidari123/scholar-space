@@ -1,10 +1,10 @@
-/*
+/* 
  * scholarspace 语义 CSS 变量。
  *
  * 把 AntD 的 token 输出别名化，命名空间统一为 --ss-。
  * 给非 React 消费方使用（iframe / 邮件模板 / PPT 导出 / 原生 CSS）。
  *
- * ⚠️ AntD v5 的 CSS-in-JS 需要开启 hashPriority 才能输出 CSS 变量，
+ *  AntD v5 的 CSS-in-JS 需要开启 hashPriority 才能输出 CSS 变量，
  *    见 apps/web 的 StyleProvider 配置。
  */
 
@@ -83,7 +83,7 @@
   --ss-content-padding: 24px;
 }
 
-/*
+/* 
  * RTL 支持。
  * 使用逻辑属性（inset-inline-start 等）而非 left/right。
  */

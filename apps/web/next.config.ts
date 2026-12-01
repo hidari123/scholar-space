@@ -1,4 +1,4 @@
-/**
+ /* *
  * Next.js config for the main workspace app.
  *
  * The shared settings live in the baseline, so this file only declares

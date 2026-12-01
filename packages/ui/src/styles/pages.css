@@ -1,4 +1,4 @@
-/* L4 页面骨架的视觉语言 —— V7
+/* L4 页面骨架的视觉语言—— V7
  *
  * 规范里的 L4 页面骨架 7 个：
  *   ListPage / DetailPage / FormPage / DashboardPage /
@@ -10,41 +10,270 @@
 
 /* ---------- ① 页面通用 ---------- */
 
+/* ══════════════════════════════════════════════════════════
+ *  三层重做—— 大气层 / 表面层 / 交互层
+ * ══════════════════════════════════════════════════════════
+ *
+ * **用户反馈：「页面级组合太呆板空洞」**——
+ * **实测（截图对照）**：
+ *    ```
+ *      大气层：光斑被 blur 到几乎看不见，页面底色是一整块平紫
+ *      表面层：卡片白得发飘，描边几乎看不见，没有厚度
+ *      交互层：悬停不动，选中没状态，入场是「整块淡入」
+ *    ```
+ * **三层各做各的**：
+ * **大气层**= 网格 + 大面积柔光 + 顶部渐隐（**有纵深**）
+ * **表面层**= 可见描边 + 双层阴影 + 悬浮抬升（**有厚度**）
+ * **交互层**= 悬停 / 选中 / 入场（**有反馈**）
+ */
+
+/* ---------- ① 大气层 ---------- */
+
+/**
+ **页面「氛围壳」**——**大气层的容器**。
+ *
+ **为什么要有它**——
+ **用户反馈：「页面级组合太呆板空洞」**。
+ **实测根因**：**骨架外面套了一层卡片**——**「卡片里的卡片」**，
+ **看着就别扭**，**而且页面没有「空间感」**。
+ **现在**：**骨架直接铺在壳上**，**壳提供「背景」**。
+ */
+.ss-page-shell {
+  position: relative;
+  isolation: isolate;
+  padding: 30px 32px 38px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  /** 底色**——**不是纯白，是一层「很淡的色温」**/
+  background-color: var(--color-surface-base);
+  /** 描边**——**壳也要有边界，否则光斑会「漫出去」**/
+  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 60%, transparent);
+}
+
+/**
+ **大气层 · 网格底纹**——**给页面「空间」**。
+ *
+ **为什么要有网格**——
+ **纯色背景是「平的」，网格线给出「尺子」和「地平面」**，
+ **页面立刻有纵深**，**而且不抢内容的视觉重量**。
+ **用 `linear-gradient` 画，不用图片**（**零请求**）。
+ */
+.ss-page-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /*
+**网格**——**两组 `linear-gradient` 叠出方格**。
+**间距 28px，线宽 1px，颜色是主色的 4%**——
+**再淡一点就看不见了，再深一点就抢戏了**。
+   */
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ant-color-primary) 4%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ant-color-primary) 4%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    28px 28px,
+    28px 28px;
+  /*
+**网格的「淡出」**——
+**实测踩过**：**mask 到 45% 就断掉，结果「网格只出现在顶部」**，
+**看着像「上面那层有东西、下面没有」，更假**。
+**现在**：**一路保留到 80%，再淡出**——
+**网格是「整页的底纹」，不是「顶部的装饰」**。
+   */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+}
+
+/**
+ **大气层 · 柔光斑**——**页面的「光」**。
+ *
+ **为什么在「内容之上」而不是「之下」**——
+ **实测踩过（关键）**：**光斑放在内容「之下」时，
+ **内容层的 `backdrop-filter: blur(24px)` 把它糊得几乎看不见**，
+ **而且内容底色 62% 不透，光斑透不出来**。
+ **现在**：**光斑放在内容「之上」，用 `mix-blend-mode: plus-lighter`，
+ **这样它是「照在内容上的光」，而不是「内容底下的东西」**——
+ **这才是真正的「氛围」**：**页面有光源，而不是有底色**。
+ *
+ **为什么用 `plus-lighter`**——
+ **普通叠加会「压暗」底下**（**紫色光斑会把白底染紫**）；
+ **`plus-lighter` 是「加色」，只提亮不压暗**——**干净**。
+ */
+.ss-page-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  /*
+**两团大柔光**——**右上 + 左下，对角分布**。
+**为什么对角**——**同侧会显得「一边亮一边暗」，像没做完**；
+**对角才是「有光源」的感觉**。
+   */
+  background-image:
+    radial-gradient(
+      ellipse 44% 36% at 84% -2%,
+      color-mix(in srgb, var(--ant-color-primary) 22%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 38% 30% at 4% 102%,
+      color-mix(in srgb, var(--ant-color-primary) 16%, transparent) 0%,
+      transparent 68%
+    );
+  /** blur 70px**——**化开到「没有形状」**/
+  filter: blur(70px);
+  /** 加色混合**——**只提亮，不染色**/
+  mix-blend-mode: plus-lighter;
+}
+
+/**
+ **骨架内容区**——**真毛玻璃**。
+ *
+ **`backdrop-filter` 才是「玻璃」的关键**——
+ **只有半透明底色 =「半透明面板」，不是玻璃**；
+ **玻璃的定义是「底下有东西，而且被模糊了」**。
+ *
+ **为什么 blur 24px**——
+ **光斑本身已经 blur 60px 了**，**内容再 blur 一点，光斑就「化开」了**。
+ *
+ **为什么底色只到 62%**——
+ **太实（90%+）就看不出玻璃了**，**太透（30%）内容就读不清**。
+ */
+.ss-page-shell-content {
+  position: relative;
+  z-index: 1;
+  background-color: color-mix(in srgb, var(--color-surface-base) 62%, transparent);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border-radius: var(--radius-card);
+  padding: 4px;
+  margin: -4px;
+}
+
 .ss-page {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
+/* ══════════════════════════════════════════════════════════
+ * 交互层 · 页面头
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ **页面标题栏**——**交互层的「页头」**。
+ *
+ **为什么不再是「一条底边线」**——
+ **实测**：**一条 1px 的线把整个页头「切成两段」**，
+ **看着像「表格的表头」，而且和下面的内容「平级」**。
+ **现在**：**改成「渐隐的渐变线」**——
+ **从左边实、到右边虚**，**弱化成「过渡」而不是「切割」**；
+ **而且标题本身加了一个「左侧色条」**——**给标题一个锚点**。
+ */
 .ss-page-header {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
+  padding-bottom: 18px;
 }
 
+/**
+ **页头的渐变分隔线**——**「过渡」而不是「切割」**。
+ *
+ **为什么用 `::after` 而不是 `border-bottom`**——
+ **`border-bottom` 是一条「实线」，无论多淡都还是「一条线」**；
+ **`::after` 的渐变可以「从有到无」，视觉上更像「过渡」**。
+ */
+.ss-page-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-image: linear-gradient(
+    to right,
+    var(--color-border-subtle) 0%,
+    color-mix(in srgb, var(--color-border-subtle) 40%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+/**
+ **标题**——**带一个「左侧色条」**。
+ *
+ **为什么用 `::before` 而不是包一层元素**——
+ **多包一层就多一个 DOM，而且业务方传进来的 `title` 可能是任意节点**，
+ **用伪元素最稳**（**不影响布局流**）。
+ */
 .ss-page-title {
+  position: relative;
+  padding-left: 14px;
   font-size: 22px;
   font-weight: 700;
   line-height: 1.3;
   color: var(--ant-color-text);
+  letter-spacing: -0.01em;
+}
+
+.ss-page-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.28em;
+  bottom: 0.28em;
+  width: 3px;
+  border-radius: 9999px;
+  background-image: var(--gradient-primary);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ant-color-primary) 45%, transparent);
 }
 
 .ss-page-description {
   margin-top: 6px;
+  margin-left: 14px;
   font-size: 13px;
   line-height: 1.7;
   color: var(--ant-color-text-tertiary);
 }
 
+/**
+ **工具栏**——**表面层的「操作台」**。
+ *
+ **为什么原来是「一条线 + 一排按钮」**——
+ **实测**：**按钮浮在页面背景上，没有「操作区」的感觉**，
+ **而且下面的分隔线把页面「切成两段」，显得割裂**。
+ **现在**：**工具栏成「一条操作台」**——
+ **淡底 + 圆角 + 描边**，**和下面的内容有明确的「界面」**；
+ **分隔线改成渐隐的**（**和页头一致**）。
+ */
 .ss-page-toolbar {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 10px 14px;
+  border-radius: var(--radius-card);
+  background-color: color-mix(in srgb, var(--color-surface-container) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ant-color-text) 4%, transparent);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
 }
 
 .ss-page-content {
@@ -58,7 +287,17 @@
   padding-top: 8px;
 }
 
-/* 底部固定操作栏 —— 毛玻璃 + 顶部分隔线 */
+/**
+ **底部固定操作栏**——**真毛玻璃 + 顶部分隔线**。
+ *
+ **为什么 blur 要加大 + 加向下的阴影**——
+ **用户反馈：「按钮在里面的，显示出来有点僵硬」**。
+ **原来只有 `blur(12px)`，且没有阴影**——
+ **底下滚过去的内容还是能看清**，**栏像「压在内容上的横条」**。
+ **现在**：
+ **blur 提到 16px + saturate 160%**——**内容「化着」透上来**；
+ **加一层向下的阴影**——**强化「浮起来」的层次**。
+ */
 .ss-page-footer {
   position: sticky;
   bottom: 0;
@@ -69,12 +308,558 @@
   gap: 8px;
   padding: 12px 0;
   border-top: 1px solid var(--color-border-subtle);
-  background-color: color-mix(in srgb, var(--color-surface-base) 82%, transparent);
-  backdrop-filter: blur(12px) saturate(180%);
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  background-color: color-mix(in srgb, var(--color-surface-base) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 -8px 24px -12px color-mix(in srgb, var(--ant-color-text) 18%, transparent);
+}
+
+/* *
+ * **内容「面」**——**表面层的核心**。
+ *
+ * **为什么「面」比「框」好**——
+ * **「框」= 四边描边**——**看着像「一个空盒子」**；
+ * **「面」= 一层底色 + 顶部一道高光**——**看着像「一张纸」**。
+ *
+ * **现在的「三层厚度」**——
+ * **用户反馈：「页面级组合太呆板空洞」**。
+ * **实测**：**原来的卡片只有一层 2% 的阴影，
+ * **在浅色底上「白得发飘」，完全没有厚度**。
+ * **现在三层**：
+ *    ```
+ *      ① inset 0 1px 0  →  顶部一道高光（纸的厚度）
+ *      ② 0 1px 2px      →  贴地的接触阴影（离桌面多近）
+ *      ③ 0 8px 20px     →  扩散的投影（悬浮的高度）
+ *    ```
+ */
+.ss-page-surface {
+  position: relative;
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-container);
+  /** 三层阴影**——**理由见上面的注释**/
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ant-color-text) 5%, transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--ant-color-text) 10%, transparent);
+  /** 描边**——**「可见但很轻」**/
+  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 80%, transparent);
+  /** 悬浮时抬起来**/
+  transition:
+    transform var(--duration-base) var(--ease-emphasized),
+    box-shadow var(--duration-base) var(--ease-emphasized),
+    border-color var(--duration-base) var(--ease-swift);
+}
+
+/**
+ **悬浮态**——**表面层的「交互」**。
+ *
+ **为什么用 `translateY(-2px)` 而不是 `-4px`**——
+ **实测**：**`-4px` 太「弹」，像卡片在跳**；
+ **`-2px` 是「被拿起来一点」，刚好能感知到，又不浮夸**。
+ */
+.ss-page-surface:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 22%, var(--color-border-subtle));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 80%, transparent),
+    0 2px 4px color-mix(in srgb, var(--ant-color-text) 6%, transparent),
+    0 16px 32px -10px color-mix(in srgb, var(--ant-color-text) 16%, transparent);
+}
+
+/**
+ **内容「面」+ 强调描边版**——**需要明确边界时用**。
+ *
+ **与 `.ss-page-surface` 的区别**——
+ **这个版本的描边「更实」**——**用于「需要框住」的场景**
+ **（设置项列表、表格容器）**。
+ */
+.ss-page-surface-bordered {
+  border-color: var(--color-border-subtle);
+}
+
+/**
+ **两列网格**——**仪表盘的图表区用**。
+ */
+.ss-page-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+/* ---------- ③ 详情页 ---------- */
+
+/**
+ **详情页的两栏**——**「主内容 + 右侧栏」**。
+ *
+ **为什么侧栏是 `sticky`**——
+ **长文往下滚，目录/TOC 应该一直跟着**。
+ */
+.ss-page-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  flex: 1;
+  min-height: 0;
+}
+
+/**
+ **详情页正文**——**表面层的「纸」**。
+ *
+ **为什么正文要成「面」**——
+ **实测**：**正文直接浮在页面背景上，侧栏有面、正文没有**，
+ **左右不对称，视线不知道该往哪看**。
+ **现在**：**正文和侧栏都成面，两块之间有「沟」**，
+ **层次就出来了**。
+ */
+.ss-page-detail-main {
+  flex: 1;
+  min-width: 0;
+  padding: 26px 30px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-container);
+  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 80%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ant-color-text) 5%, transparent),
+    0 12px 32px -10px color-mix(in srgb, var(--ant-color-text) 12%, transparent);
+}
+
+/**
+ **详情页侧栏**——**表面层的「侧」**。
+ *
+ **为什么要有「面」**——
+ **实测**：**侧栏（目录/元信息）直接浮在背景上，没有边界**，
+ **跟正文区「平级」，视线不知道该往哪看**。
+ **现在**：**侧栏成「面」，正文成「面」，两块之间有「沟」**，
+ **层次就出来了**。
+ */
+.ss-page-detail-aside {
+  width: 280px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 24px;
+  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-container);
+  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 80%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ant-color-text) 5%, transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--ant-color-text) 10%, transparent);
+}
+
+/**
+ **面包屑**——**小字 + 淡色**。
+ */
+.ss-page-breadcrumb {
+  font-size: 13px;
+  color: var(--ant-color-text-tertiary);
+}
+
+/* ---------- ④ 表单页 ---------- */
+
+/**
+ **表单页**——**「窄栏居中 + 底部固定栏」**。
+ *
+ **为什么表单要「窄栏居中」**——
+ **表单是「填东西」的界面**——**字段铺满 1000px 宽，眼睛要扫很远**；
+ **600px 左右是「一行能读完」的宽度**。
+ */
+.ss-page-form {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/**
+ **表单正文**——**表面层的「纸」**。
+ *
+ **为什么表单要「窄栏居中」**——
+ **表单是「填东西」的界面**——**字段铺满 1000px 宽，眼睛要扫很远**；
+ **600px 左右是「一行能读完」的宽度**。
+ *
+ **现在还加了「面」**——
+ **实测**：**表单字段直接浮在页面背景上，「填东西」的感觉很弱**，
+ **输入框和背景「贴在一起」，没有「这是一张表」的错觉**。
+ **现在**：**表单是「一张纸」，字段写在纸上**。
+ */
+.ss-page-form-body {
+  flex: 1;
+  min-height: 0;
+  /** 窄栏居中**——**max-width 决定「一行有多长」**/
+  max-width: 620px;
+  width: 100%;
+  margin: 0 auto;
+  /** 面**——**「一张表」的载体 */
+  padding: 28px 32px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-container);
+  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 80%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ant-color-text) 5%, transparent),
+    0 12px 32px -10px color-mix(in srgb, var(--ant-color-text) 12%, transparent);
+}
+
+/**
+ **表单分组**——**「分组标题 + 一组字段」**。
+ */
+.ss-page-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.ss-page-form-group:last-child {
+  border-bottom: none;
+}
+
+.ss-page-form-group-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ant-color-text);
+}
+
+.ss-page-form-group-desc {
+  margin-top: -8px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ant-color-text-tertiary);
+}
+
+/* ---------- ⑤ 设置页 ---------- */
+
+/**
+ **设置页**——**「左分组 + 右内容」**。
+ */
+.ss-page-settings {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  flex: 1;
+  min-height: 0;
+}
+
+/**
+ **设置页左分组**——**交互层的「导航」**。
+ *
+ **为什么原来是「裸文字」**——
+ **实测**：**`.ss-site-nav-item` 是给「站点侧栏」设计的**，
+ **在设置页里它没有边框、没有底色，浮在背景上很「散」**。
+ **现在**：**给它一个「面」**——**和右边的内容卡对称**，
+ **左右两块都有厚度，页面才「稳」**。
+ */
+.ss-page-settings-nav {
+  width: 200px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-container);
+  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 80%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ant-color-text) 5%, transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--ant-color-text) 10%, transparent);
+}
+
+/**
+ **设置页左分组里的项**——**圆角 + 悬停 + 选中**。
+ *
+ **为什么不用 `.ss-site-nav-item`**——
+ **那个类的选中指示条是「左侧 3px 竖条」**（**站点侧栏的样式**），
+ **在设置页里，「卡片内的小项」用竖条太重**。
+ **这里用「淡底 + 圆角」**，**更轻**。
+ */
+.ss-page-settings-nav .ss-site-nav-item {
+  position: relative;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  color: var(--ant-color-text-secondary);
+  transition:
+    color var(--duration-fast) var(--ease-swift),
+    background-color var(--duration-fast) var(--ease-swift);
+}
+
+/** 悬停**/
+.ss-page-settings-nav .ss-site-nav-item:hover {
+  color: var(--ant-color-text);
+  background-color: color-mix(in srgb, var(--ant-color-primary) 6%, transparent);
+}
+
+/** 选中**——**主色淡底 + 主色文字**/
+.ss-page-settings-nav .ss-site-nav-item[data-active="true"] {
+  color: var(--ant-color-primary);
+  font-weight: 600;
+  background-color: color-mix(in srgb, var(--ant-color-primary) 11%, transparent);
+}
+
+/** 必须清掉站点侧栏的竖条指示器**——**否则会跟淡底打架**/
+.ss-page-settings-nav .ss-site-nav-item::before,
+.ss-page-settings-nav .ss-site-nav-item::after {
+  content: none;
+}
+
+.ss-page-settings-body {
+  flex: 1;
+  min-width: 0;
+  max-width: 680px;
+}
+
+/* ---------- ⑥ 编辑页 ---------- */
+
+/**
+ **编辑页**——**「左目录 + 中正文 + 右属性」**。
+ */
+.ss-page-editor {
+  display: flex;
+  gap: 24px;
+  flex: 1;
+  min-height: 0;
+}
+
+/**
+ **工具条**——**sticky，滚动时一直可见**。
+ */
+.ss-page-editor-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  background-color: color-mix(in srgb, var(--color-surface-base) 80%, transparent);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  flex-shrink: 0;
+}
+
+.ss-page-editor-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ant-color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/**
+ **状态栏**——**最轻的一层**。
+ */
+.ss-page-editor-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 28px;
+  padding: 0 16px;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 12px;
+  color: var(--ant-color-text-tertiary);
+  flex-shrink: 0;
+}
+
+/**
+ **编辑器侧栏**——**表面层的「侧」**。
+ *
+ **为什么原来是「裸的」**——
+ **实测**：**侧栏直接浮在页面背景上，没有边界**，
+ **左边的目录和右边的属性「飘着」，中间的正文也没有框**，
+ **整个编辑器页「没有面」**——**看着散**。
+ **现在**：**左右侧栏各自成「面」**，
+ **和中间的正文区形成「三明治」**，**页面立刻有结构**。
+ */
+.ss-page-editor-side {
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  /** 面**——**和 `.ss-page-surface` 同一套厚度**/
+  padding: 14px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-container);
+  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 80%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ant-color-text) 5%, transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--ant-color-text) 10%, transparent);
+}
+
+.ss-page-editor-side--right {
+  width: 260px;
+}
+
+/**
+ **编辑器正文区**——**中间那张「纸」**。
+ *
+ **为什么要有「纸」**——
+ **编辑器是「写东西」的地方**——**正文应该是「一张纸」，
+ **不是「一片背景」**。
+ **现在**：**正文也成面，左右侧栏 + 中间纸 = 三明治**。
+ */
+.ss-page-editor-main {
+  flex: 1;
+  min-width: 0;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 32px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-container);
+  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 80%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ant-color-text) 5%, transparent),
+    0 12px 32px -10px color-mix(in srgb, var(--ant-color-text) 12%, transparent);
+}
+
+/**
+ **正文排版**——**「首行加宽 + 大行高」**。
+ */
+.ss-page-prose {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ant-color-text-secondary);
+}
+
+/**
+ **正文里的标题**——**比正文更重**。
+ */
+.ss-page-prose-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ant-color-text);
 }
 
 /* ---------- ② DashboardPage ---------- */
+
+/**
+ **列表行**——**给「真实内容」的列表用**。
+ *
+ **为什么自己写 CSS 而不用 Tailwind 工具类**——
+ **实测**：**Tailwind v4 的 `border-b-<自定义色>` 不会生成**，
+ **因为自定义颜色（`--color-border-subtle`）在「边框侧边」这类
+ **变体里不被支持**——**写上去是「静默无效」的**。
+ **所以这里自己写**，**保证一定生效**。
+ */
+.ss-page-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  /** 交互层**——**悬停时整行点亮**/
+  transition: background-color var(--duration-fast) var(--ease-swift);
+}
+
+/** 悬停**——**一整行淡底**——**「这一行可以点」的暗示**/
+.ss-page-row:hover {
+  background-color: color-mix(in srgb, var(--ant-color-primary) 4%, transparent);
+}
+
+/** 最后一行**——**悬停时把圆角补上**/
+.ss-page-row:last-child {
+  border-bottom: none;
+}
+
+/**
+ **设置项行**——**左边文字、右边控件**。
+ */
+.ss-page-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.ss-page-setting:last-child {
+  border-bottom: none;
+}
+
+/**
+ **简单列表**——**带分隔线的竖排条目**。
+ */
+.ss-page-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ss-page-list-item {
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border-subtle) 55%, transparent);
+}
+
+.ss-page-list-item:last-child {
+  border-bottom: none;
+}
+
+/**
+ **目录条目**——**交互层的「当前项」**。
+ *
+ **为什么选中项要「有底」**——
+ **实测**：**原来只改颜色 + 字重**——**在长列表里扫一眼找不到当前项**。
+ **现在**：**选中项有「底色 + 左侧指示条 + 圆角」**，
+ **一眼就能定位**。
+ */
+.ss-page-toc-item {
+  position: relative;
+  padding: 7px 10px 7px 14px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  color: var(--ant-color-text-tertiary);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-swift),
+    background-color var(--duration-fast) var(--ease-swift);
+}
+
+/** 悬停**——**淡底 + 文字变深**/
+.ss-page-toc-item:hover {
+  color: var(--ant-color-text-secondary);
+  background-color: color-mix(in srgb, var(--ant-color-primary) 5%, transparent);
+}
+
+/** 选中态**——**淡底 + 左侧指示条**/
+.ss-page-toc-item[data-active="true"] {
+  color: var(--ant-color-primary);
+  font-weight: 600;
+  background-color: color-mix(in srgb, var(--ant-color-primary) 9%, transparent);
+}
+
+/**
+ **选中项的左侧指示条**——**「你在这里」**。
+ *
+ **为什么用 `::before` 而不是 `::after`**——
+ **左侧是「阅读起点」**，**指示条放左边才扫得到**。
+ */
+.ss-page-toc-item[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 3px;
+  height: 14px;
+  border-radius: 9999px;
+  background-image: var(--gradient-primary);
+  transform: translateY(-50%);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ant-color-primary) 60%, transparent);
+}
 
 .ss-dashboard-grid {
   display: grid;
@@ -82,20 +867,35 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
-/* 统计磁贴 —— 顶部渐变条 + 悬停抬升 */
+/**
+ **统计磁贴**——**仪表盘的指标卡**。
+ *
+ **交互层的重点**——
+ **实测**：**原来的磁贴只有 1px 描边 + 一层 4% 阴影**，
+ **在浅色底上「飘着」，而且悬停只是换个边框色**——**没有反馈感**。
+ **现在**：
+ **顶部渐变条**——**「这是一张有身份��卡」**；
+ **三层阴影**——**有厚度**；
+ **悬停抬升 + 渐变条变亮**——**有反馈**。
+ */
 .ss-stat-tile {
   position: relative;
   overflow: hidden;
-  padding: 16px 18px;
+  padding: 18px 20px;
   border-radius: var(--radius-card);
-  border: 1px solid var(--color-border-subtle);
+  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 80%, transparent);
   background-color: var(--color-surface-container);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ant-color-text) 5%, transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--ant-color-text) 10%, transparent);
   transition:
-    transform var(--duration-base) var(--ease-swift),
-    box-shadow var(--duration-base) var(--ease-swift),
+    transform var(--duration-base) var(--ease-emphasized),
+    box-shadow var(--duration-base) var(--ease-emphasized),
     border-color var(--duration-base) var(--ease-swift);
 }
 
+/** 顶部渐变条**——**磁贴的「身份标记」**/
 .ss-stat-tile::before {
   content: "";
   position: absolute;
@@ -104,13 +904,24 @@
   right: 0;
   height: 3px;
   background-image: var(--gradient-fade);
-  opacity: 0.85;
+  opacity: 0.9;
+  transition: opacity var(--duration-base) var(--ease-swift);
 }
 
+/**
+ **悬停**——**抬起来 + 渐变条变亮**。
+ */
 .ss-stat-tile:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
-  border-color: color-mix(in srgb, var(--ant-color-primary) 25%, transparent);
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--ant-color-primary) 26%, var(--color-border-subtle));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 85%, transparent),
+    0 2px 4px color-mix(in srgb, var(--ant-color-text) 6%, transparent),
+    0 18px 34px -10px color-mix(in srgb, var(--ant-color-text) 18%, transparent);
+}
+
+.ss-stat-tile:hover::before {
+  opacity: 1;
 }
 
 .ss-stat-label {
@@ -156,7 +967,7 @@
   min-height: 0;
 }
 
-/* 中等屏降级成单栏（侧栏会挤） */
+/* 中等屏降级成单栏（侧栏会挤）*/
 @media (max-width: 1200px) {
   .ss-editor {
     grid-template-columns: minmax(0, 1fr);
@@ -170,7 +981,7 @@
   overflow: hidden;
 }
 
-/* 编辑器页 —— flush 变体（不要 24px 间距） */
+/* 编辑器页—— flush 变体（不要 24px 间距）*/
 .ss-page--flush {
   gap: 0;
 }
@@ -244,7 +1055,7 @@
   overflow: hidden;
 }
 
-/* 背景光晕 —— 登录页要有氛围 */
+/* 背景光晕—— 登录页要有氛围 */
 .ss-auth::before,
 .ss-auth::after {
   content: "";
@@ -307,11 +1118,11 @@
 
 /* ---------- ⑥ PageTransition ---------- */
 
-/* 页面进入动效 —— 规范：「切页面有 feel」
+/* 页面进入动效—— 规范：「切页面有 feel」
  *
  * 为什么是「淡入 + 上移」而不是「淡入 + 缩放」——
  *   缩放会让整个页面「弹一下」，很廉价；
- *   上移 8px + 淡入是「内容在就位」的暗示，更高级。 */
+ *   上移 8px + 淡入是「内容在就位」的暗示，更高级。*/
 .ss-page-transition {
   animation: ss-page-enter 320ms var(--ease-swift) both;
 }

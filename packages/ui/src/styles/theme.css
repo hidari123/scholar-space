@@ -1,24 +1,24 @@
-/**
- * Tailwind v4 主题层 —— **整个设计系统的唯一定义处**。
+/* *
+ * Tailwind v4 主题层——**整个设计系统的唯一定义处**。
  *
- * ⚠️ **为什么用 `@theme` 而不是 `tailwind.config.js`** ——
+ * **为什么用 `@theme` 而不是 `tailwind.config.js`**——
  *   Tailwind v4 取消了 JS 配置文件，主题直接写在 CSS 里。
- *   ⚠️ **好处** —— 主题和样式在同一处，改一处就行。
+ * **好处**—— 主题和样式在同一处，改一处就行。
  *
- * ⚠️ **颜色的来源** ——
- *   全部指向 **AntD 的 CSS 变量**（`--ant-color-*`），
- *   ⚠️ **所以主题一变（切配色/切暗色），Tailwind 立刻跟着变** ——
- *   ⚠️ **不需要任何同步逻辑**。
+ * **颜色的来源**——
+ *   全部指向**AntD 的 CSS 变量**（`--ant-color-*`），
+ * **所以主题一变（切配色/切暗色），Tailwind 立刻跟着变**——
+ * **不需要任何同步逻辑**。
  *
- * ⚠️ **⚠️ 前提：AntD 必须开 `cssVar: true`** ——
+ * **前提：AntD 必须开 `cssVar: true`**——
  *   否则 `--ant-color-*` 这些变量根本不存在，
- *   ⚠️ **本文件里的所有颜色都会是空的**。
+ * **本文件里的所有颜色都会是空的**。
  */
 
-/* ⚠️ **⚠️ 只引主题 + 工具类，不要 preflight** ——
+/** 只引主题 + 工具类，不要 preflight**——
    Tailwind v4 的 `@import "tailwindcss"` **默认带全局 reset**，
-   ⚠️ **会和 AntD 自己的 reset 打架**（实测侧栏/按钮位置都变了）。
-   ⚠️ **AntD 已经有一套 reset 了**，⚠️ **不需要两份**。 */
+**会和 AntD 自己的 reset 打架**（实测侧栏/按钮位置都变了）。
+**AntD 已经有一套 reset 了**，**不需要两份**。*/
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 
@@ -32,7 +32,7 @@
  *   location of the CSS file, which differs per bundler:
  *
  *   - Vite: CSS lives in packages/ui/src/styles/, so the scan
- *     covers packages/ui/src/** -- which is what we want.
+ *     covers packages/ui/src/**-- which is what we want.
  *   - Next.js: the CSS is imported from the app root, and the
  *     inference picks a different directory. The result is that
  *     utility classes used inside the ui package silently vanish.
@@ -55,7 +55,7 @@
 @source "../../dist";
 
 /* ══════════════════════════════════════════════════════════
- * ① 颜色 —— 从 AntD 的 CSS 变量取
+ * ① 颜色—— 从 AntD 的 CSS 变量取
  * ══════════════════════════════════════════════════════════ */
 @theme {
   /* ── 主色 ───────────────────────────────────────────── */
@@ -88,7 +88,7 @@
   --color-info-border: var(--ant-color-info-border);
   --color-info-text: var(--ant-color-info-text);
 
-  /* ⚠️ **表面色** —— 6 套配色的「氛围层」 */
+  /** 表面色**—— 6 套配色的「氛围层」*/
   --color-surface-base: var(--ant-color-bg-layout);
   --color-surface-container: var(--ant-color-bg-container);
   --color-surface-elevated: var(--ant-color-bg-elevated);
@@ -109,46 +109,55 @@
   --color-text-link: var(--ant-color-link);
 
   /* ══════════════════════════════════════════════════════
-   * ② 渐变 —— ⭐ 视觉主角
+   * ② 渐变——  视觉主角
    * ══════════════════════════════════════════════════════ */
 
   /**
-   * ⚠️ **主渐变** —— 三段（中间色是过渡色，避免断层）。
+   **主渐变**—— 三段（中间色是过渡色，避免断层）。
    *
-   * ⚠️ **⚠️ 为什么引用 `--ss-gradient-primary` 而不是自己算** ——
-   *   ⚠️ **渐变必须「逐套显式定义」** ——
-   *   ⚠️ **如果用 `color-mix` 从主色派生，6 套配色的渐变会长得一模一样**，
-   *   ⚠️ **只有每套有自己的三档色，才能有「自己的性格」**。
+   **为什么引用 `--ss-gradient-primary` 而不是自己算**——
+   **渐变必须「逐套显式定义」**——
+   **如果用 `color-mix` 从主色派生，6 套配色的渐变会长得一模一样**，
+   **只有每套有自己的三档色，才能有「自己的性格」**。
    *
-   * ✅ **`--ss-gradient-primary` 由 `buildThemeCssVars()` 生成**，
-   *   ⚠️ **切主题时 Provider 重新注入 `<style>`，变量跟着变**。
+   **`--ss-gradient-primary` 由 `buildThemeCssVars()` 生成**，
+   **切主题时 Provider 重新注入 `<style>`，变量跟着变**。
    */
   --gradient-primary: var(--ss-gradient-primary);
 
-  /** 文字渐变 —— 大标题/数字用。 */
+  /** 文字渐变—— 大标题/数字用。*/
   --gradient-text: var(--ss-gradient-text);
 
-  /** 光带 —— 卡片悬停时从左扫过。 */
+  /** 光带—— 卡片悬停时从左扫过。*/
   --gradient-sheen: var(--ss-gradient-sheen);
 
-  /** 顶部淡渐变 —— 卡片顶边/弹层顶条。 */
+  /** 顶部淡渐变—— 卡片顶边/弹层顶条。*/
   --gradient-fade: var(--ss-gradient-fade);
 
+  /**
+   **边框流光渐变**——**三色（AntD 风：深 → 紫 → 亮）**。
+   *
+   **为什么单独一个变量，不用 `--gradient-primary`**——
+   **主渐变是「深紫 → 粉」**，**当边框太重、没有「流动感」**；
+   **流光要的是「亮、透、色相跨度大」**。
+   */
+  --ss-beam-gradient: var(--ss-beam-gradient);
+
   /* ══════════════════════════════════════════════════════
-   * ③ 光晕 —— ⭐ 纵深感
+   * ③ 光晕——  纵深感
    * ══════════════════════════════════════════════════════ */
   --glow-primary-sm: var(--ss-glow-sm);
   --glow-primary: var(--ss-glow);
   --glow-primary-lg: var(--ss-glow-lg);
 
-  /** 光晕色本身 —— 某些场景要直接用颜色（比如背景光晕的 radial-gradient）。 */
+  /** 光晕色本身—— 某些场景要直接用颜色（比如背景光晕的 radial-gradient）。*/
   --color-glow: var(--ss-glow-color);
 
-  /** 顶部内高光 —— 主按钮/卡片顶部那道亮边。 */
+  /** 顶部内高光—— 主按钮/卡片顶部那道亮边。*/
   --glow-inset: inset 0 1px 0 color-mix(in srgb, #fff 25%, transparent);
 
   /* ══════════════════════════════════════════════════════
-   * ④ 间距 —— 4px 基准
+   * ④ 间距—— 4px 基准
    * ══════════════════════════════════════════════════════ */
   --spacing: 0.25rem;
   --space-xs: 0.25rem;
@@ -167,7 +176,7 @@
   --space-section: 2rem;
 
   /* ══════════════════════════════════════════════════════
-   * ⑤ 圆角 —— 分四档
+   * ⑤ 圆角—— 分四档
    * ══════════════════════════════════════════════════════ */
   --radius-control: 0.5rem;
   --radius-card: 0.75rem;
@@ -176,7 +185,7 @@
   --radius-full: 9999px;
 
   /* ══════════════════════════════════════════════════════
-   * ⑥ 阴影 —— 三档 + 光晕型
+   * ⑥ 阴影—— 三档 + 光晕型
    * ══════════════════════════════════════════════════════ */
   --shadow-resting: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
   --shadow-lift: 0 8px 24px rgb(16 24 40 / 0.08), 0 2px 6px rgb(16 24 40 / 0.04);
@@ -254,22 +263,22 @@
   --size-sidebar: 12.5rem;
 }
 
-/**
- * ⚠️ **⚠️ 强制输出关键令牌** ——
+/* *
+ * **强制输出关键令牌**——
  *
- * ⚠️ **Tailwind v4 的 `@theme` 也做 tree-shaking** ——
- *   ⚠️ **只输出「被用到的」令牌**。
- *   ⚠️ **V2~V8 逐个改组件时，某个组件用了没生成的令牌 → 样式静默失效**。
+ * **Tailwind v4 的 `@theme` 也做 tree-shaking**——
+ * **只输出「被用到的」令牌**。
+ * **V2~V8 逐个改组件时，某个组件用了没生成的令牌 → 样式静默失效**。
  *
- * ⚠️ **⚠️ 为什么不能用 `@theme inline(...)`** ——
- *   「inline」的语义是「把值直接内联到使用处」，
- *   ⚠️ **不是「强制输出」** —— ⚠️ **用了它变量就没了**。
+ * **为什么不能用 `@theme inline(...)`**——
+ *「inline」的语义是「把值直接内联到使用处」，
+ * **不是「强制输出」**——**用了它变量就没了**。
  *
- * ✅ **解法** —— 在这里用普通 `:root` 再声明一遍，
- *   ⚠️ **普通 CSS 不会被 Tailwind 裁掉**。
+ * **解法**—— 在这里用普通 `:root` 再声明一遍，
+ * **普通 CSS 不会被 Tailwind 裁掉**。
  *
- * ⚠️ **⚠️ 注意** —— 这些值和 `@theme` 里的**必须保持一致**，
- *   ⚠️ **改了 `@theme` 记得同步这里**（⚠️ **或者干脆只用这里的**）。
+ * **注意**—— 这些值和 `@theme` 里的**必须保持一致**，
+ * **改了 `@theme` 记得同步这里**（**或者干脆只用这里的**）。
  */
 :root {
   /* ── 间距 ───────────────────────────────────────────── */

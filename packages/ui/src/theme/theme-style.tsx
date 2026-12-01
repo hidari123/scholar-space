@@ -1,4 +1,4 @@
-/**
+/* *
  * ThemeStyle -- SSR-safe injection of the global CSS variables.
  *
  * Why this exists
@@ -49,21 +49,21 @@ export interface ThemeStyleProps {
   isDark?: boolean | undefined;
 }
 
-/**
+/* *
  * Render the global theme variables.
  *
  * @param props component props
  * @returns a style element carrying the variables
  */
 export function ThemeStyle({ css, isDark = false }: ThemeStyleProps) {
-  // ⚠️ **⚠️ `suppressHydrationWarning` 是必须的** ——
-  //   ⚠️ **The server renders with the resolved mode (brand.mode + system preference),
-  //   ⚠️ **but the browser may resolve the system preference differently
-  //   ⚠️ **before the client script runs.
-  //   ⚠️ **Without this, React logs a hydration mismatch warning.**
+  // **`suppressHydrationWarning` 是必须的**——
+  // **The server renders with the resolved mode (brand.mode + system preference),
+  // **but the browser may resolve the system preference differently
+  // **before the client script runs.
+  // **Without this, React logs a hydration mismatch warning.**
   const style: CSSProperties = { colorScheme: isDark ? 'dark' : 'light' };
 
-  // ⚠️ **Why children instead of dangerouslySetInnerHTML**
+  // **Why children instead of dangerouslySetInnerHTML**
   //   React 18+ treats the children of a style element as plain text,
   //   so there is no need for the dangerous variant.
   //   It also keeps the Biome noDangerouslySetInnerHTML rule happy.

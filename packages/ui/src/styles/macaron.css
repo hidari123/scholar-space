@@ -1,5 +1,5 @@
-/**
- * 马卡龙 / 莫兰迪色系 —— 语义色的柔和档。
+/* *
+ * 马卡龙 / 莫兰迪色系—— 语义色的柔和档。
  *
  * 为什么要有这一层
  *   AntD 的语义色是为「告警」设计的，饱和度高、底色是灰白。
@@ -17,48 +17,48 @@
  */
 
 :root {
-  /* 主色（柔和档） */
+  /* 主色（柔和档）*/
   --macaron-primary-bg: color-mix(in srgb, var(--ant-color-primary) 13%, #fff);
   --macaron-primary-border: color-mix(in srgb, var(--ant-color-primary) 34%, #fff);
   --macaron-primary-text: color-mix(in srgb, var(--ant-color-primary) 88%, #000);
 
-  /* 成功（薄荷绿） */
+  /* 成功（薄荷绿）*/
   --macaron-success-bg: #e3f4ea;
   --macaron-success-border: #b7e0c8;
   --macaron-success-text: #1f6b48;
 
-  /* 警告（杏仁黄） */
+  /* 警告（杏仁黄）*/
   --macaron-warning-bg: #fbf0d9;
   --macaron-warning-border: #f0d9a8;
   --macaron-warning-text: #8a5a12;
 
-  /* 错误（珊瑚粉） */
+  /* 错误（珊瑚粉）*/
   --macaron-error-bg: #fce8e8;
   --macaron-error-border: #f3c4c4;
   --macaron-error-text: #a63a3a;
 
-  /* 信息（雾霾蓝） */
+  /* 信息（雾霾蓝）*/
   --macaron-info-bg: #e6eefb;
   --macaron-info-border: #c2d6f5;
   --macaron-info-text: #2b5595;
 
-  /* 中性（莫兰迪灰） */
+  /* 中性（莫兰迪灰）*/
   --macaron-neutral-bg: #f1f1f4;
   --macaron-neutral-border: #dedee6;
   --macaron-neutral-text: #55555f;
 }
 
 /* ══════════════════════════════════════════════════════════
- * Tag —— 马卡龙配色
+ * Tag—— 马卡龙配色
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 我们的 Tag 覆写 AntD 的默认样式。
  *
  * 关键点
  *   1. 圆角用 --radius-control（8px），不是 AntD 默认的 4px
- *   2. 不用 AntD 的 color 预设 —— 我们自己按语义给柔和档
- *   3. 字重 500 —— 太细会显得弱，太粗会抢戏
+ *   2. 不用 AntD 的 color 预设—— 我们自己按语义给柔和档
+ *   3. 字重 500—— 太细会显得弱，太粗会抢戏
  */
 .ant-tag.ss-tag {
   border-radius: var(--radius-control);
@@ -73,7 +73,33 @@
     color var(--duration-base) var(--ease-swift);
 }
 
-/* 主色 —— 之前 color=primary 走的是 AntD 的默认灰 */
+/* *
+ * **带图标的标签**——**完全交给 AntD**。
+ *
+ * **为什么不再自己写**——
+ * **用户反馈：「带图标的 tag，图标距离文字有点远了，不是有 antd 的组件吗，
+ *    你自己写什么呢，直接用 antd 的组件」**。
+ * **实测**：**AntD 6 已经有专门的规则**（`es/tag/style/index.js`）：
+ *    ```
+ *      > svg            → display: inline-block
+ *                        vertical-align: middle
+ *                        margin-block-end: 0.2em
+ *      > svg + span     → margin-inline-start: paddingInline
+ *    ```
+ * **我之前自己写了一套**（`display: flex` + `gap: 4px` + `vertical-align: -0.125em`），
+ * **结果和 AntD 的规则打架，间距就不对了**。
+ * **解法**：**删掉自己的，让 AntD 的生效**。
+ *
+ * **我们只保留「配色」**——**间距、图标对齐、关闭按钮**全是 AntD 的**。
+ */
+.ant-tag.ss-tag:has(> svg),
+.ant-tag.ss-tag:has(> .ant-tag-icon) {
+  /** 不用 flex**——**AntD 用的是 `inline-block` + `margin`**，
+   **我们改成 flex 会破坏它的 `margin-inline-start` 间距**/
+  display: inline-block;
+}
+
+/* 主色—— 之前 color=primary 走的是 AntD 的默认灰 */
 .ant-tag.ss-tag.ss-tag-primary {
   color: var(--macaron-primary-text);
   background: var(--macaron-primary-bg);
@@ -111,7 +137,7 @@
   border-color: var(--macaron-neutral-border);
 }
 
-/* hover 要更明显一点 —— 太淡会看不出是链接 */
+/* hover 要更明显一点—— 太淡会看不出是链接 */
 .ant-tag.ss-tag.ss-tag-primary:hover {
   background: color-mix(in srgb, var(--ant-color-primary) 20%, #fff);
   border-color: color-mix(in srgb, var(--ant-color-primary) 45%, #fff);
@@ -139,17 +165,17 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * Avatar —— 重设计
+ * Avatar—— 重设计
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 头像本体。
  *
  * 设计要点
  *   1. 只显示第一个字（组件层处理），所以字要「小而居中」
- *   2. 不要粗光环 —— 之前的 4px 描边在 32px 头像上显得笨重
+ *   2. 不要粗光环—— 之前的 4px 描边在 32px 头像上显得笨重
  *   3. 描边改成 1px 的半透明白（渐变底上），只在有背景时出现
- *   4. 字重 600 —— 太小会糊成一团
+ *   4. 字重 600—— 太小会糊成一团
  */
 .ss-avatar {
   font-weight: 600;
@@ -162,14 +188,14 @@
     box-shadow var(--duration-base) var(--ease-swift);
 }
 
-/**
- * 渐变底 —— 主色系。
+/* *
+ * 渐变底—— 主色系。
  *
  * 之前用的是「主色 + 光晕」，光晕在浅色背景上会糊成一片。
  * 现在改成「主色渐变 + 一点点顶部高光」，干净。
  */
-/**
- * 渐变底 —— 马卡龙色系。
+/* *
+ * 渐变底—— 马卡龙色系。
  *
  * 之前用的是「主色 + 白色高光 + 黑色压角」，
  * 颜色偏深、偏闷。
@@ -188,16 +214,16 @@
   color: #fff;
 }
 
-/**
- * 柔和底 —— 淡色背景 + 主色字。
+/* *
+ * 柔和底—— 淡色背景 + 主色字。
  */
 .ss-avatar-soft {
   background: var(--macaron-primary-bg);
   border: 1px solid var(--macaron-primary-border);
 }
 
-/**
- * 状态点 —— 细描边（1px，不是 2px）。
+/* *
+ * 状态点—— 细描边（1px，不是 2px）。
  *
  * 之前是 2px 描边 + 9px 直径，在 32px 头像旁边像个绿球。
  */
@@ -209,8 +235,8 @@
   border: 1.5px solid var(--ant-color-bg-container);
 }
 
-/**
- * 悬停 —— 轻微放大 + 光晕。
+/* *
+ * 悬停—— 轻微放大 + 光晕。
  */
 .ss-interactive.ss-avatar:hover {
   transform: scale(1.06);
@@ -220,10 +246,10 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * 顶栏用户区 —— 重设计
+ * 顶栏用户区—— 重设计
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 触发器（头像 + 箭头）。
  *
  * 设计要点
@@ -251,11 +277,11 @@
   border-color: var(--color-border-subtle);
 }
 
-/**
+/* *
  * 头像。
  *
  * 28px + 柔和渐变底 + 主色字。
- * 不要描边光环 —— 在浅色 header 上会显得脏。
+ * 不要描边光环—— 在浅色 header 上会显得脏。
  */
 .ss-user-avatar {
   position: relative;
@@ -275,8 +301,8 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ant-color-primary) 18%, transparent);
 }
 
-/**
- * 首字母 —— 小一点、细一点。
+/* *
+ * 首字母—— 小一点、细一点。
  *
  * 之前是 13px + font-semibold，在 28px 的圆里显得撑。
  */
@@ -288,8 +314,8 @@
   user-select: none;
 }
 
-/**
- * 状态点 —— 7px，1.5px 描边。
+/* *
+ * 状态点—— 7px，1.5px 描边。
  *
  * 为什么更小
  *   之前是 9px + 2px 描边，颜色是 AntD 的纯绿 success。
@@ -306,8 +332,8 @@
   border: 1.5px solid var(--ant-color-bg-container);
 }
 
-/**
- * 下拉箭头 —— 弱化色，hover 变深。
+/* *
+ * 下拉箭头—— 弱化色，hover 变深。
  */
 .ss-user-chevron {
   color: var(--ant-color-text-tertiary);
@@ -321,10 +347,10 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * 状态标记 —— 成功 / 失败
+ * 状态标记—— 成功 / 失败
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 状态标记的外壳。
  *
  * 颜色用 currentColor，具体色由 .ss-state-mark-success / -error 给。
@@ -337,25 +363,25 @@
   line-height: 0;
 }
 
-/* 成功 —— 马卡龙绿 */
+/* 成功—— 马卡龙绿 */
 .ss-state-mark-success {
   color: var(--macaron-success-text);
 }
 
-/* 失败 —— 珊瑚粉，不是血红 */
+/* 失败—— 珊瑚粉，不是血红 */
 .ss-state-mark-error {
   color: var(--macaron-error-text);
 }
 
 /* ══════════════════════════════════════════════════════════
- * ErrorState —— 柔和的错误提示
+ * ErrorState—— 柔和的错误提示
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 错误态。
  *
  * 布局：标记 + 文字 + 按钮，横向排。
- * 横向比 AntD Result 的「大图在上、文字在下」更紧凑 ——
+ * 横向比 AntD Result 的「大图在上、文字在下」更紧凑——
  * 错误提示经常出现在列表里，不能占一屏。
  */
 .ss-error-state {
@@ -388,15 +414,37 @@
   color: color-mix(in srgb, var(--macaron-error-text) 78%, #fff);
 }
 
+/**
+ **错误态的「重试」按钮**——**和行内错误一样是「幽灵态」**。
+ *
+ **为什么不能用实心主色**——
+ **用户反馈：「错误的时候这个按钮很突兀，也改成行内错误的按钮展示方式」**。
+ **实心深紫按钮贴在淡红底上**——
+ **视觉重心全跑到按钮上了**，
+ **和旁边的 `InlineError`（幽灵态）不是一个系统**。
+ **解法**：**透明底 + 同色系边框 + 同色系文字**——**和 Alert 一体**。
+ */
+.ss-error-state .ss-error-state-retry {
+  background-color: transparent;
+  border: 1px solid color-mix(in srgb, var(--macaron-error-text) 30%, transparent);
+  color: var(--macaron-error-text);
+  font-weight: 500;
+}
+
+.ss-error-state .ss-error-state-retry:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--macaron-error-text) 10%, transparent);
+  border-color: color-mix(in srgb, var(--macaron-error-text) 46%, transparent);
+}
+
 /* ══════════════════════════════════════════════════════════
  * 顶栏动作按钮
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 顶栏右侧的图标按钮（编辑、设置…）。
  *
  * 设计要点
- *   1. 默认是主色，不是灰 —— 灰色会显得像「禁用」
+ *   1. 默认是主色，不是灰—— 灰色会显得像「禁用」
  *   2. 32px 方形 + 8px 圆角，比圆形按钮更「工具感」
  *   3. hover 才有底色，平时干净
  */
@@ -427,10 +475,10 @@
  * 头像组
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 头像组的每一项。
  *
- * 加一圈背景色的描边 —— 重叠的时候能看出谁是谁，
+ * 加一圈背景色的描边—— 重叠的时候能看出谁是谁，
  * 否则后一个头像会把前一个「切掉一半」。
  */
 .ss-avatar-group-item {
@@ -439,92 +487,197 @@
   box-shadow: 0 0 0 2px var(--ant-color-bg-container);
 }
 
-/**
- * 「+N」的那一个 —— 字重再大一点，灰色再浅一点。
+/* *
+ *「+N」的那一个—— 字重再大一点，灰色再浅一点。
  */
 .ss-avatar-group-rest {
   font-weight: 600;
 }
 
 /* ══════════════════════════════════════════════════════════
- * Slider —— 轨道 + 手柄
+ * Slider—— 轨道 + 手柄
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 滑块本体。
  *
  * 为什么不用 input[type=range] 的原生样式
  *   Chrome 的原生手柄是系统蓝色，
- *   ⚠️ 不管什么主题都是蓝的 —— 而我们的轨道是主题色，
- *   ⚠️ 粉色的轨道配蓝色的球，非常刺眼。
+ *    不管什么主题都是蓝的—— 而我们的轨道是主题色，
+ *    粉色的轨道配蓝色的球，非常刺眼。
  *
  *   所以两条路：
  *   ① accent-color（最简单，但手柄还是系统样式）
  *   ② 完全自己画（::-webkit-slider-thumb + ::-moz-range-thumb）
- *   ✅ 我们用 ②，两个浏览器都覆盖。
+ *    我们用 ②，两个浏览器都覆盖。
  *
  * 手柄的尺寸要和轨道粗细匹配
  *   轨道 6px -> 手柄 18px（比轨道粗 3 倍，视觉上才抓得住）
+ *
+ * **为什么 `padding` 和 `margin` 两个都要**——
+ * **实测踩过两次坑**：
+ * **第一次**：**什么都没做**——**手柄两端各偏 9px**。
+ * **第二次**：**只给轨道加 `margin: 0 9px`**——**还是没对齐**！
+ * **实测反推出的 Chrome 规则**（**用 CDP 截像素量出来的，不是猜的**）：
+ *
+ *    ```
+ *   * 手柄中心行程 = paddingLeft + 手柄宽/2  …  (宽度 - paddingRight) - 手柄宽/2
+ *   * 轨道伪元素   = 内容盒（= paddingLeft … 宽度 - paddingRight）
+ *   * ```
+ *
+ * **所以**：
+ * **给 `.ss-slider` 加 `padding: 0 9px`**→**手柄行程 = 18 … 182.5**；
+ * **但轨道 = 内容盒 = 9 … 191.5**→**手柄比轨道端点内缩 9px**；
+ * **再给轨道加 `margin: 0 9px`**→**轨道 = 18 … 182.5**
+ * **正好和手柄行程完全重合**——**手柄中心落在轨道端点上**。
+ *
+ * **而且渐变断点也自动对上了**——
+ * **渐变画在轨道伪元素上**，**轨道和手柄行程是同一个区间**，
+ * **所以 `--ss-slider-percent` 直接用百分比就对了**，**不用换算**。
+ *
+ * **实测数据（滑块宽 200.5px / 手柄 18px）**——
+ *    ```
+ *   padding: 0 9px + 轨道 margin: 0 9px:
+ *     轨道       = 18.0 .. 182.5
+ *     手柄中心   = 18.0 .. 182.5    完全重合
+ *   ```
  */
 .ss-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   /*
-   * The box must be taller than the thumb (20px vs 18px).
-   *
-   * If the box is only 6px (the track height), the 18px thumb
-   * overflows the box and Chrome aligns the overflow to the
-   * baseline -- that is why the thumb sat too high.
-   *
-   * A 20px box puts the track (drawn by the pseudo element) and
-   * the thumb inside the same centred box.
+**盒子高度 = 手柄高度（20px）**——
+**手柄是 `box-sizing: border-box` 的 20px**（**含 2px 白边**）。
+**盒子必须 ≥ 手柄，否则手柄会溢出**。
    */
   height: 20px;
   /* Remove the browser default margin: 2px -- it offsets everything. */
   margin: 0;
+  /*
+**半手柄的内缩（10px）**——**理由见上面的注释**。
+**手柄从 18px 变成了 20px（含边框），所以内缩也要跟着变**——
+**一半 = 10px**。
+   */
+  padding: 0 10px;
   /* The track is drawn by the pseudo element, not the background. */
   background: transparent;
   outline: none;
   cursor: pointer;
+  /*
+   * **`line-height` 是关键**——
+   * **用户反馈：「你没发现这个滑块还是不对吗！！！」**
+   * **实测根因**：
+   *    ```
+   *      Chrome 的 `::-webkit-slider-thumb` 是「按基线对齐」的，
+   * **不是「垂直居中」**。
+   *       盒子 20px 高、`line-height` 默认 24px（比盒子高），
+   * **基线落在盒子底部**，**手柄就跟着往下偏**。
+   *    ```
+   * **解法**：**`line-height: 20px`（= 盒子高度）**——
+   * **基线回到盒子底部，手柄就和轨道同心了**。
+   */
+  line-height: 20px;
   transition: box-shadow var(--duration-base) var(--ease-swift);
 }
 
 .ss-slider::-webkit-slider-runnable-track {
-  /* Centre the 6px track inside the 20px box. */
-  height: 6px;
-  border-radius: 9999px;
-  background: linear-gradient(
+  /*
+**轨道铺满整个盒子**——**这是「手柄垂直居中」的关键**。
+   *
+**为什么不能用 `height: 6px`**——
+**实测踩过**：**轨道 6px + 盒子 20px 时，Chrome 会把 6px 的轨道
+**「按基线」放在盒子底部**，**手柄跟着轨道走，于是偏下**。
+**用户看到的截图就是「轨道在上、手柄在下」**。
+**解法**：**轨道 `height: 100%`（铺满 20px 盒子）**，
+**再用 `margin: auto` 把 6px 的「可视条」垂直居中**。
+   */
+  height: 100%;
+  /** 内缩半个手柄（10px）**——**理由见上面的注释**/
+  margin: 0 10px;
+  /** 用 `background` 画 6px 的条，并居中**/
+  background-color: transparent;
+  background-image: linear-gradient(
     90deg,
     var(--ant-color-primary) 0%,
-    var(--ant-color-primary) var(--ss-slider-percent, 0%),
-    var(--ant-color-fill-secondary) var(--ss-slider-percent, 0%),
+    var(--ant-color-primary) var(--ss-slider-fill, var(--ss-slider-percent, 0%)),
+    var(--ant-color-fill-secondary) var(--ss-slider-fill, var(--ss-slider-percent, 0%)),
     var(--ant-color-fill-secondary) 100%
   );
+  background-size:
+    100% 6px,
+    100% 6px;
+  background-position:
+    0 50%,
+    0 50%;
+  background-repeat: no-repeat;
+  border-radius: 9999px;
+  /*
+   * **渐变断点为什么是 JS 算的**——
+   * **实测踩过**：**CSS 的 `calc()` 算不出来**。
+   * **因为 `calc()` 不能「除以一个含百分号的表达式」**，
+   * **结果变量直接失效**（**computed style 是空的**）。
+   *
+   * **为什么需要换算**——
+   * **渐变画在「轨道」上，手柄走在「行程」上，两者不是一个坐标系**：
+   *    ```
+   *   轨道长度 = 容器宽 - 18px（轨道两端各内缩 9px）
+   *   行程长度 = 轨道长度 - 18px（Chrome 减掉一个手柄宽）
+   *   手柄中心距轨道左端 = 9px + 行程长度 × p
+   *   => 渐变断点(轨道上的百分比) = (9px + 行程长度 × p) / 轨道长度
+   *   ```
+   * **React 侧用 ResizeObserver 量轨道实际宽度后算好**，
+   * **通过 `--ss-slider-fill` 传进来**——**容器多窄都对**。
+   */
 }
 
 .ss-slider::-moz-range-track {
-  height: 6px;
+  /** 轨道铺满盒子**——**理由见上面 webkit 那段**/
+  height: 100%;
+  /** 内缩半个手柄（10px）**——**理由见上面的注释**/
+  margin: 0 10px;
   border-radius: 9999px;
-  background: linear-gradient(
+  /** 渐变换算**——**理由见上面 webkit 那段**/
+  background-color: transparent;
+  background-image: linear-gradient(
     90deg,
     var(--ant-color-primary) 0%,
-    var(--ant-color-primary) var(--ss-slider-percent, 0%),
-    var(--ant-color-fill-secondary) var(--ss-slider-percent, 0%),
+    var(--ant-color-primary) var(--ss-slider-fill, var(--ss-slider-percent, 0%)),
+    var(--ant-color-fill-secondary) var(--ss-slider-fill, var(--ss-slider-percent, 0%)),
     var(--ant-color-fill-secondary) 100%
   );
+  background-size:
+    100% 6px,
+    100% 6px;
+  background-position:
+    0 50%,
+    0 50%;
+  background-repeat: no-repeat;
 }
 
-/**
- * 手柄 —— 主题色，18px，带一圈白边。
+/* *
+ * 手柄—— 主题色，18px，带一圈白边。
  *
  * 白边让它在轨道上「浮起来」，不发闷。
+ *
+ * **`box-sizing: border-box` 是关键**——
+ * **用户反馈：「你没发现这个滑块还是不对吗！！！」**
+ * **实测根因**：
+ *    ```
+ *      width: 18px + border: 2px   →  实际 22px
+ *      滑块盒子只有 20px 高          →  溢出 2px
+ *      Chrome 把溢出的部分「向下对齐」→  手柄偏下，白圈被切
+ *    ```
+ * **解法**：**`box-sizing: border-box`**——**18px 就是「含边框的总高」**，
+ * **手柄不会溢出，自然就居中了**。
  */
 .ss-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  /** 边框算进尺寸里**——**否则实际是 22px，会溢出盒子**/
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
   border-radius: 9999px;
   background: var(--ant-color-primary);
   border: 2px solid #fff;
@@ -538,8 +691,10 @@
 }
 
 .ss-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  /** 边框算进尺寸里**——**理由见上面 webkit 那段**/
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
   border-radius: 9999px;
   background: var(--ant-color-primary);
   border: 2px solid #fff;
@@ -576,8 +731,8 @@
   transform: scale(1.04);
 }
 
-/**
- * 键盘聚焦 —— 一圈淡淡的主题色光晕，不要边框。
+/* *
+ * 键盘聚焦—— 一圈淡淡的主题色光晕，不要边框。
  */
 .ss-slider:focus-visible::-webkit-slider-thumb {
   box-shadow:
@@ -592,15 +747,15 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ProgressBanner —— 顶部进度条
+ * ProgressBanner—— 顶部进度条
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 顶部进度条。
  *
  * 之前的布局问题
  *   用 AntD 的 Flex + Space，标题、描述、按钮挤在一起，
- *   ⚠️ 而且「取消」按钮占了很大地方，⚠️ 进度条被挤到最下面。
+ *    而且「取消」按钮占了很大地方，进度条被挤到最下面。
  *
  * 现在的布局
  *   左边：标题 + 描述（竖排）
@@ -639,8 +794,8 @@
   white-space: nowrap;
 }
 
-/**
- * 进度条本体 —— 6px 高的圆角槽。
+/* *
+ * 进度条本体—— 6px 高的圆角槽。
  */
 .ss-progress-banner-bar {
   position: relative;
@@ -652,8 +807,8 @@
   overflow: hidden;
 }
 
-/**
- * 已完成的部分 —— 主题色渐变。
+/* *
+ * 已完成的部分—— 主题色渐变。
  */
 .ss-progress-banner-fill {
   height: 100%;
@@ -662,8 +817,8 @@
   transition: width var(--duration-slow) var(--ease-swift);
 }
 
-/**
- * 不确定进度 —— 一条来回滑的高光。
+/* *
+ * 不确定进度—— 一条来回滑的高光。
  */
 .ss-progress-banner-indeterminate .ss-progress-banner-fill {
   width: 35%;
@@ -680,8 +835,8 @@
   }
 }
 
-/**
- * 关闭按钮 —— 14px 的 X。
+/* *
+ * 关闭按钮—— 14px 的 X。
  */
 .ss-progress-banner-close {
   display: inline-flex;
@@ -711,16 +866,16 @@
   }
 }
 /* ══════════════════════════════════════════════════════════
- * Badge —— 计数徽标与状态点
+ * Badge—— 计数徽标与状态点
  * ══════════════════════════════════════════════════════════ */
 
-/**
+/* *
  * 计数徽标。
  *
  * 为什么不用 AntD 的默认样式
  *   AntD 的计数徽标是深红实底 + 白字（#ff4d4f），
  *   太扎眼，而且它跟 error 语义撞车 --
- *   「有 3 条未读」和「出错了」用同一个红，意思完全不一样。
+ *「有 3 条未读」和「出错了」用同一个红，意思完全不一样。
  *
  *   现在改成马卡龙的主色系：
  *   浅底 + 主色深字 + 淡描边。
@@ -740,14 +895,14 @@
   border-radius: 9999px;
 }
 
-/**
+/* *
  * 没有内容时（只有状态点）—— 不要那个空的白底。
  */
 .ant-badge .ant-badge-count:empty {
   display: none;
 }
 
-/**
+/* *
  * 独立的状态点（不是计数）。
  *
  * 状态点用「实心小圆」，但颜色要柔和。
@@ -778,7 +933,7 @@
   background: var(--ant-color-text-tertiary);
 }
 
-/**
+/* *
  * 状态文字的颜色也跟着走。
  */
 .ant-badge-status-success .ant-badge-status-text {

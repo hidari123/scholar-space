@@ -1,4 +1,4 @@
-/**
+/* *
  * ThemeStyle tests -- the SSR-safe theme variable injection.
  */
 

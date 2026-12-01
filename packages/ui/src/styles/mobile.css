@@ -1,4 +1,4 @@
-/* L6 移动端 13 个组件的视觉语言 —— V8
+/* L6 移动端 13 个组件的视觉语言—— V8
  *
  * 规范 §5.4 的 13 个：
  *   BottomSheet / BottomNav / CardList / SwipeActions / Carousel /
@@ -38,7 +38,7 @@
   box-shadow: var(--shadow-float);
 }
 
-/* 拖拽把手 —— 渐变 */
+/* 拖拽把手—— 渐变 */
 .ss-sheet-handle {
   display: flex;
   justify-content: center;
@@ -93,7 +93,7 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  /* 最小点击区 44px（iOS HIG） */
+  /* 最小点击区 44px（iOS HIG）*/
   min-width: 56px;
   min-height: 44px;
   padding: 4px 12px;
@@ -118,7 +118,7 @@
   font-weight: 500;
 }
 
-/* 突出按钮 —— 主渐变 + 光晕 */
+/* 突出按钮—— 主渐变 + 光晕 */
 .ss-bottom-nav-prominent {
   display: flex;
   align-items: center;
@@ -133,7 +133,7 @@
   box-shadow: var(--glow-primary);
 }
 
-/* 徽标 —— 主色 + 脉冲 */
+/* 徽标—— 主色 + 脉冲 */
 .ss-bottom-nav-badge {
   position: absolute;
   top: 2px;
@@ -186,7 +186,7 @@
   box-shadow: var(--shadow-lift);
 }
 
-/* 滑动操作带 —— 渐变底 */
+/* 滑动操作带—— 渐变底 */
 .ss-swipe-actions {
   position: absolute;
   inset: 0;
@@ -232,7 +232,7 @@
   gap: 6px;
 }
 
-/* 指示点 —— 激活时渐变 + 放大 */
+/* 指示点—— 激活时渐变 + 放大 */
 .ss-carousel-dot {
   width: 6px;
   height: 6px;
@@ -291,7 +291,7 @@
   color: var(--ant-color-text-tertiary);
 }
 
-/* 加载指示器 —— 渐变条 */
+/* 加载指示器—— 渐变条 */
 .ss-infinite-scroll-bar {
   width: 20px;
   height: 3px;
@@ -369,7 +369,7 @@
   -webkit-backdrop-filter: blur(8px) saturate(120%);
 }
 
-/* 移动端 —— 贴底 */
+/* 移动端—— 贴底 */
 @media (max-width: 767px) {
   .ss-responsive-dialog {
     align-items: flex-end;
@@ -397,20 +397,20 @@
 
 /* ---------- ⑫ Viewport ---------- */
 
-/* 软键盘适配 —— 用 dvh 而不是 vh */
+/* 软键盘适配—— 用 dvh 而不是 vh */
 .ss-viewport {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-/* 软键盘适配 —— 用 dvh 而不是 vh
+/* 软键盘适配—— 用 dvh 而不是 vh
  *
- * ⚠️ **⚠️ 为什么用 `@supports` 而不是写两遍 `min-height`** ——
+ * **为什么用 `@supports` 而不是写两遍 `min-height`**——
  *   Biome 的 `noDuplicateProperties` 会把「渐进增强的重复声明」判成错误。
- *   ⚠️ **用 `@supports` 既满足规范，⚠️ **又让意图更清楚**：
- *   ⚠️ **支持 dvh 的浏览器用 dvh（软键盘弹出时不跳动），
- *   ⚠️ **不支持的回退到 vh**。 */
+ * **用 `@supports` 既满足规范，**又让意图更清楚**：
+ * **支持 dvh 的浏览器用 dvh（软键盘弹出时不跳动），
+ * **不支持的回退到 vh**。*/
 @supports (min-height: 100dvh) {
   .ss-viewport {
     min-height: 100dvh;

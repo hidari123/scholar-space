@@ -182,7 +182,7 @@ describe('COLOR_SCHEMES', () => {
       const b = parseInt(rgb.slice(4, 6), 16);
       const lightness = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
 
-      // ⚠️ 低于 0.9 就是「灰底」而不是「淡色底」
+      //  低于 0.9 就是「灰底」而不是「淡色底」
       expect(lightness).toBeGreaterThan(0.9);
     }
   });
@@ -198,14 +198,14 @@ describe('COLOR_SCHEMES', () => {
       const primaryHue = hueOf(scheme.colorPrimary);
       const infoHue = hueOf(scheme.colorInfo);
 
-      // ⚠️ **色相环上的最短距离** ——
+      // **色相环上的最短距离**——
       // 色相是环形的，350° 和 10° 只差 20°，不是 340°。
       const distance = Math.min(
         Math.abs(primaryHue - infoHue),
         360 - Math.abs(primaryHue - infoHue),
       );
 
-      // ⚠️ **偏移 ≤ 30°** ——
+      // **偏移 ≤ 30°**——
       // 超过就是「另一个颜色」而不是「带点这个色」。
       expect(distance).toBeLessThanOrEqual(30);
     }
@@ -218,7 +218,7 @@ describe('COLOR_SCHEMES', () => {
   });
 
   it('success / warning / error 的色相固定 —— 红就是红，绿就是绿', () => {
-    // ⚠️ **语义色不能因为换主题就变** ——
+    // **语义色不能因为换主题就变**——
     //   换了主题后「错误」变成橙色，用户会看不懂。
     const successHues = COLOR_SCHEMES.map(
       (scheme) => Math.round(hueOf(scheme.colorSuccess) / 5) * 5,
@@ -253,10 +253,10 @@ describe('COLOR_SCHEMES', () => {
       const hover = lightness(scheme.colorLinkHover);
       const active = lightness(scheme.colorLinkActive);
 
-      // ⚠️ **链接比主色深** ——
+      // **链接比主色深**——
       expect(link).toBeLessThan(primary);
 
-      // ⚠️ **hover 比链接深，active 比 hover 深** ——
+      // **hover 比链接深，active 比 hover 深**——
       expect(hover).toBeLessThan(link);
       expect(active).toBeLessThan(hover);
     }
@@ -272,7 +272,7 @@ describe('COLOR_SCHEMES', () => {
         360 - Math.abs(primaryHue - linkHue),
       );
 
-      // ⚠️ **色相偏移 ≤ 5°** —— 只是深浅不同，不是换了个色
+      // **色相偏移 ≤ 5°**—— 只是深浅不同，不是换了个色
       expect(distance).toBeLessThanOrEqual(5);
     }
   });
@@ -295,9 +295,9 @@ describe('COLOR_SCHEMES', () => {
         360 - Math.abs(primaryHue - successHue),
       );
 
-      // ⚠️ **主色色相离 success 至少 25°** ——
+      // **主色色相离 success 至少 25°**——
       //    绿色的主色和绿色的 success 只差 4°，
-      //    「成功提示」和自己的品牌色分不清。
+      //「成功提示」和自己的品牌色分不清。
       expect(distance).toBeGreaterThanOrEqual(25);
     }
   });
@@ -308,7 +308,7 @@ describe('COLOR_SCHEMES', () => {
       const hover = lightness(scheme.colorLinkHoverDark);
       const active = lightness(scheme.colorLinkActiveDark);
 
-      // ⚠️ **暗色底上是「浅字深底」，hover 变浅 → 对比度↑** ——
+      // **暗色底上是「浅字深底」，hover 变浅 → 对比度↑**——
       expect(hover).toBeGreaterThan(link);
       expect(active).toBeGreaterThan(hover);
     }
@@ -320,7 +320,7 @@ describe('COLOR_SCHEMES', () => {
       const hover = lightness(scheme.colorLinkHover);
       const active = lightness(scheme.colorLinkActive);
 
-      // ⚠️ **浅色底上是「深字浅底」，hover 变深 → 对比度↑** ——
+      // **浅色底上是「深字浅底」，hover 变深 → 对比度↑**——
       expect(hover).toBeLessThan(link);
       expect(active).toBeLessThan(hover);
     }
@@ -328,7 +328,7 @@ describe('COLOR_SCHEMES', () => {
 
   it('两种模式的链接方向相反', () => {
     for (const scheme of COLOR_SCHEMES) {
-      // ⚠️ **浅色模式 link 比主色深，暗色模式 link 比主色浅** ——
+      // **浅色模式 link 比主色深，暗色模式 link 比主色浅**——
       expect(lightness(scheme.colorLink)).toBeLessThan(lightness(scheme.colorPrimary));
       expect(lightness(scheme.colorLinkDark)).toBeGreaterThan(lightness(scheme.colorPrimary));
     }
@@ -342,7 +342,7 @@ describe('COLOR_SCHEMES', () => {
   });
 
   it('暗色模式的链接在深底上都过 AA（≥4.5:1）', () => {
-    // ⚠️ **这正是之前实现错的地方** ——
+    // **这正是之前实现错的地方**——
     //    之前只用一套「变深」，暗色底上对比度掉到 1.5~2.4:1。
     const DARK_BGS: Record<string, string> = {
       aurora: '#201D33',
@@ -395,7 +395,7 @@ describe('COLOR_SCHEMES', () => {
     const theme = buildAntdTheme(brand, false);
 
     expect(theme.token?.colorPrimary).toBe(scheme.colorPrimary);
-    // ⚠️ **组件级必须用覆盖的浅档** ——
+    // **组件级必须用覆盖的浅档**——
     //    否则绿/青/橙的选中态会变回灰底
     expect(theme.components?.Menu?.itemSelectedBg).toBe(scheme.primaryBg);
   });
@@ -404,17 +404,17 @@ describe('COLOR_SCHEMES', () => {
     for (const scheme of COLOR_SCHEMES) {
       for (const isDark of [false, true]) {
         const surfaces = schemeSurfaces(scheme, isDark);
-        // ⚠️ 页面底 ≠ 容器底 —— 一样就没层次了
+        //  页面底 ≠ 容器底—— 一样就没层次了
         expect(surfaces.bgBase).not.toBe(surfaces.bgContainer);
       }
     }
   });
 });
 
-/**
+/* *
  * 感知亮度（0~1）。
  *
- * ⚠️ **用于比较「谁更深」** ——
+ * **用于比较「谁更深」**——
  *    链接色三档要「逐级加深」，
  *    用亮度比用 hex 字符串比较可靠。
  */
@@ -426,10 +426,10 @@ function lightness(color: string): number {
   return (r * 0.299 + g * 0.587 + b * 0.114) / 255;
 }
 
-/**
+/* *
  * 取色相（HSV 的 H，0~360）。
  *
- * ⚠️ **色相是环形的** ——
+ * **色相是环形的**——
  *   比较色相差异要用「最短距离」，
  *   350° 和 10° 只差 20°，不是 340°。
  */
@@ -458,17 +458,17 @@ function hueOf(color: string): number {
   return hue < 0 ? hue + 360 : hue;
 }
 
-/**
+/* *
  * WCAG 对比度。
  *
- * ⚠️ **为什么要自己算** ——
- *    「清新」和「可读」是矛盾的，
+ * **为什么要自己算**——
+ *「清新」和「可读」是矛盾的，
  *    seed 定稿时必须确认白字够清楚。
  */
 function contrastRatio(fg: string, bg: string): number {
   const luminance = (color: string): number => {
     const rgb = color.slice(1);
-    // ⚠️ **解构而不是索引** ——
+    // **解构而不是索引**——
     // `noUncheckedIndexedAccess` 下 `channels[0]` 是 `number | undefined`。
     const channels = [0, 2, 4].map((offset) => {
       const channel = parseInt(rgb.slice(offset, offset + 2), 16) / 255;

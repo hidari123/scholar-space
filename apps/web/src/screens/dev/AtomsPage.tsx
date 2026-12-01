@@ -1,13 +1,13 @@
 'use client';
 
-/**
- * 原子层设计规范 —— 尺寸 / 状态 / 令牌。
+/* *
+ * 原子层设计规范—— 尺寸 / 状态 / 令牌。
  *
- * ⚠️ **为什么单独一页** ——
+ * **为什么单独一页**——
  *   用户反馈：「头像 button card tag 等等等等 会有很多大小，
  *   都展示出来我看看设计的大小如何，还有字体颜色 粗细」。
  *
- *   所以这一页把「设计原子」摊开 ——
+ *   所以这一页把「设计原子」摊开——
  *   尺寸阶梯、字重阶梯、颜色阶梯、圆角、阴影、渐变。
  */
 
@@ -31,7 +31,7 @@ import {
 } from '@scholarspace/ui';
 import { useState } from 'react';
 
-/**
+/* *
  * A labelled group of components.
  *
  * @param props the component props
@@ -57,7 +57,7 @@ function Group({
   );
 }
 
-/**
+/* *
  * A single demo cell.
  *
  * @param props the component props
@@ -72,14 +72,14 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/**
- * 原子层设计规范 —— 尺寸 / 状态 / 令牌。
+/* *
+ * 原子层设计规范—— 尺寸 / 状态 / 令牌。
  *
- * ⚠️ **为什么单独一页** ——
+ * **为什么单独一页**——
  *   用户反馈：「头像 button card tag 等等等等 会有很多大小，
  *   都展示出来我看看设计的大小如何，还有字体颜色 粗细」。
  *
- *   所以这一页把「设计原子」摊开 ——
+ *   所以这一页把「设计原子」摊开——
  *   尺寸阶梯、字重阶梯、颜色阶梯、圆角、阴影、动效时长。
  */
 
@@ -91,7 +91,7 @@ const SIZES = [
   { token: 'xl', label: 'xl' },
 ] as const;
 
-/**
+/* *
  * 设计原子页。
  *
  * @returns the page markup

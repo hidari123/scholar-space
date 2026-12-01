@@ -1,33 +1,83 @@
 /* ══════════════════════════════════════════════════════════
- * ⭐ L2 控件的视觉语言（自研组件部分）—— V5
+ *  L2 控件的视觉语言（自研组件部分）—— V5
  * ══════════════════════════════════════════════════════════ */
 
 /**
- * ⚠️ **⚠️ 这部分对应规范 §5.2 里的「自研组件」** ——
- * ⚠️ **DropdownMenu / PopoverCard / DropZone / MenuBar / SwatchPicker / Rate**
- * ⚠️ **⚠️ 它们不是 AntD 组件，⚠️ **所以要用「我们自己的类」**。
+ **这部分对应规范 §5.2 里的「自研组件」**——
+ **DropdownMenu / PopoverCard / DropZone / MenuBar / SwatchPicker / Rate**
+ **它们不是 AntD 组件，**所以要用「我们自己的类」**。
  */
 
 /* ══════════════════════════════════════════════════════════
- * ① DropdownMenu —— 玻璃面板 + 阴影 + 分组标题 + 危险项
+ * ① DropdownMenu—— 玻璃面板 + 阴影 + 分组标题 + 危险项
  * ══════════════════════════════════════════════════════════ */
 
 /**
- * ⚠️ **⭐ 下拉菜单面板** —— ⚠️ **规范：「玻璃面板 + 阴影」**。
+ **下拉菜单面板**——**规范：「玻璃面板 + 阴影」**。
+ *
+ **为什么是「自己画」的**——
+ **AntD 的 `Dropdown` 在我们的页面里定位不到（实测）**，
+ **弹层停在 `left:-1000vw`，看起来就是「打不开」**。
+ **所以改成 CSS 锚定**（`position:absolute` + `top:100%`），
+ **不依赖任何 JS 测量**——**不可能算错位置**。
+ *
+ **玻璃要「够糊」**——
+ **用户反馈：「header 下拉框效果怎么回事」**。
+ **原来的 `blur(16px)` + `92%` 底色**——**透不过去什么**，
+ **底色太实，看着就是「一个白色盒子」，不是玻璃**。
+ **现在的参数**：
+ **底色降到 80%**——**让底下真的透出来**；
+ **blur 提到 20px**——**透过来的内容「化开」**；
+ **saturate 180%**——**透过来的颜色不发灰**。
+ *
+ **阴影要「柔 + 大」**——
+ **小而硬的阴影看着像「贴纸」**；
+ **`0 12px 40px -8px` 才是「浮起来」**。
  */
 .ss-dropdown-panel {
-  background-color: color-mix(in srgb, var(--ant-color-bg-elevated) 92%, transparent);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid var(--color-border-subtle);
+  position: absolute;
+  z-index: 1060;
+  background-color: color-mix(in srgb, var(--ant-color-bg-elevated) 80%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 80%, transparent);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-float);
+  box-shadow:
+    0 12px 40px -8px color-mix(in srgb, var(--ant-color-text) 18%, transparent),
+    0 2px 8px -2px color-mix(in srgb, var(--ant-color-text) 8%, transparent);
   overflow: hidden;
   padding: 4px;
+  /** 菜单项是竖排**——**按钮默认是 inline，要拉成块**/
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  transform-origin: top right;
 }
 
 /**
- * ⚠️ **⭐ 分组标题** —— ⚠️ **规范：「分组标题」**。
+ **入场动效**——**「缩一点 + 下来一点」**。
+ *
+ **160ms 就够**——**下拉菜单是高频操作，动画长了会烦**。
+ **只在「第一次打开」时播**——**用 `data-entering` 标记**。
+ */
+.ss-dropdown-panel[data-entering="true"] {
+  animation: ss-dropdown-in 160ms var(--ease-emphasized);
+}
+
+@keyframes ss-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/**
+ **分组标题**——**规范：「分组标题」**。
  */
 .ss-dropdown-group-title {
   padding: 6px 10px 4px;
@@ -38,41 +88,63 @@
 }
 
 /**
- * ⚠️ **⭐ 菜单项** —— ⚠️ **悬停深底**。
+ **菜单项**——**悬停深底**。
  */
 .ss-dropdown-item {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
   padding: 7px 10px;
-  border-radius: var(--radius-control);
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
   font-size: 13px;
   color: var(--ant-color-text);
   cursor: pointer;
+  border-radius: var(--radius-control);
   transition:
     background-color var(--duration-fast) var(--ease-swift),
     color var(--duration-fast) var(--ease-swift);
 }
 
-.ss-dropdown-item:hover {
+.ss-dropdown-item:hover:not(:disabled),
+.ss-dropdown-item:focus-visible {
   background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
   color: var(--ant-color-primary);
+  outline: none;
+}
+
+.ss-dropdown-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ss-dropdown-item-icon {
+  display: inline-flex;
+  align-items: center;
+  color: currentColor;
+}
+
+.ss-dropdown-item-label {
+  flex: 1;
 }
 
 /**
- * ⚠️ **⭐ 危险项** —— ⚠️ **规范：「危险项」**。
+ **危险项**——**规范：「危险项」**。
  */
 .ss-dropdown-item-danger {
   color: var(--ant-color-error);
 }
 
-.ss-dropdown-item-danger:hover {
+.ss-dropdown-item-danger:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--ant-color-error) 10%, transparent);
   color: var(--ant-color-error);
 }
 
 /* ══════════════════════════════════════════════════════════
- * ② PopoverCard —— 玻璃 + 箭头 + 阴影
+ * ② PopoverCard—— 玻璃 + 箭头 + 阴影
  * ══════════════════════════════════════════════════════════ */
 
 .ss-popover-card {
@@ -94,7 +166,7 @@
 }
 
 /**
- * ⚠️ **⭐ 箭头** —— ⚠️ **规范：「箭头」**。
+ **箭头**——**规范：「箭头」**。
  */
 .ss-popover-arrow {
   position: absolute;
@@ -106,7 +178,7 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ③ DropZone —— 虚线边框 + 拖入时主色边框 + 主色深底
+ * ③ DropZone—— 虚线边框 + 拖入时主色边框 + 主色深底
  * ══════════════════════════════════════════════════════════ */
 
 .ss-dropzone {
@@ -131,7 +203,7 @@
 }
 
 /**
- * ⚠️ **⭐ 拖入时** —— ⚠️ **规范：「拖入时主色边框 + 主色深底」**。
+ **拖入时**——**规范：「拖入时主色边框 + 主色深底」**。
  */
 .ss-dropzone-active {
   border-color: var(--ant-color-primary);
@@ -149,7 +221,7 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ④ MenuBar —— 横向 + 弹出子菜单
+ * ④ MenuBar—— 横向 + 弹出子菜单
  * ══════════════════════════════════════════════════════════ */
 
 .ss-menubar {
@@ -186,7 +258,7 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ⑤ SwatchPicker —— 色块 + 选中白色描边 + 光晕
+ * ⑤ SwatchPicker—— 色块 + 选中白色描边 + 光晕
  * ══════════════════════════════════════════════════════════ */
 
 .ss-swatch {
@@ -211,7 +283,7 @@
 }
 
 /**
- * ⚠️ **⭐ 选中** —— ⚠️ **规范：「选中加白色描边 + 光晕」**。
+ **选中**——**规范：「选中加白色描边 + 光晕」**。
  */
 .ss-swatch-active {
   box-shadow:
@@ -222,7 +294,7 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ⑥ Rate —— 自绘星 + 悬停预览 + 选中渐变填充
+ * ⑥ Rate—— 自绘星 + 悬停预览 + 选中渐变填充
  * ══════════════════════════════════════════════════════════ */
 
 .ss-rate {
@@ -243,7 +315,7 @@
 }
 
 /**
- * ⚠️ **⭐ 选中** —— ⚠️ **规范：「选中渐变填充」**。
+ **选中**——**规范：「选中渐变填充」**。
  */
 .ss-rate-star-active {
   background-image: var(--gradient-primary);
@@ -258,39 +330,24 @@
 }
 
 /**
- * ⚠️ **⭐ AntD 菜单本体** —— ⚠️ **规范：「玻璃面板 + 阴影」**。
+ **菜单本体**——**我们自己画的菜单**。
+ *
+ **为什么还有这个类**——
+ **组件里 `<div className="ss-dropdown-panel ss-dropdown-menu">`**——
+ **两个类都在，是为了「面板样式」和「菜单语义样式」分开**，
+ **以后要改菜单排版只动 `.ss-dropdown-menu`**。
  */
 .ss-dropdown-menu {
-  /* biome-ignore lint/complexity/noImportantStyles: 覆盖 AntD 内部样式，AntD 的选择器特异性更高 */
-  background-color: transparent !important;
-  /* biome-ignore lint/complexity/noImportantStyles: 覆盖 AntD 内部样式，AntD 的选择器特异性更高 */
-  box-shadow: none !important;
-  /* biome-ignore lint/complexity/noImportantStyles: 覆盖 AntD 内部样式，AntD 的选择器特异性更高 */
-  border: none !important;
-  /* biome-ignore lint/complexity/noImportantStyles: 覆盖 AntD 内部样式，AntD 的选择器特异性更高 */
-  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 160px;
 }
 
 /**
- * ⚠️ **⭐ 菜单项** —— ⚠️ **悬停深底 + 圆角**。
+ **分组标题**——**规范：「分组标题」**。
  */
-.ss-dropdown-menu .ant-dropdown-menu-item {
-  border-radius: var(--radius-control);
-  padding: 7px 10px;
-  margin: 2px 0;
-  transition:
-    background-color var(--duration-fast) var(--ease-swift),
-    color var(--duration-fast) var(--ease-swift);
-}
-
-.ss-dropdown-menu .ant-dropdown-menu-item:hover {
-  background-color: color-mix(in srgb, var(--ant-color-primary) 10%, transparent);
-}
-
-/**
- * ⚠️ **⭐ 分组标题** —— ⚠️ **规范：「分组标题」**。
- */
-.ss-dropdown-menu .ant-dropdown-menu-item-group-title {
+.ss-dropdown-menu .ss-dropdown-group-title {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -299,7 +356,7 @@
 }
 
 /**
- * ⚠️ **⭐ 色块容器** —— ⚠️ **规范：「色块圆角矩形」**。
+ **色块容器**——**规范：「色块圆角矩形」**。
  */
 .ss-swatch-group {
   display: inline-flex;
@@ -315,4 +372,25 @@
   margin-bottom: 6px;
   font-size: 12px;
   color: var(--ant-color-text-tertiary);
+}
+
+/* ══════════════════════════════════════════════════════════
+ * 边框流光—— AntD 6 的 BorderBeam
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ **流光的内容层**——**AntD 的 `BorderBeam` 需要「一个子元素」**。
+ *
+ **为什么要有这层**——
+ **AntD 的 `useChildDom()` 会 `cloneElement` 唯一那个子元素，塞进自己的 ref**，
+ **然后把光效 portal 进去**。
+ **所以内容必须包在「一个元素」里**，**而且它得有自己的圆角和底色**，
+ **不然光效会画在内容上面**。
+ */
+.ss-beam-content {
+  position: relative;
+  z-index: 1;
+  border-radius: inherit;
+  background-color: var(--color-surface-container);
+  padding: var(--ss-beam-content-padding, 12px 16px);
 }

@@ -17,8 +17,8 @@ import {
   useSite,
 } from './index';
 
-/**
- * 内部 —— 显示当前站名的探针。
+/* *
+ * 内部—— 显示当前站名的探针。
  */
 function SiteNameProbe() {
   const site = useSite();
@@ -27,7 +27,7 @@ function SiteNameProbe() {
 
 describe('L5 站点层', () => {
   describe('站点注册表', () => {
-    it('⚠️ **6 个站都有配置**', () => {
+    it(' **6 个站都有配置**', () => {
       const sites = listSites();
       expect(sites).toHaveLength(6);
     });
@@ -43,7 +43,7 @@ describe('L5 站点层', () => {
       expect(getSiteConfig('identity')?.features?.search).toBe(false);
     });
 
-    it('⚠️ **子站都指向主站**（独立域名，用户要能回去）', () => {
+    it(' **子站都指向主站**（独立域名，用户要能回去）', () => {
       for (const site of listSites()) {
         if (site.id === 'main' || site.id === 'identity') continue;
         expect(site.parentSite?.id).toBe('main');
@@ -67,7 +67,7 @@ describe('L5 站点层', () => {
       expect(screen.getByText('ScholarPaper')).toBeTruthy();
     });
 
-    it('⚠️ **没有 Provider 时用主站配置**（不崩）', () => {
+    it(' **没有 Provider 时用主站配置**（不崩）', () => {
       renderWithI18n(<SiteNameProbe />);
       expect(screen.getByText('ScholarSpace')).toBeTruthy();
     });
@@ -79,7 +79,7 @@ describe('L5 站点层', () => {
       expect(screen.getByText('ScholarOrchestra')).toBeTruthy();
     });
 
-    it('⚠️ **副标题要显式开启**', () => {
+    it(' **副标题要显式开启**', () => {
       const { rerender } = renderWithI18n(<SiteBrand config={getSiteConfig('community')} />);
       expect(screen.queryByText('学术社区')).toBeNull();
 
@@ -96,7 +96,7 @@ describe('L5 站点层', () => {
       expect(screen.getByText('模板')).toBeTruthy();
     });
 
-    it('⚠️ **导航有 href 时是链接**', () => {
+    it(' **导航有 href 时是链接**', () => {
       renderWithI18n(
         <SiteHeader
           config={{
@@ -108,7 +108,7 @@ describe('L5 站点层', () => {
       expect(screen.getByRole('link', { name: '链接' })).toBeTruthy();
     });
 
-    it('⚠️ **导航无 href 时是按钮**（语义正确）', () => {
+    it(' **导航无 href 时是按钮**（语义正确）', () => {
       renderWithI18n(
         <SiteHeader
           config={{
@@ -129,7 +129,7 @@ describe('L5 站点层', () => {
       expect(screen.getByText('最近编辑')).toBeTruthy();
     });
 
-    it('⚠️ **当前项有 aria-current**', () => {
+    it(' **当前项有 aria-current**', () => {
       renderWithI18n(<SiteSidebar config={getSiteConfig('slides')} activeKey="recent" />);
       expect(screen.getByRole('button', { name: '最近编辑' }).getAttribute('aria-current')).toBe(
         'page',
@@ -143,9 +143,9 @@ describe('L5 站点层', () => {
       expect(onSelect).toHaveBeenCalledWith('all');
     });
 
-    it('⚠️ **折叠时只显示图标**（标题变成 title 属性）', () => {
+    it(' **折叠时只显示图标**（标题变成 title 属性）', () => {
       renderWithI18n(<SiteSidebar config={getSiteConfig('slides')} collapsed />);
-      // ⚠️ **折叠时「工作区」分组标题不显示**
+      // **折叠时「工作区」分组标题不显示**
       expect(screen.queryByText('工作区')).toBeNull();
     });
   });
@@ -164,12 +164,12 @@ describe('L5 站点层', () => {
       expect(screen.getByText('ScholarPaper')).toBeTruthy();
     });
 
-    it('⚠️ **点击展开菜单**', () => {
+    it(' **点击展开菜单**', () => {
       renderWithI18n(<SiteSwitcher currentId="paper" />);
       const trigger = screen.getByRole('button');
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
 
-      // ⚠️ **act() 包住点击** —— setOpen 会触发状态更新
+      // **act() 包住点击**—— setOpen 会触发状态更新
       act(() => {
         trigger.click();
       });
@@ -177,7 +177,7 @@ describe('L5 站点层', () => {
       expect(screen.getByRole('menuitem', { name: /ScholarSlides/ })).toBeTruthy();
     });
 
-    it('⚠️ **identity 不在切换列表里**（登录页不该跳去别的站）', () => {
+    it(' **identity 不在切换列表里**（登录页不该跳去别的站）', () => {
       renderWithI18n(<SiteSwitcher currentId="paper" />);
       act(() => {
         screen.getByRole('button').click();
@@ -187,7 +187,7 @@ describe('L5 站点层', () => {
   });
 
   describe('CommandPalette', () => {
-    it('⚠️ **closed 时不渲染**', () => {
+    it(' **closed 时不渲染**', () => {
       renderWithI18n(<CommandPalette open={false} onClose={() => {}} items={[]} />);
       expect(screen.queryByRole('dialog')).toBeNull();
     });
@@ -204,7 +204,7 @@ describe('L5 站点层', () => {
       expect(screen.getByText('新建项目')).toBeTruthy();
     });
 
-    it('⚠️ **点击命令会执行并关闭**', () => {
+    it(' **点击命令会执行并关闭**', () => {
       const run = vi.fn();
       const onClose = vi.fn();
       renderWithI18n(
@@ -217,7 +217,7 @@ describe('L5 站点层', () => {
       expect(onClose).toHaveBeenCalled();
     });
 
-    it('⚠️ **没有匹配时显示提示**', () => {
+    it(' **没有匹配时显示提示**', () => {
       renderWithI18n(
         <CommandPalette
           open
@@ -226,7 +226,7 @@ describe('L5 站点层', () => {
         />,
       );
       const input = screen.getByRole('textbox');
-      // ⚠️ **输入不存在的关键词**
+      // **输入不存在的关键词**
       const event = new Event('input', { bubbles: true });
       Object.defineProperty(event, 'target', { value: 'zzz' });
       input.dispatchEvent(event);
@@ -234,7 +234,7 @@ describe('L5 站点层', () => {
   });
 
   describe('SiteShell', () => {
-    it('⚠️ **配置驱动：有侧栏的站渲染侧栏**', () => {
+    it(' **配置驱动：有侧栏的站渲染侧栏**', () => {
       renderWithI18n(
         <SiteShell config={getSiteConfig('slides')}>
           <span>内容</span>
@@ -244,7 +244,7 @@ describe('L5 站点层', () => {
       expect(screen.getByText('内容')).toBeTruthy();
     });
 
-    it('⚠️ **没有侧栏的站不渲染侧栏**', () => {
+    it(' **没有侧栏的站不渲染侧栏**', () => {
       renderWithI18n(
         <SiteShell config={getSiteConfig('main')}>
           <span>内容</span>

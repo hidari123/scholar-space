@@ -1,44 +1,44 @@
-/* biome-ignore-all lint/a11y/noSvgWithoutTitle: 图标的 <title> 是「按需」的 —— 有 label 才渲染，无 label 时整个图标是 aria-hidden（纯装饰），加假标题反而会污染屏幕阅读器 */
+/* biome-ignore-all lint/a11y/noSvgWithoutTitle: 图标的 <title> 是「按需」的—— 有 label 才渲染，无 label 时整个图标是 aria-hidden（纯装饰），加假标题反而会污染屏幕阅读器 */
 
-/**
- * ⭐ **图标集** —— 内联 SVG（零依赖）。
+/* *
+ * **图标集**—— 内联 SVG（零依赖）。
  *
- * ⚠️ **为什么不用图标库** ——
- *   · ⚠️ **我们要「自研」** —— ⚠️ **不引入一堆第三方依赖**
- *   · ⚠️ **图标数量有限**（⚠️ **20 来个**），⚠️ **自己画更可控**
- *   · ⚠️ **图标风格统一**（⚠️ **同一套 stroke width / linecap**）
+ * **为什么不用图标库**——
+ *   ·**我们要「自研」**——**不引入一堆第三方依赖**
+ *   ·**图标数量有限**（**20 来个**），**自己画更可控**
+ *   ·**图标风格统一**（**同一套 stroke width / linecap**）
  *
- * ⚠️ **⚠️ 风格约定** ——
- *   · `stroke-width: 1.75`（⚠️ **太粗显笨，太细看不清**）
+ * **风格约定**——
+ *   · `stroke-width: 1.75`（**太粗显笨，太细看不清**）
  *   · `stroke-linecap: round` + `stroke-linejoin: round`
- *   · ⚠️ **统一 24×24 viewBox**，⚠️ **用 `currentColor`**（⚠️ **跟随文字色**）
+ *   ·**统一 24×24 viewBox**，**用 `currentColor`**（**跟随文字色**）
  */
 
 import type { CSSProperties, ReactNode } from 'react';
 
-/** 图标的通用属性。 */
+/** 图标的通用属性。*/
 export interface AppIconProps {
-  /** 尺寸（px）。 */
+  /** 尺寸（px）。*/
   size?: number | undefined;
-  /** 颜色 —— ⚠️ **默认跟随 `currentColor`**。 */
+  /** 颜色——**默认跟随 `currentColor`**。*/
   color?: string | undefined;
-  /** 无障碍标签 —— ⚠️ **不给就是纯装饰**。 */
+  /** 无障碍标签——**不给就是纯装饰**。*/
   label?: string | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
 }
 
-/**
+/* *
  * 内联 SVG 的公共部分。
  *
- * ⚠️ **⚠️ 关于 `<title>`** ——
- *   Biome 的 `lint/a11y/noSvgWithoutTitle` **只看 `<title>` 元素**，
- *   ⚠️ **不看 `aria-label`**（⚠️ **实测**）。
- *   ✅ **所以：有 `label` → 加 `<title>` + `role="img"`**；
- *   ⚠️ **无 `label` → `aria-hidden`（⚠️ **纯装饰，⚠️ **规则会放过**）**。
+ * **关于 `<title>`**——
+ *   Biome 的 `lint/a11y/noSvgWithoutTitle`**只看 `<title>` 元素**，
+ * **不看 `aria-label`**（**实测**）。
+ * **所以：有 `label` → 加 `<title>` + `role="img"`**；
+ * **无 `label` → `aria-hidden`（**纯装饰，**规则会放过**）**。
  *
- * ⚠️ **⚠️ 为什么不用 `<title>` 配 `aria-hidden`** ——
- *   ⚠️ **屏幕阅读器会「读两次」**（⚠️ **一次是 title，一次是 aria**）。
+ * **为什么不用 `<title>` 配 `aria-hidden`**——
+ * **屏幕阅读器会「读两次」**（**一次是 title，一次是 aria**）。
  */
 function svgProps({ size = 16, color, label, className, style }: AppIconProps) {
   return {
@@ -56,24 +56,24 @@ function svgProps({ size = 16, color, label, className, style }: AppIconProps) {
   };
 }
 
-/**
+/* *
  * 图标的 `<title>`。
  *
- * ⚠️ **⚠️⚠️ 为什么不能写成 `<title><SvgTitle label={props.label} /></title>`** ——
- *   ⚠️ **Biome 是静态分析**，⚠️ **它认不出「函数调用返回 JSX」**，
- *   ⚠️ **会继续报 `noSvgWithoutTitle`**（⚠️ **实测**）。
- *   ✅ **必须直接写 `<title>` 元素**，⚠️ **让 Biome 能识别**。
+ * **为什么不能写成 `<title><SvgTitle label={props.label} /></title>`**——
+ * **Biome 是静态分析**，**它认不出「函数调用返回 JSX」**，
+ * **会继续报 `noSvgWithoutTitle`**（**实测**）。
+ * **必须直接写 `<title>` 元素**，**让 Biome 能识别**。
  *
- * ⚠️ **⚠️ 为什么 `label` 为空时不渲染 `<title>`** ——
- *   ⚠️ **空的 `<title>` 会让屏幕阅读器读一个空标题**，
- *   ⚠️ **而且此时图标是 `aria-hidden` 的**，⚠️ **读标题没意义**。
+ * **为什么 `label` 为空时不渲染 `<title>`**——
+ * **空的 `<title>` 会让屏幕阅读器读一个空标题**，
+ * **而且此时图标是 `aria-hidden` 的**，**读标题没意义**。
  */
 function SvgTitle({ label }: { label?: string | undefined }): ReactNode {
   if (!label) return null;
   return <title>{label}</title>;
 }
 
-/** ① 齿轮（设置）。 */
+/** ① 齿轮（设置）。*/
 export function IconSettings(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -84,7 +84,7 @@ export function IconSettings(props: AppIconProps): ReactNode {
   );
 }
 
-/** ② 铅笔（编辑）。 */
+/** ② 铅笔（编辑）。*/
 export function IconEdit(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -94,7 +94,7 @@ export function IconEdit(props: AppIconProps): ReactNode {
   );
 }
 
-/** ③ 放大镜（搜索）。 */
+/** ③ 放大镜（搜索）。*/
 export function IconSearch(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -105,7 +105,7 @@ export function IconSearch(props: AppIconProps): ReactNode {
   );
 }
 
-/** ④ 铃铛（通知）。 */
+/** ④ 铃铛（通知）。*/
 export function IconBell(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -116,7 +116,7 @@ export function IconBell(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑤ 箭头退出（退出登录）。 */
+/** ⑤ 箭头退出（退出登录）。*/
 export function IconLogout(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -128,7 +128,7 @@ export function IconLogout(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑥ 用户（登录/账号）。 */
+/** ⑥ 用户（登录/账号）。*/
 export function IconUser(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -139,7 +139,7 @@ export function IconUser(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑦ 地球（语言）。 */
+/** ⑦ 地球（语言）。*/
 export function IconGlobe(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -151,7 +151,7 @@ export function IconGlobe(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑧ 调色板（主题）。 */
+/** ⑧ 调色板（主题）。*/
 export function IconPalette(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -164,7 +164,7 @@ export function IconPalette(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑨ 帮助（问号圆）。 */
+/** ⑨ 帮助（问号圆）。*/
 export function IconHelp(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -176,7 +176,7 @@ export function IconHelp(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑩ 盾牌（隐私）。 */
+/** ⑩ 盾牌（隐私）。*/
 export function IconShield(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -186,7 +186,7 @@ export function IconShield(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑪ 文件（条款）。 */
+/** ⑪ 文件（条款）。*/
 export function IconFile(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -198,7 +198,7 @@ export function IconFile(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑫ 菜单（汉堡）。 */
+/** ⑫ 菜单（汉堡）。*/
 export function IconMenu(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -208,7 +208,7 @@ export function IconMenu(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑬ 关闭（叉）。 */
+/** ⑬ 关闭（叉）。*/
 export function IconClose(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -218,7 +218,7 @@ export function IconClose(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑭ 日/月（明暗切换）。 */
+/** ⑭ 日/月（明暗切换）。*/
 export function IconSun(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -229,7 +229,7 @@ export function IconSun(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑮ 箭头（返回/前进）。 */
+/** ⑮ 箭头（返回/前进）。*/
 export function IconChevronDown(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -239,7 +239,7 @@ export function IconChevronDown(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑯ 勾（确认）。 */
+/** ⑯ 勾（确认）。*/
 export function IconCheck(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -249,7 +249,7 @@ export function IconCheck(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑰ 警告。 */
+/** ⑰ 警告。*/
 export function IconWarning(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -260,7 +260,7 @@ export function IconWarning(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑱ 信息。 */
+/** ⑱ 信息。*/
 export function IconInfo(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -271,7 +271,7 @@ export function IconInfo(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑲ 复制。 */
+/** ⑲ 复制。*/
 export function IconCopy(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>
@@ -282,7 +282,7 @@ export function IconCopy(props: AppIconProps): ReactNode {
   );
 }
 
-/** ⑳ 刷新。 */
+/** ⑳ 刷新。*/
 export function IconRefresh(props: AppIconProps): ReactNode {
   return (
     <svg {...svgProps(props)}>

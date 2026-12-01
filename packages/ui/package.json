@@ -4,7 +4,9 @@
   "description": "scholarspace 共享设计系统 —— AntD 基座 + 品牌主题 + 多语言",
   "license": "UNLICENSED",
   "type": "module",
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "engines": {
     "node": ">=22.13.0"
   },
@@ -34,7 +36,11 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": ["dist", "src", "assets/illustrations"],
+  "files": [
+    "dist",
+    "src",
+    "assets/illustrations"
+  ],
   "scripts": {
     "build": "npm-run-all --sequential clean:dist build:js build:css",
     "build:js": "tsup",
@@ -51,7 +57,7 @@
     "clean:dist": "node scripts/clean-dist.mjs"
   },
   "dependencies": {
-    "antd": "^5.29.3",
+    "antd": "6.7.2",
     "motion": "^14.14.0"
   },
   "peerDependencies": {
@@ -67,7 +73,6 @@
     }
   },
   "devDependencies": {
-    "@ant-design/v5-patch-for-react-19": "^1.0.3",
     "@biomejs/biome": "^2.6.4",
     "@tailwindcss/cli": "4.3.5",
     "@tailwindcss/vite": "4.3.5",

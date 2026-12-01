@@ -1,4 +1,4 @@
-/**
+/* *
  * Common messages — English (L1).
  *
  * Key spec: <domain>.<section>.<element>[.<state>]

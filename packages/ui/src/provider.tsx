@@ -1,5 +1,5 @@
-/**
- * 组合 Provider —— 主题 + 国际化 一体化。
+/* *
+ * 组合 Provider—— 主题 + 国际化 一体化。
  *
  * 关键：AntD locale 与业务 locale 用同一个值，
  * 否则会出现「分页是中文、按钮是英文」的割裂。
@@ -21,22 +21,22 @@ import {
 import { ScholarThemeProvider } from './theme/provider';
 
 export interface ScholarSpaceProviderProps {
-  /** 品牌配置。 */
+  /** 品牌配置。*/
   brand?: BrandConfig;
-  /** 用户偏好（模式/密度由用户控制）。 */
+  /** 用户偏好（模式/密度由用户控制）。*/
   preferences?: UserPreferences;
-  /** 界面语言。 */
+  /** 界面语言。*/
   locale?: string;
-  /** 运行时注册的语言表（自定义语言）。 */
+  /** 运行时注册的语言表（自定义语言）。*/
   messages?: LocaleTable;
-  /** 当前 locale 的运行时覆盖。 */
+  /** 当前 locale 的运行时覆盖。*/
   overrides?: PartialMessageTable;
-  /** 业务包命名空间（合并进内置文案）。 */
+  /** 业务包命名空间（合并进内置文案）。*/
   namespaces?: Record<string, LocaleTable>;
   children: ReactNode;
 }
 
-/**
+/* *
  * scholarspace 顶层 Provider。
  *
  * 用法：
