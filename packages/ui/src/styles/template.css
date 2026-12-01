@@ -316,3 +316,238 @@
     padding-inline: 16px;
   }
 }
+
+/* ── ProSkeleton ──────────────────────────────────────── */
+
+.ss-pro-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* 页头 —— 标题在左，操作在右 */
+.ss-pro-skeleton-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ss-pro-skeleton-header-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 工具栏 */
+.ss-pro-skeleton-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* 搜索条 */
+.ss-pro-skeleton-search {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* 表格 */
+.ss-pro-skeleton-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.ss-pro-skeleton-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.ss-pro-skeleton-row:last-child {
+  border-bottom: none;
+}
+
+.ss-pro-skeleton-row--head {
+  background-color: var(--color-surface-sunken);
+}
+
+.ss-pro-skeleton-cell {
+  min-width: 0;
+}
+
+/* 详情 */
+.ss-pro-skeleton-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ss-pro-skeleton-detail-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+/* 表单 */
+.ss-pro-skeleton-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ss-pro-skeleton-form-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 仪表盘 */
+.ss-pro-skeleton-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ss-pro-skeleton-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+}
+
+/* 结果页 */
+.ss-pro-skeleton-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 0;
+}
+
+@media (width < 768px) {
+  .ss-pro-skeleton-search,
+  .ss-pro-skeleton-form,
+  .ss-pro-skeleton-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── ProList ──────────────────────────────────────────── */
+
+.ss-pro-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.ss-pro-list--card {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+}
+
+.ss-pro-list-item {
+  padding: 16px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-container);
+}
+
+.ss-pro-list--row .ss-pro-list-item {
+  border-radius: var(--radius-control);
+}
+
+.ss-pro-list-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ss-pro-list-item-field {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ss-pro-list-item-label {
+  font-size: 12px;
+  color: var(--ant-color-text-tertiary);
+  flex-shrink: 0;
+}
+
+.ss-pro-list-empty {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--ant-color-text-tertiary);
+}
+
+.ss-pro-list-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.ss-pro-list-page-btn {
+  padding: 4px 12px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-container);
+  color: var(--ant-color-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ss-pro-list-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ss-pro-list-page-info {
+  font-size: 13px;
+  color: var(--ant-color-text-secondary);
+}
+
+/* ── 面包屑（路由联动）──────────────────────────────────── */
+
+.ss-site-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--ant-color-text-tertiary);
+}
+
+.ss-site-breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ss-site-breadcrumb-sep {
+  color: var(--color-border-strong);
+}
+
+.ss-site-breadcrumb-current {
+  color: var(--ant-color-text);
+  font-weight: 500;
+}

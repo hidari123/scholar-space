@@ -21,6 +21,7 @@ import { Backdrop, type BackdropVariant } from './backdrop';
 import type { HeaderNavItem, SidebarGroup, SidebarNavItem, SiteConfig, SiteId } from './config';
 import { SITE_REGISTRY } from './config';
 import { ResponsiveSidebar, SidebarDrawerProvider, SidebarToggle } from './responsive-sidebar';
+import { getActiveMenuKey, getBreadcrumb, type RouteItem, renderBreadcrumb } from './routes';
 
 export type { BackdropProps, BackdropVariant } from './backdrop';
 export { Backdrop, getBackdropStyle, gridBackdropStyle } from './backdrop';
@@ -38,6 +39,15 @@ export type {
   SiteId,
 } from './config';
 export { getSiteConfig, listSites, SITE_REGISTRY, SiteRegistry } from './config';
+export type { BreadcrumbItem, MenuDataItem, RouteItem } from './routes';
+export {
+  getActiveMenuKey,
+  getBreadcrumb,
+  getMenuData,
+  getMenuWithActive,
+  getPageTitle,
+  renderBreadcrumb,
+} from './routes';
 export type { SiteSearchProps } from './search';
 export { SiteSearch } from './search';
 export type { SiteUserMenuProps, UserMenuItem } from './user-menu';
@@ -962,6 +972,34 @@ export interface SiteShellProps {
   user?: ReactNode | undefined;
   /** 侧栏当前项。*/
   activeNavKey?: string | undefined;
+  /**
+   *  ** 路由表** ——  **用来自动生成菜单和面包屑**。
+   *
+   *  ** 为什么是「可选」** ——
+   *  ** 我们是「配置驱动」的**，
+   *  ** 站点配置（`SiteConfig`）已经能生成菜单了**。
+   *  ** 路由表是「锦上添花」** ——
+   *  ** 传了就多一份「路由 → 菜单 / 面包屑」的联动**，
+   *  ** 不传一点影响都没有**。
+   *
+   *  ** 参考 ProComponents 的 `ProLayout`** ——
+   *  ** 它是纯路由驱动的**，** 我们不是**，
+   *  ** 因为多站共用一个 UI 包，路由结构不一样**。
+   */
+  routes?: RouteItem[] | undefined;
+  /**
+   *  ** 当前路径** ——  **配合 `routes` 做联动**。
+   *
+   *  ** 用来推导 **：
+   *  - ** 菜单高亮**（`/papers/123` 的高亮项是 `/papers`）
+   *  - ** 面包屑**
+   *  - ** 页面标题**
+   */
+  pathname?: string | undefined;
+  /**
+   *  ** 自动面包屑** ——  ** 传 `routes` + `pathname` 就有**。
+   */
+  breadcrumb?: ReactNode | undefined;
   /** 侧栏点击。*/
   onNavSelect?: ((key: string) => void) | undefined;
   /** 侧栏折叠。*/
@@ -1009,6 +1047,9 @@ export function SiteShell({
   actions,
   user,
   activeNavKey,
+  routes,
+  pathname,
+  breadcrumb,
   onNavSelect,
   sidebarCollapsed = false,
   onSidebarCollapsedChange,
@@ -1023,6 +1064,21 @@ export function SiteShell({
   const features = site.features ?? {};
   const hasSidebar = features.sidebar !== false && (site.sidebar?.length ?? 0) > 0;
 
+  /**
+   *  ** 路由联动 **。
+   *
+   *  ** 传了 `routes` + `pathname` 才有效果 **，
+   *  ** 没传就退回「纯配置驱动」**，
+   *  ** 原来的站点一点都不用改 **。
+   */
+  const routeActiveKey = pathname ? getActiveMenuKey(routes, pathname) : undefined;
+  //  ** 显式传的优先 ** ——  ** 调用方最清楚 **。
+  const resolvedActiveKey = activeNavKey ?? routeActiveKey;
+
+  //  ** 自动面包屑 **。
+  const routeBreadcrumb =
+    breadcrumb ?? (pathname ? renderBreadcrumb(getBreadcrumb(routes, pathname)) : undefined);
+
   //  ** 内容宽度** ——  **prop 优先于站点配置**。
   //  ** 默认「最大宽度」** ——  **跟之前的保持一致**。
   const resolvedWidth = resolveContentWidth(contentWidth ?? site.contentWidth);
@@ -1036,7 +1092,7 @@ export function SiteShell({
   };
 
   const sidebarProps = {
-    ...(activeNavKey ? { activeKey: activeNavKey } : {}),
+    ...(resolvedActiveKey ? { activeKey: resolvedActiveKey } : {}),
     ...(onNavSelect ? { onSelect: onNavSelect } : {}),
     ...(onSidebarCollapsedChange ? { onCollapseChange: onSidebarCollapsedChange } : {}),
   };
@@ -1061,7 +1117,7 @@ export function SiteShell({
             <SiteHeader
               config={site}
               {...headerProps}
-              {...(activeNavKey ? { activeKey: activeNavKey } : {})}
+              {...(resolvedActiveKey ? { activeKey: resolvedActiveKey } : {})}
               {...(hasSidebar ? { menuButton: <SidebarToggle /> } : {})}
             />
 
@@ -1102,6 +1158,12 @@ export function SiteShell({
                 {/*  ** 内容内层** ——  **限宽在这层， 不是 `<main>`**。
                  **`<main>` 要满宽**， **大气层的网格 + 柔光才铺得满**。 */}
                 <div className={['ss-site-content', className ?? ''].filter(Boolean).join(' ')}>
+                  {/**
+                   *  ** 面包屑 ** ——
+                   *  ** 传了 `routes` + `pathname` 才有 **，
+                   *  ** 没传就是空的 **。
+                   */}
+                  {routeBreadcrumb}
                   {children}
                 </div>
               </main>

@@ -19,6 +19,8 @@ import {
   ProDescriptions,
   ProForm,
   ProFormGroup,
+  ProList,
+  ProSkeleton,
   ProTable,
   type ProTableActionRef,
   type ProTableRequest,
@@ -301,6 +303,31 @@ export function TemplateLab() {
             表单超过 10 个字段就很难读了 —— 分组把字段切成块。
           </p>
         </ProFormGroup>
+      </Card>
+
+      <Card title="ProSkeleton —— 页面级骨架屏" bordered>
+        <ProSkeleton page="list" rows={4} columns={4} />
+      </Card>
+
+      <Card title="ProList —— 卡片列表" bordered>
+        <ProList<PaperRow>
+          request={request}
+          rowKey="id"
+          metas={[
+            { dataIndex: 'title', title: '标题' },
+            {
+              dataIndex: 'status',
+              title: '状态',
+              valueType: 'select',
+              valueEnum: {
+                draft: { text: '草稿', status: 'default' },
+                reviewing: { text: '审稿中', status: 'processing' },
+                published: { text: '已发表', status: 'success' },
+              },
+            },
+            { dataIndex: 'year', title: '年份', valueType: 'year' },
+          ]}
+        />
       </Card>
 
       <Card title="最近一次请求的参数" bordered>
