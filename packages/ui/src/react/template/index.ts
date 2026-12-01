@@ -25,6 +25,53 @@
  */
 
 export type {
+  ProDescriptionsProps,
+  ProDescriptionsRequest,
+  ProDescriptionsRequestResult,
+} from './pro-descriptions';
+export { ProDescriptions } from './pro-descriptions';
+export type {
+  ProFormActionRef,
+  ProFormFieldProps,
+  ProFormGroupProps,
+  ProFormLayout,
+  ProFormProps,
+  ProFormRequest,
+  ProFormRequestResult,
+} from './pro-form';
+export { ProForm } from './pro-form';
+export type { ProFormFieldTemplateProps } from './pro-form-fields';
+export {
+  ProFormAvatar,
+  ProFormCascader,
+  ProFormCheckbox,
+  ProFormCode,
+  ProFormColorPicker,
+  ProFormDatePicker,
+  ProFormDateRangePicker,
+  ProFormDateTimePicker,
+  ProFormDigit,
+  ProFormImage,
+  ProFormJsonCode,
+  ProFormMoney,
+  ProFormPassword,
+  ProFormPercent,
+  ProFormRadio,
+  ProFormRadioButton,
+  ProFormRate,
+  ProFormSegmented,
+  ProFormSelect,
+  ProFormSelectWithEnum,
+  ProFormSlider,
+  ProFormSwitch,
+  ProFormText,
+  ProFormTextArea,
+  ProFormTimePicker,
+  ProFormTimeRangePicker,
+  ProFormTreeSelect,
+} from './pro-form-fields';
+export { ProFormGroup } from './pro-form-group';
+export type {
   ProTableActionRef,
   ProTableFilter,
   ProTableProps,

@@ -608,6 +608,17 @@ export {
  *   **同一份字段配置，在表格 / 表单 / 详情里都能用**。
  */
 export type {
+  ProDescriptionsProps,
+  ProDescriptionsRequest,
+  ProDescriptionsRequestResult,
+  ProFormActionRef,
+  ProFormFieldProps,
+  ProFormFieldTemplateProps,
+  ProFormGroupProps,
+  ProFormLayout,
+  ProFormProps,
+  ProFormRequest,
+  ProFormRequestResult,
   ProTableActionRef,
   ProTableFilter,
   ProTableProps,
@@ -617,7 +628,39 @@ export type {
   ProTableSort,
   ProTableToolbarConfig,
 } from './react/template';
-export { ProTable } from './react/template';
+export {
+  ProDescriptions,
+  ProForm,
+  ProFormAvatar,
+  ProFormCascader,
+  ProFormCheckbox,
+  ProFormCode,
+  ProFormColorPicker,
+  ProFormDatePicker,
+  ProFormDateRangePicker,
+  ProFormDateTimePicker,
+  ProFormDigit,
+  ProFormGroup,
+  ProFormImage,
+  ProFormJsonCode,
+  ProFormMoney,
+  ProFormPassword,
+  ProFormPercent,
+  ProFormRadio,
+  ProFormRadioButton,
+  ProFormRate,
+  ProFormSegmented,
+  ProFormSelect,
+  ProFormSelectWithEnum,
+  ProFormSlider,
+  ProFormSwitch,
+  ProFormText,
+  ProFormTextArea,
+  ProFormTimePicker,
+  ProFormTimeRangePicker,
+  ProFormTreeSelect,
+  ProTable,
+} from './react/template';
 export type { BrandConfig, UserPreferences } from './theme/brand';
 export {
   applyPreferences,

@@ -43,3 +43,72 @@
   color: var(--ant-color-error);
   font-size: 13px;
 }
+
+/* 描述列表 —— 模板层 */
+.ss-pro-descriptions {
+  width: 100%;
+}
+
+.ss-pro-descriptions-title {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ant-color-text);
+}
+
+/* 表单 —— 模板层 */
+.ss-pro-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* 栅格布局 —— 每列一个字段 */
+.ss-pro-form-grid {
+  display: grid;
+  gap: 0 16px;
+  width: 100%;
+}
+
+/* 横排布局 */
+.ss-pro-form-inline .ant-form-item {
+  margin-inline-end: 16px;
+}
+
+/* 底部按钮 —— 右对齐 */
+.ss-pro-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* 分组 */
+.ss-pro-form-group {
+  width: 100%;
+}
+
+.ss-pro-form-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.ss-pro-form-group-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ant-color-text);
+}
+
+.ss-pro-form-group-desc {
+  font-size: 12px;
+  color: var(--ant-color-text-tertiary);
+}
+
+/* 分组里的字段 —— 上下留白 */
+.ss-pro-form-group-body {
+  width: 100%;
+}
