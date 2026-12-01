@@ -102,12 +102,14 @@ export function renderValueEnum(
  * @param precision 小数位
  * @returns 格式化后的字符串
  */
-export function formatNumber(value: unknown, precision = 0): string {
+export function formatNumber(value: unknown, precision = 0, thousandsSeparator = true): string {
   const num = typeof value === 'number' ? value : Number(value);
   if (!Number.isFinite(num)) return '-';
   return num.toLocaleString('zh-CN', {
     minimumFractionDigits: precision,
     maximumFractionDigits: precision,
+    //  ** 关掉千分位时用普通格式 **。
+    ...(thousandsSeparator ? {} : { useGrouping: false }),
   });
 }
 
@@ -357,11 +359,28 @@ export function FieldText<T = any>({ config, record, dataIndex, options }: Field
       );
     }
 
+    case 'year': {
+      //  ** 年份不要千分位 ** ——  ** `2,017` 是错的 **。
+      return <Typography.Text>{String(value)}</Typography.Text>;
+    }
+
     case 'digit':
     case 'second': {
       return (
-        <Typography.Text>{formatNumber(value, valueTypeProps?.precision ?? 0)}</Typography.Text>
+        <Typography.Text>
+          {formatNumber(
+            value,
+            valueTypeProps?.precision ?? 0,
+            valueTypeProps?.thousandsSeparator ?? true,
+          )}
+        </Typography.Text>
       );
+    }
+
+    case 'index':
+    case 'indexBorder': {
+      //  ** 索引列要显示成「第 N 行」** ——  ** 不是纯数字 **。
+      return <Typography.Text>{String(value)}</Typography.Text>;
     }
 
     case 'digitRange': {
@@ -388,11 +407,6 @@ export function FieldText<T = any>({ config, record, dataIndex, options }: Field
           format={(percent) => `${percent}%`}
         />
       );
-    }
-
-    case 'index':
-    case 'indexBorder': {
-      return <Typography.Text>{String(value)}</Typography.Text>;
     }
 
     case 'select':

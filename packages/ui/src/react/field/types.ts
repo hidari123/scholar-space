@@ -54,6 +54,7 @@ export type FieldValueType =
   | 'second'
   | 'index'
   | 'indexBorder'
+  | 'year'
   // ── 选择 ──
   | 'select'
   | 'option'
@@ -176,6 +177,14 @@ export interface FieldValueObject {
   showColor?: ((value: any) => boolean) | boolean;
   /** 精度。 */
   precision?: number | undefined;
+  /**
+   *  ** 是否显示千分位 **。
+   *
+   *  ** 为什么需要 ** ——
+   *  ** 引用量要 `120,000`，** 但 **年份要 `2017`** ——
+   *  ** 都是数字，** 但千分位对年份是错的 **。
+   */
+  thousandsSeparator?: boolean | undefined;
   /** 是否显示货币符号。 */
   moneySymbol?: boolean | undefined;
   /** 图片宽度。 */

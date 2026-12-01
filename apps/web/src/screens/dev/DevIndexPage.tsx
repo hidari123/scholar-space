@@ -68,6 +68,11 @@ const LABS = [
         desc: '卡片 / 空态 / 抽屉 / 结果页 / 提示 —— 组合起来的东西',
       },
       {
+        href: '/dev/template',
+        title: '模板实验室',
+        desc: 'ProTable / ProForm —— 会自己取数、自己联动的模板组件',
+      },
+      {
         href: '/dev/overlays',
         title: '浮层实验室',
         desc: 'Modal / Drawer / Sheet / Popover —— 会盖住页面的那些',
