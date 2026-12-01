@@ -93,8 +93,8 @@ export function useFieldOptions(
     return () => {
       alive = false;
     };
-    //  ⚠️ params 是对象，⚠️ 用 JSON 序列化当依赖 ⚠️
-    //  ⚠️ eslint-disable-next-line react-hooks/exhaustive-deps
+    //  ** params 是对象 **，** 用 JSON 序列化当依赖 **。
+    //  eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request, JSON.stringify(params)]);
 
   return options;
