@@ -941,6 +941,16 @@ export interface SiteShellProps {
   /** 主内容。*/
   children?: ReactNode;
   className?: string | undefined;
+  /**
+   * ⚠️ **⭐ 内容宽度覆盖** —— ⚠️ **优先级高于 `SiteConfig.contentWidth`**。
+   *
+   * ⚠️ **⚠️ 为什么布局层要管宽度** ——
+   *   ⚠️ **参考 ProComponents 的 `ProLayout`**：
+   *   ⚠️ **内容宽度是「布局层」的职责**，⚠️ **不是每个页面各管各的**。
+   *   ⚠️ **实测**：⚠️ **每个页面自己定宽度**，⚠️ **结果 6 个站宽窄不一**，
+   *   ⚠️ **切页面时内容会「跳」**。
+   */
+  contentWidth?: 'fluid' | 'fixed' | 'narrow' | undefined;
 }
 
 /* *
@@ -964,10 +974,14 @@ export function SiteShell({
   backdrop = 'standard',
   children,
   className,
+  contentWidth,
 }: SiteShellProps) {
   const site = config ?? SITE_REGISTRY.main;
   const features = site.features ?? {};
   const hasSidebar = features.sidebar !== false && (site.sidebar?.length ?? 0) > 0;
+
+  // ⚠️ **⭐ 内容宽度** —— ⚠️ **prop 优先于站点配置**。
+  const resolvedWidth = contentWidth ?? site.contentWidth ?? 'fluid';
 
   // **把可选 props 组装成对象**——
   //   逐个条件展开会让认知复杂度超限（Biome 上限 15）。
@@ -1016,7 +1030,19 @@ export function SiteShell({
 **而 L4 骨架有大气层，两处不一致**。
 **现在**：**业务页也拿到同一套大气层**——
 **网格底纹 + 柔光斑**，**全站统一**。*/}
-            <main className="ss-site-main flex-1 min-w-0 overflow-auto p-4 lg:p-6">{children}</main>
+            <main
+              className={[
+                'ss-site-main flex-1 min-w-0 overflow-auto p-4 lg:p-6',
+                // ⚠️ **⭐ 内容宽度** —— ⚠️ **布局层统一管**。
+                `ss-site-main--${resolvedWidth}`,
+              ].join(' ')}
+            >
+              {/* ⚠️ **⭐ 内容内层** —— ⚠️ **限宽在这层，⚠️ 不是 `<main>`**。
+                  ⚠️ **`<main>` 要满宽**，⚠️ **大气层的网格 + 柔光才铺得满**。 */}
+              <div className={['ss-site-content', className ?? ''].filter(Boolean).join(' ')}>
+                {children}
+              </div>
+            </main>
           </div>
 
           {showFooter ? <SiteFooter config={site} /> : null}
