@@ -22,6 +22,9 @@
 /** 断点 —— 构建期从 tokens/breakpoints.ts 生成 */
 @import "./styles/breakpoints.css";
 
+/** 响应式 —— 页面布局的窄屏降级 */
+@import "./styles/responsive.css";
+
 /** 语义工具层**—— ss-glass / ss-focus-ring / ss-brand-mark… */
 @import "./styles/utilities.css";
 

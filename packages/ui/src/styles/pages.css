@@ -635,7 +635,15 @@
  **层次就出来了**。
  */
 .ss-page-detail-aside {
-  /**  **默认宽度** ——  **JS 侧 inline style 会覆盖它**（ **可配置**） */
+  /**
+   * 宽度走 CSS 变量——
+   * JS 侧写 `--ss-aside-width`（可配置），
+   * 响应式在 `responsive.css` 里覆盖这个变量。
+   *
+   * 为什么不用 inline style 直接写 width——
+   * inline style 优先级比 media query 高，
+   * 窄屏时响应式就盖不住它（实测正文被压成 62px）。
+   */
   width: var(--ss-aside-width, 280px);
   flex-shrink: 0;
   position: sticky;
@@ -883,7 +891,7 @@
  **和中间的正文区形成「三明治」**，**页面立刻有结构**。
  */
 .ss-page-editor-side {
-  /**  **默认宽度** ——  **JS 侧 inline style 会覆盖它**（ **可配置**） */
+  /** 宽度走 CSS 变量 —— 理由同 `.ss-page-detail-aside` */
   width: var(--ss-side-width, 220px);
   flex-shrink: 0;
   position: sticky;
@@ -902,7 +910,7 @@
 }
 
 .ss-page-editor-side--right {
-  /**  **默认宽度** ——  **JS 侧 inline style 会覆盖它** */
+  /** 宽度走 CSS 变量 —— 理由同 `.ss-page-detail-aside` */
   width: var(--ss-side-width-right, 260px);
 }
 

@@ -13,6 +13,7 @@
 
 'use client';
 
+import type * as React from 'react';
 import type { ReactNode } from 'react';
 import { Spin } from '../../antd';
 import type { IllustrationScene } from '../../illustrations';
@@ -261,7 +262,21 @@ export function DetailPage({
         footer={footer}
       >
         {/**两栏布局**——**见 `styles/pages.css` 的 `.ss-page-detail`**/}
-        <div className="ss-page-detail">
+        <div
+          className="ss-page-detail"
+          /**
+           * 侧栏宽度走父容器的 CSS 变量。
+           *
+           * 为什么挂在父容器上而不是侧栏自己——
+           * 如果挂在侧栏上，就是 inline style，
+           * 优先级比 media query 高，
+           * 响应式规则盖不住它（实测 900px 下侧栏还是 280px）。
+           *
+           * 挂在父容器上，
+           * 响应式就能用「侧栏自己上的规则」覆盖这个变量。
+           */
+          style={{ '--ss-aside-width': resolveContentWidth(asideWidth) } as React.CSSProperties}
+        >
           {/**  正文 **fit 剩下的宽度** ——  **可传上限** */}
           <div
             className="ss-page-detail-main"
@@ -275,10 +290,7 @@ export function DetailPage({
           </div>
 
           {aside ? (
-            <aside
-              className="ss-page-detail-aside"
-              style={{ width: resolveContentWidth(asideWidth) }}
-            >
+            <aside className="ss-page-detail-aside">
               <FadeIn delay={120}>{aside}</FadeIn>
             </aside>
           ) : null}
@@ -603,12 +615,17 @@ export function EditorPage({
       ) : null}
 
       {/**三栏**——**见 `styles/pages.css` 的 `.ss-page-editor`**/}
-      <div className="ss-page-editor">
-        {leftPanel ? (
-          <aside className="ss-page-editor-side" style={{ width: resolveContentWidth(leftWidth) }}>
-            {leftPanel}
-          </aside>
-        ) : null}
+      <div
+        className="ss-page-editor"
+        // 侧栏宽度走父容器的 CSS 变量——理由同 DetailPage。
+        style={
+          {
+            '--ss-side-width': resolveContentWidth(leftWidth),
+            '--ss-side-width-right': resolveContentWidth(rightWidth),
+          } as React.CSSProperties
+        }
+      >
+        {leftPanel ? <aside className="ss-page-editor-side">{leftPanel}</aside> : null}
 
         {/**  中间栏 **fit 剩下的宽度** ——  **可传上限** */}
         <div
@@ -619,12 +636,7 @@ export function EditorPage({
         </div>
 
         {rightPanel ? (
-          <aside
-            className="ss-page-editor-side ss-page-editor-side--right"
-            style={{ width: resolveContentWidth(rightWidth) }}
-          >
-            {rightPanel}
-          </aside>
+          <aside className="ss-page-editor-side ss-page-editor-side--right">{rightPanel}</aside>
         ) : null}
       </div>
 
