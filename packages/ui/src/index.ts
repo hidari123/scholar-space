@@ -582,6 +582,13 @@ export {
   ScholarThemeProvider,
   useSystemPrefersDark,
 } from './theme/provider';
+export type { AntDStyleProviderProps } from './theme/ssr-styles';
+export {
+  AntDStyleProvider,
+  extractAntdStyle,
+  getAntdStyleCache,
+  useAntdStyleCache,
+} from './theme/ssr-styles';
 export {
   buildGlobalCssVars,
   schemeSurfaces,

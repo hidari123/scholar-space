@@ -10,8 +10,10 @@
  *   根布局的 metadata 是所有页面的兜底。
  */
 
+import { AntDStyleProvider } from '@scholarspace/ui';
 import type { Metadata, Viewport } from 'next';
 
+import { AntDHeadStyles } from './antd-style-provider';
 import { Providers } from './providers';
 import './globals.css';
 
@@ -36,8 +38,27 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
+      {/* ⚠️ **⭐ AntD 的样式在服务端就抽出来** ——
+          ⚠️ **不然首屏是「裸的」**（⚠️ **实测：按钮透明、圆角 0**），
+          ⚠️ **等 JS 跑起来才注入 94KB，⚠️ 首屏会明显跳动**。
+
+          ⚠️ **⚠️ 必须包住 body** ——
+          ⚠️ **AntD 组件在渲染时把样式注册进 cache**，
+          ⚠️ **只有同一个 cache，⚠️ `extractStyle` 才抽得到**。 */}
       <body>
-        <Providers>{children}</Providers>
+        {/* ⚠️ **⭐ AntD 的样式在服务端就抽出来** ——
+            ⚠️ **不然首屏是「裸的」**（⚠️ **实测：按钮透明、圆角 0**），
+            ⚠️ **等 JS 跑起来才注入 94KB，⚠️ 首屏会明显跳动**。
+
+            ⚠️ **⚠️ 顺序很重要** ——
+            ⚠️ **① `AntDStyleProvider` 在外** —— ⚠️ **它建 cache**；
+            ⚠️ **② `AntDHeadStyles` 在内** —— ⚠️ **它从 Context 拿同一个 cache 抽取**。
+            ⚠️ **顺序反了，⚠️ 抽出来就是空的**。 */}
+        <AntDStyleProvider>
+          <AntDHeadStyles>
+            <Providers>{children}</Providers>
+          </AntDHeadStyles>
+        </AntDStyleProvider>
       </body>
     </html>
   );
