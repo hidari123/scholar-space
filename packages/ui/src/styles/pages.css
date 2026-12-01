@@ -27,6 +27,8 @@
 
 /**
  * ⚠️ **⭐ 页面内容容器** —— ⚠️ **透明，不画盒子**。
+ *
+ * ⚠️ **⭐ 宽度走 `--ss-content-max`** —— ⚠️ **任意值都能传**。
  */
 .ss-page-container {
   position: relative;
@@ -34,27 +36,44 @@
   flex-direction: column;
   gap: 20px;
   width: 100%;
-}
-
-/**
- * ⚠️ **⭐ 内容宽度三档** —— ⚠️ **和 ProComponents 的 `contentWidth` 对齐**。
- *
- * ⚠️ **⚠️ 为什么默认 1152px** ——
- *   ⚠️ **实测**：⚠️ **列表页铺满 1900px 时，⚠️ 表格列间距被拉到极开**，
- *   ⚠️ **眼睛要从左扫到右**，⚠️ **很难读**。
- *   ⚠️ **1152px 是 ProComponents 的默认值** —— ⚠️ **一行能读完**。
- */
-.ss-page-container--fluid {
-  max-width: none;
-}
-
-.ss-page-container--fixed {
-  max-width: 1152px;
+  max-width: var(--ss-content-max, 100%);
   margin-inline: auto;
 }
 
-.ss-page-container--narrow {
-  max-width: 760px;
+/**
+ * ⚠️ **⭐ 内容宽度三档** —— ⚠️ **布局层统一管**。
+ *
+ * ⚠️ **⚠️ 为什么宽度在「布局层」而不是「页面」** ——
+ *   ⚠️ **参考 ProComponents 的 `ProLayout`**：
+ *   ⚠️ **内容宽度是布局层的职责**，⚠️ **不是每个页面各管各的**。
+ *   ⚠️ **实测**：⚠️ **每个页面自己定宽度**，⚠️ **结果 6 个站宽窄不一**，
+ *   ⚠️ **切页面时内容会「跳」**。
+ *
+ * ⚠️ **⚠️ 注意** —— ⚠️ **页面仍然可以覆盖**（⚠️ **`PageContainer` 的 `contentWidth`**）：
+ *   ⚠️ **表单页要窄栏、仪表盘要满宽**，⚠️ **页面级的需求是真实的**。
+ */
+.ss-site-main--fluid {
+  --ss-site-content-max: 100%;
+}
+
+.ss-site-main--fixed {
+  --ss-site-content-max: 1152px;
+}
+
+.ss-site-main--narrow {
+  --ss-site-content-max: 760px;
+}
+
+/**
+ * ⚠️ **⭐ 内容内层** —— ⚠️ **限宽由布局层施加**。
+ *
+ * ⚠️ **⚠️ 为什么用内层而不是直接给 `<main>` 加 `max-width`** ——
+ *   ⚠️ **`<main>` 还要铺满**（⚠️ **大气层的网格 + 柔光要满宽**），
+ *   ⚠️ **限宽的只是「内容」**。
+ */
+.ss-site-main > .ss-site-content {
+  width: 100%;
+  max-width: var(--ss-site-content-max, 100%);
   margin-inline: auto;
 }
 
@@ -96,6 +115,17 @@
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+}
+
+/**
+ * ⚠️ **⭐ 宽度可配演示** —— ⚠️ **只给 demo 用**。
+ *
+ * ⚠️ **⚠️ 为什么 `gap` 要收窄** ——
+ *   ⚠️ **演示里要同时看不同宽度的效果**，
+ *   ⚠️ **默认的 20px 间距会让「宽度差异」看不清楚**。
+ */
+.ss-page-container--demo {
+  gap: 8px;
 }
 
 /* ---------- ① 页面通用 ---------- */
@@ -517,7 +547,7 @@
  **层次就出来了**。
  */
 .ss-page-detail-main {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   padding: 26px 30px;
   border-radius: var(--radius-card);
@@ -539,7 +569,8 @@
  **层次就出来了**。
  */
 .ss-page-detail-aside {
-  width: 280px;
+  /** ⚠️ **默认宽度** —— ⚠️ **JS 侧 inline style 会覆盖它**（⚠️ **可配置**） */
+  width: var(--ss-aside-width, 280px);
   flex-shrink: 0;
   position: sticky;
   top: 24px;
@@ -786,7 +817,8 @@
  **和中间的正文区形成「三明治」**，**页面立刻有结构**。
  */
 .ss-page-editor-side {
-  width: 220px;
+  /** ⚠️ **默认宽度** —— ⚠️ **JS 侧 inline style 会覆盖它**（⚠️ **可配置**） */
+  width: var(--ss-side-width, 220px);
   flex-shrink: 0;
   position: sticky;
   top: 24px;
@@ -804,7 +836,8 @@
 }
 
 .ss-page-editor-side--right {
-  width: 260px;
+  /** ⚠️ **默认宽度** —— ⚠️ **JS 侧 inline style 会覆盖它** */
+  width: var(--ss-side-width-right, 260px);
 }
 
 /**
@@ -814,12 +847,20 @@
  **编辑器是「写东西」的地方**——**正文应该是「一张纸」，
  **不是「一片背景」**。
  **现在**：**正文也成面，左右侧栏 + 中间纸 = 三明治**。
+ *
+ **⚠️⚠️ 为什么中间栏要「fit 剩下的宽度」**——
+ **用户反馈：「这个三栏效果很分散，很丑」**。
+ **实测**：**原来中间栏写死 `max-width: 760px` + `margin: 0 auto`**，
+ **左右侧栏各 220/260px，⚠️ 中间被限死，⚠️ 两边留下大片空白**，
+ **三个块「各站一边」，⚠️ 看着散**。
+ **✅ 现在**：**中间栏 `flex: 1`，⚠️ fit 剩下的宽度**，
+ **三个块「连成一条」，⚠️ 紧凑**。
+ *
+ **⚠️ 想收窄就传上限**——**JS 侧 `mainWidth` prop**，⚠️ **这里不写死**。
  */
 .ss-page-editor-main {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
-  max-width: 760px;
-  margin: 0 auto;
   padding: 28px 32px;
   border-radius: var(--radius-card);
   background-color: var(--color-surface-container);

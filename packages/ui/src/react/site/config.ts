@@ -13,6 +13,7 @@
 
 import type { ReactNode } from 'react';
 import type { ColorSchemeId } from '../../theme/palettes';
+import type { ContentWidth } from '../../tokens/width';
 
 /* *
  * 站点 ID—— 6 个站。
@@ -169,7 +170,7 @@ export interface SiteConfig {
    * | `fixed` | 1152px（**ProComponents 默认**） |
    * | `narrow` | 760px |
    */
-  contentWidth?: 'fluid' | 'fixed' | 'narrow' | undefined;
+  contentWidth?: ContentWidth | undefined;
 }
 
 /* *

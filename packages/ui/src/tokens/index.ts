@@ -25,3 +25,9 @@ export {
   lineHeight,
   MOBILE_MIN_INPUT_FONT_SIZE,
 } from './typography';
+export {
+  CONTENT_WIDTH_PRESETS,
+  type ContentWidth,
+  resolveContentMaxWidth,
+  resolveContentWidth,
+} from './width';

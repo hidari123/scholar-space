@@ -12,7 +12,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';
 import { duration } from '../../motion/config';
-import { space } from '../../tokens';
+import { type ContentWidth, resolveContentWidth, space } from '../../tokens';
 import { Kbd } from '../atomic';
 import { SearchInput } from '../control';
 import { useSafeTranslate } from '../i18n-safe';
@@ -949,8 +949,10 @@ export interface SiteShellProps {
    *   ⚠️ **内容宽度是「布局层」的职责**，⚠️ **不是每个页面各管各的**。
    *   ⚠️ **实测**：⚠️ **每个页面自己定宽度**，⚠️ **结果 6 个站宽窄不一**，
    *   ⚠️ **切页面时内容会「跳」**。
+   *
+   * ⚠️ **⚠️ 支持任意 CSS 长度** —— ⚠️ **`'900px'` / `'80%'` / `'90vw'` ⚠️ 都能传**。
    */
-  contentWidth?: 'fluid' | 'fixed' | 'narrow' | undefined;
+  contentWidth?: ContentWidth | undefined;
 }
 
 /* *
@@ -981,7 +983,8 @@ export function SiteShell({
   const hasSidebar = features.sidebar !== false && (site.sidebar?.length ?? 0) > 0;
 
   // ⚠️ **⭐ 内容宽度** —— ⚠️ **prop 优先于站点配置**。
-  const resolvedWidth = contentWidth ?? site.contentWidth ?? 'fluid';
+  // ⚠️ **⚠️ 默认「最大宽度」** —— ⚠️ **跟之前的保持一致**。
+  const resolvedWidth = resolveContentWidth(contentWidth ?? site.contentWidth);
 
   // **把可选 props 组装成对象**——
   //   逐个条件展开会让认知复杂度超限（Biome 上限 15）。
@@ -1031,11 +1034,9 @@ export function SiteShell({
 **现在**：**业务页也拿到同一套大气层**——
 **网格底纹 + 柔光斑**，**全站统一**。*/}
             <main
-              className={[
-                'ss-site-main flex-1 min-w-0 overflow-auto p-4 lg:p-6',
-                // ⚠️ **⭐ 内容宽度** —— ⚠️ **布局层统一管**。
-                `ss-site-main--${resolvedWidth}`,
-              ].join(' ')}
+              className={['ss-site-main flex-1 min-w-0 overflow-auto p-4 lg:p-6'].join(' ')}
+              // ⚠️ **⭐ 内容宽度** —— ⚠️ **布局层统一管**，⚠️ **走 CSS 变量**。
+              style={{ '--ss-site-content-max': resolvedWidth } as React.CSSProperties}
             >
               {/* ⚠️ **⭐ 内容内层** —— ⚠️ **限宽在这层，⚠️ 不是 `<main>`**。
                   ⚠️ **`<main>` 要满宽**，⚠️ **大气层的网格 + 柔光才铺得满**。 */}

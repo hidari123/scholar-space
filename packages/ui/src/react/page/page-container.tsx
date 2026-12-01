@@ -71,18 +71,24 @@
 
 import type { ReactNode } from 'react';
 import { FadeIn } from '../../motion/primitives';
-import { space } from '../../tokens';
+import { type ContentWidth, resolveContentWidth, space } from '../../tokens';
 
 /* *
- * ⚠️ **⭐ 内容宽度** —— ⚠️ **和 ProComponents 的 `contentWidth` 对齐**。
+ * ⚠️ **⭐ 内容宽度** —— ⚠️ **和 ProComponents 的 `contentWidth` 对齐**，
+ * ⚠️ **但支持任意 CSS 长度**（⚠️ **用户要求：「所有的组件都需要可配置」**）。
  *
  * | 值 | 宽度 | 适用 |
  * |---|---|---|
  * | `'fluid'` | 100% | 仪表盘、宽表格 |
  * | `'fixed'` | 1152px | 列表页、详情页（**ProComponents 的默认值**） |
  * | `'narrow'` | 760px | 表单页、登录页 |
+ * | `'900px'` / `'72rem'` | 任意长度 | ⚠️ **精确控制** |
+ * | `'80%'` | 相对父容器 | ⚠️ **按比例** |
+ * | `'90vw'` | 相对视口 | ⚠️ **按视口** |
+ *
+ * ⚠️ **⚠️ 完整定义见 `tokens/width.ts`**。
  */
-export type PageContentWidth = 'fluid' | 'fixed' | 'narrow';
+export type { ContentWidth } from '../../tokens/width';
 
 export interface PageContainerProps {
   /** 标题。 */
@@ -102,26 +108,22 @@ export interface PageContainerProps {
   /** 底部固定操作栏。 */
   footer?: ReactNode | undefined;
   /**
-   * ⚠️ **⭐ 内容宽度** —— ⚠️ **默认 `fixed`（1152px）**。
+   * ⚠️ **⭐ 内容宽度** —— ⚠️ **默认「最大宽度」（100%）**。
    *
-   * ⚠️ **⚠️ 为什么默认窄栏** ——
-   *   ⚠️ **实测**：⚠️ **列表页铺满 1900px 时，⚠️ 表格的列间距被拉得极开**，
-   *   ⚠️ **眼睛要从左扫到右**，⚠️ **很难读**。
-   *   ⚠️ **1152px 是 ProComponents 的默认值** —— ⚠️ **一行能读完**。
+   * ⚠️ **⚠️⚠️ 为什么默认是最大宽度** ——
+   *   ⚠️ **用户要求：「如果没传的话，⚠️ 默认要给最大宽度的，
+   *   ⚠️ ⚠️ 跟之前的保持一致」**。
+   *
+   * ⚠️ **⚠️ 支持任意 CSS 长度** ——
+   *   ⚠️ **`'900px'` / `'72rem'` / `'80%'` / `'90vw'` ⚠️ 都能传**。
+   *   ⚠️ **⚠️ 为什么用 CSS 变量而不是 class** ——
+   *   ⚠️ **class 映射只能覆盖「预设过的值」**，
+   *   ⚠️ **CSS 变量 ⚠️ 任意值都能传**。
    */
-  contentWidth?: PageContentWidth | undefined;
+  contentWidth?: ContentWidth | undefined;
   /** 额外的 className。 */
   className?: string | undefined;
 }
-
-/* *
- * ⚠️ **⭐ 宽度对应的 CSS 类** —— ⚠️ **样式全在 CSS 里**（⚠️ **不在 JS 里算宽度**）。
- */
-const WIDTH_CLASS: Record<PageContentWidth, string> = {
-  fluid: 'ss-page-container--fluid',
-  fixed: 'ss-page-container--fixed',
-  narrow: 'ss-page-container--narrow',
-};
 
 /**
  * ⭐⭐⭐ PageContainer —— 唯一的页面内容容器。
@@ -143,16 +145,16 @@ export function PageContainer({
   tabs,
   children,
   footer,
-  contentWidth = 'fixed',
+  contentWidth,
   className,
 }: PageContainerProps) {
   const hasHeader = Boolean(title || description || actions || breadcrumb);
 
   return (
     <div
-      className={['ss-page-container', WIDTH_CLASS[contentWidth], className ?? '']
-        .filter(Boolean)
-        .join(' ')}
+      className={['ss-page-container', className ?? ''].filter(Boolean).join(' ')}
+      // ⚠️ **⭐ 宽度走 CSS 变量** —— ⚠️ **任意值都能传**。
+      style={{ '--ss-content-max': resolveContentWidth(contentWidth) } as React.CSSProperties}
     >
       {hasHeader ? (
         <FadeIn>

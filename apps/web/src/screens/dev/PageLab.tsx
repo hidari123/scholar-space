@@ -62,7 +62,8 @@ export function PageLab() {
       <section>
         <h2 className="text-title mb-1 font-semibold">PageContainer</h2>
         <p className="ss-text-tertiary mb-4 text-small">
-          透明容器 + ghost 页头 + 渐隐工具栏 + 窄栏（1152px）—— 参考 Ant Design Pro。
+          透明容器 + ghost 页头 + 渐隐工具栏 —— 参考 Ant Design Pro。宽度可配：
+          <code className="ss-text-secondary">px / rem / % / vw</code> 都能传，不传默认最大宽度。
         </p>
         <Shell>
           <PageContainer
@@ -94,6 +95,38 @@ export function PageLab() {
             </div>
           </PageContainer>
         </Shell>
+      </section>
+
+      {/* ⚠️ **⭐ 宽度可配** —— ⚠️ **所有页面骨架的 `contentWidth`**/}
+      <section>
+        <h2 className="text-title mb-1 font-semibold">宽度可配</h2>
+        <p className="ss-text-tertiary mb-4 text-small">
+          <code className="ss-text-secondary">contentWidth</code> 支持预设、
+          <code className="ss-text-secondary">px / rem / % / vw</code>；不传默认最大宽度。
+        </p>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {(
+            [
+              ['fluid（默认）', undefined],
+              ['fixed · 1152px', 'fixed'],
+              ['narrow · 760px', 'narrow'],
+              ['900px', '900px'],
+              ['70%', '70%'],
+              ['45vw', '45vw'],
+            ] as const
+          ).map(([label, width]) => (
+            <div key={label} className="ss-page-surface ss-page-surface-bordered p-4">
+              <div className="mb-2 text-small ss-text-tertiary">{label}</div>
+              <PageContainer
+                title="内容"
+                contentWidth={width as never}
+                className="ss-page-container--demo"
+              >
+                <div className="ss-page-surface ss-page-surface-bordered h-16" />
+              </PageContainer>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/**① ListPage**/}

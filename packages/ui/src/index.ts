@@ -478,7 +478,6 @@ export type {
   FormPageProps,
   ListPageProps,
   PageContainerProps,
-  PageContentWidth,
   PageTransitionProps,
   SettingsPageProps,
   StatItem,
