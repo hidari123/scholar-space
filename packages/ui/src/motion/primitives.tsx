@@ -545,15 +545,30 @@ export function Magnetic({
  * ⑨ 聚光灯卡片。
  *
  * **鼠标位置打光**—— 用 CSS 变量传给 radial-gradient。
+ *
+ * **为什么自带光晕层**——
+ * **实测**：**之前这个原语只负责「注入 CSS 变量」**，
+ * **光晕层要调用方自己画**。
+ * **结果每个调用方都画一遍**，
+ * **而且画的位置对不上**（**之前的版本把事件挂在
+ * `pointer-events: none` 的光晕层上**， **永远收不到鼠标事件**）。
+ *
+ * **现在光晕层在这里**，
+ * **调用方只要包一层就行**。
+ *
+ * **为什么光晕层是 `pointer-events: none`**——
+ * **它不能挡住内容的交互**（**按钮、链接还得能点**）。
  */
 export function Spotlight({ children, className, style }: MotionPrimitiveProps) {
   // **降级**——**不跟随、不抬升**
   const reduced = useReducedMotion();
+  const [hovered, setHovered] = React.useState(false);
 
   return (
     <motion.div
       {...(className ? { className } : {})}
-      {...(style ? { style } : {})}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       onMouseMove={
         reduced
           ? () => undefined
@@ -566,7 +581,24 @@ export function Spotlight({ children, className, style }: MotionPrimitiveProps) 
       }
       whileHover={reduced ? {} : { y: -2 }}
       transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+      //  ** 样式只展开一次 ** ——
+      //  **`MotionStyle` 的值类型是「可能是 MotionValue」**，
+      //  **和 `CSSProperties` 不兼容**（**TS 会报错**）。
+      style={
+        {
+          position: 'relative',
+          ...(style ?? {}),
+        } as MotionStyle
+      }
     >
+      {/**
+       * 扫光层 —— **纯装饰**，**不挡交互**。
+       *
+       * 用 CSS 类而不是 inline style ——
+       * **这样主题变了不用改代码**。
+       */}
+      <span aria-hidden className="ss-spotlight-glow" data-visible={hovered ? 'true' : 'false'} />
+
       {children}
     </motion.div>
   );

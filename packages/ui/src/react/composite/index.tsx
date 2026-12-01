@@ -218,7 +218,18 @@ export function Card({
   footer,
   onClick,
   hoverable = true,
-  spotlight = false,
+  /**
+   * 鼠标跟随的扫光。
+   *
+   * **`undefined` = 跟着 `hoverable`** ——
+   * **实测**：**之前默认是 `false`**，
+   * **结果全项目没有一处开了它**，**扫光等于死代码**。
+   * **而 `hoverable` 本来就默认 `true`**，
+   * **可交互的卡片本来就应该有这层反馈**。
+   *
+   * **`false` = 明确关掉**（**密集列表里扫光太吵**）。
+   */
+  spotlight,
   bordered = true,
   variant = 'surface',
   split = false,
@@ -227,6 +238,10 @@ export function Card({
   style,
 }: CardProps) {
   const [hovered, setHovered] = React.useState(false);
+
+  //  ** 扫光默认跟着 `hoverable`** ——
+  //  ** 理由见 `spotlight` prop 的注释**。
+  const showSpotlight = spotlight ?? hoverable;
 
   // **卡片的 `styles`**——
   // **为什么要「先算再展开」**——
@@ -294,19 +309,20 @@ export function Card({
       >
         {/* 悬停扫光层—— 规范：悬停时渐变从左扫过 */}
 
-        {spotlight ? (
+        {/**
+         * 扫光层 —— ** 用共享的 CSS 类 **，
+         * ** 不再inline style 画一遍 **。
+         *
+         * ** 为什么改 ** ——
+         * ** 主题变了不用改代码 **（** inline style 里的颜色是写死的 **）。
+         * ** 而且两处画法不一样 **（** 一处 200ms 一处 var(--duration-base) **），
+         * ** 视觉不统一 **。
+         */}
+        {showSpotlight ? (
           <span
             aria-hidden
-            style={{
-              position: 'absolute',
-              inset: 0,
-              borderRadius: 'inherit',
-              opacity: hovered ? 1 : 0,
-              pointerEvents: 'none',
-              transition: 'opacity 200ms cubic-bezier(0.4, 0, 0.2, 1)',
-              background:
-                'radial-gradient(320px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%), var(--ant-color-primary-bg), transparent 60%)',
-            }}
+            className="ss-spotlight-glow"
+            data-visible={hovered ? 'true' : 'false'}
           />
         ) : null}
 

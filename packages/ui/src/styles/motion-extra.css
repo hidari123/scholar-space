@@ -641,3 +641,33 @@
 .ss-count-up-reduced {
   animation: ss-count-up-fade 120ms var(--ease-swift, ease-out);
 }
+
+/**
+ * 聚光灯扫光层。
+ *
+ * **为什么单独一个类**——
+ * **主题变了不用改代码**（**inline style 里的颜色是写死的**）。
+ *
+ * **为什么 `pointer-events: none`**——
+ * **光晕不能挡住内容的交互**（**按钮、链接还得能点**）。
+ *
+ * **为什么用 `opacity` 过渡而不是 `display`**——
+ * **`display: none` 不能过渡**，**光晕会「啪」地出现**。
+ */
+.ss-spotlight-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-swift);
+  background: radial-gradient(
+    320px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+    var(--ant-color-primary-bg),
+    transparent 60%
+  );
+}
+
+.ss-spotlight-glow[data-visible="true"] {
+  opacity: 1;
+}
