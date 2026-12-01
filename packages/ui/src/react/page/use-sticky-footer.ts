@@ -146,3 +146,68 @@ export function useFooterBounds(ref: React.RefObject<HTMLElement | null>): {
 
   return bounds;
 }
+
+/**
+ * 底部栏的水平对齐 —— **量的是「自己的父容器」**。
+ *
+ * 为什么和 `useFooterBounds` 分开 ——
+ * `useFooterBounds` 量的是「传进来的 ref」，
+ * **而一页上可能有多个 `PageContainer`**（**演示页就有 5 个**）。
+ * **如果共用一个 ref，底部栏会对齐到「第一个」容器**，
+ * **而不是「自己所属的那个」**。
+ *
+ * **实测踩过**：**演示页的底部栏跑到 x=459**，
+ * **而它自己的内容在 x=233**。
+ *
+ * 解法 —— **同时传两个 ref**：
+ * **内容容器的 ref**（**用来量对齐边界**）
+ * **和 **footer 自己的 ref**（**用来触发重测**）。
+ *
+ * **为什么 footer 要 Portal** ——
+ * `.ss-page-shell-content` 上有 `backdrop-filter`，
+ * **那会给 `position: fixed` 的后代创造新的包含块**，
+ * **footer 的 `left` / `right` 就不是相对视口了**。
+ * Portal 把它搬到 `body` 下，重新回到视口坐标系。
+ *
+ * @returns 边界和 footer 的 ref
+ */
+export function useSelfFooterBounds(contentRef: React.RefObject<HTMLElement | null>): {
+  bounds: { left: number; right: number };
+  footerRef: React.RefObject<HTMLDivElement | null>;
+} {
+  const [bounds, setBounds] = React.useState({ left: 0, right: 0 });
+  const footerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const measure = (): void => {
+      //  ** 量「内容容器」** ——  **底部栏要跟内容对齐**。
+      const el = contentRef.current;
+      if (!el) return;
+
+      const rect = el.getBoundingClientRect();
+      setBounds({
+        left: Math.round(rect.left),
+        right: Math.round(window.innerWidth - rect.right),
+      });
+    };
+
+    measure();
+
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', measure, { passive: true, capture: true });
+
+    //  ** ResizeObserver ** ——
+    //  ** 侧栏折叠、内容宽度变化  都不会触发 `window` 的 `resize`**。
+    const el = contentRef.current;
+    const observer = el ? new ResizeObserver(measure) : null;
+    if (el && observer) observer.observe(el);
+
+    return () => {
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', measure, { capture: true });
+      observer?.disconnect();
+    };
+  }, [contentRef]);
+
+  return { bounds, footerRef };
+}

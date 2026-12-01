@@ -73,7 +73,8 @@ import type { ReactNode } from 'react';
 import * as React from 'react';
 import { FadeIn } from '../../motion/primitives';
 import { type ContentWidth, resolveContentWidth, space } from '../../tokens';
-import { useFooterBounds, useScrolled } from './use-sticky-footer';
+import { Portal } from '../atomic/portal';
+import { useScrolled, useSelfFooterBounds } from './use-sticky-footer';
 
 /* *
  *  ** 内容宽度** ——  **和 ProComponents 的 `contentWidth` 对齐**，
@@ -156,69 +157,121 @@ export function PageContainer({
   //  **理由见 `use-sticky-footer.ts` 的注释**。
   const scrolled = useScrolled();
 
-  //  ** 内容区 ref** ——  **用来量底部栏的水平对齐**。
-  const containerRef = React.useRef<HTMLDivElement>(null);
+  //  ** 内容区 ref** ——  ** 用来量底部栏的水平对齐**。
+  //  ** 每个 `PageContainer` 各有一个** ——
+  //  ** 一页上可能有多个 `PageContainer`**（ **演示页就有 5 个**），
+  //  ** 共用一个 ref 会让底部栏对齐到「第一个」容器**。
+  const contentRef = React.useRef<HTMLDivElement>(null);
 
   //  ** 底部栏的水平边界** ——  **`fixed` 默认是「相对视口」的**，
   //  ** 不对齐的话，操作栏会横跨整个屏幕**。
-  const bounds = useFooterBounds(containerRef);
+  const { bounds, footerRef } = useSelfFooterBounds(contentRef);
 
   return (
     <div
-      ref={containerRef}
-      className={['ss-page-container', className ?? ''].filter(Boolean).join(' ')}
+      /**
+       * 宽度变量挂在外层 wrapper 上。
+       *
+       * 为什么不能直接挂在 `.ss-page-container` 上 ——
+       * inline style 的优先级比 media query 高，
+       * 响应式规则就盖不住它
+       * （实测：窄屏的宽度降级没生效，`--ss-content-max` 一直是 1600px）。
+       *
+       * 挂到外层之后，
+       * 响应式可以在 `.ss-page-container` 上重新设这个变量，
+       * 内层的规则优先于继承来的外层值。
+       */
+      className="ss-page-container-outer"
       style={
         {
           //  ** 宽度走 CSS 变量** ——  **任意值都能传**。
           '--ss-content-max': resolveContentWidth(contentWidth),
-          //  ** 底部栏的水平对齐** ——  **理由见上面 `bounds` 的注释**。
-          '--ss-footer-left': `${bounds.left}px`,
-          '--ss-footer-right': `${bounds.right}px`,
         } as React.CSSProperties
       }
     >
-      {hasHeader ? (
-        <FadeIn>
-          {breadcrumb ? <div className="ss-page-breadcrumb">{breadcrumb}</div> : null}
+      <div
+        ref={contentRef}
+        className={['ss-page-container', className ?? ''].filter(Boolean).join(' ')}
+      >
+        {hasHeader ? (
+          <FadeIn>
+            {breadcrumb ? <div className="ss-page-breadcrumb">{breadcrumb}</div> : null}
 
-          <div className="ss-page-header">
-            <div style={{ minWidth: 0, flex: 1 }}>
-              {title ? <div className="ss-page-title">{title}</div> : null}
-              {description ? <div className="ss-page-description">{description}</div> : null}
-            </div>
-
-            {actions ? (
-              <div className="ss-page-actions" style={{ gap: space.sm }}>
-                {actions}
+            <div className="ss-page-header">
+              <div style={{ minWidth: 0, flex: 1 }}>
+                {title ? <div className="ss-page-title">{title}</div> : null}
+                {description ? <div className="ss-page-description">{description}</div> : null}
               </div>
-            ) : null}
+
+              {actions ? (
+                <div className="ss-page-actions" style={{ gap: space.sm }}>
+                  {actions}
+                </div>
+              ) : null}
+            </div>
+          </FadeIn>
+        ) : null}
+
+        {tabs ? (
+          <FadeIn delay={40}>
+            <div className="ss-page-tabs">{tabs}</div>
+          </FadeIn>
+        ) : null}
+
+        {toolbar ? (
+          <FadeIn delay={60}>
+            <div className="ss-page-toolbar">{toolbar}</div>
+          </FadeIn>
+        ) : null}
+
+        {children ? (
+          <div className="ss-page-content">
+            <StaggerContent>{children}</StaggerContent>
           </div>
-        </FadeIn>
-      ) : null}
+        ) : null}
 
-      {tabs ? (
-        <FadeIn delay={40}>
-          <div className="ss-page-tabs">{tabs}</div>
-        </FadeIn>
-      ) : null}
-
-      {toolbar ? (
-        <FadeIn delay={60}>
-          <div className="ss-page-toolbar">{toolbar}</div>
-        </FadeIn>
-      ) : null}
-
-      {children ? (
-        <div className="ss-page-content">
-          <StaggerContent>{children}</StaggerContent>
-        </div>
-      ) : null}
-
-      {footer ? (
-        <div className="ss-page-footer" data-scrolled={scrolled ? 'true' : 'false'}>
-          <div className="ss-page-footer-inner">{footer}</div>
-        </div>
-      ) : null}
+        {footer ? (
+          /**
+           * 底部栏走 Portal ——
+           *
+           * 为什么要 Portal ——
+           * `.ss-page-shell-content` 上有 `backdrop-filter`，
+           * 而 **`backdrop-filter` 会给 `position: fixed` 的后代
+           * 创造一个新的包含块**。
+           *
+           * 结果 footer's `left` / `right` 是相对那个盒子算的，
+           * 不是相对视口 —— 实测底部栏偏了 459px。
+           *
+           * Portal 把它搬到 `body` 下，重新回到视口坐标系。
+           */
+          <Portal>
+            <div
+              ref={footerRef}
+              className="ss-page-footer"
+              data-scrolled={scrolled ? 'true' : 'false'}
+              /**
+               * 底部栏的水平对齐 ——
+               *
+               * 变量必须写在 **footer 自己** 上，
+               * 不能写在内容容器上 ——
+               * **footer 通过 Portal 挂在 `body` 下**，
+               * **和内容容器不是父子关系**，**继承不到**。
+               *
+               * `left` / `right` 是相对视口的
+               * （Portal 保证了没有别的包含块）。
+               */
+              style={
+                {
+                  '--ss-footer-left': `${bounds.left}px`,
+                  '--ss-footer-right': `${bounds.right}px`,
+                } as React.CSSProperties
+              }
+            >
+              <div className="ss-page-footer-inner">{footer}</div>
+            </div>
+          </Portal>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -19,15 +19,6 @@
 @import "./styles/reset.css";
 @import "./styles/theme.css";
 
-/** 断点 —— 构建期从 tokens/breakpoints.ts 生成 */
-@import "./styles/breakpoints.css";
-
-/** 响应式 —— 页面布局的窄屏降级 */
-@import "./styles/responsive.css";
-
-/** 响应式侧栏 —— 桌面侧栏 + 手机抽屉 */
-@import "./styles/responsive-sidebar.css";
-
 /** 语义工具层**—— ss-glass / ss-focus-ring / ss-brand-mark… */
 @import "./styles/utilities.css";
 
@@ -262,3 +253,26 @@
     opacity: 0;
   }
 }
+
+/* ==========================================================
+ * 响应式 —— 必须放在最后
+ * ==========================================================
+ *
+ * 为什么必须在最后 ——
+ *   响应式规则和基础规则同优先级，
+ *   **同优先级时后写的赢**。
+ *   如果响应式在前面，
+ *   后面 pages.css 的基础规则会盖掉它
+ *   （实测：窄屏的宽度降级没生效）。
+ *
+ * breakpoints.css 是「断点变量」，
+ * 它只声明 `:root` 上的变量，没有覆盖关系，
+ * 放哪儿都行 —— 但一起放更整齐。
+ */
+@import "./styles/breakpoints.css";
+
+/** 响应式 —— 页面布局的窄屏降级 */
+@import "./styles/responsive.css";
+
+/** 响应式侧栏 —— 桌面侧栏 + 手机抽屉 */
+@import "./styles/responsive-sidebar.css";

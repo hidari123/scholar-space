@@ -109,12 +109,16 @@ describe('L4 页面骨架', () => {
     });
 
     it(' **提交中显示加载指示**', () => {
-      const { container } = render(
+      render(
         <FormPage title="表单" submitting footer={<span>操作</span>}>
           <span>内容</span>
         </FormPage>,
       );
-      expect(container.querySelector('.ant-spin')).toBeTruthy();
+      /**
+       * 底部操作栏走 Portal（挂在 `document.body` 下），
+       * 所以要在 `document` 里查，不能查 `container`。
+       */
+      expect(document.querySelector('.ant-spin')).toBeTruthy();
     });
   });
 

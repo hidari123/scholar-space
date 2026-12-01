@@ -29,7 +29,20 @@
  *  ** 页面内容容器** ——  **透明，不画盒子**。
  *
  *  ** 宽度走 `--ss-content-max`** ——  **任意值都能传**。
+ *
+ *  ** 变量挂在外层 `.ss-page-container-outer` 上** ——
+ *  ** 为什么要多一层** ——
+ *    **inline style 的优先级比 media query 高**，
+ *    **如果变量直接挂在这个元素上**，
+ *    **响应式规则就盖不住它**
+ *    （ **实测：窄屏的宽度降级没生效**）。
+ *    ** 挂到外层之后**，** 响应式可以在这个元素上重新设变量**，
+ *    **内层的规则优先于继承来的外层值**。
  */
+.ss-page-container-outer {
+  width: 100%;
+}
+
 .ss-page-container {
   position: relative;
   display: flex;
@@ -459,12 +472,22 @@
    * **水平对齐**——
    * **`fixed` 默认是「相对视口」的**，**而内容区可能有侧栏、可能限宽居中**。
    * **不对齐的话，操作栏会横跨整个屏幕**，**和内容对不上**。
-   * **JS 量出内容区边界**（`useFooterBounds`），**写进这两个变量**。
+   * **JS 量出内容区边界**（`useSelfFooterBounds`），**写进这两个变量**。
    */
   left: var(--ss-footer-left, 0px);
   right: var(--ss-footer-right, 0px);
   bottom: 0;
   z-index: 5;
+  /**
+   * **必须是 `flex`** —— **`fixed` 定位的元素也是 flex item**，
+   * **而 flex item 的 `align-self` 默认是 `stretch`**，
+   * **那会让它按「父容器的交叉轴」撑开**，
+   * **把 `left` / `right` 的定位完全盖掉**
+   * （**实测：底部栏宽 502px，而不是内容的 760px**）。
+   *
+   * **`flex-start` 之后**，**`left` / `right` 才说了算**。
+   */
+  align-self: flex-start;
   display: flex;
   align-items: center;
   justify-content: flex-end;
