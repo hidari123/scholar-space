@@ -1,9 +1,9 @@
 """请求/响应模型 —— Pydantic v2。
 
-⚠️ **响应模型绝不含敏感字段** —— 密码哈希、第三方 token、
+ **响应模型绝不含敏感字段** —— 密码哈希、第三方 token、
    网关密钥都不许出现在响应里。
 
-⚠️ 用 `extra="forbid"` —— 多余字段直接拒绝。
+ 用 `extra="forbid"` —— 多余字段直接拒绝。
    默认的「忽略」会让客户端以为字段生效了（比如传了个 `role` 想提权）。
 """
 
@@ -29,8 +29,8 @@ __all__ = [
 class _StrictModel(BaseModel):
     """严格模式的基类。
 
-    ⚠️ `extra="forbid"` —— 拒绝多余字段。
-    ⚠️ `from_attributes=True` —— 能从领域对象直接构造。
+     `extra="forbid"` —— 拒绝多余字段。
+     `from_attributes=True` —— 能从领域对象直接构造。
     """
 
     model_config = ConfigDict(extra="forbid", from_attributes=True)
@@ -56,7 +56,7 @@ class GrantRoleRequest(_StrictModel):
     role: str = Field(description="角色名（platform_admin / tenant_admin / member / viewer）")
     #: 租户 ID —— 租户管理员必须提供
     tenant_id: UUID | None = Field(default=None, description="租户 ID")
-    #: ⚠️ 审计原因 —— **必填**
+    #:  审计原因 —— **必填**
     reason: str = Field(min_length=1, description="操作原因（必填，写入审计日志）")
 
 
@@ -79,7 +79,7 @@ class SuspendUserRequest(_StrictModel):
 class UserAccountResponse(_StrictModel):
     """用户账号响应。
 
-    ⚠️ **不含**密码哈希、第三方 token、网关密钥。
+     **不含**密码哈希、第三方 token、网关密钥。
     """
 
     user_id: UUID = Field(description="用户 ID")

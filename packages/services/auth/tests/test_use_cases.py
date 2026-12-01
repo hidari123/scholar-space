@@ -81,7 +81,7 @@ class TestGrantRole:
         assert result.principal.is_tenant_admin is True
 
     async def test_self_grant_rejected(self, repos: AuthRepositories) -> None:
-        """⚠️ 不能给自己授权（防自举漏洞）。"""
+        """ 不能给自己授权（防自举漏洞）。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         actor_id = await make_platform_admin(repos)
         await repos.accounts.set_status(actor_id, UserStatus.ACTIVE)
@@ -100,7 +100,7 @@ class TestGrantRole:
             )
 
     async def test_non_admin_rejected(self, repos: AuthRepositories) -> None:
-        """⚠️ 非管理员不能授权。"""
+        """ 非管理员不能授权。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         actor_id = uuid4()
         target_id = uuid4()
@@ -120,7 +120,7 @@ class TestGrantRole:
             )
 
     async def test_tenant_admin_cannot_grant_platform_admin(self, repos: AuthRepositories) -> None:
-        """⚠️ 租户管理员不能授予平台管理员。"""
+        """ 租户管理员不能授予平台管理员。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         actor_id = uuid4()
         target_id = uuid4()
@@ -145,7 +145,7 @@ class TestGrantRole:
             )
 
     async def test_tenant_admin_cannot_grant_across_tenants(self, repos: AuthRepositories) -> None:
-        """⚠️ 租户管理员不能跨租户授权。"""
+        """ 租户管理员不能跨租户授权。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         actor_id = uuid4()
         target_id = uuid4()
@@ -187,7 +187,7 @@ class TestGrantRole:
             )
 
     async def test_grant_is_audited(self, repos: AuthRepositories) -> None:
-        """⚠️ 授权必须留审计。"""
+        """ 授权必须留审计。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         actor_id = await make_platform_admin(repos)
         target_id = uuid4()
@@ -248,7 +248,7 @@ class TestRevokeRole:
         assert await repos.grants.has_role(target_id, RoleName.MEMBER) is False
 
     async def test_cannot_revoke_own_role(self, repos: AuthRepositories) -> None:
-        """⚠️ 不能撤销自己的角色。"""
+        """ 不能撤销自己的角色。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         actor_id = await make_platform_admin(repos)
         actor = await build_principal_for(actor_id, context)  # type: ignore[arg-type]
@@ -263,7 +263,7 @@ class TestRevokeRole:
             )
 
     async def test_failed_revoke_is_audited(self, repos: AuthRepositories) -> None:
-        """⚠️ 撤销不存在的角色也要审计 —— 「尝试过」也是信息。"""
+        """ 撤销不存在的角色也要审计 —— 「尝试过」也是信息。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         actor_id = await make_platform_admin(repos)
         target_id = uuid4()
@@ -307,7 +307,7 @@ class TestSuspendUser:
         assert await repos.accounts.get_status(target_id) is UserStatus.SUSPENDED
 
     async def test_suspend_is_audited(self, repos: AuthRepositories) -> None:
-        """⚠️ 封禁必须留审计。"""
+        """ 封禁必须留审计。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         actor_id = await make_platform_admin(repos)
         target_id = uuid4()
@@ -327,7 +327,7 @@ class TestSuspendUser:
         assert record.actions[0].reason == "发送垃圾内容"
 
     async def test_cannot_suspend_self(self, repos: AuthRepositories) -> None:
-        """⚠️ 不能封禁自己 —— 否则平台可能没人能管。"""
+        """ 不能封禁自己 —— 否则平台可能没人能管。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         actor_id = await make_platform_admin(repos)
         await repos.accounts.set_status(actor_id, UserStatus.ACTIVE)
@@ -359,7 +359,7 @@ class TestBuildPrincipal:
     """构造主体。"""
 
     async def test_platform_admin_has_no_tenant_limit(self, repos: AuthRepositories) -> None:
-        """⚠️ 平台管理员不受租户限制。"""
+        """ 平台管理员不受租户限制。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         actor_id = await make_platform_admin(repos)
 
@@ -372,7 +372,7 @@ class TestBuildPrincipal:
         assert principal.can_access_tenant("any-tenant") is True
 
     async def test_tenant_admin_scope_from_grant(self, repos: AuthRepositories) -> None:
-        """⚠️ 租户管理员的作用域从授权记录取。"""
+        """ 租户管理员的作用域从授权记录取。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         user_id = uuid4()
         await repos.accounts.set_status(user_id, UserStatus.ACTIVE)
@@ -393,7 +393,7 @@ class TestBuildPrincipal:
         assert principal.can_access_tenant("tenant-b") is False
 
     async def test_revoked_role_not_included(self, repos: AuthRepositories) -> None:
-        """⚠️ 撤销后的角色不再生效。"""
+        """ 撤销后的角色不再生效。"""
         context = AuthContext(repos.grants, repos.accounts, repos.audit)
         actor_id = await make_platform_admin(repos)
         target_id = uuid4()

@@ -1,6 +1,6 @@
 """权限与角色领域模型 —— 纯领域，零外部依赖。
 
-⚠️ 这一层回答的是「**你能做什么**」，不是「你是谁」。
+ 这一层回答的是「**你能做什么**」，不是「你是谁」。
 
     identity 仓（独立）  →  「你是谁」   → User / Identity / Credential
     auth 服务（本包）    →  「你能做什么」→ Role / Permission / AdminGrant
@@ -40,7 +40,7 @@ class UnknownRoleError(ValueError):
 class RoleName(StrEnum):
     """角色。
 
-    ⚠️ 平台管理员与租户管理员**并列**，不是包含关系 ——
+     平台管理员与租户管理员**并列**，不是包含关系 ——
        租户管理员的权限受租户作用域限制。
     """
 
@@ -57,7 +57,7 @@ class RoleName(StrEnum):
 class Permission(StrEnum):
     """权限点。
 
-    ⚠️ 用 `模块.动作` 命名 —— 加新模块时不会打乱既有前缀。
+     用 `模块.动作` 命名 —— 加新模块时不会打乱既有前缀。
     """
 
     # 用户
@@ -96,7 +96,7 @@ class Permission(StrEnum):
 class Role:
     """角色 —— 一组权限点的集合。
 
-    ⚠️ 角色**不可变** —— 改了就是新角色（版本化更安全）。
+     角色**不可变** —— 改了就是新角色（版本化更安全）。
     """
 
     name: RoleName
@@ -106,7 +106,7 @@ class Role:
     def has(self, permission: Permission) -> bool:
         """是否拥有某权限。
 
-        ⚠️ `platform_admin` 隐含**所有**权限 ——
+         `platform_admin` 隐含**所有**权限 ——
            平台管理员要能管所有租户。
         """
         if self.name is RoleName.PLATFORM_ADMIN:
@@ -126,7 +126,7 @@ class Role:
 def _build_role_definitions() -> dict[RoleName, Role]:
     """构造内置角色定义。
 
-    ⚠️ 集中在一处定义 —— 避免权限散落在各处导致难以审计。
+     集中在一处定义 —— 避免权限散落在各处导致难以审计。
     """
     member_permissions = frozenset(
         {
@@ -207,7 +207,7 @@ def get_role(name: RoleName) -> Role:
 class UserStatus(StrEnum):
     """用户状态。
 
-    ⚠️ **封禁不是删除** —— 被封禁的用户仍可恢复，审计痕迹完整。
+     **封禁不是删除** —— 被封禁的用户仍可恢复，审计痕迹完整。
     """
 
     #: 正常
@@ -227,7 +227,7 @@ class UserStatus(StrEnum):
 class TenantScope:
     """租户作用域。
 
-    ⚠️ 平台管理员的 `tenant_id` 为 None —— 表示**不受租户限制**。
+     平台管理员的 `tenant_id` 为 None —— 表示**不受租户限制**。
     租户管理员必须有 tenant_id。
     """
 
@@ -236,7 +236,7 @@ class TenantScope:
     def covers(self, target_tenant_id: str | None) -> bool:
         """是否能访问目标租户的数据。
 
-        ⚠️ **这是租户隔离的核心判断** —— 数据访问层必须过这一关。
+         **这是租户隔离的核心判断** —— 数据访问层必须过这一关。
         """
         # 无租户限制（平台级）
         if self.tenant_id is None:
@@ -259,7 +259,7 @@ class TenantScope:
 class Principal:
     """主体 —— 一次请求里的「谁 + 能做什么 + 在哪个租户」。
 
-    ⚠️ 这是网关校验后传给下游服务的**唯一身份载体**。
+     这是网关校验后传给下游服务的**唯一身份载体**。
     """
 
     user_id: UUID
@@ -285,7 +285,7 @@ class Principal:
     def has_permission(self, permission: Permission) -> bool:
         """是否拥有某权限。
 
-        ⚠️ 任一角色有该权限即算有 —— 角色是并集不是交集。
+         任一角色有该权限即算有 —— 角色是并集不是交集。
         """
         return any(get_role(role).has(permission) for role in self.roles)
 
@@ -298,7 +298,7 @@ class Principal:
 class AdminGrant:
     """管理员授权记录。
 
-    ⚠️ **谁、什么时候、谁授予的、为什么** —— 四要素齐全才能审计。
+     **谁、什么时候、谁授予的、为什么** —— 四要素齐全才能审计。
     """
 
     user_id: UUID

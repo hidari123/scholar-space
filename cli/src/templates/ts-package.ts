@@ -1,7 +1,7 @@
 /**
  * `ts-package` 模板 —— 三层 TS 库。
  *
- * ⚠️ 结构与 examples/ts-package 一致 —— Step 0.3 实测验证过的形状。
+ *  结构与 examples/ts-package 一致 —— Step 0.3 实测验证过的形状。
  */
 
 import type { Template } from '../templates';
@@ -160,7 +160,7 @@ export default defineConfig({
       content: `/**
  * core 层 —— 纯逻辑，零 React、零 DOM。
  *
- * ⚠️ 可被 Node / Worker / SSR 直接 import。
+ *  可被 Node / Worker / SSR 直接 import。
  */
 
 export interface Example {
@@ -239,7 +239,7 @@ export type { Example } from './types';
       content: `/**
  * {{scopeName}} —— 唯一公开入口。
  *
- * ⚠️ 消费者只能从这里 import。
+ *  消费者只能从这里 import。
  */
 
 export type { CreateExampleInput, Example } from './core';

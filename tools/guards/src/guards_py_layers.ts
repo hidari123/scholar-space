@@ -1,19 +1,19 @@
 /**
  * G28 护栏 —— Python 四层架构边界。
  *
- * ⚠️ **为什么自己写而不用 import-linter** ——
+ *  **为什么自己写而不用 import-linter** ——
  *   实测发现：**23 个 Python 包里有 21 个没有 import-linter 契约**，
  *   而且 import-linter 根本没装在任何服务的 venv 里。
  *   也就是说「四层架构」这条约束**一直是纸面上的**。
  *
- *   ⚠️ **装依赖不是好办法** ——
+ *    **装依赖不是好办法** ——
  *   每个包的 venv 都要装，CI 也要装，
  *   少装一个就「静默不检查」（比不检查更危险）。
  *
- *   ⚠️ **所以自己解析 AST** ——
+ *    **所以自己解析 AST** ——
  *   Python 标准库自带 `ast`，零依赖。
  *
- * ⚠️ **四层结构**（ADR-0001）：
+ *  **四层结构**（ADR-0001）：
  *
  *     interfaces → infrastructure → application → domain
  *
@@ -35,7 +35,7 @@ const LAYERS = ['interfaces', 'infrastructure', 'application', 'domain'] as cons
 type Layer = (typeof LAYERS)[number];
 
 /**
- * ⚠️ **domain 层禁止的外部依赖** ——
+ *  **domain 层禁止的外部依赖** ——
  * 这些都会把「纯逻辑」拖进「有副作用」。
  */
 const DOMAIN_FORBIDDEN = new Set([
@@ -64,23 +64,23 @@ const DOMAIN_FORBIDDEN = new Set([
 /**
  * 解析 import 的 Python 脚本。
  *
- * ⚠️ **为什么用 Python 的 `ast` 而不是正则** ——
+ *  **为什么用 Python 的 `ast` 而不是正则** ——
  *    正则分不清「真的 import」和「字符串里的 import」，
  *    也处理不了 `from x import (a, b)` 这种多行写法。
  *
- * ⚠️ **`ast` 是标准库** —— 零额外依赖，
+ *  **`ast` 是标准库** —— 零额外依赖，
  *    任何有 Python 的环境都能跑。
  */
 const PARSE_IMPORTS_SCRIPT = `
 import ast, json, sys
 
-# ⚠️ **utf-8-sig** —— PowerShell 的 Set-Content -Encoding UTF8 会加 BOM，
+#  **utf-8-sig** —— PowerShell 的 Set-Content -Encoding UTF8 会加 BOM，
 #    普通 utf-8 编码会抛 UnicodeDecodeError。
 try:
     with open(sys.argv[1], encoding='utf-8-sig') as handle:
         tree = ast.parse(handle.read(), filename=sys.argv[1])
 except (SyntaxError, UnicodeDecodeError) as error:
-    # ⚠️ **出错也要输出** —— 静默退出的话，
+    #  **出错也要输出** —— 静默退出的话，
     #    上层拿到空字符串，JSON.parse 报「Unexpected end of JSON input」，
     #    错误信息全丢了。
     print(json.dumps({"__error__": str(error)}))
@@ -92,9 +92,9 @@ for node in ast.walk(tree):
         for alias in node.names:
             out.append({"module": alias.name, "line": node.lineno, "rel": False})
     elif isinstance(node, ast.ImportFrom):
-        # ⚠️ **level > 0 是相对导入**
+        #  **level > 0 是相对导入**
         out.append({
-            # ⚠️ **单引号** —— 双引号会提前结束 JS 模板字符串！
+            #  **单引号** —— 双引号会提前结束 JS 模板字符串！
             #    （踩过：脚本被截断，Python 报 SyntaxError，
             #      parseImports 静默返回空数组，护栏「假绿」）
             'module': node.module or '',
@@ -142,7 +142,7 @@ export function findPyFiles(packageDir: string): string[] {
 /**
  * 递归找 Python 文件。
  *
- * ⚠️ **拆出来是为了控制复杂度** ——
+ *  **拆出来是为了控制复杂度** ——
  * biome 的 `noExcessiveCognitiveComplexity` 限制 15。
  */
 function walkPyFiles(dir: string, skip: Set<string>): string[] {
@@ -166,7 +166,7 @@ function walkPyFiles(dir: string, skip: Set<string>): string[] {
         results.push(full);
       }
     } catch {
-      // ⚠️ **读不了就跳过**
+      //  **读不了就跳过**
     }
   }
 
@@ -176,7 +176,7 @@ function walkPyFiles(dir: string, skip: Set<string>): string[] {
 /**
  * 用 Python 的 `ast` 解析 import。
  *
- * ⚠️ **为什么用 Python 而不是正则** ——
+ *  **为什么用 Python 而不是正则** ——
  *   正则分不清「真的 import」和「字符串里的 import」，
  *   也处理不了 `from x import (a, b)` 这种多行写法。
  *
@@ -192,20 +192,20 @@ export function parseImports(file: string, python: string): PyImport[] {
 
     const parsed = JSON.parse(output) as PyImport[] | { __error__: string };
 
-    // ⚠️ **脚本自己报的错** —— 比如文件编码不对
+    //  **脚本自己报的错** —— 比如文件编码不对
     if (!Array.isArray(parsed)) {
       throw new Error(parsed.__error__ ?? '未知错误');
     }
 
     return parsed;
   } catch (error) {
-    // ⚠️ **⚠️ 这里不能静默返回空** ——
+    //  ** 这里不能静默返回空** ——
     //
     //    踩过的坑：Python 脚本里有一个双引号提前结束了 JS 模板字符串，
     //    脚本被截断 → Python 报 SyntaxError → 这里 catch 掉返回空数组
     //    → **护栏「假绿」**（什么都检查不了，但报的是「通过」）。
     //
-    //    ⚠️ **静默失败 = 没有护栏** ——
+    //     **静默失败 = 没有护栏** ——
     //    必须把错误报出来，让人知道护栏没在工作。
     throw new Error(
       `解析 Python import 失败：${file} —— ` +
@@ -217,14 +217,14 @@ export function parseImports(file: string, python: string): PyImport[] {
 /**
  * 判断一个文件属于哪一层。
  *
- * ⚠️ **按路径里的层名判断** ——
+ *  **按路径里的层名判断** ——
  * 路径里有 `domain` / `application` / … 就算对应层。
  */
 export function layerOf(file: string, packageRoot: string): Layer | null {
   const rel = relative(packageRoot, file).replace(/\\/g, '/');
 
   for (const layer of LAYERS) {
-    // ⚠️ **按路径段匹配** ——
+    //  **按路径段匹配** ——
     // `my_domain_utils.py` 不算 domain 层。
     const segments = rel.split('/');
     if (segments.includes(layer)) return layer;
@@ -246,7 +246,7 @@ export function checkPythonLayers(packageDir: string, python: string, root: stri
   const files = findPyFiles(packageDir);
   if (files.length === 0) return violations;
 
-  // ⚠️ **包名 = 包目录名** ——
+  //  **包名 = 包目录名** ——
   // `packageDir` 已经是 `.../src/<pkg>` 这一层了，
   // 所以包名就是它的目录名。
   const packageName = packageDir.split(/[\\/]/).pop() ?? '';
@@ -269,7 +269,7 @@ export function checkPythonLayers(packageDir: string, python: string, root: stri
 /**
  * 检查一个 import 违反了哪条层间规则。
  *
- * ⚠️ **拆出来是为了控制复杂度** ——
+ *  **拆出来是为了控制复杂度** ——
  * biome 的 `noExcessiveCognitiveComplexity` 限制 15。
  *
  * @param layer 源文件所在的层
@@ -278,7 +278,7 @@ export function checkPythonLayers(packageDir: string, python: string, root: stri
  * @param item  import 记录
  */
 function checkImport(layer: Layer, packageName: string, relFile: string, item: PyImport): string[] {
-  // ⚠️ **相对导入不管** —— 它们不会跨层
+  //  **相对导入不管** —— 它们不会跨层
   if (item.isRelative) return [];
 
   const top = item.module.split('.')[0] ?? '';
@@ -292,7 +292,7 @@ function checkImport(layer: Layer, packageName: string, relFile: string, item: P
     ];
   }
 
-  // ⚠️ **同包内的层间引用才管** ——
+  //  **同包内的层间引用才管** ——
   // 跨包的约束是另一条规则。
   if (packageName === '' || top !== packageName) return [];
 
@@ -338,7 +338,7 @@ export const g28 = {
   run(root: string): string[] {
     const violations: string[] = [];
 
-    // ⚠️ **Python 可执行文件** ——
+    //  **Python 可执行文件** ——
     // 优先用主仓的 venv，没有就退回系统 python。
     const python = findPython(root);
     if (!python) {
@@ -356,7 +356,7 @@ export const g28 = {
 /**
  * 找 Python 可执行文件。
  *
- * ⚠️ **优先用 venv** —— 系统的 python 可能没有标准库以外的东西，
+ *  **优先用 venv** —— 系统的 python 可能没有标准库以外的东西，
  * 但 `ast` 是标准库，所以系统的也行。
  */
 export function findPython(root: string): string | null {
@@ -364,7 +364,7 @@ export function findPython(root: string): string | null {
     join(root, 'packages', 'core', '.venv', 'Scripts', 'python.exe'),
     join(root, 'packages', 'core', '.venv', 'bin', 'python'),
     join(root, 'packages', 'services', 'auth', '.venv', 'Scripts', 'python.exe'),
-    // ⚠️ **独立仓里没有 packages/** ——
+    //  **独立仓里没有 packages/** ——
     //    它们是 `libs/<pkg>/.venv/` 或干脆没有 venv。
     join(root, 'libs', '..', '.venv', 'Scripts', 'python.exe'),
   ];
@@ -373,10 +373,10 @@ export function findPython(root: string): string | null {
     if (existsSync(candidate)) return candidate;
   }
 
-  // ⚠️ **退回系统 python** ——
+  //  **退回系统 python** ——
   // `ast` 是标准库，够用了。
   //
-  // ⚠️ **必须验证真的能跑** ——
+  //  **必须验证真的能跑** ——
   // Windows 上 `python3` 是个 **App Execution Alias 存根**，
   // 文件存在但一跑就退出 9009（不是可执行文件）。
   // 只看「文件存在」会挑中它，然后 G28 静默什么都不检查。
@@ -391,11 +391,11 @@ export function findPython(root: string): string | null {
 /**
  * 这个 python 真的能跑吗。
  *
- * ⚠️ **不能只看文件存在** ——
+ *  **不能只看文件存在** ——
  * Windows 的 App Execution Alias（`python3.exe`）就是个例子：
  * 文件在，但执行会失败。
  *
- * ⚠️ **必须看输出** ——
+ *  **必须看输出** ——
  * 真正的 python 会打印 `Python 3.x.y`。
  */
 function isRunnablePython(name: string): boolean {
@@ -416,7 +416,7 @@ function isRunnablePython(name: string): boolean {
  */
 export function findPythonPackages(root: string): string[] {
   const results: string[] = [];
-  // ⚠️ **去重** ——
+  //  **去重** ——
   // 从独立仓跑的时候，同一个包可能通过两条路径被找到
   // （`libs` 和 `../scholarspace-paper/libs`），
   // 不去重的话同一个违规会报两遍。
@@ -426,14 +426,14 @@ export function findPythonPackages(root: string): string[] {
     join(root, 'packages'),
     join(root, 'apps'),
     join(root, 'libs'),
-    // ⚠️ **兄弟仓** ——
+    //  **兄弟仓** ——
     //    从主仓跑的时候，独立仓在 `../scholarspace-*`。
     join(root, '..', 'scholarspace-identity', 'libs'),
     join(root, '..', 'scholarspace-orchestra', 'libs'),
     join(root, '..', 'scholarspace-slides', 'libs'),
     join(root, '..', 'scholarspace-paper', 'libs'),
     join(root, '..', 'scholarspace-community', 'libs'),
-    // ⚠️ **主仓的包** ——
+    //  **主仓的包** ——
     //    从独立仓跑的时候，主仓在 `../scholar-space/`。
     join(root, '..', 'scholar-space', 'packages'),
     join(root, '..', 'scholar-space', 'apps'),
@@ -442,7 +442,7 @@ export function findPythonPackages(root: string): string[] {
   for (const searchRoot of searchRoots) {
     if (!existsSync(searchRoot)) continue;
 
-    // ⚠️ **递归找 `src/<pkg>/<layer>`** ——
+    //  **递归找 `src/<pkg>/<layer>`** ——
     //    包的位置不固定：
     //      · `packages/core/src/scholar_core/`
     //      · `packages/services/auth/src/scholar_auth/`（**多一层**）
@@ -450,7 +450,7 @@ export function findPythonPackages(root: string): string[] {
     //
     //    只查 `packages/<x>/src/<pkg>` 会漏掉 services 下的全部包。
     for (const pkgDir of findLayeredPackages(searchRoot, 3)) {
-      // ⚠️ **去重** —— 同一个包可能通过多条路径被找到
+      //  **去重** —— 同一个包可能通过多条路径被找到
       if (seen.has(pkgDir)) continue;
       seen.add(pkgDir);
       results.push(pkgDir);
@@ -472,10 +472,10 @@ function findLayeredPackages(dir: string, depth: number): string[] {
   const results: string[] = [];
 
   for (const full of subDirectories(dir)) {
-    // ⚠️ **`src/<pkg>/<layer>` 命中**
+    //  **`src/<pkg>/<layer>` 命中**
     results.push(...layeredPackagesUnder(full));
 
-    // ⚠️ **继续往下找** —— `services/auth/src/...` 这类
+    //  **继续往下找** —— `services/auth/src/...` 这类
     results.push(...findLayeredPackages(full, depth - 1));
   }
 
@@ -504,7 +504,7 @@ function subDirectories(dir: string): string[] {
     try {
       if (statSync(full).isDirectory()) results.push(full);
     } catch {
-      // ⚠️ 读不了就跳过
+      //  读不了就跳过
     }
   }
 

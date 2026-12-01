@@ -1,13 +1,13 @@
 """S3 兼容实现 —— AWS S3 / MinIO 都能用。
 
-⚠️ **为什么不用 `boto3`** ——
+ **为什么不用 `boto3`** ——
    boto3 是同步的，用在异步服务里要包线程池，
    而且它很重（依赖多、启动慢）。
 
-⚠️ **用 `httpx` + AWS SigV4 签名** ——
+ **用 `httpx` + AWS SigV4 签名** ——
    依赖少、纯异步、行为可预测。
 
-⚠️ **SigV4 签名很繁琐但必须自己做** ——
+ **SigV4 签名很繁琐但必须自己做** ——
    MinIO 和 S3 都要求，
    签名错了返回 403。
 """
@@ -37,10 +37,10 @@ from scholar_storage.infrastructure.borrowed import BorrowedClient
 
 __all__ = ["S3Credentials", "S3Storage"]
 
-#: ⚠️ **HTTP 404** —— 对象不存在
+#:  **HTTP 404** —— 对象不存在
 HTTP_NOT_FOUND = 404
 
-#: ⚠️ **HTTP 200** —— 成功
+#:  **HTTP 200** —— 成功
 HTTP_OK = 200
 
 
@@ -48,7 +48,7 @@ HTTP_OK = 200
 class S3Credentials:
     """S3 凭证.
 
-    ⚠️ **单独一个 dataclass** ——
+     **单独一个 dataclass** ——
     构造函数的参数不能超过 5 个（ruff PLR0913）。
     """
 
@@ -61,7 +61,7 @@ class S3Credentials:
 class S3Storage:
     """S3 兼容对象存储.
 
-    ⚠️ **同时支持 S3 和 MinIO** ——
+     **同时支持 S3 和 MinIO** ——
     差别只是 endpoint 和 region。
     """
 
@@ -117,7 +117,7 @@ class S3Storage:
             "x-amz-content-sha256": hashlib.sha256(data).hexdigest(),
         }
         if metadata:
-            # ⚠️ **自定义元数据要加前缀** —— S3 的规定
+            #  **自定义元数据要加前缀** —— S3 的规定
             headers.update({f"x-amz-meta-{name}": value for name, value in metadata.items()})
 
         await self._request("PUT", key, data=data, headers=headers)
@@ -188,7 +188,7 @@ class S3Storage:
 
         response = await self._request("DELETE", key)
 
-        # ⚠️ **DELETE 对不存在的对象也返回 204** ——
+        #  **DELETE 对不存在的对象也返回 204** ——
         # 所以要先 HEAD 一下才知道是不是真删了。
         if response.status_code == HTTP_NOT_FOUND:
             return False
@@ -203,7 +203,7 @@ class S3Storage:
     ) -> tuple[ObjectInfo, ...]:
         """列出对象.
 
-        ⚠️ **S3 的 list 是分页的** ——
+         **S3 的 list 是分页的** ——
         这里只取第一页（最多 1000 个）。
         """
         query = f"list-type=2&max-keys={limit}"
@@ -222,7 +222,7 @@ class S3Storage:
     ) -> AsyncIterator[bytes]:
         """流式读对象.
 
-        ⚠️ **用 `aiter_bytes`** —— 不一次性进内存。
+         **用 `aiter_bytes`** —— 不一次性进内存。
         """
         validate_key(key)
 
@@ -241,7 +241,7 @@ class S3Storage:
     async def presigned_url(self, key: ObjectKey, expires_seconds: int = 3600) -> str:
         """生成临时下载链接.
 
-        ⚠️ **签名方式跟普通请求不同** ——
+         **签名方式跟普通请求不同** ——
         临时链接把签名放进 query string，
         不发 `Authorization` 头。
         """
@@ -253,7 +253,7 @@ class S3Storage:
         scope = f"{date}/{self._region}/s3/aws4_request"
         credential = f"{self._access_key}/{scope}"
 
-        # ⚠️ **查询参数要按字典序** —— 签名算法要求
+        #  **查询参数要按字典序** —— 签名算法要求
         query = (
             f"X-Amz-Algorithm=AWS4-HMAC-SHA256"
             f"&X-Amz-Credential={quote(credential)}"
@@ -275,7 +275,7 @@ class S3Storage:
     async def usage(self) -> dict[str, int]:
         """用量统计.
 
-        ⚠️ **S3 不直接给总用量** ——
+         **S3 不直接给总用量** ——
         这里只能数当前这一页。
         """
         objects = await self.list(limit=1000)
@@ -341,11 +341,11 @@ class S3Storage:
     ) -> None:
         """加 SigV4 签名头.
 
-        ⚠️ **就地修改 headers** —— 调用方传的字典。
+         **就地修改 headers** —— 调用方传的字典。
 
-        ⚠️ **头名要全小写** ——
+         **头名要全小写** ——
         SigV4 的规范要求头名小写排序。
-        ⚠️ **而且查找也必须用小写** ——
+         **而且查找也必须用小写** ——
         只把「排序用的列表」小写，但查找时用原样，
         遇到 `Content-Type` 这种就会 `KeyError`。
         """
@@ -353,7 +353,7 @@ class S3Storage:
         stamp = now.strftime("%Y%m%dT%H%M%SZ")
         date = now.strftime("%Y%m%d")
 
-        # ⚠️ **先全部小写** —— 后续的查找和排序都用小写名
+        #  **先全部小写** —— 后续的查找和排序都用小写名
         normalized = {key.lower(): value for key, value in headers.items()}
         headers.clear()
         headers.update(normalized)
@@ -391,7 +391,7 @@ class S3Storage:
     def _hmac(self, string_to_sign: str, date: str) -> str:
         """计算签名.
 
-        ⚠️ **两个变量不能重名** ——
+         **两个变量不能重名** ——
         `secret` 是字符串，`derived_key` 是字节。
         用同一个变量名会让类型在循环里「变形」，
         mypy 会报错（而且读代码的人也会懵）。
@@ -428,7 +428,7 @@ class S3Storage:
     def _parse_list(self, xml_text: str) -> tuple[ObjectInfo, ...]:
         """解析 list 响应（S3 返回 XML）.
 
-        ⚠️ **用 defusedxml** ——
+         **用 defusedxml** ——
         S3 的响应是不可信输入（虽然是自己发的请求），
         XML 实体扩展攻击照样能用。
         """

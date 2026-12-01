@@ -48,17 +48,17 @@ const CLIENT_ENTRY_FILES = [
 /**
  * The package root entry, which must NOT carry the client directive.
  *
- * ⚠️ **Why** ——
- *   ⚠️ The root re-exports the theme helpers (buildAntdTheme,
- *   ⚠️ buildGlobalCssVars), and a Next.js server layout has to CALL
- *   ⚠️ them to build the CSS text for the initial HTML.
- *   ⚠️ A root-level 'use client' turns every re-export into a client
- *   ⚠️ reference, and the call fails with:
- *   ⚠️   "Attempted to call buildAntdTheme() from the server but
- *   ⚠️    buildAntdTheme is on the client."
+ *  **Why** ——
+ *    The root re-exports the theme helpers (buildAntdTheme,
+ *    buildGlobalCssVars), and a Next.js server layout has to CALL
+ *    them to build the CSS text for the initial HTML.
+ *    A root-level 'use client' turns every re-export into a client
+ *    reference, and the call fails with:
+ *      "Attempted to call buildAntdTheme() from the server but
+ *       buildAntdTheme is on the client."
  *
- *   ⚠️ The boundary is per-module, not per-package: each component
- *   ⚠️ module keeps its own directive.
+ *    The boundary is per-module, not per-package: each component
+ *    module keeps its own directive.
  */
 const SERVER_ENTRY_FILES = ['packages/ui/src/index.ts'];
 
@@ -95,7 +95,7 @@ export const g38: Guard = {
       }
     }
 
-    // ⚠️ **The root entry must stay server-callable.**
+    //  **The root entry must stay server-callable.**
     for (const rel of SERVER_ENTRY_FILES) {
       const abs = join(root, rel);
 
@@ -316,21 +316,21 @@ const THEME_FILE = 'packages/ui/src/styles/theme.css';
 /**
  * Namespaces Tailwind v4 does NOT let you redefine.
  *
- * ⚠️ **Only `--spacing-*` belongs here** ——
- *   ⚠️ The other prefixes are namespaces Tailwind *invites* you to use:
- *   ⚠️   `--color-primary` -> gives you `bg-primary` / `text-primary`
- *   ⚠️   `--radius-card`   -> gives you `rounded-card`
- *   ⚠️   `--shadow-lift`   -> gives you `shadow-lift`
+ *  **Only `--spacing-*` belongs here** ——
+ *    The other prefixes are namespaces Tailwind *invites* you to use:
+ *      `--color-primary` -> gives you `bg-primary` / `text-primary`
+ *      `--radius-card`   -> gives you `rounded-card`
+ *      `--shadow-lift`   -> gives you `shadow-lift`
  *
- * ⚠️ **`--spacing-*` is different** ——
- *   ⚠️ Tailwind v4 uses it as the *width scale*:
- *   ⚠️   `.max-w-5xl { max-width: var(--spacing-5xl) }`
- *   ⚠️ and it defines `--spacing: 0.25rem` as the base multiplier.
- *   ⚠️ Defining `--spacing-5xl` therefore silently redefines what
- *   ⚠️ `max-w-5xl` means.
+ *  **`--spacing-*` is different** ——
+ *    Tailwind v4 uses it as the *width scale*:
+ *      `.max-w-5xl { max-width: var(--spacing-5xl) }`
+ *    and it defines `--spacing: 0.25rem` as the base multiplier.
+ *    Defining `--spacing-5xl` therefore silently redefines what
+ *    `max-w-5xl` means.
  *
- * ⚠️ Measured damage: the page rendered 80px wide with one character
- * ⚠️ per line, because `max-w-5xl` resolved to our 4rem spacing token.
+ *  Measured damage: the page rendered 80px wide with one character
+ *  per line, because `max-w-5xl` resolved to our 4rem spacing token.
  */
 const RESERVED_PREFIXES = ['spacing'];
 
@@ -359,8 +359,8 @@ export const g42: Guard = {
     const content = readFileSync(abs, 'utf8');
     const rel = relative(root, abs).replace(/\\/g, '/');
 
-    // ⚠️ **The base `--spacing` is Tailwind's own multiplier** -- it is fine.
-    // ⚠️ **What is not fine is `--spacing-<name>`.**
+    //  **The base `--spacing` is Tailwind's own multiplier** -- it is fine.
+    //  **What is not fine is `--spacing-<name>`.**
     const pattern = /--([a-z0-9]+)-([a-z0-9-]+)\s*:/g;
 
     for (const match of content.matchAll(pattern)) {
@@ -369,7 +369,7 @@ export const g42: Guard = {
 
       if (!RESERVED_PREFIXES.includes(namespace)) continue;
 
-      // ⚠️ **The bare `--spacing` multiplier is Tailwind's own.**
+      //  **The bare `--spacing` multiplier is Tailwind's own.**
       if (namespace === 'spacing' && name === '') continue;
 
       violations.push(

@@ -1,6 +1,6 @@
 """FastAPI 依赖 —— 网关签名校验与主体构建。
 
-⚠️ **这一层是「外部世界」与「内部领域」的边界**。
+ **这一层是「外部世界」与「内部领域」的边界**。
 
     外部请求（带签名头） → 依赖校验签名 → Principal（内部主体）
 
@@ -34,7 +34,7 @@ __all__ = [
 ]
 
 #: 网关密钥的环境变量名。
-# ⚠️ S105（硬编码密码）在这里是**误报** ——
+#  S105（硬编码密码）在这里是**误报** ——
 #    这是**环境变量名**，不是密码本身。
 GATEWAY_SECRET_ENV = "SCHOLARSPAWN_GATEWAY_SECRET"  # noqa: S105
 
@@ -43,7 +43,7 @@ GATEWAY_SECRET_ENV = "SCHOLARSPAWN_GATEWAY_SECRET"  # noqa: S105
 def get_gateway_secret() -> str:
     """取网关密钥。
 
-    ⚠️ **没有默认值** —— 忘记配置就抛异常，不是用空字符串。
+     **没有默认值** —— 忘记配置就抛异常，不是用空字符串。
 
     空密钥意味着「任何人都能算出合法签名」——
     那比没有鉴权更危险（看起来有鉴权，实际没有）。
@@ -80,7 +80,7 @@ async def require_principal(
 ) -> Principal:
     """校验网关签名并构建主体。
 
-    ⚠️ **这是所有受保护端点的依赖** —— 签名不通过就 401，
+     **这是所有受保护端点的依赖** —— 签名不通过就 401，
     请求根本进不了路由函数。
 
     Args:
@@ -109,13 +109,13 @@ async def require_principal(
             ttl=DEFAULT_SIGNATURE_TTL,
         )
     except GatewaySignatureExpiredError as error:
-        # ⚠️ 过期单独处理 —— 客户端可以重新签名再试
+        #  过期单独处理 —— 客户端可以重新签名再试
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"网关签名已过期：{error}",
         ) from error
     except GatewaySignatureError as error:
-        # ⚠️ 其他签名问题 —— 401，不告诉客户端具体哪里错了
+        #  其他签名问题 —— 401，不告诉客户端具体哪里错了
         #    （告诉他「角色没对上」等于给攻击者调试信息）
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -128,11 +128,11 @@ async def require_principal(
         try:
             roles.append(RoleName(role_name))
         except ValueError:
-            # ⚠️ 未知角色忽略 —— 向前兼容：
+            #  未知角色忽略 —— 向前兼容：
             #    新网关加了新角色时，旧服务不该整个挂掉
             continue
 
-    # ⚠️ user_id 必须是合法 UUID —— 网关签名保证了「没被篡改」，
+    #  user_id 必须是合法 UUID —— 网关签名保证了「没被篡改」，
     #    但**不保证格式正确**（网关自己写错了也会到这）。
     #    解析失败要 401，不能让它变成 500。
     try:
@@ -154,7 +154,7 @@ async def require_principal(
 def require_roles(*required: RoleName) -> Callable[..., Awaitable[Principal]]:
     """生成「要求指定角色」的依赖。
 
-    ⚠️ **角色检查在依赖层做，不在路由里** ——
+     **角色检查在依赖层做，不在路由里** ——
        忘记加依赖的路由就是裸奔。
 
     Args:

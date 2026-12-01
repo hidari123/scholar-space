@@ -31,14 +31,14 @@ class TestRoles:
             get_role("nonexistent")  # type: ignore[arg-type]
 
     def test_platform_admin_has_all_permissions(self) -> None:
-        """⚠️ 平台管理员隐含全部权限。"""
+        """ 平台管理员隐含全部权限。"""
         role = get_role(RoleName.PLATFORM_ADMIN)
 
         for permission in Permission:
             assert role.has(permission) is True
 
     def test_tenant_admin_cannot_grant_platform_admin(self) -> None:
-        """⚠️ 租户管理员没有「授予平台管理员」的隐含能力。
+        """ 租户管理员没有「授予平台管理员」的隐含能力。
 
         这里检查的是：租户管理员的权限集合里不含只有平台才该有的操作。
         """
@@ -61,7 +61,7 @@ class TestRoles:
         assert role.has(Permission.BILLING_ADJUST) is False
 
     def test_role_grants_extends_permissions(self) -> None:
-        """⚠️ 追加权限返回新角色 —— 角色不可变。"""
+        """ 追加权限返回新角色 —— 角色不可变。"""
         role = get_role(RoleName.VIEWER)
         extended = role.grants(Permission.BILLING_READ)
 
@@ -73,7 +73,7 @@ class TestTenantScope:
     """租户作用域 —— 越权防线。"""
 
     def test_platform_scope_covers_everything(self) -> None:
-        """⚠️ 无租户限制 → 覆盖所有租户。"""
+        """ 无租户限制 → 覆盖所有租户。"""
         scope = TenantScope(tenant_id=None)
 
         assert scope.covers("tenant-a") is True
@@ -88,7 +88,7 @@ class TestTenantScope:
         assert scope.covers("tenant-b") is False
 
     def test_require_raises_on_cross_tenant(self) -> None:
-        """⚠️ 跨租户访问抛 PermissionError。"""
+        """ 跨租户访问抛 PermissionError。"""
         scope = TenantScope(tenant_id="tenant-a")
 
         with pytest.raises(PermissionError, match="无权访问"):
@@ -135,7 +135,7 @@ class TestPrincipal:
         assert principal.is_admin is False
 
     def test_permission_union_of_roles(self) -> None:
-        """⚠️ 多个角色的权限是**并集**不是交集。"""
+        """ 多个角色的权限是**并集**不是交集。"""
         principal = Principal(
             user_id=uuid4(),
             roles=frozenset({RoleName.VIEWER, RoleName.TENANT_ADMIN}),
@@ -162,7 +162,7 @@ class TestUserStatus:
         assert UserStatus.ACTIVE.can_access is True
 
     def test_suspended_cannot_access(self) -> None:
-        """⚠️ 停用账号不可访问。"""
+        """ 停用账号不可访问。"""
         assert UserStatus.SUSPENDED.can_access is False
 
     def test_deleted_cannot_access(self) -> None:

@@ -1,13 +1,13 @@
 /**
  * `cli sync` —— 跨仓规范同步。
  *
- * ⚠️ 为什么必须有这个命令（解决 polyrepo 的头号隐患）：
+ *  为什么必须有这个命令（解决 polyrepo 的头号隐患）：
  *
  * 子仓的 CI 是**独立 checkout** 的，仓库里没有 `../../packages/conventions/`。
  * 此时 `extends = "../../packages/conventions/python/ruff.toml"` 会：
  *   - ruff：直接报错「Failed to load extended configuration」（可见）
  *   - mypy：报「Unrecognized option: extends」（可见）
- *   - ⚠️ **biome**：extends 数组里的路径不存在时**静默失效**（不可见！）
+ *   -  **biome**：extends 数组里的路径不存在时**静默失效**（不可见！）
  *
  * 所以规范同步必须是**显式、可版本化**的动作：
  *   把 base 配置**复制**进子仓，让 CI 不依赖主仓在场。
@@ -26,12 +26,12 @@ export type SyncStrategy = 'copy' | 'link' | 'check';
 /**
  * 允许的本地偏离。
  *
- * ⚠️ 每条都要写**为什么** —— 无理由的偏离等于没有护栏。
+ *  每条都要写**为什么** —— 无理由的偏离等于没有护栏。
  *
- * ⚠️ `path` 是**相对目标仓的路径** —— 不是文件名。
+ *  `path` 是**相对目标仓的路径** —— 不是文件名。
  *    用文件名会误伤所有 mypy.ini（只有 core 需要 pydantic 插件）。
  *
- * ⚠️ 这些偏离**由调用方按需启用**（`options.applyExceptions`）——
+ *  这些偏离**由调用方按需启用**（`options.applyExceptions`）——
  *    CLI 同步到哪个仓不知道该仓是否用 pydantic，
  *    所以由知道答案的一方（人 / CI 配置）决定。
  */
@@ -62,7 +62,7 @@ export interface SyncResult {
 /**
  * 归一化内容以便比较。
  *
- * ⚠️ 要忽略行尾（CRLF vs LF）与 BOM —— Windows 与 Linux 的正常差异。
+ *  要忽略行尾（CRLF vs LF）与 BOM —— Windows 与 Linux 的正常差异。
  */
 function normalize(content: string): string {
   return content
@@ -74,15 +74,15 @@ function normalize(content: string): string {
 /**
  * 把允许的本地偏离应用到源内容上。
  *
- * ⚠️ 为什么要「应用」而不是「忽略」——
+ *  为什么要「应用」而不是「忽略」——
  *    偏离是**真实需要**的（core 需要 pydantic 插件）。
  *    同步时把它加上，源更新时它也保留 —— 不会丢。
  *
- * ⚠️ 插入位置必须是**配置段内部**，不能是文件头的注释区 ——
+ *  插入位置必须是**配置段内部**，不能是文件头的注释区 ——
  *    否则插到注释里，mypy 根本不会读它。
  */
 function applyExceptions(sourceContent: string, destination: string, enabled: boolean): string {
-  // ⚠️ 不启用偏离 → 原样返回
+  //  不启用偏离 → 原样返回
   if (!enabled) return sourceContent;
 
   let result = sourceContent;
@@ -90,8 +90,8 @@ function applyExceptions(sourceContent: string, destination: string, enabled: bo
   for (const exception of SYNC_EXCEPTIONS) {
     if (exception.path !== destination) continue;
 
-    // ⚠️ 已经有这个偏离了 → 不重复加。
-    //    ⚠️ 必须**忽略注释行** —— 源文件里有
+    //  已经有这个偏离了 → 不重复加。
+    //     必须**忽略注释行** —— 源文件里有
     //    `#   plugins = pydantic.mypy` 这样的说明注释，
     //    直接 includes 会误判「已经有了」而永远不加真正的配置行。
     if (hasActiveOption(result, exception.addition)) continue;
@@ -105,7 +105,7 @@ function applyExceptions(sourceContent: string, destination: string, enabled: bo
 /**
  * 把一行配置插到**配置段内部**。
  *
- * ⚠️ 插入位置必须是段内 —— 不能是文件头的注释区，
+ *  插入位置必须是段内 —— 不能是文件头的注释区，
  *    否则插到注释里，mypy 根本不会读它。
  */
 function insertIntoSection(content: string, option: string): string {
@@ -145,7 +145,7 @@ function findFirstConfigLine(lines: string[], sectionIndex: number): number {
 /**
  * 配置项是否已**真正生效**（不是注释里的说明）。
  *
- * ⚠️ 必须忽略注释行 —— 否则
+ *  必须忽略注释行 —— 否则
  * `#   plugins = pydantic.mypy` 会让检查误判「已经有了」。
  */
 function hasActiveOption(content: string, option: string): boolean {
@@ -164,7 +164,7 @@ function hasActiveOption(content: string, option: string): boolean {
 /**
  * 需要同步到子仓的 base 配置。
  *
- * ⚠️ 关键：**只同步"工具会 extends 的文件"**，不包括 schema/json 契约
+ *  关键：**只同步"工具会 extends 的文件"**，不包括 schema/json 契约
  *    （那些是"运行时读取"，不复制）。
  */
 export interface SyncItem {
@@ -179,9 +179,9 @@ export interface SyncItem {
 /**
  * Python 侧的同步清单。
  *
- * ⚠️ mypy 不支持 include/extends → 必须**复制**。
- * ⚠️ import-linter 只认 setup.cfg / .importlinter / pyproject.toml → 复制成 setup.cfg。
- * ⚠️ ruff 的 extends 支持相对路径，但子仓 CI 独立 checkout 时该路径不存在 →
+ *  mypy 不支持 include/extends → 必须**复制**。
+ *  import-linter 只认 setup.cfg / .importlinter / pyproject.toml → 复制成 setup.cfg。
+ *  ruff 的 extends 支持相对路径，但子仓 CI 独立 checkout 时该路径不存在 →
  *    **必须复制**成本地副本，pyproject.toml 指向它。
  */
 export const PYTHON_SYNC_ITEMS: SyncItem[] = [
@@ -200,7 +200,7 @@ export const PYTHON_SYNC_ITEMS: SyncItem[] = [
 /**
  * TypeScript 侧的同步清单。
  *
- * ⚠️ tsconfig / biome 都支持 extends，但**路径是相对的** ——
+ *  tsconfig / biome 都支持 extends，但**路径是相对的** ——
  *    子仓里 `../../packages/conventions/...` 不存在。
  *    复制进子仓后，子仓的 tsconfig.json extends 本地副本。
  */
@@ -244,9 +244,9 @@ function syncFile(
   const targetExists = existsSync(targetPath);
   const current = targetExists ? readFileSync(targetPath, 'utf8') : '';
 
-  // ⚠️ 期望内容 = 源 + 本地偏离。
+  //  期望内容 = 源 + 本地偏离。
   //
-  //    ⚠️ **默认保留目标里已有的偏离** —— 同步不该「顺手删掉」
+  //     **默认保留目标里已有的偏离** —— 同步不该「顺手删掉」
   //    本地有意加的配置（比如 core 的 pydantic 插件）。
   //    只有显式 `--with-exceptions` 才主动补齐偏离。
   const expected = applyLocalExceptions
@@ -257,7 +257,7 @@ function syncFile(
     return false;
   }
 
-  // ⚠️ check 策略 —— **只检查不改**。
+  //  check 策略 —— **只检查不改**。
   //    CI 用它来判断「副本是否过期」，改了会污染工作区。
   if (strategy === 'check') {
     return true;
@@ -265,7 +265,7 @@ function syncFile(
 
   mkdirSync(dirname(targetPath), { recursive: true });
 
-  // ⚠️ 写期望内容而不是整体 copyFileSync ——
+  //  写期望内容而不是整体 copyFileSync ——
   //    直接覆盖会把本地偏离抹掉。
   writeFileSync(targetPath, expected, 'utf8');
 
@@ -275,7 +275,7 @@ function syncFile(
 /**
  * 保留目标里「源没有、目标有」的配置行。
  *
- * ⚠️ 只保留**配置行**（`key = value`），不保留注释 ——
+ *  只保留**配置行**（`key = value`），不保留注释 ——
  *    注释是给人看的，跟着源更新更合适。
  */
 function preserveLocalAdditions(
@@ -287,9 +287,9 @@ function preserveLocalAdditions(
 
   for (const exception of SYNC_EXCEPTIONS) {
     if (exception.path !== destination) continue;
-    // ⚠️ 源里已经有了 → 不用补
+    //  源里已经有了 → 不用补
     if (hasActiveOption(result, exception.addition)) continue;
-    // ⚠️ 目标里没有 → 不用保留
+    //  目标里没有 → 不用保留
     if (!hasActiveOption(currentContent, exception.addition)) continue;
 
     result = applyExceptions(result, destination, true);
@@ -343,8 +343,8 @@ export function writeLocalExtendsGuide(targetRoot: string, kind: 'python' | 'typ
   const guidePath = join(targetRoot, 'SYNC.md');
   const content =
     kind === 'python'
-      ? `# 规范同步说明\n\n本目录的 \`ruff.toml\` 与 \`mypy.ini\` 是从主仓 \`packages/conventions/python/\` **复制**而来。\n\n⚠️ 子仓 CI 独立 checkout，没有主仓在场：\n   - ruff 的 \`extends = "./ruff.toml"\` 需要本地副本\n   - mypy 不支持配置继承（\`extends\` / \`include\` 都不行），只能复制\n\n更新方式：\n\n\`\`\`bash\nnpx @scholarspace/cli sync --kind python\n\`\`\`\n\n⚠️ 复制后请勿手改 —— 下次同步会覆盖。\n`
-      : `# 规范同步说明\n\n本目录的 \`tsconfig.base.json\` / \`biome.base.json\` 是从主仓 **复制**而来。\n\n⚠️ 子仓 CI 独立 checkout，没有主仓在场，相对路径 extends 会**静默失效**（biome 尤其危险）。\n\n本仓的 \`tsconfig.json\` 应指向本地副本：\n\n\`\`\`json\n{\n  "extends": "./tsconfig.base.json"\n}\n\`\`\`\n\n\`\`\`json\n{\n  "extends": ["./biome.base.json"]\n}\n\`\`\`\n\n更新方式：\n\n\`\`\`bash\nnpx @scholarspace/cli sync --kind typescript\n\`\`\`\n\n⚠️ 复制后请勿手改 —— 下次同步会覆盖。\n`;
+      ? `# 规范同步说明\n\n本目录的 \`ruff.toml\` 与 \`mypy.ini\` 是从主仓 \`packages/conventions/python/\` **复制**而来。\n\n 子仓 CI 独立 checkout，没有主仓在场：\n   - ruff 的 \`extends = "./ruff.toml"\` 需要本地副本\n   - mypy 不支持配置继承（\`extends\` / \`include\` 都不行），只能复制\n\n更新方式：\n\n\`\`\`bash\nnpx @scholarspace/cli sync --kind python\n\`\`\`\n\n 复制后请勿手改 —— 下次同步会覆盖。\n`
+      : `# 规范同步说明\n\n本目录的 \`tsconfig.base.json\` / \`biome.base.json\` 是从主仓 **复制**而来。\n\n 子仓 CI 独立 checkout，没有主仓在场，相对路径 extends 会**静默失效**（biome 尤其危险）。\n\n本仓的 \`tsconfig.json\` 应指向本地副本：\n\n\`\`\`json\n{\n  "extends": "./tsconfig.base.json"\n}\n\`\`\`\n\n\`\`\`json\n{\n  "extends": ["./biome.base.json"]\n}\n\`\`\`\n\n更新方式：\n\n\`\`\`bash\nnpx @scholarspace/cli sync --kind typescript\n\`\`\`\n\n 复制后请勿手改 —— 下次同步会覆盖。\n`;
 
   mkdirSync(dirname(guidePath), { recursive: true });
   writeFileSync(guidePath, content, 'utf8');

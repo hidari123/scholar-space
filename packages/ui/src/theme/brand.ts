@@ -363,22 +363,22 @@ export function applyPreferences(
     ? COLOR_SCHEMES.find((s) => s.id === preferences.scheme)
     : undefined;
 
-  // ⚠️ **⚠️⚠️ 品牌色覆盖的判定** ——
-  //   ⚠️ **实测根因**：⚠️ **`mergeBrand()` 会用 `DEFAULT_BRAND` 打底**，
-  //   ⚠️   ⚠️ **而 `DEFAULT_BRAND.colorPrimary = '#611F6A'`**。
-  //   ⚠️ **所以「品牌色优先」这条规则，⚠️ 实际上永远成立** ——
-  //   ⚠️ **配色方案的颜色 ⚠️ 每次都被这个默认值盖掉**，
-  //   ⚠️ **用户切配色 ⚠️ 页面颜色完全不变**。
+  //  ** 品牌色覆盖的判定** ——
+  //    **实测根因**： **`mergeBrand()` 会用 `DEFAULT_BRAND` 打底**，
+  //       **而 `DEFAULT_BRAND.colorPrimary = '#611F6A'`**。
+  //    **所以「品牌色优先」这条规则， 实际上永远成立** ——
+  //    **配色方案的颜色  每次都被这个默认值盖掉**，
+  //    **用户切配色  页面颜色完全不变**。
   //
-  // ⚠️ **✅ 解法**——**只有「不是默认值」的品牌色才享有优先权**：
-  //   ⚠️ **「用户自己挑的色」⚠️ 该赢过配色方案**；
-  //   ⚠️ **「系统默认值」⚠️ 不该赢**。
+  //  ** 解法**——**只有「不是默认值」的品牌色才享有优先权**：
+  //    **「用户自己挑的色」 该赢过配色方案**；
+  //    **「系统默认值」 不该赢**。
   const hasCustomBrandColor = brand.colorPrimary !== DEFAULT_BRAND.colorPrimary;
 
   return {
     ...brand,
     ...(scheme ? schemeBrandFields(scheme) : {}),
-    // ⚠️ **品牌色覆盖优先级最高**——⚠️ **但只在「用户真的挑过色」时**
+    //  **品牌色覆盖优先级最高**—— **但只在「用户真的挑过色」时**
     ...(hasCustomBrandColor ? { colorPrimary: brand.colorPrimary } : {}),
     mode: preferences.mode ?? brand.mode,
     density: preferences.density ?? brand.density,

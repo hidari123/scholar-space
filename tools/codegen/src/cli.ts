@@ -7,7 +7,7 @@
  *   list           列出已加载的契约
  *   release-check  发布前检查（拦截 file: 依赖等会破坏发布的问题）
  *
- * ⚠️ shebang 由 tsup 的 banner 注入，这里不要重复写。
+ *  shebang 由 tsup 的 banner 注入，这里不要重复写。
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -35,7 +35,7 @@ export function runValidate(): number {
   );
 
   for (const warning of result.warnings) {
-    console.warn(`  ⚠ ${warning}`);
+    console.warn(`   ${warning}`);
   }
 
   if (!result.ok) {
@@ -77,7 +77,7 @@ export function runReleaseCheck(): number {
   const result = checkAll();
 
   for (const warning of result.warnings) {
-    console.warn(`  ⚠ ${warning}`);
+    console.warn(`   ${warning}`);
   }
 
   if (!result.ok) {
@@ -94,12 +94,12 @@ export function runReleaseCheck(): number {
 
 /** 生成产物目录。 */
 export function generatedDir(out?: string | undefined): string {
-  // ⚠️ **可以被 `--out` 覆盖** ——
+  //  **可以被 `--out` 覆盖** ——
   //    各独立仓要生成自己的客户端：
   //      `node tools/codegen/dist/cli.js generate --out <path>`
   if (out) return resolve(out);
 
-  // ⚠️ **默认是主仓的集成壳** ——
+  //  **默认是主仓的集成壳** ——
   //    主仓只有集成壳，只生成 core 客户端。
   return join(findProjectRoot(), 'apps', 'web', 'src', 'generated');
 }
@@ -107,7 +107,7 @@ export function generatedDir(out?: string | undefined): string {
 /**
  * 读一个 `--xxx value` 形式的命令行参数。
  *
- * ⚠️ **也支持 `--xxx=value`** —— 两种写法都常见。
+ *  **也支持 `--xxx=value`** —— 两种写法都常见。
  */
 function readFlag(name: string): string | undefined {
   const args = process.argv.slice(2);
@@ -131,7 +131,7 @@ function readFlag(name: string): string | undefined {
 /**
  * 执行 TS 客户端生成。
  *
- * ⚠️ **逐个契约生成一个文件** ——
+ *  **逐个契约生成一个文件** ——
  * 一个服务一个文件，改一个契约不用重新生成全部。
  */
 export function runGenerate(out?: string | undefined): number {
@@ -145,14 +145,14 @@ export function runGenerate(out?: string | undefined): number {
   let fileCount = 0;
 
   for (const { name, doc } of bundle.all()) {
-    // ⚠️ **跳过公共片段** ——
+    //  **跳过公共片段** ——
     // `common.yaml` 只有 schema，没有路径，生成出来是空的。
     const paths = (doc as Record<string, unknown>).paths as Record<string, unknown> | undefined;
     if (!paths || Object.keys(paths).length === 0) continue;
 
     const moduleName = name.replace(/\.ya?ml$/, '');
 
-    // ⚠️ **两份文档各司其职** ——
+    //  **两份文档各司其职** ——
     //
     //   · `doc`（原始）—— 保留 `$ref`，
     //     这样响应/请求体能生成**命名类型**（`PaperResponse[]`），
@@ -181,14 +181,14 @@ export function runGenerate(out?: string | undefined): number {
     );
   }
 
-  // ⚠️ **index.ts 也生成** ——
+  //  **index.ts 也生成** ——
   // 手写的话，新增契约要记得手动加一行，
   // 忘了就会「客户端能生成但导不出来」。
   const indexLines: string[] = [
     '/**',
     ' * 生成的客户端汇总 —— 由契约生成，不要手改。',
     ' *',
-    ' * ⚠️ **重新生成**：`node tools/codegen/dist/cli.js generate`',
+    ' *  **重新生成**：`node tools/codegen/dist/cli.js generate`',
     ' */',
     '',
   ];

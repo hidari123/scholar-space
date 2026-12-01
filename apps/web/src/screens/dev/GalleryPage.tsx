@@ -272,7 +272,7 @@ export default function GalleryPage() {
             卡片内容。
           </Card>
         </Cell>
-        {/**⭐ 卡片变体 —— 对齐 ProCard**/}
+        {/** 卡片变体 —— 对齐 ProCard**/}
         <Cell label="Card 变体">
           <div className="grid grid-cols-2 gap-3">
             <Card variant="surface" title="surface">

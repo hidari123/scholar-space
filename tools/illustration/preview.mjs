@@ -1,7 +1,7 @@
 /**
  * 生成验收用的对比图。
  *
- * ⚠️ **两种视图** ——
+ *  **两种视图** ——
  *   ① 场景 × 配色 的网格（一行一个场景，6 列配色）
  *   ② 每个场景单独一张（6 色并排）
  */
@@ -60,7 +60,7 @@ async function buildOverview(sceneIds) {
   const composites = [];
   const labels = [];
 
-  // ⚠️ **表头**
+  //  **表头**
   SCHEMES.forEach((scheme, index) => {
     labels.push({
       text: scheme,

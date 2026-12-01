@@ -1,8 +1,8 @@
 """应用层端口 —— 对象存储契约。
 
-⚠️ **一个端口，三个实现** —— 本地 / MinIO / S3。
+ **一个端口，三个实现** —— 本地 / MinIO / S3。
 
-⚠️ **接口刻意做小** —— 只有真正需要的能力。
+ **接口刻意做小** —— 只有真正需要的能力。
 加了「复制文件夹」「列出所有桶」这种没人用的方法，
 每个后端都要实现一遍。
 """
@@ -30,7 +30,7 @@ class ObjectStoragePort(Protocol):
     ) -> ObjectInfo:
         """写入对象.
 
-        ⚠️ **同键覆盖** —— 幂等。
+         **同键覆盖** —— 幂等。
         """
         ...
 
@@ -66,7 +66,7 @@ class ObjectStoragePort(Protocol):
     ) -> tuple[ObjectInfo, ...]:
         """列出对象.
 
-        ⚠️ **按前缀** —— `prefix="papers/2024/"` 列出某个目录下的。
+         **按前缀** —— `prefix="papers/2024/"` 列出某个目录下的。
         """
         ...
 
@@ -77,7 +77,7 @@ class ObjectStoragePort(Protocol):
     ) -> AsyncIterator[bytes]:
         """流式读对象.
 
-        ⚠️ **大文件要用这个** ——
+         **大文件要用这个** ——
         `get()` 会把整个文件读进内存。
         """
         ...
@@ -85,7 +85,7 @@ class ObjectStoragePort(Protocol):
     async def presigned_url(self, key: ObjectKey, expires_seconds: int = 3600) -> str:
         """生成临时下载链接.
 
-        ⚠️ **本地实现不支持** —— 返回空字符串。
+         **本地实现不支持** —— 返回空字符串。
         上层要判断：空字符串 = 没有临时链接，只能走后端代理。
         """
         ...

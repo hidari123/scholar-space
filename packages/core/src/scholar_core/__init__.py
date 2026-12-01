@@ -1,9 +1,9 @@
 """scholarspace-core —— 共享 Python 底座。
 
-⚠️ 公开 API 只从这里导出。禁止 `from scholar_core.domain.errors import ...`。
+ 公开 API 只从这里导出。禁止 `from scholar_core.domain.errors import ...`。
    （表面积最小原则，见 docs/05-代码规范.md）
 
-⚠️ `__all__` 必须严格按字母序（RUF022），**不能加分组注释** ——
+ `__all__` 必须严格按字母序（RUF022），**不能加分组注释** ——
    注释不参与排序，ruff 会把注释挪到错误位置，分组反而误导人。
    分组说明放在本 docstring 里。
 """

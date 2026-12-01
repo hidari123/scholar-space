@@ -1,6 +1,6 @@
 """领域事件 —— 纯数据，零外部依赖。
 
-⚠️ 这一层回答的是「**发生了什么**」，不关心「怎么传」。
+ 这一层回答的是「**发生了什么**」，不关心「怎么传」。
 
     domain         → DomainEvent / EventType
     application    → 端口（EventBusPort / EventStreamPort）
@@ -18,7 +18,7 @@ SSE 断线重连时，客户端带 `Last-Event-ID: 42` 来问「42 之后的事�
 所以每条事件带一个**单调递增**的 `seq`，
 存储侧按 `seq` 区间查询，重连时从 `last + 1` 开始。
 
-⚠️ 序列号是**每个流（run_id）内**递增，不是全局 ——
+ 序列号是**每个流（run_id）内**递增，不是全局 ——
 全局递增会让不同 run 的事件交织，重连时更难定位。
 """
 
@@ -41,10 +41,10 @@ __all__ = [
 class EventType(StrEnum):
     """事件类型。
 
-    ⚠️ 命名用 `域.动作` —— 订阅方可以按前缀订阅
+     命名用 `域.动作` —— 订阅方可以按前缀订阅
        （如 `node.*` 订阅所有节点事件）。
 
-    ⚠️ **这批类型是 orchestra 的编排事件** ——
+     **这批类型是 orchestra 的编排事件** ——
     业务事件（用户注册、订阅变更）在各自领域定义，
     通过 events 服务转发，不混在这里。
     """
@@ -88,7 +88,7 @@ class InvalidEventError(ValueError):
 class DomainEvent:
     """一条领域事件。
 
-    ⚠️ **不可变** —— 事件一旦发出就不能改。
+     **不可变** —— 事件一旦发出就不能改。
        订阅方拿到的是同一份数据，改了会影响其他订阅方。
     """
 
@@ -116,7 +116,7 @@ class DomainEvent:
     def __post_init__(self) -> None:
         """校验 —— 序列号不能为负。
 
-        ⚠️ `seq` 必须 ≥ 0 —— 负数会让「从 last+1 开始」的续传逻辑算错。
+         `seq` 必须 ≥ 0 —— 负数会让「从 last+1 开始」的续传逻辑算错。
         """
         if self.seq < 0:
             raise InvalidEventError(f"事件序列号不能为负：{self.seq}")
@@ -125,7 +125,7 @@ class DomainEvent:
     def is_terminal(self) -> bool:
         """是否是「终止事件」。
 
-        ⚠️ 流收到终止事件后就不会再有新事件了 ——
+         流收到终止事件后就不会再有新事件了 ——
         订阅方据此结束等待，不用轮询。
         """
         return self.type in {
@@ -148,7 +148,7 @@ class DomainEvent:
 
     def to_json(self) -> str:
         """转成 JSON 字符串。"""
-        # ⚠️ ensure_ascii=False —— 中文事件内容不该被转成 \\uXXXX
+        #  ensure_ascii=False —— 中文事件内容不该被转成 \\uXXXX
         #    （SSE 是给人看/给前端 parse 的，转义了浪费带宽也难调试）
         return json.dumps(self.to_dict(), ensure_ascii=False, separators=(",", ":"))
 
@@ -156,7 +156,7 @@ class DomainEvent:
     def from_dict(cls, data: dict[str, Any]) -> DomainEvent:
         """从字典还原。
 
-        ⚠️ 存储侧（Redis）读出来时要能还原回领域对象，
+         存储侧（Redis）读出来时要能还原回领域对象，
         否则订阅方拿到的就是 dict 而不是事件对象。
         """
         return cls(

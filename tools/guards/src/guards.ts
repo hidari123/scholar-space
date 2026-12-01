@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
-
+import { g45 } from './guards_comments';
 import { g3, g4 } from './guards_g3_g4';
 import { g5 } from './guards_g5';
 import { g6 } from './guards_g6';
@@ -82,7 +82,7 @@ export function walkFiles(dir: string, extensions: string[]): string[] {
 /**
  * 按**精确文件名**找文件（不带扩展名的也要能找）。
  *
- * ⚠️ **为什么需要这个** ——
+ *  **为什么需要这个** ——
  *   `walkFiles` 按扩展名过滤，
  *   但 `.importlinter` 的 `extname()` 返回空串 ——
  *   它是纯文件名，没有扩展名。
@@ -133,12 +133,12 @@ function readText(path: string): string {
 /**
  * 去掉注释。
  *
- * ⚠️ **为什么需要** ——
+ *  **为什么需要** ——
  * 文档里写「`import { Button } from 'antd'`」这种例子，
  * 那是**注释**，不是真的 import。
  * 不去掉的话，护栏会把自己文档里的例子当违规报出来。
  *
- * ⚠️ **粗略但够用** ——
+ *  **粗略但够用** ——
  * 不处理字符串里的 `//`（比如 URL `https://...`），
  * 但那种情况正则本身也匹配不上 `from 'antd'`。
  */
@@ -168,7 +168,7 @@ const g7: Guard = {
         continue;
       }
 
-      // ⚠️ **注释行跳过** ——
+      //  **注释行跳过** ——
       //    文档里写「`import { Button } from 'antd'`」这种例子
       //    不是真的 import。
       const content = stripComments(readText(file));
@@ -258,7 +258,7 @@ const ALLOWED_I18N_DOMAINS = new Set([
   'i18n',
   'error',
   'app',
-  // ⚠️ **B7 新增** ——
+  //  **B7 新增** ——
   //   `ui.*` —— UI 组件自带文案（组件层的内部文案）
   'ui',
 ]);
@@ -317,7 +317,7 @@ const SECRET_PATTERNS: RegExp[] = [
 /**
  * 扫硬编码密钥。
  *
- * ⚠️ **拆出来是为了控制复杂度** ——
+ *  **拆出来是为了控制复杂度** ——
  * biome 的 `noExcessiveCognitiveComplexity` 限制 15。
  */
 function scanForSecrets(root: string): string[] {
@@ -339,7 +339,7 @@ function scanForSecrets(root: string): string[] {
 /**
  * 收集要扫的源码文件。
  *
- * ⚠️ **只收「业务源码」** ——
+ *  **只收「业务源码」** ——
  *   · `.env` 文件排除（那是配置，不是源码）
  *   · 测试文件排除（里面是故意造的假违规）
  */
@@ -410,9 +410,9 @@ const g21: Guard = {
       if (!statSync(path).isFile()) continue;
       if (!entry.endsWith('.js') && !entry.endsWith('.css')) continue;
 
-      // ⚠️ **量 gzip 后的体积** ——
+      //  **量 gzip 后的体积** ——
       //    用户实际下载的是压缩后的产物（CDN / npm 都自动 gzip）。
-      //    ⚠️ **实测**：`index.js` 未压缩 80.6 KB，但 gzip 只有 20.9 KB。
+      //     **实测**：`index.js` 未压缩 80.6 KB，但 gzip 只有 20.9 KB。
       //    用未压缩体积做阈值会误报（加个 motion 就「超限」，
       //    但真实传输量只多了 4 KB）。
       total += gzipSync(readFileSync(path)).length;
@@ -483,11 +483,11 @@ const g24: Guard = {
   scope: 'packages',
   run(root) {
     const violations: string[] = [];
-    // ⚠️ 只用正则抓函数名，非 ASCII 的判定放在代码里
+    //  只用正则抓函数名，非 ASCII 的判定放在代码里
     //    （正则里写 \u0000 会被 biome 的 noControlCharactersInRegex 拦）
     const pattern = /^\s*(?:async\s+)?def\s+(test_[^\s(]*)\s*\(/gm;
 
-    // ⚠️ **G24 必须扫测试文件** ——
+    //  **G24 必须扫测试文件** ——
     //    它检查的就是「测试函数名」，测试文件正是目标。
     //    所以这里不能用 `sourceFiles()`（那个会排除测试文件）。
     for (const dir of SOURCE_SCAN_DIRS) {
@@ -526,7 +526,7 @@ function hasNonAscii(text: string): boolean {
 /**
  * 基座文件清单：源 → 副本名。
  *
- * ⚠️ 与 `cli/src/core/sync.ts` 的 SYNC_ITEMS 保持一致。
+ *  与 `cli/src/core/sync.ts` 的 SYNC_ITEMS 保持一致。
  *    两边都要改 —— 这里漏了就会漏检。
  */
 const BASE_SYNC_MAP: Array<{ source: string; copy: string }> = [
@@ -547,10 +547,10 @@ const BASE_SYNC_MAP: Array<{ source: string; copy: string }> = [
 /**
  * 允许的本地改动。
  *
- * ⚠️ 必须与 `cli/src/core/sync.ts` 的 SYNC_EXCEPTIONS 保持一致 ——
+ *  必须与 `cli/src/core/sync.ts` 的 SYNC_EXCEPTIONS 保持一致 ——
  *    两边算法不同就会「sync 说没问题，guard 说有问题」。
  *
- * ⚠️ `copy` 是**相对主仓的路径** —— 不是文件名。
+ *  `copy` 是**相对主仓的路径** —— 不是文件名。
  *    用文件名会误伤所有 mypy.ini（只有 core 需要 pydantic 插件）。
  */
 const BASE_SYNC_EXCEPTIONS: Array<{ path: string; addition: string; reason: string }> = [
@@ -569,15 +569,15 @@ const BASE_SYNC_DIRS = ['packages', 'tools', 'cli', 'examples', 'apps'];
 /**
  * 护栏扫描的目录（相对仓根）。
  *
- * ⚠️ **两种布局** ——
+ *  **两种布局** ——
  *   · 主仓：`packages/` `tools/` `cli/` `examples/` `apps/`
  *   · 独立仓：`libs/`
  *
- *   ⚠️ 之前 G27 只扫 `BASE_SYNC_DIRS`，
+ *    之前 G27 只扫 `BASE_SYNC_DIRS`，
  *      结果**独立仓一个文件都没扫到** ——
  *      护栏「通过了」，但其实什么都没检查。
  *
- *      ⚠️ **「假装检查过」比「不检查」更危险** ——
+ *       **「假装检查过」比「不检查」更危险** ——
  *      绿勾给人虚假的安全感。
  */
 const GUARD_SCAN_DIRS = [...BASE_SYNC_DIRS, 'libs'];
@@ -585,16 +585,16 @@ const GUARD_SCAN_DIRS = [...BASE_SYNC_DIRS, 'libs'];
 /**
  * **源码**扫描目录 —— G7 / G13 / G16 / G17 / G24 用。
  *
- * ⚠️ **为什么跟 `GUARD_SCAN_DIRS` 分开** ——
+ *  **为什么跟 `GUARD_SCAN_DIRS` 分开** ——
  *    `GUARD_SCAN_DIRS` 是「所有需要扫的目录」，
  *    这个是「有源码的目录」。
  *
- * ⚠️ **⚠️ 关键** ——
+ *  ** 关键** ——
  *    M6 之后**业务前端搬到了 `apps/web/`**，
  *    但这五条护栏还只扫 `packages/` ——
  *    **主站可以绕过「组件只能从 @scholarspace/ui 拿」这条铁律**。
  *
- *    ⚠️ **护栏扫不到的地方 = 没有护栏** ——
+ *     **护栏扫不到的地方 = 没有护栏** ——
  *    绿勾会给人虚假的安全感。
  */
 const SOURCE_SCAN_DIRS = ['packages', 'apps', 'tools', 'cli', 'examples', 'libs'];
@@ -602,7 +602,7 @@ const SOURCE_SCAN_DIRS = ['packages', 'apps', 'tools', 'cli', 'examples', 'libs'
 /**
  * 是不是测试文件。
  *
- * ⚠️ **测试文件里的「假违规」不该被拦** ——
+ *  **测试文件里的「假违规」不该被拦** ——
  *    测试会故意写 `import { Button } from 'antd'` 来验证护栏，
  *    扫到它们就是「自己抓自己」。
  */
@@ -610,7 +610,7 @@ function isTestFile(file: string): boolean {
   const normalized = file.replace(/\\/g, '/');
   const name = normalized.split('/').pop() ?? normalized;
 
-  // ⚠️ **不排除 `/tests/`** ——
+  //  **不排除 `/tests/`** ——
   //    Python 的测试通常就放在 `tests/` 目录里
   //    （不是 `xxx.test.py`）。
   //    排除它的话，G24 就扫不到任何 Python 测试了。
@@ -625,7 +625,7 @@ function isTestFile(file: string): boolean {
 /**
  * 归一化内容以便比较。
  *
- * ⚠️ 要忽略：
+ *  要忽略：
  *   · 行尾（CRLF vs LF）—— Windows 与 Linux 会不一致
  *   · BOM —— PowerShell 的 Out-File 会加
  *   · 末尾空行
@@ -640,7 +640,7 @@ function normalizeForCompare(content: string): string {
 /**
  * 把允许的本地偏离应用到源内容上。
  *
- * ⚠️ 必须与 `cli/src/core/sync.ts` 的 `applyExceptions` **算法一致** ——
+ *  必须与 `cli/src/core/sync.ts` 的 `applyExceptions` **算法一致** ——
  *    两边不一致就会出现「sync 说没问题，guard 说有问题」。
  */
 function applyExceptions(sourceContent: string, relPath: string): string {
@@ -648,7 +648,7 @@ function applyExceptions(sourceContent: string, relPath: string): string {
 
   for (const exception of BASE_SYNC_EXCEPTIONS) {
     if (exception.path !== relPath) continue;
-    // ⚠️ 必须忽略注释行 —— 源文件里有 `#   plugins = pydantic.mypy`
+    //  必须忽略注释行 —— 源文件里有 `#   plugins = pydantic.mypy`
     //    这样的说明注释，直接 includes 会误判「已经有了」。
     if (hasActiveOption(result, exception.addition)) continue;
 
@@ -661,7 +661,7 @@ function applyExceptions(sourceContent: string, relPath: string): string {
 /**
  * 把一行配置插到**配置段内部**。
  *
- * ⚠️ 必须与 `cli/src/core/sync.ts` 的 `insertIntoSection` 一致。
+ *  必须与 `cli/src/core/sync.ts` 的 `insertIntoSection` 一致。
  */
 function insertIntoSection(content: string, option: string): string {
   const lines = content.split('\n');
@@ -688,7 +688,7 @@ function insertIntoSection(content: string, option: string): string {
 /**
  * 配置项是否已**真正生效**（不是注释里的说明）。
  *
- * ⚠️ 必须与 `cli/src/core/sync.ts` 的 `hasActiveOption` 一致。
+ *  必须与 `cli/src/core/sync.ts` 的 `hasActiveOption` 一致。
  */
 function hasActiveOption(content: string, option: string): boolean {
   const key = option.split('=')[0]?.trim() ?? option;
@@ -748,7 +748,7 @@ function checkBaseCopy(root: string, file: string): string | null {
   const sourceContent = normalizeForCompare(readText(sourcePath));
   const copyContent = normalizeForCompare(readText(file));
 
-  // ⚠️ 允许的本地偏离 —— 与 cli 的 SYNC_EXCEPTIONS 同一套算法：
+  //  允许的本地偏离 —— 与 cli 的 SYNC_EXCEPTIONS 同一套算法：
   //    「源 + 偏离」与副本比较。
   const expected = applyExceptions(sourceContent, relPath);
   if (expected === copyContent) return null;
@@ -764,7 +764,7 @@ function checkBaseCopy(root: string, file: string): string | null {
 /**
  * 各语言类型的必需文件。
  *
- * ⚠️ **每一条都对应一个实测踩过的坑**：
+ *  **每一条都对应一个实测踩过的坑**：
  *
  *   · `biome.json` —— 缺了 Biome 退回默认（tab 缩进），
  *     与 conventions 的 space×2 冲突 → lint 一堆格式错
@@ -794,7 +794,7 @@ const REQUIRED_FILES: Array<{
 /**
  * 找某个必需文件的所有可能位置。
  *
- * ⚠️ `py.typed` 的位置很特殊 —— 它在 `src/<包名>/py.typed`，
+ *  `py.typed` 的位置很特殊 —— 它在 `src/<包名>/py.typed`，
  * 不是包根。所以要**遍历 src 下的一级子目录**。
  */
 function findRequiredFileCandidates(packageDir: string, required: string): string[] {
@@ -826,14 +826,14 @@ function checkPackageRequiredFiles(
 ): string | null {
   const relPackage = relative(root, packageDir).replace(/\\/g, '/');
 
-  // ⚠️ 排除「配置源」目录本身 —— packages/conventions 是模板不是包
+  //  排除「配置源」目录本身 —— packages/conventions 是模板不是包
   if (relPackage.includes('conventions')) return null;
 
   for (const required of rule.required) {
     const candidates = findRequiredFileCandidates(packageDir, required);
     if (candidates.some((candidate) => existsSync(candidate))) continue;
 
-    // ⚠️ 报错要说明「缺了会怎样」—— 只说「缺文件」没人知道影响
+    //  报错要说明「缺了会怎样」—— 只说「缺文件」没人知道影响
     const impact =
       required === 'biome.json'
         ? 'lint 缩进规则会退回 Biome 默认'
@@ -875,7 +875,7 @@ const g26: Guard = {
 /**
  * G27 —— 配置文件必须纯 ASCII。
  *
- * ⚠️ **为什么这条护栏存在**：
+ *  **为什么这条护栏存在**：
  *
  *   mypy / import-linter 用**系统 locale** 读 .ini 文件。
  *   Windows 中文环境的 locale 是 GBK ——
@@ -885,25 +885,25 @@ const g26: Guard = {
  *
  *   不是「类型检查不生效」，是**工具直接挂掉**。
  *
- * ⚠️ **这个坑踩过两次**：
+ *  **这个坑踩过两次**：
  *   · 主仓的 `packages/conventions/mypy.ini` —— 已修
  *   · 独立仓 `scholarspace-slides` —— **又踩了一次**
  *
  *   独立仓当时没有护栏，所以「修好了」不等于「不会再犯」。
  *   这就是护栏存在的意义。
  *
- * ⚠️ **只查「用 configparser 读」的文件** ——
+ *  **只查「用 configparser 读」的文件** ——
  *   实测（Windows 中文环境）：
  *
  *   | 文件            | 解析器                 | 中文会崩吗 |
  *   |-----------------|------------------------|-----------|
- *   | `mypy.ini`      | configparser (locale)  | ✅ 崩     |
- *   | `setup.cfg`     | configparser (locale)  | ✅ 崩     |
- *   | `.importlinter` | configparser (locale)  | ✅ 崩     |
- *   | `pytest.ini`    | pytest 自己（UTF-8）  | ❌ 不崩   |
- *   | `pyproject.toml`| tomllib (UTF-8)       | ❌ 不崩   |
+ *   | `mypy.ini`      | configparser (locale)  |  崩     |
+ *   | `setup.cfg`     | configparser (locale)  |  崩     |
+ *   | `.importlinter` | configparser (locale)  |  崩     |
+ *   | `pytest.ini`    | pytest 自己（UTF-8）  |  不崩   |
+ *   | `pyproject.toml`| tomllib (UTF-8)       |  不崩   |
  *
- *   ⚠️ **不能「宁可错杀」** ——
+ *    **不能「宁可错杀」** ——
  *   护栏一旦误报，人就会开始习惯性忽略它，
  *   那时候它就真的没用了。
  */
@@ -918,7 +918,7 @@ function findNonAscii(content: string): string[] {
   const found: string[] = [];
   for (const char of content) {
     const code = char.codePointAt(0) ?? 0;
-    // ⚠️ BOM（U+FEFF）也算 —— 它同样会让 GBK 解码失败
+    //  BOM（U+FEFF）也算 —— 它同样会让 GBK 解码失败
     if (code > 127) found.push(char);
   }
   return found;
@@ -937,7 +937,7 @@ const g27: Guard = {
       const base = join(root, dir);
       if (!existsSync(base)) continue;
 
-      // ⚠️ 两种找法：
+      //  两种找法：
       //   · 带扩展名的（mypy.ini / setup.cfg）
       //   · 纯文件名的（.importlinter —— extname() 返回空串）
       const candidates = [
@@ -948,7 +948,7 @@ const g27: Guard = {
       for (const file of candidates) {
         const name = file.split('\\').pop() ?? file;
 
-        // ⚠️ 只查「用 locale 读」的配置文件
+        //  只查「用 locale 读」的配置文件
         if (!ASCII_SAFE_CONFIGS.includes(name)) continue;
 
         const content = readFileSync(file, 'utf8');
@@ -999,6 +999,7 @@ export const GUARDS: Guard[] = [
   g42,
   g43,
   g44,
+  g45,
 ];
 
 /**

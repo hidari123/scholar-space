@@ -1,11 +1,11 @@
 """管理员路由 —— 授权 / 撤权 / 停用 / 解封 / 审计查询。
 
-⚠️ 这一层**很薄** —— 只做三件事：
+ 这一层**很薄** —— 只做三件事：
     ① 解析请求（Pydantic 校验）
     ② 调 application 层
     ③ 包装响应
 
-⚠️ **权限检查有两道**：
+ **权限检查有两道**：
     · 依赖层 `require_roles(...)` —— 是不是管理员
     · 用例层 `grant_role(...)` 内部 —— 能不能操作这个用户/租户
 
@@ -49,20 +49,20 @@ router = APIRouter(prefix="/api/admin", tags=["admin"])
 # ══════════════════════════════════════════════════════════
 # 依赖注入
 #
-# ⚠️ **接口层不许 import 基础设施层** ——
+#  **接口层不许 import 基础设施层** ——
 #    路由只认「一个能拿到 AuthContext 的依赖」，
 #    具体用内存实现还是 PostgreSQL，由组装根决定。
 #
-# ⚠️ **组装根在 `scholar_auth.composition`** ——
+#  **组装根在 `scholar_auth.composition`** ——
 #    它不属于任何一层，是把所有层拼起来的地方。
 #
-# ⚠️ **⚠️ 曾经的写法（已改）** ——
+#  ** 曾经的写法（已改）** ——
 #    路由曾直接 import `scholar_auth.infrastructure.memory`，
 #    当时的理由是「检查过没有循环依赖，所以安全」。
-#    ⚠️ **没有循环依赖 ≠ 架构正确** ——
+#     **没有循环依赖 ≠ 架构正确** ——
 #    接口层依赖基础设施就意味着换实现要改路由。
 #
-# ⚠️ 用 functools.cache 做单例 —— 比 global 干净，
+#  用 functools.cache 做单例 —— 比 global 干净，
 #    不会有并发初始化的竞态。测试通过 dependency_overrides 覆盖。
 # ══════════════════════════════════════════════════════════
 
@@ -70,7 +70,7 @@ router = APIRouter(prefix="/api/admin", tags=["admin"])
 def get_auth_context() -> AuthContext:
     """用例上下文依赖。
 
-    ⚠️ **只转发给组装根** —— 路由层不关心实现细节。
+     **只转发给组装根** —— 路由层不关心实现细节。
     """
     return build_auth_context()
 
@@ -103,7 +103,7 @@ async def grant_role_endpoint(
 ) -> UserAccountResponse:
     """授予角色。
 
-    ⚠️ **不能给自己授权** —— 用例层会拦，这里再转成 403。
+     **不能给自己授权** —— 用例层会拦，这里再转成 403。
 
     Raises:
         HTTPException: 权限不足 / 自举 / 用户不存在
@@ -206,7 +206,7 @@ async def suspend_user_endpoint(
 ) -> None:
     """停用用户。
 
-    ⚠️ **不是删除** —— 状态可恢复，审计痕迹完整。
+     **不是删除** —— 状态可恢复，审计痕迹完整。
 
     Raises:
         HTTPException: 权限不足
@@ -242,7 +242,7 @@ async def reinstate_user_endpoint(
 ) -> None:
     """解封用户。
 
-    ⚠️ **不强制 reason** —— 解封不是敏感操作。
+     **不强制 reason** —— 解封不是敏感操作。
        但审计记录里会带上操作人。
 
     Raises:
@@ -268,15 +268,15 @@ async def list_audit_endpoint(
 ) -> list[AuditRecordResponse]:
     """查询审计记录。
 
-    ⚠️ **只有平台管理员能查全部审计** ——
+     **只有平台管理员能查全部审计** ——
     租户管理员查审计会看到别的租户的操作记录。
 
     Raises:
         HTTPException: 权限不足
     """
-    del actor  # ⚠️ 显式标记未使用 —— 避免 ARG001
+    del actor  #  显式标记未使用 —— 避免 ARG001
 
-    # ⚠️ query() 返回 AuditRecord（分页容器），不是 list ——
+    #  query() 返回 AuditRecord（分页容器），不是 list ——
     #    审计表会很大，不能一次全拉。
     page = await context.audit.query(limit=100)
 
@@ -306,13 +306,13 @@ async def list_admins_endpoint(
 ) -> list[UserAccountResponse]:
     """列出所有管理员授权记录。
 
-    ⚠️ **只返回授权信息，不返回用户私有内容** ——
+     **只返回授权信息，不返回用户私有内容** ——
     这是「管理员默认看不到私有内容」原则的落地。
 
     Raises:
         HTTPException: 权限不足
     """
-    del actor  # ⚠️ 显式标记未使用 —— 避免 ARG001
+    del actor  #  显式标记未使用 —— 避免 ARG001
 
     grants = await context.grants.list_admins()
 
@@ -336,14 +336,14 @@ async def list_admins_endpoint(
 def _to_grant_request(payload: GrantRoleRequest, role: RoleName) -> Any:
     """把 HTTP 请求模型转成用例请求。
 
-    ⚠️ 用例层的 `GrantRoleRequest` 与 HTTP 层的同名但字段不同
+     用例层的 `GrantRoleRequest` 与 HTTP 层的同名但字段不同
        （用例层用 RoleName 枚举，HTTP 层用字符串）——
        所以要显式转换，不能直接传。
     """
     return UseCaseGrantRoleRequest(
         target_user_id=payload.user_id,
         role=role,
-        # ⚠️ HTTP 层用 UUID，用例层用 str —— 这里显式转换。
+        #  HTTP 层用 UUID，用例层用 str —— 这里显式转换。
         #    两层用不同类型不是疏忽：UUID 只在有 UUID 语义时用，
         #    而 tenant_id 在用例层可能来自旧数据（纯字符串）。
         tenant_id=str(payload.tenant_id) if payload.tenant_id else None,
@@ -362,7 +362,7 @@ def _to_suspend_request(payload: SuspendUserRequest) -> Any:
 def _as_uuid_or_none(value: str | UUID | None) -> UUID | None:
     """把值转成 UUID，失败返回 None。
 
-    ⚠️ 审计记录的 target_id 与授权的 tenant_id 都是字符串 ——
+     审计记录的 target_id 与授权的 tenant_id 都是字符串 ——
        可能是 user_id 也可能是别的东西。
        转不成 UUID 就返回 None，不能让整个列表接口 500。
     """

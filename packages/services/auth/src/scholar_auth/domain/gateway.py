@@ -1,6 +1,6 @@
 """网关签名校验 —— 让「能直连后端」不再等于「能伪造身份」。
 
-⚠️ 背景（nanobuddy 的短板）：
+ 背景（nanobuddy 的短板）：
 
    nanobuddy 用明文 header 传管理员身份：
 
@@ -81,7 +81,7 @@ class GatewayHeaders:
 def _sign(payload: str, secret: str) -> str:
     """计算 HMAC-SHA256 签名。
 
-    ⚠️ 用 `compare_digest` 比较 —— 防时序攻击。
+     用 `compare_digest` 比较 —— 防时序攻击。
     """
     return hmac.new(
         secret.encode("utf8"),
@@ -98,7 +98,7 @@ def sign_gateway_headers(
 ) -> GatewayHeaders:
     """生成网关签名头。
 
-    ⚠️ **只有网关能调用这个** —— 下游服务只调用 verify。
+     **只有网关能调用这个** —— 下游服务只调用 verify。
 
     Args:
         user_id: 用户 ID
@@ -170,7 +170,7 @@ def verify_gateway_signature(
     if age > ttl:
         raise GatewaySignatureExpiredError(f"签名已过期（{int(age)} 秒前）")
 
-    # ⚠️ 未来时间戳也要拒 —— 否则可以签一个「永远不过期」的时间
+    #  未来时间戳也要拒 —— 否则可以签一个「永远不过期」的时间
     if age < -ttl:
         raise GatewaySignatureError("时间戳在未来")
 

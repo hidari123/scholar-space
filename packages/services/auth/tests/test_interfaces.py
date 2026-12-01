@@ -1,6 +1,6 @@
 """HTTP 接口层测试 —— 管理员端点 + 网关签名校验。
 
-⚠️ 这组测试验证的是**安全边界**：
+ 这组测试验证的是**安全边界**：
     · 签名不对 → 401，请求进不了路由
     · 角色不对 → 403
     · 自举授权 → 403
@@ -29,7 +29,7 @@ from scholar_auth.interfaces.app import create_app
 from scholar_auth.interfaces.routers.admin import get_auth_context
 
 #: 测试用网关密钥。
-# ⚠️ S105（硬编码密码）在这里是**误报** ——
+#  S105（硬编码密码）在这里是**误报** ——
 #    这是测试用的固定密钥，不是真实凭据。
 TEST_SECRET = "test-gateway-secret"  # noqa: S105
 
@@ -53,7 +53,7 @@ def context() -> AuthContext:
 def client(context: AuthContext, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     """构造测试客户端。
 
-    ⚠️ 每个测试拿到**独立的**上下文 —— 用 dependency_overrides 注入。
+     每个测试拿到**独立的**上下文 —— 用 dependency_overrides 注入。
     """
     monkeypatch.setenv("SCHOLARSPAWN_GATEWAY_SECRET", TEST_SECRET)
 
@@ -93,7 +93,7 @@ def target_id() -> UUID:
 
 
 class TestGatewaySignature:
-    """⚠️ 网关签名校验 —— 安全边界的第一道。"""
+    """ 网关签名校验 —— 安全边界的第一道。"""
 
     def test_missing_headers_returns_401(self, client: TestClient) -> None:
         """没有签名头 → 401。"""
@@ -111,13 +111,13 @@ class TestGatewaySignature:
         assert response.status_code == 401
 
     def test_expired_signature_returns_401(self, client: TestClient, admin_id: UUID) -> None:
-        """⚠️ 签名过期 → 401（防重放）。"""
+        """ 签名过期 → 401（防重放）。"""
         headers = signed_headers(admin_id, ["platform_admin"], timestamp=int(time.time()) - 120)
         response = client.get("/api/admin/admins", headers=headers)
         assert response.status_code == 401
 
     def test_future_timestamp_returns_401(self, client: TestClient, admin_id: UUID) -> None:
-        """⚠️ 未来时间戳 → 401。
+        """ 未来时间戳 → 401。
 
         否则可以签一个「永远不过期」的时间戳。
         """
@@ -126,14 +126,14 @@ class TestGatewaySignature:
         assert response.status_code == 401
 
     def test_tampered_user_id_returns_401(self, client: TestClient, admin_id: UUID) -> None:
-        """⚠️ 改了 user_id 但没重签 → 401（防串号）。"""
+        """ 改了 user_id 但没重签 → 401（防串号）。"""
         headers = signed_headers(admin_id, ["platform_admin"])
         headers["X-Scholar-User-Id"] = str(uuid4())
         response = client.get("/api/admin/admins", headers=headers)
         assert response.status_code == 401
 
     def test_tampered_roles_returns_401(self, client: TestClient, admin_id: UUID) -> None:
-        """⚠️ 把 member 改成 platform_admin → 401（防提权）。"""
+        """ 把 member 改成 platform_admin → 401（防提权）。"""
         headers = signed_headers(admin_id, ["member"])
         headers["X-Scholar-Roles"] = "platform_admin"
         response = client.get("/api/admin/admins", headers=headers)
@@ -147,7 +147,7 @@ class TestGatewaySignature:
 
 
 class TestRoleChecks:
-    """⚠️ 角色检查 —— 安全边界的第二道。"""
+    """ 角色检查 —— 安全边界的第二道。"""
 
     def test_non_admin_returns_403(self, client: TestClient, admin_id: UUID) -> None:
         """普通成员访问管理员端点 → 403。"""
@@ -198,7 +198,7 @@ class TestGrantRole:
     async def test_grant_role_requires_reason(
         self, client: TestClient, context: AuthContext, admin_id: UUID, target_id: UUID
     ) -> None:
-        """⚠️ 没有原因 → 422（reason 是必填的）。
+        """ 没有原因 → 422（reason 是必填的）。
 
         审计没有原因等于没记录。
         """
@@ -217,7 +217,7 @@ class TestGrantRole:
     async def test_cannot_grant_to_self(
         self, client: TestClient, context: AuthContext, admin_id: UUID
     ) -> None:
-        """⚠️ 不能给自己授权 → 403。"""
+        """ 不能给自己授权 → 403。"""
         await context.accounts.set_status(admin_id, UserStatus.ACTIVE)
 
         headers = signed_headers(admin_id, ["platform_admin"])
@@ -253,7 +253,7 @@ class TestGrantRole:
     def test_extra_field_returns_422(
         self, client: TestClient, admin_id: UUID, target_id: UUID
     ) -> None:
-        """⚠️ 多余字段 → 422。
+        """ 多余字段 → 422。
 
         客户端以为传了 `role` 就能提权，实际被拒绝了 —— 早失败好过静默忽略。
         """
@@ -296,7 +296,7 @@ class TestSuspendUser:
     async def test_cannot_suspend_self(
         self, client: TestClient, context: AuthContext, admin_id: UUID
     ) -> None:
-        """⚠️ 不能停用自己 → 403。"""
+        """ 不能停用自己 → 403。"""
         await context.accounts.set_status(admin_id, UserStatus.ACTIVE)
 
         headers = signed_headers(admin_id, ["platform_admin"])
@@ -311,7 +311,7 @@ class TestSuspendUser:
     def test_path_body_mismatch_returns_422(
         self, client: TestClient, admin_id: UUID, target_id: UUID
     ) -> None:
-        """⚠️ 路径与请求体的 user_id 不一致 → 422。
+        """ 路径与请求体的 user_id 不一致 → 422。
 
         防止「A 的路径 + B 的 body」这种混淆。
         """
@@ -326,7 +326,7 @@ class TestSuspendUser:
 
 
 class TestAuditTrail:
-    """⚠️ 审计 —— 每一次写操作都要留痕。"""
+    """ 审计 —— 每一次写操作都要留痕。"""
 
     @pytest.mark.asyncio
     async def test_grant_creates_audit_record(
@@ -393,7 +393,7 @@ class TestHealth:
     """健康检查。"""
 
     def test_health_is_public(self, client: TestClient) -> None:
-        """⚠️ 健康检查不需要签名。
+        """ 健康检查不需要签名。
 
         负载均衡器探活没有签名 —— 要求签名会导致探活失败。
         """

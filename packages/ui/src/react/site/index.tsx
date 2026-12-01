@@ -942,15 +942,15 @@ export interface SiteShellProps {
   children?: ReactNode;
   className?: string | undefined;
   /**
-   * ⚠️ **⭐ 内容宽度覆盖** —— ⚠️ **优先级高于 `SiteConfig.contentWidth`**。
+   *  ** 内容宽度覆盖** ——  **优先级高于 `SiteConfig.contentWidth`**。
    *
-   * ⚠️ **⚠️ 为什么布局层要管宽度** ——
-   *   ⚠️ **参考 ProComponents 的 `ProLayout`**：
-   *   ⚠️ **内容宽度是「布局层」的职责**，⚠️ **不是每个页面各管各的**。
-   *   ⚠️ **实测**：⚠️ **每个页面自己定宽度**，⚠️ **结果 6 个站宽窄不一**，
-   *   ⚠️ **切页面时内容会「跳」**。
+   *  ** 为什么布局层要管宽度** ——
+   *    **参考 ProComponents 的 `ProLayout`**：
+   *    **内容宽度是「布局层」的职责**， **不是每个页面各管各的**。
+   *    **实测**： **每个页面自己定宽度**， **结果 6 个站宽窄不一**，
+   *    **切页面时内容会「跳」**。
    *
-   * ⚠️ **⚠️ 支持任意 CSS 长度** —— ⚠️ **`'900px'` / `'80%'` / `'90vw'` ⚠️ 都能传**。
+   *  ** 支持任意 CSS 长度** ——  **`'900px'` / `'80%'` / `'90vw'`  都能传**。
    */
   contentWidth?: ContentWidth | undefined;
 }
@@ -982,8 +982,8 @@ export function SiteShell({
   const features = site.features ?? {};
   const hasSidebar = features.sidebar !== false && (site.sidebar?.length ?? 0) > 0;
 
-  // ⚠️ **⭐ 内容宽度** —— ⚠️ **prop 优先于站点配置**。
-  // ⚠️ **⚠️ 默认「最大宽度」** —— ⚠️ **跟之前的保持一致**。
+  //  ** 内容宽度** ——  **prop 优先于站点配置**。
+  //  ** 默认「最大宽度」** ——  **跟之前的保持一致**。
   const resolvedWidth = resolveContentWidth(contentWidth ?? site.contentWidth);
 
   // **把可选 props 组装成对象**——
@@ -1035,11 +1035,11 @@ export function SiteShell({
 **网格底纹 + 柔光斑**，**全站统一**。*/}
             <main
               className={['ss-site-main flex-1 min-w-0 overflow-auto p-4 lg:p-6'].join(' ')}
-              // ⚠️ **⭐ 内容宽度** —— ⚠️ **布局层统一管**，⚠️ **走 CSS 变量**。
+              //  ** 内容宽度** ——  **布局层统一管**， **走 CSS 变量**。
               style={{ '--ss-site-content-max': resolvedWidth } as React.CSSProperties}
             >
-              {/* ⚠️ **⭐ 内容内层** —— ⚠️ **限宽在这层，⚠️ 不是 `<main>`**。
-                  ⚠️ **`<main>` 要满宽**，⚠️ **大气层的网格 + 柔光才铺得满**。 */}
+              {/*  ** 内容内层** ——  **限宽在这层， 不是 `<main>`**。
+                   **`<main>` 要满宽**， **大气层的网格 + 柔光才铺得满**。 */}
               <div className={['ss-site-content', className ?? ''].filter(Boolean).join(' ')}>
                 {children}
               </div>

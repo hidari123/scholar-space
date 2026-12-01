@@ -1,13 +1,13 @@
 """路由映射 —— 旧路径 → 新路径。
 
-⚠️ **切流靠「路径映射 + 特性开关」** ——
+ **切流靠「路径映射 + 特性开关」** ——
 前端零改动，后端逐步切。
 
-⚠️ **映射表是数据，不是代码** ——
+ **映射表是数据，不是代码** ——
 放在 `config/routing.yaml` 里，
 改路由不用改代码、不用重新部署。
 
-⚠️ **通配符支持** —— `/api/v2/paperinsight/*` 要能匹配
+ **通配符支持** —— `/api/v2/paperinsight/*` 要能匹配
 `/api/v2/paperinsight/123`。
 """
 
@@ -17,10 +17,10 @@ from dataclasses import dataclass, field
 from fnmatch import fnmatch
 from pathlib import Path
 
-#: ⚠️ **一条规则最少几个字段** —— 旧路径 | 新路径 | 目标服务
+#:  **一条规则最少几个字段** —— 旧路径 | 新路径 | 目标服务
 MIN_RULE_PARTS = 3
 
-#: ⚠️ **特性开关在第几个字段**（0 基）
+#:  **特性开关在第几个字段**（0 基）
 FLAG_INDEX = 3
 
 __all__ = [
@@ -35,7 +35,7 @@ __all__ = [
 class RouteRule:
     """一条路由规则.
 
-    ⚠️ **特性开关为 None 表示「总是走新服务」** ——
+     **特性开关为 None 表示「总是走新服务」** ——
     没有开关 = 已经切完了。
     """
 
@@ -55,13 +55,13 @@ class RouteRule:
     def rewrite(self, path: str) -> str:
         """把旧路径改成新路径.
 
-        ⚠️ **通配符部分原样带过去** ——
+         **通配符部分原样带过去** ——
         `/api/v2/paperinsight/123` → `/api/v1/paper/insight/123`。
         """
         if "*" not in self.legacy_path:
             return self.target_path
 
-        # ⚠️ **取通配符匹配到的那一段** ——
+        #  **取通配符匹配到的那一段** ——
         prefix = self.legacy_path.split("*", 1)[0]
         suffix = path[len(prefix) :] if path.startswith(prefix) else ""
 
@@ -81,7 +81,7 @@ class RoutingConfig:
     def find(self, path: str) -> RouteRule | None:
         """找匹配的规则.
 
-        ⚠️ **按顺序，第一个命中的赢** ——
+         **按顺序，第一个命中的赢** ——
         具体路径要排在通配符前面。
         """
         for rule in self.rules:
@@ -95,7 +95,7 @@ class RoutingConfig:
 class Router:
     """路由器.
 
-    ⚠️ **特性开关是注入的** ——
+     **特性开关是注入的** ——
     路由层不该关心开关存哪儿（数据库？配置中心？）。
     """
 
@@ -112,11 +112,11 @@ class Router:
         """
         rule = self.config.find(path)
 
-        # ⚠️ **没匹配到 → 走默认（旧的）**
+        #  **没匹配到 → 走默认（旧的）**
         if rule is None:
             return None
 
-        # ⚠️ **开关没开 → 走旧的** ——
+        #  **开关没开 → 走旧的** ——
         # 这是「逐步切流」的关键。
         if rule.flag is not None and not self.flags.get(rule.flag, False):
             return None
@@ -132,11 +132,11 @@ class Router:
 def load_routing_config(path: Path | str) -> RoutingConfig:
     """从 YAML 加载路由配置.
 
-    ⚠️ **不引入 PyYAML** ——
+     **不引入 PyYAML** ——
     这个文件结构很简单，自己解析更轻。
     真要用 YAML 就加 `pyyaml` 依赖。
 
-    ⚠️ **格式**（每行一条规则）：
+     **格式**（每行一条规则）：
     ```
     routes:
       /api/v2/agent/flows | /api/v1/orchestra/flows | orchestra | orchestra.flows
@@ -171,7 +171,7 @@ def load_routing_config(path: Path | str) -> RoutingConfig:
         if not in_routes:
             continue
 
-        # ⚠️ **管道分隔** —— 比 YAML 的嵌套列表好读
+        #  **管道分隔** —— 比 YAML 的嵌套列表好读
         parts = [part.strip() for part in line.split("|")]
         if len(parts) < MIN_RULE_PARTS:
             continue

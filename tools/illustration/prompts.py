@@ -1,18 +1,18 @@
 """插画生成 —— 24 个场景 × 6 套配色。
 
-⚠️ **核心设计** ——
+ **核心设计** ——
    ① **角色锁定** —— 所有场景用**同一个角色**（参考图里的男生），
       这样整套插画有连续性，是「我们的吉祥物」。
    ② **风格锚定** —— 传参考图，让模型继承画风。
    ③ **配色方案化** —— 毛衣=主色，裤子=辅色，头发=深色，鞋子=浅色。
 
-⚠️ **实测踩过的坑** ——
+ **实测踩过的坑** ——
    · `prompt_optimizer=False` → 空白图（image-01），H3 用 `disable_prompt_enhanced`
-   · JSON 传 images → 各种 `wrong type`；✅ 必须 multipart + 同名 `image` 重复传
+   · JSON 传 images → 各种 `wrong type`； 必须 multipart + 同名 `image` 重复传
    · 绿幕必须给 hex（#00B140）+ saturated，否则 dominance 只有 20 抠不动
    · 必须 despill，否则边缘 85% 带绿边
    · prompt 里写 "light-coloured shirt" → 模型理解成素体
-     ⚠️ 必须写 "completely different colour from their skin"
+      必须写 "completely different colour from their skin"
 """
 
 import base64
@@ -26,7 +26,7 @@ from pathlib import Path
 API_BASE = "https://api.minimaxi.com/v1"
 KEY = os.environ.get("MINIMAX_CN_API_KEY", "")
 
-# ⚠️ **项目路径**
+#  **项目路径**
 PROJECT = Path(r"C:\work\scholarspace")
 REFS_DIR = PROJECT / "assets" / "illustration" / "refs"
 RAW_DIR = PROJECT / "assets" / "illustration" / "raw"
@@ -238,7 +238,7 @@ SCENES = {
 def build_prompt(scene_description: str, colors: dict) -> str:
     """拼出完整 prompt。
 
-    ⚠️ **顺序很关键**（实测）——
+     **顺序很关键**（实测）——
        ① 风格（锚定参考图）
        ② 角色 + 服装（明确颜色 + 明确不是肤色）
        ③ 场景主体
@@ -278,7 +278,7 @@ def build_prompt(scene_description: str, colors: dict) -> str:
 def call_edits(prompt: str, reference_paths: list[Path], n: int = 1) -> dict:
     """multipart/form-data 调 /v1/images/edits。
 
-    ⚠️ **多张参考图要用同名 `image` 重复传** —— `image1`/`image2` 会报
+     **多张参考图要用同名 `image` 重复传** —— `image1`/`image2` 会报
        "image is required"。
     """
     boundary = "----DSHBoundary1234567890"
@@ -346,7 +346,7 @@ def save_results(result: dict, scene_id: str, scheme_id: str) -> int:
 if __name__ == "__main__":
     import sys
 
-    # ⚠️ **命令行参数** —— 只跑指定场景/配色，方便分批
+    #  **命令行参数** —— 只跑指定场景/配色，方便分批
     only_scene = sys.argv[1] if len(sys.argv) > 1 else None
     only_scheme = sys.argv[2] if len(sys.argv) > 2 else None
     candidates = int(sys.argv[3]) if len(sys.argv) > 3 else 1
@@ -376,16 +376,16 @@ if __name__ == "__main__":
             result = call_edits(prompt, references, n=candidates)
 
             if "__error__" in result:
-                print(f"  ❌ {scene_id}/{scheme_id}: {result.get('body', '')[:120]}")
+                print(f"   {scene_id}/{scheme_id}: {result.get('body', '')[:120]}")
                 total_failed += 1
                 continue
 
             saved = save_results(result, scene_id, scheme_id)
             if saved:
-                print(f"  ✅ {scene_id}/{scheme_id}: {saved} 张")
+                print(f"   {scene_id}/{scheme_id}: {saved} 张")
                 total_done += 1
             else:
-                print(f"  ⚠️ {scene_id}/{scheme_id}: 无图")
+                print(f"   {scene_id}/{scheme_id}: 无图")
                 total_failed += 1
 
             time.sleep(1)

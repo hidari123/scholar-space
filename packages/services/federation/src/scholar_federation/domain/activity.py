@@ -1,11 +1,11 @@
 """领域模型 —— ActivityPub 活动。
 
-⚠️ **ActivityPub 是协议栈，不是社区业务** ——
+ **ActivityPub 是协议栈，不是社区业务** ——
 所以 federation 是**独立的包**，不跟 community 混在一起。
 
-⚠️ **社区可以不带联邦跑** —— 部署更简单。
+ **社区可以不带联邦跑** —— 部署更简单。
 
-⚠️ **只实现必要的活动类型**：
+ **只实现必要的活动类型**：
 | 类型 | 方向 | 说明 |
 |---|---|---|
 | `Create` | 出 | 发布帖子 |
@@ -44,7 +44,7 @@ class ActivityType(StrEnum):
     LIKE = "Like"
     ANNOUNCE = "Announce"
     UNDO = "Undo"
-    #: ⚠️ **收到不认识的活动** —— 要记录，不能静默丢弃
+    #:  **收到不认识的活动** —— 要记录，不能静默丢弃
     UNKNOWN = "Unknown"
 
 
@@ -61,7 +61,7 @@ class ObjectType(StrEnum):
 class Actor:
     """演员（联邦里的账号）.
 
-    ⚠️ **这是「远端」演员** ——
+     **这是「远端」演员** ——
     本地演员在 community 包里，这里只存联邦需要的字段。
     """
 
@@ -96,7 +96,7 @@ class Actor:
 class Activity:
     """活动.
 
-    ⚠️ **`id` 必须是完整 URL** ——
+     **`id` 必须是完整 URL** ——
     ActivityPub 用 URL 做幂等键。
     """
 
@@ -140,7 +140,7 @@ class Activity:
 class InboxItem:
     """收件箱条目.
 
-    ⚠️ **收下所有活动** ——
+     **收下所有活动** ——
     即使不认识，也要记下来（审计 + 将来重放）。
     """
 

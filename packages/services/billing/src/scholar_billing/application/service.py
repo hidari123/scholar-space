@@ -1,9 +1,9 @@
 """账本服务 —— 记账、查余额、预占结算。
 
-⚠️ **所有余额都从账目算出来** ——
+ **所有余额都从账目算出来** ——
    不维护「当前余额」这种可变状态。
 
-⚠️ **幂等** ——
+ **幂等** ——
    同一个 `idempotency_key` 重复提交只会记一次。
    这是重试安全的前提。
 """
@@ -38,7 +38,7 @@ class BillingError(Exception):
 class InsufficientBalanceError(BillingError):
     """额度不足.
 
-    ⚠️ **单独一个异常** ——
+     **单独一个异常** ——
     调用方要区分「额度不足」（提示用户充值）
     和「系统出错」（重试）。
     """
@@ -121,7 +121,7 @@ class LedgerService:
     async def balance(self, owner_id: int, unit: str = "credit") -> Balance:
         """查余额.
 
-        ⚠️ **从账目算出来** —— 不读任何「当前余额」字段。
+         **从账目算出来** —— 不读任何「当前余额」字段。
         """
         account = await self._accounts.get_or_create(owner_id, unit)
         return await self._balance_of(account.account_id)
@@ -134,7 +134,7 @@ class LedgerService:
         total = 0
         consumed = 0
 
-        # ⚠️ **先建索引** —— 冲正时要找原账目
+        #  **先建索引** —— 冲正时要找原账目
         by_id = {entry.entry_id: entry for entry in entries}
 
         for entry in entries:
@@ -143,17 +143,17 @@ class LedgerService:
             elif entry.kind is EntryKind.DEBIT:
                 consumed += abs(entry.amount)
             elif entry.kind is EntryKind.REVERSAL:
-                # ⚠️ **冲正要「按原账目的语义」回退** ——
+                #  **冲正要「按原账目的语义」回退** ——
                 #    不是简单地加减总额。
                 #
                 #    冲正一条 DEBIT(-30)  → consumed -= 30
                 #    冲正一条 CREDIT(+100) → total   -= 100
                 #
-                #    ⚠️ 写死「只减 consumed」的话，
+                #     写死「只减 consumed」的话，
                 #    冲正充值时余额不会变对。
                 original = by_id.get(entry.reverses_entry_id)
                 if original is None:
-                    # ⚠️ **找不到原账目** —— 跳过，不乱算
+                    #  **找不到原账目** —— 跳过，不乱算
                     continue
 
                 if original.kind in (EntryKind.CREDIT, EntryKind.REFUND):
@@ -219,7 +219,7 @@ class LedgerService:
     ) -> LedgerEntry:
         """消费.
 
-        ⚠️ **默认不允许超额** ——
+         **默认不允许超额** ——
         额度不足就抛 `InsufficientBalanceError`。
 
         :param allow_negative: 是否允许透支（管理员补录时用）
@@ -257,7 +257,7 @@ class LedgerService:
     ) -> LedgerEntry:
         """退款.
 
-        ⚠️ **退款是加钱** —— 不是撤销原消费。
+         **退款是加钱** —— 不是撤销原消费。
         """
         if amount <= 0:
             raise ValueError("退款金额必须大于 0")
@@ -282,7 +282,7 @@ class LedgerService:
     ) -> LedgerEntry:
         """冲正一条账目.
 
-        ⚠️ **不删原账目** —— 写一条相反的。
+         **不删原账目** —— 写一条相反的。
         账本是只追加的。
 
         :raises ValueError: 找不到原账目
@@ -317,13 +317,13 @@ class LedgerService:
     ) -> Reservation:
         """预占额度.
 
-        ⚠️ **预占前先检查够不够** ——
+         **预占前先检查够不够** ——
         不然用户可以同时开 100 个任务。
 
         :raises InsufficientBalanceError: 额度不足
         :raises ValueError: 金额不是正数
         """
-        del description  # ⚠️ 预占本身不记账，说明用不上
+        del description  #  预占本身不记账，说明用不上
 
         if amount <= 0:
             raise ValueError("预占金额必须大于 0")
@@ -337,7 +337,7 @@ class LedgerService:
             )
 
         reservation = Reservation(
-            # ⚠️ **用 UUID** —— 余额里的 reserved 是 int 不是 list，
+            #  **用 UUID** —— 余额里的 reserved 是 int 不是 list，
             #    拿它当计数会报错，而且就算能算也会撞。
             reservation_id=f"res-{uuid4()}",
             account_id=account.account_id,
@@ -357,7 +357,7 @@ class LedgerService:
     ) -> LedgerEntry:
         """结算预占.
 
-        ⚠️ **实际消耗可能比预占多或少** ——
+         **实际消耗可能比预占多或少** ——
         多退少补：预占 100 实际用了 60，
         就只扣 60，剩下 40 自动释放。
 
@@ -373,7 +373,7 @@ class LedgerService:
         if actual_amount < 0:
             raise ValueError("实际消耗不能是负数")
 
-        # ⚠️ **先把预占标记成已结算** —— 否则可用额度一直扣着
+        #  **先把预占标记成已结算** —— 否则可用额度一直扣着
         await self._ledger.save_reservation(
             Reservation(
                 reservation_id=reservation.reservation_id,
@@ -385,7 +385,7 @@ class LedgerService:
         )
 
         if actual_amount == 0:
-            # ⚠️ **没用完也没超** —— 全部释放，不记账
+            #  **没用完也没超** —— 全部释放，不记账
             return LedgerEntry(
                 entry_id="",
                 account_id=account.account_id,
@@ -395,7 +395,7 @@ class LedgerService:
                 unit=unit,
             )
 
-        # ⚠️ **超了预占也要扣** —— 否则能靠预占绕过额度检查
+        #  **超了预占也要扣** —— 否则能靠预占绕过额度检查
         balance = await self._balance_of(account.account_id)
         if actual_amount > balance.available + reservation.amount:
             raise InsufficientBalanceError(
@@ -453,7 +453,7 @@ class LedgerService:
     ) -> LedgerEntry:
         """追加账目.
 
-        ⚠️ **幂等检查在追加之前** ——
+         **幂等检查在追加之前** ——
         重复提交同一个键不重复记账。
         """
         if idempotency_key:
@@ -461,10 +461,10 @@ class LedgerService:
             if existing is not None:
                 return existing
 
-        # ⚠️ **账目 ID 必须唯一** ——
+        #  **账目 ID 必须唯一** ——
         # 用「账户 + 类型 + 金额」拼 ID 会撞：
         # 两次扣 30 的 ID 完全一样。
-        # ⚠️ **用 UUID** —— 唯一性由它保证，不靠拼接。
+        #  **用 UUID** —— 唯一性由它保证，不靠拼接。
         entry = LedgerEntry(
             entry_id=f"ent-{uuid4()}",
             account_id=account_id,

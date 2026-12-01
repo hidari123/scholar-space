@@ -1,7 +1,7 @@
 /**
  * 命令注册表 —— 内核命令。
  *
- * ⚠️ 内核命令 = 所有独立仓都能用的通用能力。
+ *  内核命令 = 所有独立仓都能用的通用能力。
  *    领域命令由各仓通过插件提供。
  */
 
@@ -32,7 +32,7 @@ export interface CommandContext {
   /**
    * 命令行标志（`--key value` 或 `--key`）。
    *
-   * ⚠️ 之前 flags 只在 parseArgs 里，**没有传给命令** ——
+   *  之前 flags 只在 parseArgs 里，**没有传给命令** ——
    *    导致 `sync --kind typescript` 里的 kind 丢失，
    *    静默降级成 python。
    */

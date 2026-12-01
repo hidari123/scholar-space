@@ -1,6 +1,6 @@
 """对象存储端口 —— 依赖倒置的关键。
 
-⚠️ domain/application 层只认这个 Protocol，不认 MinIO / boto3。
+ domain/application 层只认这个 Protocol，不认 MinIO / boto3。
    实现放在 infrastructure 层，由组装根注入。
 
 这样做的收益：

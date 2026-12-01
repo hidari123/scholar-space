@@ -1,6 +1,6 @@
 """错误体系 —— 全部后端子项目共用。
 
-⚠️ 错误码与前端 `packages/conventions/api/error-codes.json` 必须严格一致。
+ 错误码与前端 `packages/conventions/api/error-codes.json` 必须严格一致。
    契约来源：packages/conventions/api/error-codes.json
 
 分段规则：
@@ -42,7 +42,7 @@ __all__ = [
 class ErrorCode:
     """错误码常量。
 
-    ⚠️ 与 `packages/conventions/api/error-codes.json` 同步。
+     与 `packages/conventions/api/error-codes.json` 同步。
     """
 
     OK: Final = 0
@@ -178,7 +178,7 @@ class AuthenticationError(AppError):
 class PermissionDeniedError(AppError):
     """无权限。
 
-    ⚠️ 不叫 `PermissionDeniedError` —— 那会遮蔽 Python 内置异常，
+     不叫 `PermissionDeniedError` —— 那会遮蔽 Python 内置异常，
     业务代码写 `except PermissionDeniedError` 会意外抓到本异常。
     """
 

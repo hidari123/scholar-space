@@ -20,7 +20,7 @@
 /**
  * The Next config shape.
  *
- * ⚠️ **Why not `import type { NextConfig } from 'next'`** ——
+ *  **Why not `import type { NextConfig } from 'next'`** ——
  *   `packages/conventions` is a pure config directory with no
  *   dependencies. Importing from `next` here would make every
  *   consumer need `next` installed just to type check this file,
@@ -83,7 +83,7 @@ export interface NextConfigOptions {
  *   workspace copy gives us source maps that point at the real TS source,
  *   which makes stack traces in production readable.
  *
- * ⚠️ The published npm package still works -- `transpilePackages`
+ *  The published npm package still works -- `transpilePackages`
  *   only affects how Next resolves the module inside this workspace.
  */
 const TRANSPILE_PACKAGES = ['@scholarspace/ui'];
@@ -98,26 +98,26 @@ export function createNextConfig(options: NextConfigOptions): NextConfigShape {
   const { siteId, backendUrl, overrides } = options;
 
   return {
-    // ⚠️ **⚠️ `transpilePackages` 必须有** ——
+    //  ** `transpilePackages` 必须有** ——
     //   Without it, Next treats @scholarspace/ui as an external package
     //   and skips the source transform, which breaks the 'use client'
     //   boundary and the Tailwind source scanning.
     transpilePackages: TRANSPILE_PACKAGES,
 
-    // ⚠️ **⚠️ `output` 用 standalone** ——
+    //  ** `output` 用 standalone** ——
     //   Smallest production image; Next traces only the files we import.
     output: 'standalone',
 
-    // ⚠️ **Strict mode is the default in Next 13+** ——
+    //  **Strict mode is the default in Next 13+** ——
     //   React strict mode double-invokes effects in dev to surface bugs.
     //   We keep it on deliberately.
     reactStrictMode: true,
 
-    // ⚠️ **`poweredByHeader: false`** ——
+    //  **`poweredByHeader: false`** ——
     //   Do not advertise the framework to scanners.
     poweredByHeader: false,
 
-    // ⚠️ **`outputFileTracingRoot`** ——
+    //  **`outputFileTracingRoot`** ——
     //   Point at the repo root so monorepo file tracing works.
     //   Each site overrides this to its own repo root.
     outputFileTracingRoot: process.cwd(),
@@ -127,16 +127,16 @@ export function createNextConfig(options: NextConfigOptions): NextConfigShape {
       ...(backendUrl ? { NEXT_PUBLIC_API_BASE_URL: backendUrl } : {}),
     },
 
-    // ⚠️ **Image optimization config** ——
+    //  **Image optimization config** ——
     //   The illustrations live in @scholarspace/ui and are served locally.
     images: {
       formats: ['image/avif', 'image/webp'],
-      // ⚠️ **Local patterns** ——
+      //  **Local patterns** ——
         //   Illustrations are imported from the ui package assets folder.
         remotePatterns: [],
     },
 
-    // ⚠️ **`experimental.optimizePackageImports`** ——
+    //  **`experimental.optimizePackageImports`** ——
     //   AntD is big and its package layout is flat, so Next can
     //   tree-shake the barrel safely.
     //

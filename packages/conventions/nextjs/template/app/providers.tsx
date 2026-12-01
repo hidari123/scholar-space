@@ -10,7 +10,7 @@
  *   这样整个 Provider 树就是一个 client boundary，
  *   页面内容（服务端组件）依然在 boundary 之外。
  *
- * ⚠️ **这是 App Router 的核心模式** ——
+ *  **这是 App Router 的核心模式** ——
  *   服务端布局 -> client providers -> 服务端页面。
  */
 
@@ -35,14 +35,14 @@ export interface ProvidersProps {
  * @returns the provider tree
  */
 export function Providers({ brand, locale, children }: ProvidersProps) {
-  // ⚠️ **QueryClient 必须在 client 里用 useState 创建** ——
-  //   模块级的单例在服务端会被多个请求共享，⚠️ **缓存会串**。
+  //  **QueryClient 必须在 client 里用 useState 创建** ——
+  //   模块级的单例在服务端会被多个请求共享， **缓存会串**。
   const [queryClient] = useState(
     () =>
       new QueryClient({
         defaultOptions: {
           queries: {
-            // ⚠️ **SSR 场景下不重复取数** —— ⚠️ **数据在服务端已经取过**。
+            //  **SSR 场景下不重复取数** ——  **数据在服务端已经取过**。
             staleTime: 60_000,
             refetchOnWindowFocus: false,
           },

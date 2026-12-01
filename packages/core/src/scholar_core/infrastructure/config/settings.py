@@ -1,6 +1,6 @@
 """配置 —— 所有后端子项目共用。
 
-⚠️ 位于 **infrastructure** 层而非 domain 层：
+ 位于 **infrastructure** 层而非 domain 层：
    配置必须读环境变量（pydantic_settings），而 domain 层禁止任何外部依赖（G2 护栏）。
    业务代码通过 `scholar_core.get_settings()` 使用，不需要知道它在哪一层。
 
@@ -106,7 +106,7 @@ class StorageSettings(BaseSettings):
 class LLMSettings(BaseSettings):
     """模型网关配置。
 
-    ⚠️ 只放**通用**配置；具体模型清单在 `llm` 子项目里。
+     只放**通用**配置；具体模型清单在 `llm` 子项目里。
     """
 
     model_config = SettingsConfigDict(env_prefix="SCHOLAR_LLM__", env_nested_delimiter="__")
@@ -149,9 +149,9 @@ class CoreSettings(BaseSettings):
         extra="ignore",
     )
 
-    #: 运行环境。⚠️ 不用它做分支判断，只用于日志与监控标签。
+    #: 运行环境。 不用它做分支判断，只用于日志与监控标签。
     #:
-    #: ⚠️ 用 AliasChoices 而非单一 validation_alias：
+    #:  用 AliasChoices 而非单一 validation_alias：
     #:    单一 alias 会让 `CoreSettings(environment="prod")` 这个构造入参失效
     #:    （pydantic-settings 只认 alias，不再认字段名）。
     #:    AliasChoices 让两种写法都能用：
@@ -195,7 +195,7 @@ class CoreSettings(BaseSettings):
 def get_settings() -> CoreSettings:
     """获取配置（单例）。
 
-    ⚠️ 首次调用会校验全部配置；配置非法 → 启动即失败（这是有意的）。
+     首次调用会校验全部配置；配置非法 → 启动即失败（这是有意的）。
     """
     return CoreSettings()
 

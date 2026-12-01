@@ -17,12 +17,12 @@ print("\n各方案的 lightBgBase（页面底色）：")
 for match in re.finditer(r"id: '(\w+)'.*?lightBgBase: '([^']+)'", palettes, re.DOTALL):
     print(f"  {match.group(1):10s} {match.group(2)}")
 
-print("\n⚠️ **但 theme-builder.ts 里有没有引用这些字段？**")
+print("\n **但 theme-builder.ts 里有没有引用这些字段？**")
 builder = (UI / "theme" / "theme-builder.ts").read_text(encoding="utf-8")
 for field in ["lightBgBase", "lightBgContainer", "lightBorder", "lightText"]:
     in_palettes = field in palettes
     in_builder = field in builder
-    marker = "❌ 没接入" if (in_palettes and not in_builder) else "✅ 已接入"
+    marker = " 没接入" if (in_palettes and not in_builder) else " 已接入"
     print(f"  {field:20s} palettes:{in_palettes!s:5s}  builder:{in_builder!s:5s}  {marker}")
 
 print("\n" + "=" * 70)
@@ -64,10 +64,10 @@ for layer_dir in sorted((UI / "react").iterdir()):
     print(f"\n── {layer_dir.name} ──")
     print(f"  自研({len(custom)}): {', '.join(custom[:8])}{' …' if len(custom) > 8 else ''}")
     if antd:
-        print(f"  ⚠️ 直接用 AntD({len(antd)}): {', '.join(antd)}")
+        print(f"   直接用 AntD({len(antd)}): {', '.join(antd)}")
 
 print(f"\n合计：自研 {total_custom} 个 / 直接用 AntD {total_antd} 个")
-print(f"⚠️ **AntD 直接占比 {total_antd / (total_custom + total_antd) * 100:.0f}%**")
+print(f" **AntD 直接占比 {total_antd / (total_custom + total_antd) * 100:.0f}%**")
 
 print("\n" + "=" * 70)
 print("③ 重复的目录结构")

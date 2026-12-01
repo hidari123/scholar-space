@@ -1,6 +1,6 @@
 """内存存储实现 —— 开发与测试用。
 
-⚠️ 生产环境用 PostgreSQL 实现（接口完全一致）。
+ 生产环境用 PostgreSQL 实现（接口完全一致）。
 
 刻意加锁 —— 测试并发跑时不加锁会偶发失败。
 """
@@ -63,7 +63,7 @@ class InMemoryGrantRepository:
     async def grant(self, grant: AdminGrant) -> AdminGrant:
         """新增授权。
 
-        ⚠️ 同一用户同一角色重复授权 → 视为续期（更新原记录的时间与原因）。
+         同一用户同一角色重复授权 → 视为续期（更新原记录的时间与原因）。
         """
         async with self._lock:
             for index, existing in enumerate(self._grants):
@@ -97,7 +97,7 @@ class InMemoryGrantRepository:
     async def list_admins(self, tenant_id: str | None = None) -> tuple[AdminGrant, ...]:
         """列出管理员。
 
-        ⚠️ `tenant_id=None` 表示**列出所有租户**的管理员。
+         `tenant_id=None` 表示**列出所有租户**的管理员。
            调用方要清楚区分「不限租户」与「本租户」——
            租户管理员调用时必须传自己的 tenant_id。
         """
@@ -122,7 +122,7 @@ class InMemoryAuditRepository:
     async def record(self, action: AdminAction) -> AdminAction:
         """写入审计记录。
 
-        ⚠️ 失败的操作也记录 —— 审计要能看到「尝试过」。
+         失败的操作也记录 —— 审计要能看到「尝试过」。
         """
         async with self._lock:
             self._actions.append(action)

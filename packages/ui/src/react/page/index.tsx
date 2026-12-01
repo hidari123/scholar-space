@@ -85,9 +85,9 @@ export interface ListPageProps {
   /** 底部固定操作栏。*/
   footer?: ReactNode | undefined;
   /**
-   * ⚠️ **⭐ 内容宽度** —— ⚠️ **默认「最大宽度」**。
+   *  ** 内容宽度** ——  **默认「最大宽度」**。
    *
-   * ⚠️ **⚠️ 支持任意 CSS 长度** —— ⚠️ **`'1400px'` / `'85%'` ⚠️ 都能传**。
+   *  ** 支持任意 CSS 长度** ——  **`'1400px'` / `'85%'`  都能传**。
    */
   contentWidth?: ContentWidth | undefined;
   className?: string | undefined;
@@ -124,7 +124,7 @@ export function ListPage({
 }: ListPageProps) {
   return (
     <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
-      {/* ⚠️ **⭐ 组合 `PageContainer`** —— ⚠️ **页头/工具栏/底部栏都归它管**。 */}
+      {/*  ** 组合 `PageContainer`** ——  **页头/工具栏/底部栏都归它管**。 */}
       <PageContainer
         title={title}
         description={description}
@@ -165,13 +165,13 @@ export interface DetailPageProps {
   /** 侧栏（窄屏会移到主内容下方）。*/
   aside?: ReactNode | undefined;
   /**
-   * ⚠️ **⭐ 侧栏宽度** —— ⚠️ **默认 `280px`**。
+   *  ** 侧栏宽度** ——  **默认 `280px`**。
    *
-   * ⚠️ **⚠️ 支持任意 CSS 长度** —— ⚠️ **`'320px'` / `'20rem'` / `'25%'` ⚠️ 都能传**。
+   *  ** 支持任意 CSS 长度** ——  **`'320px'` / `'20rem'` / `'25%'`  都能传**。
    */
   asideWidth?: ContentWidth | undefined;
   /**
-   * ⚠️ **⭐ 正文的最大宽度** —— ⚠️ **默认「吃满剩余空间」**。
+   *  ** 正文的最大宽度** ——  **默认「吃满剩余空间」**。
    */
   mainWidth?: ContentWidth | undefined;
   /** 加载中。*/
@@ -252,7 +252,7 @@ export function DetailPage({
 }: DetailPageProps) {
   return (
     <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
-      {/* ⚠️ **⭐ 组合 `PageContainer`** —— ⚠️ **面包屑/页头/底部栏都归它管**。 */}
+      {/*  ** 组合 `PageContainer`** ——  **面包屑/页头/底部栏都归它管**。 */}
       <PageContainer
         title={title}
         description={description}
@@ -262,7 +262,7 @@ export function DetailPage({
       >
         {/**两栏布局**——**见 `styles/pages.css` 的 `.ss-page-detail`**/}
         <div className="ss-page-detail">
-          {/** ⭐ 正文 **fit 剩下的宽度** —— ⚠️ **可传上限** */}
+          {/**  正文 **fit 剩下的宽度** ——  **可传上限** */}
           <div
             className="ss-page-detail-main"
             style={{ maxWidth: resolveContentMaxWidth(mainWidth) }}
@@ -306,11 +306,11 @@ export interface FormPageProps {
   /** 加载中（提交中）。*/
   submitting?: boolean | undefined;
   /**
-   * ⚠️ **⭐ 内容宽度** —— ⚠️ **默认 `narrow`（760px）**。
+   *  ** 内容宽度** ——  **默认 `narrow`（760px）**。
    *
-   * ⚠️ **⚠️ 为什么表单页默认窄栏** ——
-   *   ⚠️ **表单是「一列一列填」的**，⚠️ **太宽的话眼睛要来回扫**。
-   *   ⚠️ **⚠️ 但可以覆盖** —— ⚠️ **⚠️ 不传就用窄栏，⚠️ 传了按传的来**。
+   *  ** 为什么表单页默认窄栏** ——
+   *    **表单是「一列一列填」的**， **太宽的话眼睛要来回扫**。
+   *    ** 但可以覆盖** ——  ** 不传就用窄栏， 传了按传的来**。
    */
   contentWidth?: ContentWidth | undefined;
   className?: string | undefined;
@@ -343,7 +343,7 @@ export function FormPage({
 }: FormPageProps) {
   return (
     <div className={['ss-page', 'ss-page-form', className ?? ''].filter(Boolean).join(' ')}>
-      {/* ⚠️ **⭐ 组合 `PageContainer`** —— ⚠️ **宽度可配**（⚠️ **默认窄栏**）。 */}
+      {/*  ** 组合 `PageContainer`** ——  **宽度可配**（ **默认窄栏**）。 */}
       <PageContainer
         title={title}
         description={description}
@@ -398,21 +398,21 @@ export interface DashboardPageProps {
   /** 列表区。*/
   list?: ReactNode | undefined;
   /**
-   * ⚠️ **⭐ 内容宽度** —— ⚠️ **默认「最大宽度」**。
+   *  ** 内容宽度** ——  **默认「最大宽度」**。
    *
-   * ⚠️ **⚠️ 支持任意 CSS 长度** —— ⚠️ **`'1600px'` / `'90vw'` ⚠️ 都能传**。
+   *  ** 支持任意 CSS 长度** ——  **`'1600px'` / `'90vw'`  都能传**。
    */
   contentWidth?: ContentWidth | undefined;
   /**
-   * ⚠️ **⭐ 指标卡的最小宽度** —— ⚠️ **默认 `220px`**。
+   *  ** 指标卡的最小宽度** ——  **默认 `220px`**。
    *
-   * ⚠️ **⚠️ 为什么重要** ——
-   *   ⚠️ **网格是 `repeat(auto-fit, minmax(220px, 1fr))`**，
-   *   ⚠️ **最小宽���决定「一行放几个」**。
+   *  ** 为什么重要** ——
+   *    **网格是 `repeat(auto-fit, minmax(220px, 1fr))`**，
+   *    **最小宽���决定「一行放几个」**。
    */
   statMinWidth?: number | undefined;
   /**
-   * ⚠️ **⭐ 图表的最小宽度** —— ⚠️ **默认 `320px`**。
+   *  ** 图表的最小宽度** ——  **默认 `320px`**。
    */
   chartMinWidth?: number | undefined;
   className?: string | undefined;
@@ -449,7 +449,7 @@ export function DashboardPage({
 }: DashboardPageProps) {
   return (
     <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
-      {/* ⚠️ **⭐ 组合 `PageContainer`** —— ⚠️ **默认「最大宽度」**。 */}
+      {/*  ** 组合 `PageContainer`** ——  **默认「最大宽度」**。 */}
       <PageContainer
         title={title}
         description={description}
@@ -473,7 +473,7 @@ export function DashboardPage({
 
         {charts ? (
           <FadeIn delay={160}>
-            {/**图表区**——**自适应两列**，⚠️ **最小宽度可配**/}
+            {/**图表区**——**自适应两列**， **最小宽度可配**/}
             <div
               className="ss-page-grid-2"
               style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${chartMinWidth}px, 1fr))` }}
@@ -536,25 +536,25 @@ export interface EditorPageProps {
   /** 底部状态栏。*/
   statusBar?: ReactNode | undefined;
   /**
-   * ⚠️ **⭐ 左侧面板宽度** —— ⚠️ **默认 `240px`**。
+   *  ** 左侧面板宽度** ——  **默认 `240px`**。
    *
-   * ⚠️ **⚠️ 支持任意 CSS 长度** —— ⚠️ **`'280px'` / `'18rem'` / `'20%'` ⚠️ 都能传**。
+   *  ** 支持任意 CSS 长度** ——  **`'280px'` / `'18rem'` / `'20%'`  都能传**。
    */
   leftWidth?: ContentWidth | undefined;
   /**
-   * ⚠️ **⭐ 右侧面板宽度** —— ⚠️ **默认 `280px`**。
+   *  ** 右侧面板宽度** ——  **默认 `280px`**。
    */
   rightWidth?: ContentWidth | undefined;
   /**
-   * ⚠️ **⭐ 中间正文的最大宽度** —— ⚠️ **默认「吃满剩余空间」**。
+   *  ** 中间正文的最大宽度** ——  **默认「吃满剩余空间」**。
    *
-   * ⚠️ **⚠️⚠️ 为什么默认吃满** ——
-   *   ⚠️ **用户反馈：「这个三栏效果很分散，很丑」**。
-   *   ⚠️ **实测**：⚠️ **原来中间栏写死 `max-width: 760px` + `margin: 0 auto`**，
-   *   ⚠️ **两边留下大片空白**，⚠️ **看着「散」**。
-   *   ⚠️ **✅ 现在**：⚠️ **中间栏 `flex: 1`**，⚠️ **fit 剩下的宽度**。
+   *  ** 为什么默认吃满** ——
+   *    **用户反馈：「这个三栏效果很分散，很丑」**。
+   *    **实测**： **原来中间栏写死 `max-width: 760px` + `margin: 0 auto`**，
+   *    **两边留下大片空白**， **看着「散」**。
+   *    ** 现在**： **中间栏 `flex: 1`**， **fit 剩下的宽度**。
    *
-   * ⚠️ **⚠️ 想收窄就传上限** —— ⚠️ **比如 `mainWidth="900px"`**。
+   *  ** 想收窄就传上限** ——  **比如 `mainWidth="900px"`**。
    */
   mainWidth?: ContentWidth | undefined;
   className?: string | undefined;
@@ -610,7 +610,7 @@ export function EditorPage({
           </aside>
         ) : null}
 
-        {/** ⭐ 中间栏 **fit 剩下的宽度** —— ⚠️ **可传上限** */}
+        {/**  中间栏 **fit 剩下的宽度** ——  **可传上限** */}
         <div
           className="ss-page-editor-main"
           style={{ maxWidth: resolveContentMaxWidth(mainWidth) }}
@@ -649,7 +649,7 @@ export interface SettingsPageProps {
   /** 设置项。*/
   children?: ReactNode;
   /**
-   * ⚠️ **⭐ 内容宽度** —— ⚠️ **默认「最大宽度」**。
+   *  ** 内容宽度** ——  **默认「最大宽度」**。
    */
   contentWidth?: ContentWidth | undefined;
   className?: string | undefined;
@@ -669,7 +669,7 @@ export function SettingsPage({
 }: SettingsPageProps) {
   return (
     <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
-      {/* ⚠️ **⭐ 组合 `PageContainer`** —— ⚠️ **页头归它管**，⚠️ **宽度可配**。 */}
+      {/*  ** 组合 `PageContainer`** ——  **页头归它管**， **宽度可配**。 */}
       <PageContainer title={title} contentWidth={contentWidth}>
         {/**左分组 + 右内容**——**见 `styles/pages.css` 的 `.ss-page-settings`**/}
         <div className="ss-page-settings">
@@ -719,9 +719,9 @@ export interface AuthPageProps {
   /** 背景装饰。*/
   background?: ReactNode | undefined;
   /**
-   * ⚠️ **⭐ 面板宽度** —— ⚠️ **默认 `400px`**。
+   *  ** 面板宽度** ——  **默认 `400px`**。
    *
-   * ⚠️ **⚠️ 支持任意 CSS 长度** —— ⚠️ **`'460px'` / `'28rem'` ⚠️ 都能传**。
+   *  ** 支持任意 CSS 长度** ——  **`'460px'` / `'28rem'`  都能传**。
    */
   panelWidth?: ContentWidth | undefined;
   className?: string | undefined;
@@ -753,9 +753,9 @@ export function AuthPage({
         </div>
       ) : null}
 
-      {/* ⚠️ **⭐ z-index 全部提到 3** ——
-          ⚠️ **光斑层是 `z-index: 2`**（⚠️ **`mix-blend-mode` 要求它在内容之上**），
-          ⚠️ **内容压到 1 会被光斑盖住**。 */}
+      {/*  ** z-index 全部提到 3** ——
+           **光斑层是 `z-index: 2`**（ **`mix-blend-mode` 要求它在内容之上**），
+           **内容压到 1 会被光斑盖住**。 */}
       {topRight ? (
         <div style={{ position: 'absolute', top: space.lg, right: space.lg, zIndex: 3 }}>
           {topRight}

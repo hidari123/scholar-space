@@ -1,6 +1,6 @@
 """scholar-auth —— 平台鉴权与管理员服务。
 
-⚠️ 回答的是「**你能做什么**」，不是「你是谁」。
+ 回答的是「**你能做什么**」，不是「你是谁」。
 
     identity 仓（独立）  →  「你是谁」   → User / Identity / Credential
     auth 服务（本包）    →  「你能做什么」→ Role / Permission / AdminGrant

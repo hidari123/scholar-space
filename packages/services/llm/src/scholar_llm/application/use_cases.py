@@ -1,6 +1,6 @@
 """应用用例 —— LLM 调用的编排。
 
-⚠️ 这一层做三件事：
+ 这一层做三件事：
 
     ① 路由 —— 决定用哪个模型
     ② 内容语言 —— 把 `auto` 解析成具体语言并写进提示词
@@ -51,7 +51,7 @@ __all__ = [
 class LLMContext:
     """用例上下文 —— 打包注册表与厂商适配器。
 
-    ⚠️ 与 auth 服务的 `AuthContext` 同一个思路：
+     与 auth 服务的 `AuthContext` 同一个思路：
     参数打包后用例只依赖「能力」不依赖「一堆实例」。
     """
 
@@ -124,7 +124,7 @@ class StructuredContent:
 def estimate_tokens(text: str) -> int:
     """粗略估算 token 数。
 
-    ⚠️ **估算，不是精确**。
+     **估算，不是精确**。
 
     精确数要调厂商的 tokenizer API，那是一次网络往返 ——
     每次请求都调不划算。
@@ -136,8 +136,8 @@ def estimate_tokens(text: str) -> int:
     · 中文约 1.5 字符/token
     · 代码约 3 字符/token
 
-    ⚠️ 估多了 → 提前报错（保守，安全）
-    ⚠️ 估少了 → 真的超了才报错（不理想，但不会误杀）
+     估多了 → 提前报错（保守，安全）
+     估少了 → 真的超了才报错（不理想，但不会误杀）
     """
     if not text:
         return 0
@@ -158,7 +158,7 @@ def _build_messages(
 ) -> tuple[Message, ...]:
     """构造消息列表（含语言指令）。
 
-    ⚠️ **语言指令要具体** —— 「用中文回答」不如「用简体中文（Simplified Chinese）回答」
+     **语言指令要具体** —— 「用中文回答」不如「用简体中文（Simplified Chinese）回答」
        可靠。后者是模型训练数据里见过的表述。
     """
     resolved = resolve_auto_language(language, detected)
@@ -167,7 +167,7 @@ def _build_messages(
     messages: list[Message] = []
 
     system_text = system or ""
-    # ⚠️ 语言指令加在系统提示词的**最后** —— 模型对末尾的指令更敏感
+    #  语言指令加在系统提示词的**最后** —— 模型对末尾的指令更敏感
     system_text = f"{system_text}\n\n请使用 {name} 输出内容。".strip()
 
     messages.append(Message(role=MessageRole.SYSTEM, content=system_text))
@@ -194,12 +194,12 @@ def _select_model(
         preferred_model=model,
     )
 
-    # ⚠️ 显式指定模型时也要查上下文 —— 用户指定不代表窗口够大
+    #  显式指定模型时也要查上下文 —— 用户指定不代表窗口够大
     if prompt_tokens <= spec.context_window:
         return spec
 
     # ② 窗口不够 → 换窗口更大的模型
-    #    ⚠️ 只在「没指定模型」时换 —— 用户指定的不动，
+    #     只在「没指定模型」时换 —— 用户指定的不动，
     #    否则会出现「我明明指定了模型，却被偷偷换掉」。
     if model is None:
         try:
@@ -220,7 +220,7 @@ def _select_model(
             return bigger
 
     # ③ 换不了 → 报「上下文超长」
-    #    ⚠️ 不自动截断 —— 截断会让模型「看起来回答了」但漏掉关键内容。
+    #     不自动截断 —— 截断会让模型「看起来回答了」但漏掉关键内容。
     raise ContextTooLongError(
         spec.id,
         needed=prompt_tokens,
@@ -275,10 +275,10 @@ async def generate_structured(
 ) -> StructuredContent:
     """生成结构化输出。
 
-    ⚠️ **结构化输出必须找支持 `STRUCTURED_OUTPUT` 的模型** ——
+     **结构化输出必须找支持 `STRUCTURED_OUTPUT` 的模型** ——
        不支持的话模型只能「尽量返回 JSON」，那不是结构化输出。
 
-    ⚠️ **解析失败不自动重试** —— 重试的代价是一次完整调用。
+     **解析失败不自动重试** —— 重试的代价是一次完整调用。
        解析失败通常意味着 prompt 没说清要什么字段，
        重试不会变好。抛错让调用方决定。
     """
@@ -327,7 +327,7 @@ def _parse_structured(
 ) -> dict[str, Any]:
     r"""解析并校验结构化输出。
 
-    ⚠️ **容忍 markdown 代码块包裹** —— 模型经常返回
+     **容忍 markdown 代码块包裹** —— 模型经常返回
        ```json\n{...}\n```，直接 json.loads 会失败。
        先剥掉围栏再解析。
     """
@@ -353,7 +353,7 @@ def _parse_structured(
             f"模型 {model_id} 返回的 JSON 不是对象：{type(parsed).__name__}"
         )
 
-    # ⚠️ 校验必填字段 —— schema 里 required 的字段必须在
+    #  校验必填字段 —— schema 里 required 的字段必须在
     required = schema.get("required", [])
     missing = [field for field in required if field not in parsed]
     if missing:

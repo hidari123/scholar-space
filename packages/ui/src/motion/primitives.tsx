@@ -46,14 +46,14 @@ export interface MotionPrimitiveProps {
 }
 
 /**
- * ⚠️ **⭐ CSS 动画版原语的 props**。
+ *  ** CSS 动画版原语的 props**。
  *
- * ⚠️ **⚠️ 为什么单独一个类型** ——
- *   ⚠️ **`FadeIn` / `Stagger` / `StaggerItem` 改成了「普通 div + CSS 动画」**
- *   ⚠️   ⚠️ **（为了 SSR 安全，⚠️ 见 `FadeIn` 的注释）**。
- *   ⚠️ **普通 div 的 style 只接受 `CSSProperties`**，
- *   ⚠️ **而 `MotionStyle` 里的 `MotionValue` 字段是 motion 组件才有的**。
- *   ⚠️ **✅ 所以这里用独立类型**，⚠️ **不污染 motion 组件的 props**。
+ *  ** 为什么单独一个类型** ——
+ *    **`FadeIn` / `Stagger` / `StaggerItem` 改成了「普通 div + CSS 动画」**
+ *       **（为了 SSR 安全， 见 `FadeIn` 的注释）**。
+ *    **普通 div 的 style 只接受 `CSSProperties`**，
+ *    **而 `MotionStyle` 里的 `MotionValue` 字段是 motion 组件才有的**。
+ *    ** 所以这里用独立类型**， **不污染 motion 组件的 props**。
  */
 export interface CssMotionPrimitiveProps {
   /** 子元素。*/
@@ -105,7 +105,7 @@ export function useReducedMotion(): boolean {
  * **默认只位移 8px**—— 位移大了会让人觉得页面在晃。
  *
  * ======================================================================
- * ⚠️ **⚠️⚠️ 为什么改成 CSS 动画（而不是 motion 的 initial/animate）** ——
+ *  ** 为什么改成 CSS 动画（而不是 motion 的 initial/animate）** ——
  * ======================================================================
  *
  * **实测根因**——**服务端渲染出来整页是白的**：
@@ -121,34 +121,34 @@ export function useReducedMotion(): boolean {
  *   内联样式总量  = 94 KB（17 个 <style>）
  * ```
  *
- * **⚠️ 两个问题叠在一起**——
- *   1. **AntD 的样式是 cssinjs 运行时注入的**，⚠️ **服务端根本没有**；
- *   2. **motion 的 `initial={{ opacity: 0 }}`**，⚠️ **服务端渲染出来就是透明的**。
+ * ** 两个问题叠在一起**——
+ *   1. **AntD 的样式是 cssinjs 运行时注入的**， **服务端根本没有**；
+ *   2. **motion 的 `initial={{ opacity: 0 }}`**， **服务端渲染出来就是透明的**。
  *
  * **第 2 条是关键**——**即使 AntD 的样式 SSR 修好了**，
- * ⚠️ **只要 motion 还在服务端渲染 opacity: 0**，⚠️ **首屏照样是空白**。
+ *  **只要 motion 还在服务端渲染 opacity: 0**， **首屏照样是空白**。
  *
- * **✅ 解法**——**改用 CSS `@keyframes`**：
- *   ⚠️ **CSS 动画在服务端渲染的 HTML 里就能生效**，
- *   ⚠️ **不需要 JS**，⚠️ **不需要 hydration 之后才「补上」**。
+ * ** 解法**——**改用 CSS `@keyframes`**：
+ *    **CSS 动画在服务端渲染的 HTML 里就能生效**，
+ *    **不需要 JS**， **不需要 hydration 之后才「补上」**。
  *
  * **为什么 `animation-fill-mode: backwards` 是关键**——
- *   ⚠️ **没有它**：⚠️ **动画开始前元素是「最终态」（可见）**，
- *   ⚠️   ⚠️ **然后突然跳回起点**，⚠️ **会「闪一下」**；
- *   ⚠️ **有了它**：⚠️ **延迟期间就应用 `from` 状态**，
- *   ⚠️   ⚠️ **「延迟 → 淡入」是连续的**，⚠️ **没有闪烁**。
+ *    **没有它**： **动画开始前元素是「最终态」（可见）**，
+ *       **然后突然跳回起点**， **会「闪一下」**；
+ *    **有了它**： **延迟期间就应用 `from` 状态**，
+ *       **「延迟 → 淡入」是连续的**， **没有闪烁**。
  *
- * **⚠️ 为什么保留 motion 版本**——
- *   ⚠️ **`Stagger`（错峰）需要 motion 的编排能力**（⚠️ **子项延迟是 JS 算的**）；
- *   ⚠️ **但 `FadeIn`（单个元素）用 CSS 就够了**。
- *   ⚠️ **而且 CSS 更快**——⚠️ **不占主线程**。
+ * ** 为什么保留 motion 版本**——
+ *    **`Stagger`（错峰）需要 motion 的编排能力**（ **子项延迟是 JS 算的**）；
+ *    **但 `FadeIn`（单个元素）用 CSS 就够了**。
+ *    **而且 CSS 更快**—— **不占主线程**。
  */
 export function FadeIn({ children, className, delay = 0, style }: CssMotionPrimitiveProps) {
   return (
     <div
       {...(className ? { className } : {})}
       {...(style ? { style } : {})}
-      // ⚠️ **`--ss-fade-in-delay` 是 CSS 变量** —— ⚠️ **避免内联 style 里的魔法数字**
+      //  **`--ss-fade-in-delay` 是 CSS 变量** ——  **避免内联 style 里的魔法数字**
       style={{ '--ss-fade-in-delay': `${delay}ms`, ...(style ?? {}) } as React.CSSProperties}
       className={['ss-fade-in', className ?? ''].filter(Boolean).join(' ')}
     >
@@ -164,26 +164,26 @@ export function FadeIn({ children, className, delay = 0, style }: CssMotionPrimi
  * **超过 8 项就不延迟**—— 否则第 20 项要等 800ms。
  *
  * ======================================================================
- * ⚠️ **⚠️⚠️ 为什么改成 CSS 动画** ——
+ *  ** 为什么改成 CSS 动画** ——
  * ======================================================================
  *
  * **理由和 `FadeIn` 一样**——**服务端不能渲染 `opacity: 0`**。
  *
- * **⚠️ 但错峰有个难点**——**延迟是「逐项累加」的**：
- *   ⚠️ **第 1 项延迟 0ms，第 2 项 40ms，第 3 项 80ms……**
- *   ⚠️ **CSS 不知道「第几项」**。
+ * ** 但错峰有个难点**——**延迟是「逐项累加」的**：
+ *    **第 1 项延迟 0ms，第 2 项 40ms，第 3 项 80ms……**
+ *    **CSS 不知道「第几项」**。
  *
- * **✅ 解法**——**父容器用 `counter` 计数**：
- *   ⚠️ **父容器开 `counter-reset`，⚠️ 每项 `counter-increment`，
- *   ⚠️   ⚠️ **然后用 `calc()` 把序号换算成延迟**：
- *   ⚠️ ```
- *   ⚠️   animation-delay: calc(var(--ss-stagger-step) * (counter(stagger) - 1));
- *   ⚠️ ```
- *   ⚠️ **这是纯 CSS 的**，⚠️ **不需要 JS 编排**，⚠️ **服务端就能算**。
+ * ** 解法**——**父容器用 `counter` 计数**：
+ *    **父容器开 `counter-reset`， 每项 `counter-increment`，
+ *       **然后用 `calc()` 把序号换算成延迟**：
+ *    ```
+ *      animation-delay: calc(var(--ss-stagger-step) * (counter(stagger) - 1));
+ *    ```
+ *    **这是纯 CSS 的**， **不需要 JS 编排**， **服务端就能算**。
  *
- * **⚠️ 上限 8 项**——**CSS 侧也要有上限**，
- * ⚠️ **否则第 20 项要等 800ms**。
- * ⚠️ **用 `min()` 夹住**：`min(calc(...), 280ms)`。
+ * ** 上限 8 项**——**CSS 侧也要有上限**，
+ *  **否则第 20 项要等 800ms**。
+ *  **用 `min()` 夹住**：`min(calc(...), 280ms)`。
  */
 export function Stagger({ children, className, delay = 0, style }: CssMotionPrimitiveProps) {
   return (

@@ -1,9 +1,9 @@
 /**
  * G29~G32 —— UI 层的一致性护栏。
  *
- * ⚠️ **这四条护栏存在的理由** ——
- *   B1~B6 建了 6 层组件（101 个），⚠️ **但护栏只到 G28**，
- *   ⚠️ **UI 层的铁律没有一条被机器检查**。
+ *  **这四条护栏存在的理由** ——
+ *   B1~B6 建了 6 层组件（101 个）， **但护栏只到 G28**，
+ *    **UI 层的铁律没有一条被机器检查**。
  *
  *   铁律是：
  *   · G29 —— 业务代码不能直接 import `packages/ui/src/antd.ts`
@@ -92,7 +92,7 @@ function readText(path: string): string {
 /**
  * 去掉注释。
  *
- * ⚠️ **必须去掉** ——
+ *  **必须去掉** ——
  *   文档和注释里写「不要写 `#ff0000`」这种例子，
  *   不是真的写。
  */
@@ -103,7 +103,7 @@ function stripComments(content: string): string {
 /**
  * 是不是测试文件。
  *
- * ⚠️ **测试文件要排除** ——
+ *  **测试文件要排除** ——
  *   测试会故意造违规来验证护栏，
  *   扫到它们就是「自己抓自己」。
  */
@@ -122,7 +122,7 @@ function isTestFile(file: string): boolean {
 /**
  * UI 组件源码目录（相对仓根）。
  *
- * ⚠️ **只扫组件层** ——
+ *  **只扫组件层** ——
  *   `src/index.ts` 是出口（要 re-export 各种东西），
  *   `src/theme/` 是主题定义（**必须写颜色**），
  *   `src/tokens/` 是令牌定义（**必须写数值**），
@@ -188,13 +188,13 @@ function allSourceFiles(root: string): string[] {
 /**
  * G29 —— 业务代码不能绕过 `@scholarspace/ui` 的统一出口。
  *
- * ⚠️ **为什么 G7 不够** ——
+ *  **为什么 G7 不够** ——
  *   G7 只拦 `from 'antd'`，
- *   ⚠️ **但 `packages/ui/src/antd.ts` 会把 59 个 AntD 组件原样再导出**，
- *   ⚠️ **业务代码 import 它就等于绕过了我们所有的包装层** ——
+ *    **但 `packages/ui/src/antd.ts` 会把 59 个 AntD 组件原样再导出**，
+ *    **业务代码 import 它就等于绕过了我们所有的包装层** ——
  *   配色、动效、圆角全都不生效。
  *
- * ⚠️ **B1 之后 `antd.ts` 已经收窄** ——
+ *  **B1 之后 `antd.ts` 已经收窄** ——
  *   这条护栏把「收窄」这个决定**锁死**，防止以后有人为了省事又放开。
  */
 export const g29: Guard = {
@@ -225,7 +225,7 @@ export const g29: Guard = {
 function checkNoInternalAntdImport(root: string, file: string): string | null {
   const rel = relative(root, file).replace(/\\/g, '/');
 
-  // ⚠️ **ui 包自己可以 import** —— 它就是内部实现
+  //  **ui 包自己可以 import** —— 它就是内部实现
   if (rel.startsWith('packages/ui/src/')) return null;
   if (isTestFile(file)) return null;
 
@@ -250,15 +250,15 @@ function checkNoInternalAntdImport(root: string, file: string): string | null {
 /**
  * G30 —— 组件里不能写死颜色。
  *
- * ⚠️ **为什么** ——
+ *  **为什么** ——
  *   组件里写 `#3b82f6` 的话，**切主题时它不会变**，
- *   ⚠️ **6 套配色就废了**。
+ *    **6 套配色就废了**。
  *
- * ⚠️ **允许的写法** ——
- *   · `var(--ant-color-primary)` —— CSS 变量 ✅
- *   · `'var(--ant-color-text)'` ✅
- *   · `theme.useToken()` 拿到的 token ✅
- *   · `rgba(0, 0, 0, 0.45)` 遮罩 —— ⚠️ **纯黑遮罩是特例，允许**
+ *  **允许的写法** ——
+ *   · `var(--ant-color-primary)` —— CSS 变量
+ *   · `'var(--ant-color-text)'`
+ *   · `theme.useToken()` 拿到的 token
+ *   · `rgba(0, 0, 0, 0.45)` 遮罩 ——  **纯黑遮罩是特例，允许**
  */
 export const g30: Guard = {
   id: 'G30',
@@ -301,7 +301,7 @@ function checkNoHardcodedColor(root: string, file: string): string | null {
 
   for (const match of content.matchAll(HEX_COLOR_PATTERN)) {
     const value = match[0];
-    // ⚠️ **纯黑/纯白允许** —— 那是 UI 惯例，不是主题色
+    //  **纯黑/纯白允许** —— 那是 UI 惯例，不是主题色
     if (value === "'#000'" || value === '"#000"' || value === "'#fff'" || value === '"#fff"') {
       continue;
     }
@@ -309,9 +309,9 @@ function checkNoHardcodedColor(root: string, file: string): string | null {
   }
 
   for (const match of content.matchAll(RGB_COLOR_PATTERN)) {
-    // ⚠️ **纯黑遮罩豁免** ——
+    //  **纯黑遮罩豁免** ——
     //   `rgba(0, 0, 0, 0.45)` 是 UI 惯例（弹层背景压暗），
-    //   ⚠️ **不是主题色** —— 换成主题色反而怪。
+    //    **不是主题色** —— 换成主题色反而怪。
     const r = Number.parseInt(match[1] ?? '0', 10);
     const g = Number.parseInt(match[2] ?? '0', 10);
     const b = Number.parseInt(match[3] ?? '0', 10);
@@ -341,11 +341,11 @@ function checkNoHardcodedColor(root: string, file: string): string | null {
 /**
  * G31 —— 组件里不能写死中文文案。
  *
- * ⚠️ **为什么** ——
+ *  **为什么** ——
  *   我们支持 **12 种 UI 语言**（zh-CN / en-US / ja-JP / ko-KR / fr-FR / de-DE / es-ES / ar-EG…），
- *   ⚠️ **组件里写死中文 = 只有中文用户能用**。
+ *    **组件里写死中文 = 只有中文用户能用**。
  *
- * ⚠️ **例外** ——
+ *  **例外** ——
  *   · 测试文件（不在扫描范围）
  *   · 注释（已剥离）
  */
@@ -391,7 +391,7 @@ function checkNoHardcodedChinese(root: string, file: string): string | null {
   const rel = relative(root, file).replace(/\\/g, '/');
   const found: string[] = [];
 
-  // ⚠️ **字符串字面量** ——
+  //  **字符串字面量** ——
   //   标识符名、属性名不算文案。
   for (const match of content.matchAll(STRING_LITERAL_PATTERN)) {
     const literal = match[0];
@@ -401,9 +401,9 @@ function checkNoHardcodedChinese(root: string, file: string): string | null {
     found.push(literal.slice(0, 40));
   }
 
-  // ⚠️ **JSX 文本内容也要查** ——
+  //  **JSX 文本内容也要查** ——
   //   `<div>加载中</div>` 里的中文**不是字符串字面量**，
-  //   ⚠️ **但它是最常见的写死文案的方式！**
+  //    **但它是最常见的写死文案的方式！**
   for (const match of content.matchAll(JSX_TEXT_PATTERN)) {
     const jsxText = (match[1] ?? '').trim();
     if (!jsxText) continue;
@@ -427,15 +427,15 @@ function checkNoHardcodedChinese(root: string, file: string): string | null {
 /**
  * G32 —— 组件里不能写死间距/尺寸数值。
  *
- * ⚠️ **为什么** ——
+ *  **为什么** ——
  *   间距散落各处，各组件的间距节奏就不一致，
- *   ⚠️ **看起来像几个不同的产品拼起来的**。
+ *    **看起来像几个不同的产品拼起来的**。
  *
- * ⚠️ **允许的写法** ——
- *   · `space.lg` —— 令牌 ✅
- *   · `radius.md` ✅
- *   · `56` 这种「结构高度」（顶栏高度）—— ⚠️ **允许**
- *   · `0` / `1` / `2`（border 宽度、z-index 偏移）—— ⚠️ **允许**
+ *  **允许的写法** ——
+ *   · `space.lg` —— 令牌
+ *   · `radius.md`
+ *   · `56` 这种「结构高度」（顶栏高度）——  **允许**
+ *   · `0` / `1` / `2`（border 宽度、z-index 偏移）——  **允许**
  */
 export const g32: Guard = {
   id: 'G32',
@@ -473,10 +473,10 @@ function checkNoHardcodedSpacing(root: string, file: string): string | null {
   for (const match of content.matchAll(PX_PATTERN)) {
     const value = Number.parseInt(match[1] ?? '0', 10);
 
-    // ⚠️ **0 / 1 / 2 允许** —— border 宽度、极小偏移
+    //  **0 / 1 / 2 允许** —— border 宽度、极小偏移
     if (value <= 2) continue;
 
-    // ⚠️ **允许「结构尺寸」** ——
+    //  **允许「结构尺寸」** ——
     //   这些是布局骨架（顶栏高、面板宽），不是「间距」。
     if (isStructuralSize(content, match.index)) continue;
 
@@ -501,7 +501,7 @@ function checkNoHardcodedSpacing(root: string, file: string): string | null {
 function isStructuralSize(content: string, index: number): boolean {
   const after = content.slice(index, index + 80);
 
-  // ⚠️ **判据**：用在 width/height/flex-basis 上
+  //  **判据**：用在 width/height/flex-basis 上
   if (
     /^\s*px[^:]*:\s*(?:width|height|minWidth|minHeight|maxWidth|maxHeight|flexBasis|flex)\s*:/.test(
       after,
@@ -510,7 +510,7 @@ function isStructuralSize(content: string, index: number): boolean {
     return true;
   }
 
-  // ⚠️ **允许 calc 表达式**
+  //  **允许 calc 表达式**
   return after.startsWith('px') && /calc\(/.test(after);
 }
 

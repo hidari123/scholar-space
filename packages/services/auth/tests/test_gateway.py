@@ -1,6 +1,6 @@
 """网关签名测试 —— 防止「能直连后端就能当管理员」。
 
-⚠️ 这是 nanobuddy 的核心短板，我们用签名补上。
+ 这是 nanobuddy 的核心短板，我们用签名补上。
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ class TestSign:
             sign_gateway_headers(uuid4(), ["admin"], "")
 
     def test_signature_is_deterministic_for_same_input(self) -> None:
-        """⚠️ 相同输入 + 相同时间戳 → 相同签名（可重复验证）。"""
+        """ 相同输入 + 相同时间戳 → 相同签名（可重复验证）。"""
         user_id = uuid4()
         ts = 1700000000
 
@@ -70,7 +70,7 @@ class TestVerify:
         verify_gateway_signature(headers, SECRET)
 
     def test_tampered_user_id_fails(self) -> None:
-        """⚠️ 改了 user_id → 验签失败。"""
+        """ 改了 user_id → 验签失败。"""
         user_id = uuid4()
         headers = sign_gateway_headers(user_id, ["admin"], SECRET)
 
@@ -85,7 +85,7 @@ class TestVerify:
             verify_gateway_signature(tampered, SECRET)
 
     def test_tampered_roles_fail(self) -> None:
-        """⚠️ 把自己加成 admin → 验签失败。
+        """ 把自己加成 admin → 验签失败。
 
         这是最危险的攻击：普通用户伪造 roles。
         """
@@ -121,7 +121,7 @@ class TestVerify:
             verify_gateway_signature(headers, "wrong-secret")
 
     def test_expired_signature_rejected(self) -> None:
-        """⚠️ 过期签名被拒（防重放）。"""
+        """ 过期签名被拒（防重放）。"""
         old_timestamp = int(time.time()) - 3600
         headers = sign_gateway_headers(uuid4(), ["admin"], SECRET, timestamp=old_timestamp)
 
@@ -129,7 +129,7 @@ class TestVerify:
             verify_gateway_signature(headers, SECRET)
 
     def test_future_timestamp_rejected(self) -> None:
-        """⚠️ 未来时间戳被拒 —— 否则能签一个「永远不过期」的。"""
+        """ 未来时间戳被拒 —— 否则能签一个「永远不过期」的。"""
         future = int(time.time()) + 3600
         headers = sign_gateway_headers(uuid4(), ["admin"], SECRET, timestamp=future)
 
@@ -163,7 +163,7 @@ class TestVerify:
             verify_gateway_signature(headers, "")
 
     def test_expected_user_id_mismatch_rejected(self) -> None:
-        """⚠️ user_id 与别处解析出的不一致 → 拒绝（防串号）。"""
+        """ user_id 与别处解析出的不一致 → 拒绝（防串号）。"""
         headers = sign_gateway_headers(uuid4(), ["admin"], SECRET)
 
         with pytest.raises(GatewaySignatureError, match="不一致"):
@@ -177,7 +177,7 @@ class TestVerify:
         verify_gateway_signature(headers, SECRET, expected_user_id=user_id)
 
     def test_ttl_window_respected(self) -> None:
-        """⚠️ TTL 边界 —— 超过窗口立即失效。"""
+        """ TTL 边界 —— 超过窗口立即失效。"""
         timestamp = int(time.time()) - 10
         headers = sign_gateway_headers(uuid4(), ["admin"], SECRET, timestamp=timestamp)
 

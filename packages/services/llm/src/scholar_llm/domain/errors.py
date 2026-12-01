@@ -1,6 +1,6 @@
 """错误类型 —— 领域层。
 
-⚠️ **分清「可重试」和「不可重试」** —— 这是 LLM 服务最关键的错误分类：
+ **分清「可重试」和「不可重试」** —— 这是 LLM 服务最关键的错误分类：
 
     可重试：网络超时、429 限流、5xx
     不可重试：401 鉴权失败、400 参数错、上下文超长
@@ -44,7 +44,7 @@ class UnsupportedCapabilityError(LLMError):
 class ContextTooLongError(LLMError):
     """上下文超长。
 
-    ⚠️ **不自动截断** —— 截断会让模型看起来回答了但漏掉关键内容。
+     **不自动截断** —— 截断会让模型看起来回答了但漏掉关键内容。
        让调用方决定：换模型、压缩输入、还是分批处理。
     """
 
@@ -58,7 +58,7 @@ class ContextTooLongError(LLMError):
 class StructuredOutputError(LLMError):
     """结构化输出解析失败。
 
-    ⚠️ 模型返回的 JSON 不符合 schema —— 重试有时能过，
+     模型返回的 JSON 不符合 schema —— 重试有时能过，
        但更常见的是 prompt 里没讲清楚要什么字段。
     """
 
@@ -66,7 +66,7 @@ class StructuredOutputError(LLMError):
 class LLMProviderError(LLMError):
     """厂商调用失败。
 
-    ⚠️ `retryable` 决定要不要重试。
+     `retryable` 决定要不要重试。
     """
 
     def __init__(self, message: str, *, provider: str = "", retryable: bool = False) -> None:
@@ -85,7 +85,7 @@ class ProviderTimeoutError(LLMProviderError):
 class ProviderRateLimitError(LLMProviderError):
     """限流（429）—— 可重试。
 
-    ⚠️ 带上 `retry_after` —— 厂商通常会告诉你等多久。
+     带上 `retry_after` —— 厂商通常会告诉你等多久。
        按固定间隔重试会在限流时火上浇油。
     """
 
@@ -106,7 +106,7 @@ class ProviderServerError(LLMProviderError):
 class ProviderAuthError(LLMProviderError):
     """鉴权失败（401/403）—— **不可重试**。
 
-    ⚠️ 重试一万次也是 401。要做的是告警 + 让用户换配置。
+     重试一万次也是 401。要做的是告警 + 让用户换配置。
     """
 
     def __init__(self, message: str, *, provider: str = "") -> None:

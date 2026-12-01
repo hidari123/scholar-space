@@ -1,10 +1,10 @@
 """收发箱服务 —— ActivityPub 的进出。
 
-⚠️ **inbox 是「先收下，再处理」** ——
+ **inbox 是「先收下，再处理」** ——
 网络请求要尽快返回（对方会超时重试），
 所以先落库返回 202，处理放到后台。
 
-⚠️ **不认识的活动也要记** ——
+ **不认识的活动也要记** ——
 审计 + 将来重放。静默丢弃会让人以为「没收到过」。
 """
 
@@ -119,10 +119,10 @@ class FederationService:
     ) -> tuple[bool, VerificationResult]:
         """接收一个入站活动.
 
-        ⚠️ **先验签，再落库** ——
+         **先验签，再落库** ——
         没验签的东西不能进收件箱。
 
-        ⚠️ **返回 (是否接受, 验签结果)** ——
+         **返回 (是否接受, 验签结果)** ——
         上层据此决定返回 202 还是 401。
 
         :param headers: 签名头
@@ -143,7 +143,7 @@ class FederationService:
 
         activity = self._parse_activity(body, verification.actor_id)
 
-        # ⚠️ **幂等** —— 对方重发不能重复处理
+        #  **幂等** —— 对方重发不能重复处理
         if await self._inbox.exists_activity(activity.activity_id):
             return True, verification
 
@@ -161,7 +161,7 @@ class FederationService:
     def _parse_activity(self, body: bytes, actor_id: str) -> Activity:
         """解析活动 JSON.
 
-        ⚠️ **解析失败也要能收下** ——
+         **解析失败也要能收下** ——
         记成 UNKNOWN 类型，不能因为格式不认识就丢弃。
         """
         try:
@@ -202,7 +202,7 @@ class FederationService:
     ) -> Activity:
         """发布一个出站活动.
 
-        ⚠️ **先入队，由后台发送** ——
+         **先入队，由后台发送** ——
         ActivityPub 的投递可能失败（对方宕了），
         不能阻塞发帖流程。
 

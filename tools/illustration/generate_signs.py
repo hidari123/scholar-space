@@ -162,8 +162,8 @@ def main() -> int:
             raw.write_bytes(base64.b64decode(images[0]))
             print(f"    -> {raw.name} ({raw.stat().st_size // 1024} KB)")
 
-            # ⚠️ **The cut-out step is in cut.py** --
-            # ⚠️ it does the despill and the WebP export.
+            #  **The cut-out step is in cut.py** --
+            #  it does the despill and the WebP export.
             made += 1
             time.sleep(SLEEP_BETWEEN)
 

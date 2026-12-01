@@ -40,8 +40,8 @@ export interface AntDHeadStylesProps {
  * 只有在同一个 cache 里，extractStyle 才抽得到。
  */
 export function AntDHeadStyles({ children }: AntDHeadStylesProps) {
-  // ⚠️ **⭐ 从 Context 拿 cache** —— ⚠️ **和 Provider 内部用的是同一个**。
-  // ⚠️ **⚠️ 不能自己新建** —— ⚠️ **那抽出来的 CSS 和实际注册的对不上**。
+  //  ** 从 Context 拿 cache** ——  **和 Provider 内部用的是同一个**。
+  //  ** 不能自己新建** ——  **那抽出来的 CSS 和实际注册的对不上**。
   const cache = useAntdStyleCache();
 
   // useServerInsertedHTML 只在服务端执行 —— 客户端不会跑。
@@ -51,18 +51,18 @@ export function AntDHeadStyles({ children }: AntDHeadStylesProps) {
     const css = extractAntdStyle(cache);
     if (!css) return null;
 
-    // ⚠️ **⚠️⚠️ 为什么必须是 `dangerouslySetInnerHTML`** ——
-    //   ⚠️ **`extractStyle` 返回的是「完整的 `<style ...>...</style>` 字符串」**：
-    //   ⚠️ ```js
-    //   ⚠️   // @ant-design/cssinjs/es/util/index.js
-    //   ⚠️   return `<style ${attrStr}>${style}</style>`;
-    //   ⚠️ ```
-    //   ⚠️ **⚠️ 如果用 `<style>{css}</style>`，⚠️ React 会把里头的 `<style>`
-    //   ⚠️ **转义成文本**（⚠️ `\<\73 tyle`），⚠️ **CSS 就废了** ——
-    //   ⚠️ **实测症状：⚠️ 按钮背景对了，⚠️ 但圆角是 0px**（⚠️ **规则没生效**）。
+    //  ** 为什么必须是 `dangerouslySetInnerHTML`** ——
+    //    **`extractStyle` 返回的是「完整的 `<style ...>...</style>` 字符串」**：
+    //    ```js
+    //      // @ant-design/cssinjs/es/util/index.js
+    //      return `<style ${attrStr}>${style}</style>`;
+    //    ```
+    //    ** 如果用 `<style>{css}</style>`， React 会把里头的 `<style>`
+    //    **转义成文本**（ `\<\73 tyle`）， **CSS 就废了** ——
+    //    **实测症状： 按钮背景对了， 但圆角是 0px**（ **规则没生效**）。
     //
-    //   ⚠️ **⚠️ 这是 AntD 官方 SSR 文档用的就是同一个写法**，
-    //   ⚠️ **内容完全来自 AntD 自己，⚠️ 不是外部输入**。
+    //    ** 这是 AntD 官方 SSR 文档用的就是同一个写法**，
+    //    **内容完全来自 AntD 自己， 不是外部输入**。
     //
     // biome-ignore lint/security/noDangerouslySetInnerHtml: AntD SSR 标准做法，内容由 cssinjs 生成
     return <style data-antd-ssr="" dangerouslySetInnerHTML={{ __html: css }} />;

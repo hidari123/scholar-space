@@ -1,23 +1,23 @@
 /**
  * 全局样式。
  *
- * ⚠️ **必须 import 源码版样式表** ——
+ *  **必须 import 源码版样式表** ——
  *   实测：import `@scholarspace/ui/styles.css`（dist 产物）
- *   ⚠️ **不会生成 app 目录里的 Tailwind 类**，
- *   ⚠️ **因为产物里没有 `@import "tailwindcss"`**。
+ *    **不会生成 app 目录里的 Tailwind 类**，
+ *    **因为产物里没有 `@import "tailwindcss"`**。
  *
- * ⚠️ **为什么用 `@tailwindcss/postcss` 而不是 `@tailwindcss/vite`** ——
+ *  **为什么用 `@tailwindcss/postcss` 而不是 `@tailwindcss/vite`** ——
  *   Next.js 16 + Turbopack 不支持 Vite 插件。
  *
- * ⚠️ **`@source` 相对于本文件所在目录** —— 不是项目根。
+ *  **`@source` 相对于本文件所在目录** —— 不是项目根。
  */
 
-/* ⚠️ **UI 包的样式** —— ⚠️ **必须用源码路径** */
+/*  **UI 包的样式** ——  **必须用源码路径** */
 @import "@scholarspace/ui/styles.css";
 
-/* ⚠️ **Tailwind** —— ⚠️ **Next.js 走 PostCSS 插件** */
+/*  **Tailwind** ——  **Next.js 走 PostCSS 插件** */
 @import "tailwindcss";
 
-/* ⚠️ **扫描范围** —— ⚠️ **相对于本文件** */
+/*  **扫描范围** ——  **相对于本文件** */
 @source "../src";
 @source "../app";

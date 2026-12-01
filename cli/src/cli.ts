@@ -1,7 +1,7 @@
 /**
  * `@scholarspace/cli` —— 平台工具链。
  *
- * ⚠️ 架构：内核 + 插件
+ *  架构：内核 + 插件
  *
  *   内核命令（所有独立仓通用）—— 住主仓，改一次所有仓受益
  *     new / sync / check / verify / contract / release / compose
@@ -10,7 +10,7 @@
  *     slides → deck:new / deck:serve
  *     identity → signup / login
  *
- * ⚠️ shebang 由 tsup 的 banner 注入。
+ *  shebang 由 tsup 的 banner 注入。
  */
 
 import { resolve } from 'node:path';
@@ -57,7 +57,7 @@ export function parseArgs(argv: string[]): {
       continue;
     }
 
-    // ⚠️ 第一个**非 flag** 的 token 是命令。
+    //  第一个**非 flag** 的 token 是命令。
     //    之前用 `argv[0]` 当命令 —— `--kind typescript sync` 会把
     //    "--kind" 当成命令名。
     if (command === 'help') {
@@ -81,11 +81,11 @@ const BUILTIN_COMMANDS: Command[] = [
     usage:
       'scholarspace-cli sync --kind python|typescript [--target <dir>] [--check] [--with-exceptions]',
     run(_args, context) {
-      // ⚠️ 从 context.flags 取 —— flags 之前没传给命令，
+      //  从 context.flags 取 —— flags 之前没传给命令，
       //    导致 `sync --kind typescript` 的 kind 丢失，静默降级成 python。
       const kindValue = context.flags.kind;
       const checkOnly = context.flags.check === true;
-      // ⚠️ `--with-exceptions` —— 应用本地偏离。
+      //  `--with-exceptions` —— 应用本地偏离。
       //    比如 core 需要启用 pydantic.mypy 插件（base 里没有）。
       const withExceptions = context.flags['with-exceptions'] === true;
 
@@ -117,7 +117,7 @@ const BUILTIN_COMMANDS: Command[] = [
         return 1;
       }
 
-      // ⚠️ 从 context.flags 取 —— flags 之前没传给命令，
+      //  从 context.flags 取 —— flags 之前没传给命令，
       //    导致 `--template ts-package` 被忽略，静默用默认模板。
       const templateId =
         typeof context.flags.template === 'string' ? context.flags.template : 'python-service';
@@ -177,7 +177,7 @@ export function runList(): number {
  * 命令分发。
  */
 export async function main(argv: string[]): Promise<number> {
-  // ⚠️ ESM 里没有 __dirname —— 用 import.meta.dirname（Node 20.11+）
+  //  ESM 里没有 __dirname —— 用 import.meta.dirname（Node 20.11+）
   const projectRoot = resolve(import.meta.dirname, '..', '..');
   const { command, positional, context } = resolveInvocation(argv, process.cwd(), projectRoot);
 
@@ -225,7 +225,7 @@ export async function main(argv: string[]): Promise<number> {
 /**
  * 把 argv 解析成命令分发所需的全部信息。
  *
- * ⚠️ 单独抽出来是为了**可测** ——
+ *  单独抽出来是为了**可测** ——
  *    之前 flags 只在 parseArgs 里、没传给命令，
  *    导致 `sync --kind typescript` / `new x --template ts-package`
  *    静默降级成默认值。

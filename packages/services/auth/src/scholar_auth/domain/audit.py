@@ -1,6 +1,6 @@
 """管理操作审计 —— nanobuddy 缺的那块。
 
-⚠️ 为什么必须有：
+ 为什么必须有：
 
    nanobuddy 的管理员操作（删用户、改费率、下架内容）**没要求填原因**。
    出了事只能靠翻日志猜 —— 运维体验极差。
@@ -25,7 +25,7 @@ __all__ = ["AdminAction", "AdminActionResult", "AdminActionType", "AuditRecord"]
 class AdminActionType(StrEnum):
     """管理操作类型。
 
-    ⚠️ 用枚举而非自由字符串 —— 自由字符串一定会出现拼写变体。
+     用枚举而非自由字符串 —— 自由字符串一定会出现拼写变体。
     """
 
     # 用户
@@ -70,7 +70,7 @@ class AdminActionResult(StrEnum):
 class AdminAction:
     """一次管理操作。
 
-    ⚠️ **不可变** —— 审计记录一旦写入就不能改。
+     **不可变** —— 审计记录一旦写入就不能改。
     """
 
     #: 操作类型
@@ -85,7 +85,7 @@ class AdminAction:
     #: 目标 ID
     target_id: str
 
-    #: ⚠️ 操作原因 —— **必填**，空字符串视为无效
+    #:  操作原因 —— **必填**，空字符串视为无效
     reason: str
 
     #: 结果
@@ -97,16 +97,16 @@ class AdminAction:
     #: 发生时间
     occurred_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
-    #: ⚠️ 记录 ID —— 让外部可以精确引用一条审计记录。
+    #:  记录 ID —— 让外部可以精确引用一条审计记录。
     #:
-    #:    ⚠️ 用 `field(default_factory=uuid4)` 而不是 `UUID(int=0)` ——
+    #:     用 `field(default_factory=uuid4)` 而不是 `UUID(int=0)` ——
     #:       后者每次都一样，等于没有 ID。
     id: UUID = field(default_factory=uuid4)
 
     def __post_init__(self) -> None:
         """校验 —— reason 不能为空。
 
-        ⚠️ 空 reason 的审计记录等于没有审计记录。
+         空 reason 的审计记录等于没有审计记录。
         """
         if not self.reason.strip():
             raise ValueError("审计记录必须填写 reason —— 无法解释的操作等于没有审计")
@@ -121,7 +121,7 @@ class AdminAction:
 class AuditRecord:
     """审计查询结果。
 
-    ⚠️ 分页返回 —— 审计表会很大，不能一次全拉。
+     分页返回 —— 审计表会很大，不能一次全拉。
     """
 
     actions: tuple[AdminAction, ...]

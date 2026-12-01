@@ -1,6 +1,6 @@
 """模型定义 —— 多模型接入的领域模型。
 
-⚠️ 这一层回答的是「**用什么模型、什么参数**」，不关心「怎么调 HTTP」。
+ 这一层回答的是「**用什么模型、什么参数**」，不关心「怎么调 HTTP」。
 
     domain         → ModelSpec / Message / CompletionRequest（纯数据）
     application    → 用例编排 + 端口定义
@@ -46,7 +46,7 @@ __all__ = [
 class MessageRole(StrEnum):
     """消息角色。
 
-    ⚠️ 只保留三种 —— 够用且所有厂商都支持。
+     只保留三种 —— 够用且所有厂商都支持。
        复杂的 agent 循环靠 content 里的结构化标记表达，
        不靠 role 变体。
     """
@@ -59,7 +59,7 @@ class MessageRole(StrEnum):
 class Capability(StrEnum):
     """模型能力。
 
-    ⚠️ 用于**路由** —— 业务说「我要结构化输出」，
+     用于**路由** —— 业务说「我要结构化输出」，
        路由就只找支持 `structured_output` 的模型。
     """
 
@@ -78,7 +78,7 @@ class Capability(StrEnum):
 class ModelTier(StrEnum):
     """模型档位 —— 成本/能力的粗粒度分级。
 
-    ⚠️ 用于**成本控制** —— 用户选「快速」还是「精细」时映射到档位，
+     用于**成本控制** —— 用户选「快速」还是「精细」时映射到档位，
        而不是让用户直接选模型名（用户不知道模型名的差别）。
     """
 
@@ -100,7 +100,7 @@ class Message:
     def to_dict(self) -> dict[str, str]:
         """转成 OpenAI 风格的字典。
 
-        ⚠️ 大部分厂商（OpenAI / 智谱 / 通义 / DeepSeek）都用这个格式，
+         大部分厂商（OpenAI / 智谱 / 通义 / DeepSeek）都用这个格式，
            Anthropic 的转换在适配器里做。
         """
         return {"role": self.role.value, "content": self.content}
@@ -110,7 +110,7 @@ class Message:
 class ModelSpec:
     """模型规格。
 
-    ⚠️ `context_window` 是**硬约束** —— 超了要报错，
+     `context_window` 是**硬约束** —— 超了要报错，
        不是静默截断。截断会让模型「看起来回答了」但漏掉了关键内容。
     """
 
@@ -148,7 +148,7 @@ class ModelSpec:
     ) -> float:
         """估算成本（美元）。
 
-        ⚠️ 估算不是精确计费 —— 真实账单以厂商为准。
+         估算不是精确计费 —— 真实账单以厂商为准。
            用途是**预算护栏**（超过阈值就换便宜的模型或拒绝）。
         """
         input_cost = input_tokens / 1_000_000 * self.price_per_million_input
@@ -173,7 +173,7 @@ class TokenUsage:
 class CompletionRequest:
     """补全请求。
 
-    ⚠️ `response_schema` —— 结构化输出用 JSON Schema 约束。
+     `response_schema` —— 结构化输出用 JSON Schema 约束。
        不是「让模型返回 JSON」（那只是碰运气），
        而是**真的把 schema 传给厂商的约束解码功能**。
     """
@@ -202,7 +202,7 @@ class CompletionRequest:
     def conversation(self) -> tuple[Message, ...]:
         """取出非系统消息。
 
-        ⚠️ 系统提示词单独传给厂商（Anthropic 要单独字段），
+         系统提示词单独传给厂商（Anthropic 要单独字段），
            所以要能把它摘出来。
         """
         return tuple(message for message in self.messages if message.role is not MessageRole.SYSTEM)

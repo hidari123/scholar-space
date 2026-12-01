@@ -1,15 +1,15 @@
 /**
  * G6 护栏 —— 版本兼容矩阵。
  *
- * ⚠️ **消费方声明「我能接受哪些版本的提供方」** ——
+ *  **消费方声明「我能接受哪些版本的提供方」** ——
  *    CI 校验：被依赖方的当前版本必须落在消费方声明的区间内，
  *    否则阻断发布。
  *
- * ⚠️ **为什么要有这个** ——
+ *  **为什么要有这个** ——
  *    契约改了但消费方没适配，是最常见的线上事故。
  *    G5 只看「有没有」，不看「兼不兼容」。
  *
- * ⚠️ **版本区间怎么算** ——
+ *  **版本区间怎么算** ——
  *    `min_provider_version: 0.1.0` + `max_provider_version: 0.x`
  *    表示「0.1.0 及以上，0.x 任意」。
  *    `0.x` 是通配，不是精确版本。
@@ -41,7 +41,7 @@ interface Version {
 /**
  * 解析版本号。
  *
- * ⚠️ **只支持 `x.y.z`** —— 我们的版本号都是这个格式。
+ *  **只支持 `x.y.z`** —— 我们的版本号都是这个格式。
  */
 export function parseVersion(text: string): Version | null {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(text.trim());
@@ -71,12 +71,12 @@ export function compareVersions(a: Version, b: Version): number {
 /**
  * 某个版本是否落在区间内。
  *
- * ⚠️ **`0.x` 是通配** —— 表示该 major 的任意版本都接受。
+ *  **`0.x` 是通配** —— 表示该 major 的任意版本都接受。
  */
 export function isInRange(version: Version, min: Version, max: Version | null): boolean {
   if (compareVersions(version, min) < 0) return false;
 
-  // ⚠️ **没有上界 → 无限**
+  //  **没有上界 → 无限**
   if (max === null) return true;
 
   return compareVersions(version, max) <= 0;
@@ -85,13 +85,13 @@ export function isInRange(version: Version, min: Version, max: Version | null): 
 /**
  * 解析上界。
  *
- * ⚠️ **`0.x` → 通配** —— 返回 null（表示不限）。
- * ⚠️ **`0.2.0` → 精确上界**。
+ *  **`0.x` → 通配** —— 返回 null（表示不限）。
+ *  **`0.2.0` → 精确上界**。
  */
 export function parseMaxVersion(text: string): Version | null | 'invalid' {
   const trimmed = text.trim();
 
-  // ⚠️ **通配** —— `0.x` / `0.*` / `x`
+  //  **通配** —— `0.x` / `0.*` / `x`
   if (/\d+\.[x*]$/.test(trimmed) || trimmed === 'x' || trimmed === '*') {
     return null;
   }
@@ -105,7 +105,7 @@ export function parseMaxVersion(text: string): Version | null | 'invalid' {
 /**
  * 解析兼容矩阵文件。
  *
- * ⚠️ **格式很简单**（每行一条 `key: value`）——
+ *  **格式很简单**（每行一条 `key: value`）——
  *    不引入 YAML 依赖。
  */
 export function parseCompatibility(content: string): CompatibilityEntry[] {
@@ -117,7 +117,7 @@ export function parseCompatibility(content: string): CompatibilityEntry[] {
 
     if (!line || line.startsWith('#')) continue;
 
-    // ⚠️ **新条目** —— `- consumer: web`
+    //  **新条目** —— `- consumer: web`
     if (line.startsWith('- ')) {
       if (current.consumer && current.provider) {
         entries.push(current as CompatibilityEntry);
@@ -140,7 +140,7 @@ export function parseCompatibility(content: string): CompatibilityEntry[] {
 /**
  * 把 `key: value` 写进条目。
  *
- * ⚠️ **值为空就跳过** —— `min_provider_version:` 后面没值时，
+ *  **值为空就跳过** —— `min_provider_version:` 后面没值时，
  * 当成没填，后面校验会报「缺少字段」。
  */
 function applyField(entry: Partial<CompatibilityEntry>, line: string): void {
@@ -170,7 +170,7 @@ export const g6 = {
 
     const filePath = join(root, COMPATIBILITY_FILE);
 
-    // ⚠️ **矩阵不存在不算违规** ——
+    //  **矩阵不存在不算违规** ——
     // 还没到那一步的项目不该被卡住。
     if (!existsSync(filePath)) return violations;
 
@@ -201,7 +201,7 @@ const REQUIRED_FIELDS = [
 /**
  * 检查一条记录。
  *
- * ⚠️ **拆出来是为了控制复杂度** ——
+ *  **拆出来是为了控制复杂度** ——
  * biome 的 `noExcessiveCognitiveComplexity` 限制 15。
  */
 function checkEntry(entry: CompatibilityEntry): string[] {

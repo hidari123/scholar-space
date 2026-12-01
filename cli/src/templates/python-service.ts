@@ -1,7 +1,7 @@
 /**
  * `python-service` 模板 —— 四层 FastAPI 服务。
  *
- * ⚠️ 结构与 examples/python-service **完全一致** ——
+ *  结构与 examples/python-service **完全一致** ——
  *    那份是 Step 0.3 实测验证过的形状。
  */
 
@@ -160,7 +160,7 @@ __all__ = ["__version__"]
       path: 'src/{{packageName}}/domain/errors.py',
       content: `"""领域异常。
 
-⚠️ 继承 scholarspace-core 的 AppError —— 全平台统一错误码与响应信封。
+ 继承 scholarspace-core 的 AppError —— 全平台统一错误码与响应信封。
 """
 
 from __future__ import annotations
@@ -191,7 +191,7 @@ class ExampleError(AppError):
       path: 'src/{{packageName}}/application/ports/repositories.py',
       content: `"""端口定义 —— 只定义抽象，不含实现。
 
-⚠️ 依赖倒置：application 只依赖 Protocol，
+ 依赖倒置：application 只依赖 Protocol，
    infrastructure 提供实现，组装根注入。
 """
 
@@ -261,7 +261,7 @@ class InMemoryExampleRepository:
       path: 'src/{{packageName}}/interfaces/http/router.py',
       content: `"""HTTP 路由 —— 薄层。
 
-⚠️ 不含业务逻辑，且不 import infrastructure（G4 护栏）。
+ 不含业务逻辑，且不 import infrastructure（G4 护栏）。
    依赖注入通过 main.py 的 dependency_overrides 完成。
 """
 
@@ -277,7 +277,7 @@ router = APIRouter(prefix="/api/v1/examples", tags=["example"])
 def get_repository() -> ExampleRepositoryPort:
     """依赖提供者。
 
-    ⚠️ 返回的是**端口类型**，不是具体实现。
+     返回的是**端口类型**，不是具体实现。
        实现由 main.py 通过 dependency_overrides 注入。
     """
     raise NotImplementedError("由 main.py 通过 dependency_overrides 注入")
@@ -296,7 +296,7 @@ async def list_examples(
       path: 'src/{{packageName}}/main.py',
       content: `"""应用入口 —— 组装根。
 
-⚠️ 唯一允许 interfaces ↔ infrastructure 接触的地方。
+ 唯一允许 interfaces ↔ infrastructure 接触的地方。
 """
 
 from __future__ import annotations
@@ -343,7 +343,7 @@ app = create_app()
       path: 'tests/unit/test_example.py',
       content: `"""单元测试。
 
-⚠️ 测试函数名用英文 snake_case（ruff N802/PLC2401 禁止非 ASCII 函数名）。
+ 测试函数名用英文 snake_case（ruff N802/PLC2401 禁止非 ASCII 函数名）。
 """
 
 from __future__ import annotations
@@ -379,7 +379,7 @@ class TestExampleError:
       path: '.env.example',
       content: `# {{name}} 环境变量
 #
-# ⚠️ 复制为 .env 后填入真实值。.env 不要提交。
+#  复制为 .env 后填入真实值。.env 不要提交。
 
 SCHOLAR_ENV=local
 SCHOLAR_SERVICE_NAME={{name}}

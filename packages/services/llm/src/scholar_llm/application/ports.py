@@ -1,6 +1,6 @@
 """端口定义 —— 基础设施层要实现的接口。
 
-⚠️ **端口在应用层，实现在基础设施层**（依赖倒置）。
+ **端口在应用层，实现在基础设施层**（依赖倒置）。
 
     application 定义 `LLMProvider` 协议
     infrastructure 写 `OpenAIProvider` / `AnthropicProvider` 实现它
@@ -24,7 +24,7 @@ __all__ = [
 class CompletionResult:
     """补全结果。
 
-    ⚠️ 单独一个类而不是 tuple —— 后面要加字段（比如 finish_reason）
+     单独一个类而不是 tuple —— 后面要加字段（比如 finish_reason）
        时不会破坏调用方。
     """
 
@@ -58,7 +58,7 @@ class CompletionResult:
 class LLMProvider(Protocol):
     """厂商适配器协议。
 
-    ⚠️ **一个协议对应一个厂商**（不是一个协议带 provider 参数）——
+     **一个协议对应一个厂商**（不是一个协议带 provider 参数）——
        各厂商的参数差异太大（Anthropic 的 system 是独立字段，
        OpenAI 的 temperature 范围也不同），用参数塞进一个方法会失控。
     """

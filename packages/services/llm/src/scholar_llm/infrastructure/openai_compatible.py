@@ -1,13 +1,13 @@
 """OpenAI 兼容协议适配器。
 
-⚠️ **一个适配器覆盖多个厂商** —— 因为它们的 API 大同小异：
+ **一个适配器覆盖多个厂商** —— 因为它们的 API 大同小异：
 
     OpenAI / 智谱 / 通义 / DeepSeek / Groq / Together
     都是 POST {base_url}/chat/completions，body 结构一样。
 
     只有 base_url 和模型名不同。
 
-⚠️ Anthropic 不兼容（system 是独立字段）——
+ Anthropic 不兼容（system 是独立字段）——
    它需要单独的适配器（`anthropic.py`）。
    **不要为了「统一」把 Anthropic 硬塞进这个协议** ——
    那种统一会让两边都变别扭。
@@ -29,7 +29,7 @@ from scholar_llm.domain.models import CompletionRequest, TokenUsage
 
 __all__ = ["OpenAICompatibleProvider"]
 
-# ⚠️ HTTP 状态码常量 —— 用名字代替魔法数字。
+#  HTTP 状态码常量 —— 用名字代替魔法数字。
 #    这里的每个数字都对应一种**重试策略**，写出来才看得出分类逻辑。
 HTTP_BAD_REQUEST = 400
 HTTP_UNAUTHORIZED = 401
@@ -44,7 +44,7 @@ MAX_ERROR_TEXT = 500
 class OpenAICompatibleProvider:
     """OpenAI 兼容协议适配器。
 
-    ⚠️ **HTTP 客户端由外部注入** —— 本类不 import httpx。
+     **HTTP 客户端由外部注入** —— 本类不 import httpx。
        这样：
        · 领域层与应用层零外部依赖
        · 测试可以塞一个假客户端，不需要起服务
@@ -96,7 +96,7 @@ class OpenAICompatibleProvider:
     def _build_body(self, request: CompletionRequest, model_id: str) -> dict[str, Any]:
         """构造请求体。
 
-        ⚠️ **结构化输出走 `response_format`** —— OpenAI 兼容协议里
+         **结构化输出走 `response_format`** —— OpenAI 兼容协议里
            这是标准字段（`json_schema` 或 `json_object`）。
            不是靠提示词求模型「请返回 JSON」。
         """
@@ -127,7 +127,7 @@ class OpenAICompatibleProvider:
     def _raise_for_status(self, status: int, text: str) -> None:
         """按状态码分类错误。
 
-        ⚠️ **分类决定能不能重试** —— 这是整个错误体系的核心。
+         **分类决定能不能重试** —— 这是整个错误体系的核心。
 
             401/403 → 不可重试（配置错了，重试没用）
             429     → 可重试（限流，等一会）
@@ -163,7 +163,7 @@ class OpenAICompatibleProvider:
             and "context" in message.lower()
             and "length" in message.lower()
         ):
-            # ⚠️ 上下文超长 —— 换模型才能解决，重试没用
+            #  上下文超长 —— 换模型才能解决，重试没用
             raise ContextTooLongError(model_id="unknown", needed=0, available=0)
 
         # 其它 4xx —— 不可重试
@@ -175,7 +175,7 @@ class OpenAICompatibleProvider:
     def _parse(self, payload: dict[str, Any], model_id: str) -> CompletionResult:
         """解析响应。
 
-        ⚠️ **超时可能伪装成 200 + 空 choices** ——
+         **超时可能伪装成 200 + 空 choices** ——
            某些网关会返回 200 但 body 里没有 choices。
            这里显式检查，不让下游拿到 IndexError。
         """
@@ -208,7 +208,7 @@ class OpenAICompatibleProvider:
 class FakeProvider:
     """假适配器 —— 测试用。
 
-    ⚠️ **放在 infrastructure 层** —— 因为它实现的是端口（应用层定义）。
+     **放在 infrastructure 层** —— 因为它实现的是端口（应用层定义）。
        业务代码用它做测试，不需要真调 API。
     """
 

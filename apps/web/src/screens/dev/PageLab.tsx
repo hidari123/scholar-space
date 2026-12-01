@@ -58,7 +58,7 @@ export function PageLab() {
         </p>
       </header>
 
-      {/* ⚠️ **⭐ PageContainer** —— ⚠️ **唯一的页面内容容器** */}
+      {/*  ** PageContainer** ——  **唯一的页面内容容器** */}
       <section>
         <h2 className="text-title mb-1 font-semibold">PageContainer</h2>
         <p className="ss-text-tertiary mb-4 text-small">
@@ -97,7 +97,7 @@ export function PageLab() {
         </Shell>
       </section>
 
-      {/* ⚠️ **⭐ 宽度可配** —— ⚠️ **所有页面骨架的 `contentWidth`**/}
+      {/*  ** 宽度可配** ——  **所有页面骨架的 `contentWidth`**/}
       <section>
         <h2 className="text-title mb-1 font-semibold">宽度可配</h2>
         <p className="ss-text-tertiary mb-4 text-small">

@@ -486,7 +486,7 @@ export const SCHEME_IDS = COLOR_SCHEMES.map((scheme) => scheme.id);
  */
 export function schemeBrandFields(scheme: ColorScheme): {
   colorPrimary: string;
-  /** ⚠️ **⭐ 方案 ID** —— ⚠️ **插画按配色加载靠它**。 */
+  /**  ** 方案 ID** ——  **插画按配色加载靠它**。 */
   schemeId: ColorSchemeId;
   borderRadius: number;
   primaryBg: string;
@@ -529,10 +529,10 @@ export function schemeBrandFields(scheme: ColorScheme): {
   return {
     colorPrimary: scheme.colorPrimary,
     borderRadius: scheme.borderRadius,
-    // ⚠️ **⭐ 方案 ID** —— ⚠️ **必须带上**。
-    //   ⚠️ **插画按配色加载**（⚠️ **6 套配色 × 24 个场景 = 144 张 webp**），
-    //   ⚠️ **而插画组件靠 `SchemeContext` 知道当前是哪套配色**。
-    //   ⚠️ **⚠️ 不带的话，⚠️ 切了配色 ⚠️ 插画还是旧的**。
+    //  ** 方案 ID** ——  **必须带上**。
+    //    **插画按配色加载**（ **6 套配色 × 24 个场景 = 144 张 webp**），
+    //    **而插画组件靠 `SchemeContext` 知道当前是哪套配色**。
+    //    ** 不带的话， 切了配色  插画还是旧的**。
     schemeId: scheme.id,
     primaryBg: scheme.primaryBg,
     primaryBgHover: scheme.primaryBgHover,

@@ -1,7 +1,7 @@
 /**
  * 插件机制 —— 让每个独立仓贡献自己的命令。
  *
- * ⚠️ 设计目标（回应「我希望独立仓库都能利用起来这个」）：
+ *  设计目标（回应「我希望独立仓库都能利用起来这个」）：
  *
  *   内核命令（所有仓通用）
  *     sync / check / contract / release / quality / new / compose
@@ -46,7 +46,7 @@ export interface PluginContext {
   /**
    * 命令行标志（`--key value` 或 `--key`）。
    *
-   * ⚠️ 插件也要能拿到 flags —— 否则插件命令
+   *  插件也要能拿到 flags —— 否则插件命令
    *    只能收到位置参数，`--force` / `--dry-run` 这类开关用不了。
    */
   flags?: Record<string, string | boolean>;
@@ -79,7 +79,7 @@ interface PluginManifest {
 /**
  * 读 package.json。
  *
- * ⚠️ 必须容忍 BOM —— Windows PowerShell 的 `Out-File -Encoding utf8`
+ *  必须容忍 BOM —— Windows PowerShell 的 `Out-File -Encoding utf8`
  *    会写 BOM，导致 JSON.parse 直接抛错。真实踩过。
  */
 function readJsonFile(path: string): Record<string, unknown> | null {
@@ -151,7 +151,7 @@ export async function loadPlugin(
     }
 
     // 动态 import —— 插件是 TS 源码时需要 tsx/构建产物，这里只处理 JS
-    // ⚠️ 用 file:// URL —— Windows 上直接 import 绝对路径会失败
+    //  用 file:// URL —— Windows 上直接 import 绝对路径会失败
     const loaded = (await import(pathToFileURL(entry).href)) as PluginModule;
     return { provider, commands: extractCommands(loaded) };
   } catch (error) {

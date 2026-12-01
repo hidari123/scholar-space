@@ -1,29 +1,29 @@
 """抠图 —— 两步法（v6，最终版）。
 
-⚠️ **用户要求** ——
+ **用户要求** ——
    "包括封闭图形里面的 跟背景颜色相同的绿色也都抠图扣掉"
-   ⚠️ **意思是**：主体里如果有和绿幕同色的部分（比如绿色的衣服、绿色的书），
+    **意思是**：主体里如果有和绿幕同色的部分（比如绿色的衣服、绿色的书），
    **那些封闭在内部的绿色也要抠掉** —— 不能因为「不连着外边界」就留下。
 
-⚠️ **为什么不能用纯阈值** ——
+ **为什么不能用纯阈值** ——
    纯阈值会把「主体边缘被 JPEG 压缩污染的绿」也抠掉，
    导致主体被啃掉一圈（实测绿边 20%~100%）。
 
-⚠️ **两步法** ——
+ **两步法** ——
    ① **第一步：连通泛洪** ——
       从四边往里泛洪，抠掉「连着外边界的绿幕」。
-      ⚠️ 这一步是安全的：主体边缘会因为颜色突变而自然停下，
+       这一步是安全的：主体边缘会因为颜色突变而自然停下，
       主体主体完整保留。
    ② **第二步：补抠内部绿区** ——
       泛洪结束后，画面里还剩下一些**被封闭的绿色区域**
       （比如绿幕色的衣服、书本）。
-      ⚠️ **怎么找它们**：
+       **怎么找它们**：
          再做一次泛洪，但这次从**所有还带着绿的像素**出发，
          且**允许跨越到不绿的像素**（用更大的容差），
          这样能连到内部的绿区。
-      ⚠️ **判据**：连通块里「绿味够高」的像素占比 > 60% → 判定为绿幕残留，抠掉。
+       **判据**：连通块里「绿味够高」的像素占比 > 60% → 判定为绿幕残留，抠掉。
 
-      ⚠️ **为什么用「占比」而不是「绝对值」** ——
+       **为什么用「占比」而不是「绝对值」** ——
          主体边缘那一圈是「绿味高但只占很小一圈」，
          而真正的内部绿区是「整块都绿」→ 占比高。
 """
@@ -34,15 +34,15 @@ from pathlib import Path
 # ══════════════════════════════════════════════════════
 # 参数
 # ══════════════════════════════════════════════════════
-# ⚠️ **绿味阈值** —— 绿幕 69~97，主体 47~72
-GREEN_MIN = 50  # ⚠️ 判定「这是绿色」的下限
-# ⚠️ **第一步容差** —— 严格，只扩散到非常接近的像素
+#  **绿味阈值** —— 绿幕 69~97，主体 47~72
+GREEN_MIN = 50  #  判定「这是绿色」的下限
+#  **第一步容差** —— 严格，只扩散到非常接近的像素
 STEP1_TOLERANCE = 12
-# ⚠️ **第二步容差** —— 宽松，允许跨越到主体边缘找内部绿区
+#  **第二步容差** —— 宽松，允许跨越到主体边缘找内部绿区
 STEP2_TOLERANCE = 45
-# ⚠️ **内部绿区的判定** —— 连通块里绿味够高的像素占比
+#  **内部绿区的判定** —— 连通块里绿味够高的像素占比
 STEP2_GREEN_RATIO = 0.55
-# ⚠️ **亮度门槛** —— 深色主体部件一律保留
+#  **亮度门槛** —— 深色主体部件一律保留
 LUMA_MIN = 0.40
 
 
@@ -66,7 +66,7 @@ def chroma_key(source: Path, target: Path, despill: float = 0.9) -> dict:
         width, height = rgb.size
         pixels = rgb.load()
 
-        # ⚠️ **预计算绿味和亮度** —— 避免重复算
+        #  **预计算绿味和亮度** —— 避免重复算
         greenness = [0] * (width * height)
         luma = [0.0] * (width * height)
         for y in range(height):
@@ -97,7 +97,7 @@ def chroma_key(source: Path, target: Path, despill: float = 0.9) -> dict:
             seed(y * width)
             seed(y * width + width - 1)
 
-        # ⚠️ **基准色** —— 边缘绿样本的中位数
+        #  **基准色** —— 边缘绿样本的中位数
         edge_samples = [
             (pixels[x, 0])
             for x in range(0, width, max(1, width // 40))
@@ -140,10 +140,10 @@ def chroma_key(source: Path, target: Path, despill: float = 0.9) -> dict:
         # ══════════════════════════════════════════════════
         # ② 第二步：找出「封闭在内部」的绿区，也抠掉
         # ══════════════════════════════════════════════════
-        # ⚠️ **思路** ——
+        #  **思路** ——
         #    从「还没被抠、但绿味够高」的像素出发，
         #    用**宽松容差**扩散（可以跨越不绿的像素），
-        #    ⚠️ 但要求**经过的像素里绿味够高的占多数**。
+        #     但要求**经过的像素里绿味够高的占多数**。
         #    → 这样主体边缘那一圈（绿味高但占比低）不会被误判，
         #      而真正的内部绿区（整块都绿）会被抓出来。
 
@@ -154,7 +154,7 @@ def chroma_key(source: Path, target: Path, despill: float = 0.9) -> dict:
             if greenness[start] < GREEN_MIN:
                 continue
 
-            # ⚠️ **收集连通块** ——
+            #  **收集连通块** ——
             component: list[int] = []
             block_seen = bytearray(width * height)
             block_queue: deque[int] = deque()
@@ -173,13 +173,13 @@ def chroma_key(source: Path, target: Path, despill: float = 0.9) -> dict:
                     nindex = ny * width + nx
                     if block_seen[nindex]:
                         continue
-                    # ⚠️ **允许跨越到不绿的像素**（宽松容差）
+                    #  **允许跨越到不绿的像素**（宽松容差）
                     if _distance(pixels[x, y], pixels[nx, ny]) > STEP2_TOLERANCE:
                         continue
                     block_seen[nindex] = 1
                     block_queue.append(nindex)
 
-            # ⚠️ **判定这个连通块是不是「绿区」** ——
+            #  **判定这个连通块是不是「绿区」** ——
             if not component:
                 continue
             green_count = sum(
@@ -188,7 +188,7 @@ def chroma_key(source: Path, target: Path, despill: float = 0.9) -> dict:
             ratio = green_count / len(component)
 
             if ratio >= STEP2_GREEN_RATIO:
-                # ⚠️ **是绿区 → 整块抠掉**（只抠真正绿的那些像素）
+                #  **是绿区 → 整块抠掉**（只抠真正绿的那些像素）
                 for index in component:
                     if greenness[index] >= GREEN_MIN:
                         background[index] = 1
@@ -213,7 +213,7 @@ def chroma_key(source: Path, target: Path, despill: float = 0.9) -> dict:
                     transparent += 1
                 else:
                     alpha = 255
-                    # ⚠️ **despill** ——
+                    #  **despill** ——
                     #   主体边缘被 JPEG 压缩污染了绿 → 中和掉。
                     excess = g - max(r, b)
                     if excess > GREEN_MIN:
@@ -270,7 +270,7 @@ if __name__ == "__main__":
 
         if fringe >= 12:
             bad += 1
-            print(f"  ⚠️ {source.name:<40} 透明 {stats['transparent_pct']:5.1f}%  绿边 {fringe}%")
+            print(f"   {source.name:<40} 透明 {stats['transparent_pct']:5.1f}%  绿边 {fringe}%")
 
     print(f"抠图完成 {total} 张，绿边超标 {bad} 张")
     print(f"输出: {cut_dir}")

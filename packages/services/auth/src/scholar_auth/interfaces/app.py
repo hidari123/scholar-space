@@ -1,6 +1,6 @@
 """FastAPI 应用工厂。
 
-⚠️ 用**工厂函数**而不是模块级 app 实例 ——
+ 用**工厂函数**而不是模块级 app 实例 ——
    测试时可以建多个隔离的实例，依赖覆盖互不干扰。
 """
 
@@ -21,12 +21,12 @@ __all__ = ["create_app"]
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     """生命周期钩子。
 
-    ⚠️ 生产环境在这里初始化数据库连接池、检查配置。
+     生产环境在这里初始化数据库连接池、检查配置。
 
     Args:
         app: 应用实例（目前不用，但 FastAPI 要求这个签名）
     """
-    del app  # ⚠️ 显式标记未使用 —— 避免 ARG001 告警
+    del app  #  显式标记未使用 —— 避免 ARG001 告警
     yield
 
 

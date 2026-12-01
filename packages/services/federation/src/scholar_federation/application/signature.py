@@ -1,15 +1,15 @@
 """签名与验签 —— ActivityPub 的安全核心。
 
-⚠️ **HTTP Message Signatures（RFC 9421）** ——
+ **HTTP Message Signatures（RFC 9421）** ——
 不是老的 Draft Cavage（`Signature: keyId=...,signature=...`）。
 
-⚠️ **验签要防的三个攻击**：
+ **验签要防的三个攻击**：
     ① **重放** —— 签名有效期 + 时间戳窗口
     ② **签名剥离** —— 只信任 header 里的 `keyId`，
        但要**实际去取那个 key**，不能相信它说的
     ③ **参数混淆** —— 要签名哪些字段必须明确约定
 
-⚠️ **验签失败要「明确失败」** —— 不能因为验签器挂了
+ **验签失败要「明确失败」** —— 不能因为验签器挂了
 就放行，那等于没有验签。
 """
 
@@ -30,7 +30,7 @@ __all__ = [
     "VerificationResult",
 ]
 
-#: ⚠️ **签名头里 "headers=" 后面那部分的序号**
+#:  **签名头里 "headers=" 后面那部分的序号**
 HEADER_PARTS_COUNT = 2
 
 
@@ -41,7 +41,7 @@ class VerificationError(Exception):
 class DigestMismatchError(VerificationError):
     """摘要不匹配.
 
-    ⚠️ **请求体被改过** ——
+     **请求体被改过** ——
     签名再对也没用，内容已经变了。
     """
 
@@ -84,7 +84,7 @@ class VerificationResult:
 class SigningKeyResolver:
     """签名公钥解析器（端口）.
 
-    ⚠️ **这是端口** —— 实际的「取远端 actor 并抽公钥」
+     **这是端口** —— 实际的「取远端 actor 并抽公钥」
     需要 HTTP 请求，由宿主注入。
     """
 
@@ -100,7 +100,7 @@ class SigningKeyResolver:
 class SignatureVerifier:
     """HTTP Message Signatures 验签器."""
 
-    #: ⚠️ **时间戳窗口** —— 超过就不接受
+    #:  **时间戳窗口** —— 超过就不接受
     DEFAULT_CLOCK_SKEW = timedelta(minutes=5)
 
     def __init__(
@@ -126,7 +126,7 @@ class SignatureVerifier:
     ) -> VerificationResult:
         """验签.
 
-        ⚠️ **分成「前置检查」和「实际验签」两步** ——
+         **分成「前置检查」和「实际验签」两步** ——
         返回语句太多的话逻辑会看不清。
 
         :param headers: 签名头
@@ -144,15 +144,15 @@ class SignatureVerifier:
         if parsed is None:
             return VerificationResult(is_valid=False, reason="malformed_signature")
 
-        # ⚠️ **取公钥 —— 不相信 keyId 说的，要真的去取**
+        #  **取公钥 —— 不相信 keyId 说的，要真的去取**
         public_key = await self._resolver.resolve(parsed["keyId"])
 
-        # ⚠️ **空公钥也要拒绝** ——
+        #  **空公钥也要拒绝** ——
         # 只判 `is None` 的话，返回空字符串的实现会漏过去。
         if not public_key:
             return VerificationResult(is_valid=False, reason="key_not_found")
 
-        # ⚠️ **构造签名基底** ——
+        #  **构造签名基底** ——
         # 摘要不对的话，内容已经被改过了。
         try:
             signature_base = self._build_signature_base(
@@ -181,17 +181,17 @@ class SignatureVerifier:
     ) -> VerificationResult | None:
         """前置检查.
 
-        ⚠️ **返回 None 表示「继续」** ——
+         **返回 None 表示「继续」** ——
         失败时返回具体的失败结果。
 
-        ⚠️ **这里只做「不需要外部依赖」的检查** ——
+         **这里只做「不需要外部依赖」的检查** ——
         摘要校验留到拿到公钥之后，
         否则「公钥不存在」和「内容被改」两个原因会混淆。
 
         :param body: 请求体（摘要校验在后面做，这里不用）
         :return: 失败结果；通过返回 None
         """
-        del body  # ⚠️ 摘要校验在拿到公钥之后做
+        del body  #  摘要校验在拿到公钥之后做
 
         # ① 没有签名 → 失败
         if not headers.is_present():
@@ -215,7 +215,7 @@ class SignatureVerifier:
     def _parse_signature(self, raw: str) -> dict[str, str] | None:
         """解析 `Signature:` 头.
 
-        ⚠️ **格式**：`keyId="...",alg="rsa-sha256",created=...,signature="..."`
+         **格式**：`keyId="...",alg="rsa-sha256",created=...,signature="..."`
         """
         parsed: dict[str, str] = {}
 
@@ -241,7 +241,7 @@ class SignatureVerifier:
     def _within_window(self, current: datetime, created: str) -> bool:
         """时间戳在窗口内吗.
 
-        ⚠️ **未来时间也要拒绝** ——
+         **未来时间也要拒绝** ——
         允许未来时间等于给了攻击者一个窗口。
         """
         if not created:
@@ -254,7 +254,7 @@ class SignatureVerifier:
 
         difference = current - timestamp
 
-        # ⚠️ **两边都要卡** ——
+        #  **两边都要卡** ——
         # 过去太久（重放）和未来（伪造）都不接受。
         return abs(difference) <= self._clock_skew
 
@@ -268,14 +268,14 @@ class SignatureVerifier:
     ) -> str:
         """构造签名基底.
 
-        ⚠️ **要签哪些字段必须明确约定** ——
+         **要签哪些字段必须明确约定** ——
         这里签：`(request-target) host date digest`。
 
-        ⚠️ **digest 是关键** ——
+         **digest 是关键** ——
         不签 body 的话，签名跟内容就脱钩了：
         攻击者可以拿合法签名换一份恶意内容。
         """
-        # ⚠️ **先验摘要对不对** ——
+        #  **先验摘要对不对** ——
         # 摘要不对的话，后面的签名验了也没意义
         # （签名的是错的摘要）。
         if not self._digest_matches(headers.digest, body):
@@ -286,7 +286,7 @@ class SignatureVerifier:
             f'("@path"): {path}',
         ]
 
-        # ⚠️ **host 要签** —— 否则能改 Host 头重放
+        #  **host 要签** —— 否则能改 Host 头重放
         components.append(f"(host): {self._host_of(headers)}")
 
         if headers.date:
@@ -302,8 +302,8 @@ class SignatureVerifier:
     def _digest_matches(self, digest_header: str, body: bytes) -> bool:
         """摘要对不对.
 
-        ⚠️ **格式**：`SHA-256=base64(摘要)`
-        ⚠️ **没有摘要头 → 拒绝** ——
+         **格式**：`SHA-256=base64(摘要)`
+         **没有摘要头 → 拒绝** ——
         不签 body 就等于不保护内容。
         """
         if not digest_header:
@@ -315,14 +315,14 @@ class SignatureVerifier:
 
         actual = base64.b64encode(hashlib.sha256(body).digest()).decode()
 
-        # ⚠️ **恒定时间比较** ——
+        #  **恒定时间比较** ——
         # 普通比较会有时序侧信道。
         return hmac.compare_digest(actual, expected.strip())
 
     def _host_of(self, headers: SignatureHeaders) -> str:
         """从签名参数里拿 host.
 
-        ⚠️ **host 在 `Signature` 头的 `headers` 列表里** ——
+         **host 在 `Signature` 头的 `headers` 列表里** ——
         例如 `headers="(request-target) host date digest"`。
         """
         listed = headers.signature.split("headers=")
@@ -345,12 +345,12 @@ class SignatureVerifier:
     ) -> bool:
         """验证签名.
 
-        ⚠️ **用 cryptography 库** —— 别自己实现 RSA。
+         **用 cryptography 库** —— 别自己实现 RSA。
 
-        ⚠️ **验签失败不能抛异常给上层** ——
+         **验签失败不能抛异常给上层** ——
         返回 False 就行（上层统一处理）。
         """
-        # ⚠️ **局部导入** —— cryptography 是可选依赖（`[crypto]` extra），
+        #  **局部导入** —— cryptography 是可选依赖（`[crypto]` extra），
         #    提到顶层的话没装就直接 import 崩。
         try:
             from cryptography.exceptions import InvalidSignature  # noqa: PLC0415
@@ -363,7 +363,7 @@ class SignatureVerifier:
                 rsa,
             )
         except ImportError:
-            # ⚠️ **没装 cryptography** ——
+            #  **没装 cryptography** ——
             # 这是安全依赖缺失，**不能放行**。
             raise VerificationError(
                 "cryptography 没装 —— 联邦验签不可用",
@@ -376,7 +376,7 @@ class SignatureVerifier:
         except (ValueError, TypeError):
             return False
 
-        # ⚠️ **必须是 RSA** ——
+        #  **必须是 RSA** ——
         # ActivityPub 规定用 RSA-SHA256。
         # `load_pem_public_key` 返回的是一个联合类型
         # （RSA / EC / Ed25519 / DH / …），

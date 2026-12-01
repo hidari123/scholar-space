@@ -1,6 +1,6 @@
 """内容语言测试。
 
-⚠️ 这些是 ADR-0006「界面语言与内容语言解耦」的直接验证。
+ 这些是 ADR-0006「界面语言与内容语言解耦」的直接验证。
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ class TestContentLanguage:
         assert ContentLanguage.AUTO in list(ContentLanguage)
 
     def test_simplified_and_traditional_are_distinct(self) -> None:
-        """⚠️ 简繁是不同的内容语言 —— 不能合并。
+        """ 简繁是不同的内容语言 —— 不能合并。
 
         这与界面语言的 12 种不一样：
         界面语言按「用户看到的」分（简繁也是两种界面）；
@@ -46,7 +46,7 @@ class TestContentLanguage:
     def test_rtl_languages_present(self) -> None:
         """RTL 语言（阿拉伯语/希伯来语/波斯语）都在。
 
-        ⚠️ RTL 不只是界面语言的事 —— 生成 RTL 内容同样需要处理。
+         RTL 不只是界面语言的事 —— 生成 RTL 内容同样需要处理。
         """
         assert ContentLanguage.AR.value == "ar"
         assert ContentLanguage.HE.value == "he"
@@ -72,12 +72,12 @@ class TestValidateContentLanguage:
         assert validate_content_language("auto") is ContentLanguage.AUTO
 
     def test_rejects_unknown_language(self) -> None:
-        """⚠️ 未知语言必须报错，不能静默降级。"""
+        """ 未知语言必须报错，不能静默降级。"""
         with pytest.raises(ValueError, match="不支持的内容语言"):
             validate_content_language("xx-XX")
 
     def test_error_lists_supported_languages(self) -> None:
-        """⚠️ 报错信息要告诉用户支持哪些 —— 否则没法自查。"""
+        """ 报错信息要告诉用户支持哪些 —— 否则没法自查。"""
         with pytest.raises(ValueError) as exc_info:
             validate_content_language("xx-XX")
 
@@ -90,7 +90,7 @@ class TestResolveAutoLanguage:
     """auto 解析。"""
 
     def test_non_auto_returns_itself(self) -> None:
-        """⚠️ 指定了具体语言就原样返回 —— 不能被检测结果覆盖。"""
+        """ 指定了具体语言就原样返回 —— 不能被检测结果覆盖。"""
         assert resolve_auto_language(ContentLanguage.ZH_CN, detected="en") == "zh-CN"
 
     def test_auto_uses_detected_language(self) -> None:
@@ -98,14 +98,14 @@ class TestResolveAutoLanguage:
         assert resolve_auto_language(ContentLanguage.AUTO, detected="en") == "en"
 
     def test_auto_falls_back_to_primary_language(self) -> None:
-        """⚠️ 检测到带区域但没登记的 → 退到主语言。
+        """ 检测到带区域但没登记的 → 退到主语言。
 
         检测器常返回 "en-GB-x" 这类带扩展的标签。
         """
         assert resolve_auto_language(ContentLanguage.AUTO, detected="en-GB-x") == "en-GB"
 
     def test_auto_maps_script_tags_to_chinese_variants(self) -> None:
-        """⚠️ `zh-Hans` / `zh-Hant` → 简 / 繁。
+        """ `zh-Hans` / `zh-Hant` → 简 / 繁。
 
         语言检测器常输出脚本标签而不是区域标签。
         不处理的话中文会掉到英文兜底 ——
@@ -115,7 +115,7 @@ class TestResolveAutoLanguage:
         assert resolve_auto_language(ContentLanguage.AUTO, detected="zh-Hant") == "zh-TW"
 
     def test_auto_keeps_registered_regional_variant(self) -> None:
-        """⚠️ 已登记的区域变体要原样保留。
+        """ 已登记的区域变体要原样保留。
 
         en-GB 和 en-US 是**不同的**内容语言 —— 不能都退成 en。
         """
@@ -123,7 +123,7 @@ class TestResolveAutoLanguage:
         assert resolve_auto_language(ContentLanguage.AUTO, detected="en-US") == "en-US"
 
     def test_auto_falls_back_to_english_when_undetectable(self) -> None:
-        """⚠️ 检测不到 → 英文。
+        """ 检测不到 → 英文。
 
         理由：LLM 对英文的服从度最高，兜底英文最稳。
         比兜底中文好 —— 英文模型的中文输出质量通常更稳定。

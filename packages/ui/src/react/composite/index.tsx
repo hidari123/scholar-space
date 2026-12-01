@@ -146,7 +146,7 @@ export function EmptyState({
 // ══════════════════════════════════════════════════════════
 
 /* *
- * ⭐ 卡片变体 —— 对齐 ProCard。
+ *  卡片变体 —— 对齐 ProCard。
  *
  * | 值 | 效果 | 什么时候用 |
  * |---|---|---|
@@ -175,28 +175,28 @@ export interface CardProps {
   /** 是否��边框。*/
   bordered?: boolean | undefined;
   /**
-   * ⚠️ **⭐ 卡片变体** —— ⚠️ **默认 `surface`**。
+   *  ** 卡片变体** ——  **默认 `surface`**。
    *
-   * ⚠️ **⚠️⚠️ 为什么要有这个** ——
-   *   ⚠️ **实测**：⚠️ **页面里到处都是白盒子**，⚠️ **看着「散」**。
-   *   ⚠️ **参考 ProCard**（⚠️ **`@ant-design/pro-card@2.0.6`**）：
-   *   ⚠️ ```
-   *   ⚠️   // @ant-design/pro-card/es/components/Card/style.js
-   *   ⚠️   backgroundColor: token.colorBgContainer,
-   *   ⚠️   borderRadius: token.borderRadiusLG,
-   *   ⚠️   '&-border': { ... },      // 边框
-   *   ⚠️   '&-box-shadow': { ... },  // 阴影
-   *   ⚠️   '&&-ghost': { backgroundColor: 'transparent' },  // ⭐ 透明变体
-   *   ⚠ * ```
-   *   ⚠️ **⭐ 关键**：`ghost` 变体让「卡片」成为**显式选择**，
-   *   ⚠️ **而不是「所有容器都长成卡片」**。
+   *  ** 为什么要有这个** ——
+   *    **实测**： **页面里到处都是白盒子**， **看着「散」**。
+   *    **参考 ProCard**（ **`@ant-design/pro-card@2.0.6`**）：
+   *    ```
+   *      // @ant-design/pro-card/es/components/Card/style.js
+   *      backgroundColor: token.colorBgContainer,
+   *      borderRadius: token.borderRadiusLG,
+   *      '&-border': { ... },      // 边框
+   *      '&-box-shadow': { ... },  // 阴影
+   *      '&&-ghost': { backgroundColor: 'transparent' },  //  透明变体
+   *    * ```
+   *    ** 关键**：`ghost` 变体让「卡片」成为**显式选择**，
+   *    **而不是「所有容器都长成卡片」**。
    */
   variant?: CardVariant | undefined;
   /**
-   * ⚠️ **⭐ 头体之间加分隔线** —— ⚠️ **ProCard 的 `split`**。
+   *  ** 头体之间加分隔线** ——  **ProCard 的 `split`**。
    *
-   * ⚠️ **⚠️ 为什么需要** ——
-   *   ⚠️ **卡片里的「头」和「体」是两块内容**，⚠️ **需要一条线分开**。
+   *  ** 为什么需要** ——
+   *    **卡片里的「头」和「体」是两块内容**， **需要一条线分开**。
    */
   split?: boolean | undefined;
   /** 内部留白。*/
@@ -247,8 +247,8 @@ export function Card({
       : {}),
   };
 
-  // ⚠️ **⭐ 变体 → AntD 的 `variant` / `bordered`** ——
-  //   ⚠️ **`ghost` / `outline` = 透明**，⚠️ **`flat` = 无边框**。
+  //  ** 变体 → AntD 的 `variant` / `bordered`** ——
+  //    **`ghost` / `outline` = 透明**， **`flat` = 无边框**。
   const isGhost = variant === 'ghost';
   const isOutline = variant === 'outline';
   const isFlat = variant === 'flat';

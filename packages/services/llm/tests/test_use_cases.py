@@ -75,7 +75,7 @@ class TestGenerateText:
 
     @pytest.mark.asyncio
     async def test_injects_language_instruction(self) -> None:
-        """⚠️ 语言指令要进系统提示词。
+        """ 语言指令要进系统提示词。
 
         这是「内容语言」功能的落地点 ——
         不注入的话，模型大概率就用默认语言回答了。
@@ -97,7 +97,7 @@ class TestGenerateText:
 
     @pytest.mark.asyncio
     async def test_language_instruction_is_last_in_system_prompt(self) -> None:
-        """⚠️ 语言指令放在系统提示词**最后**。
+        """ 语言指令放在系统提示词**最后**。
 
         模型对末尾的指令更敏感 —— 放在中间容易被前面的长文本淹没。
         """
@@ -122,7 +122,7 @@ class TestGenerateText:
 
     @pytest.mark.asyncio
     async def test_auto_language_uses_detected(self) -> None:
-        """⚠️ auto + 检测到的语言 → 注入对应语言指令。"""
+        """ auto + 检测到的语言 → 注入对应语言指令。"""
         provider = FakeProvider(responses=["ok"])
         context = make_context(provider)
 
@@ -155,7 +155,7 @@ class TestGenerateText:
 
     @pytest.mark.asyncio
     async def test_raises_context_too_long(self) -> None:
-        """⚠️ 上下文超长要报错，不是静默截断。
+        """ 上下文超长要报错，不是静默截断。
 
         截断会让模型「看起来回答了」但漏掉关键内容。
         """
@@ -164,13 +164,13 @@ class TestGenerateText:
             provider, models=(make_model("small", ModelOptions(context_window=10)),)
         )
 
-        # ⚠️ 提示词必须**真的**超过窗口 —— 否则测的是别的东西
+        #  提示词必须**真的**超过窗口 —— 否则测的是别的东西
         with pytest.raises(ContextTooLongError):
             await generate_text(context, GenerateTextRequest(prompt="很长的文本" * 1000))
 
     @pytest.mark.asyncio
     async def test_picks_bigger_model_when_needed(self) -> None:
-        """⚠️ 小模型不够 → 自动换窗口大的。
+        """ 小模型不够 → 自动换窗口大的。
 
         只在「没指定模型」时换 —— 用户指定的就不动。
         """
@@ -183,14 +183,14 @@ class TestGenerateText:
             ),
         )
 
-        # ⚠️ 提示词要超过 small 的窗口（10），才能触发升级
+        #  提示词要超过 small 的窗口（10），才能触发升级
         await generate_text(context, GenerateTextRequest(prompt="x" * 200))
 
         assert provider.calls[0].model == "big"
 
     @pytest.mark.asyncio
     async def test_explicit_model_not_swapped_even_if_too_small(self) -> None:
-        """⚠️ 显式指定的模型**不会被偷偷换掉**。
+        """ 显式指定的模型**不会被偷偷换掉**。
 
         用户明确指定了就用 —— 窗口不够就报错，
         换成别的模型等于「没按我说的做」。
@@ -209,7 +209,7 @@ class TestGenerateText:
 
     @pytest.mark.asyncio
     async def test_raises_when_provider_missing(self) -> None:
-        """⚠️ 厂商没注册适配器 → 报错。
+        """ 厂商没注册适配器 → 报错。
 
         静默跳过会导致「配错了但看起来能用」。
         """
@@ -240,7 +240,7 @@ class TestGenerateStructured:
 
     @pytest.mark.asyncio
     async def test_strips_markdown_fence(self) -> None:
-        r"""⚠️ 容忍 markdown 代码块包裹。
+        r""" 容忍 markdown 代码块包裹。
 
         模型经常返回 ```json\n{...}\n```，直接 json.loads 会失败。
         """
@@ -268,7 +268,7 @@ class TestGenerateStructured:
 
     @pytest.mark.asyncio
     async def test_raises_on_missing_required_field(self) -> None:
-        """⚠️ 缺少必填字段 → 报错。
+        """ 缺少必填字段 → 报错。
 
         schema 说 required 的字段不在结果里 —— 下游会 KeyError。
         """
@@ -283,7 +283,7 @@ class TestGenerateStructured:
 
     @pytest.mark.asyncio
     async def test_requires_structured_capable_model(self) -> None:
-        """⚠️ 必须路由到支持结构化输出的模型。
+        """ 必须路由到支持结构化输出的模型。
 
         不支持的话模型只能「尽量返回 JSON」—— 那不是结构化输出。
         """
@@ -298,7 +298,7 @@ class TestGenerateStructured:
 
     @pytest.mark.asyncio
     async def test_passes_schema_to_provider(self) -> None:
-        """⚠️ schema 要真的传给厂商（约束解码），不是靠提示词求。"""
+        """ schema 要真的传给厂商（约束解码），不是靠提示词求。"""
         provider = FakeProvider(responses=['{"method": "A", "limitations": []}'])
         context = make_context(provider, models=(make_model("structured", STRUCTURED_OPTIONS),))
 
@@ -318,17 +318,17 @@ class TestEstimateTokens:
         assert estimate_tokens("") == 0
 
     def test_english_costs_less_than_chinese(self) -> None:
-        """⚠️ 同样字符数，中文的 token 更多。
+        """ 同样字符数，中文的 token 更多。
 
         因为中文 1 字 ≈ 0.67 token，英文 1 字符 ≈ 0.29 token。
-        ⚠️ 两边**字符数必须相等** —— 否则比的是长度不是密度。
+         两边**字符数必须相等** —— 否则比的是长度不是密度。
         """
         chinese = estimate_tokens("学" * 300)
         english = estimate_tokens("a" * 300)
         assert chinese > english
 
     def test_cjk_ratio_is_about_three_times(self) -> None:
-        """⚠️ CJK 的 token 密度约为英文的三倍。
+        """ CJK 的 token 密度约为英文的三倍。
 
         这决定了「上下文超长」的判断准不准 ——
         估得太松会让请求发出去才被厂商拒绝。

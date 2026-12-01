@@ -1,9 +1,9 @@
 """补齐缺失的插画 —— 带重试和限速。
 
-⚠️ **为什么要这个脚本** ——
+ **为什么要这个脚本** ——
    第一次批量跑到 105/144 时撞上 MiniMax 的 Token Plan 上限：
      `rate_limit_error: 已达到 Token Plan 用量上限`
-   ⚠️ **所以要**：
+    **所以要**：
      · 每组之间 sleep（避免打爆）
      · 遇到限流就退避重试
      · **断点续跑**（已存在的跳过）
@@ -32,7 +32,7 @@ from prompts import SCHEMES, SCENES, build_prompt  # noqa: E402
 def call_edits(prompt: str, reference_paths: list[Path], n: int = 1) -> dict:
     """multipart/form-data 调 /v1/images/edits。
 
-    ⚠️ **多张参考图必须用同名 `image` 重复传** —— `image1`/`image2` 会报
+     **多张参考图必须用同名 `image` 重复传** —— `image1`/`image2` 会报
        "image is required"。
     """
     boundary = "----DSHBoundary1234567890"
@@ -95,7 +95,7 @@ def main() -> int:
         print("没有参考图")
         return 1
 
-    # ⚠️ **断点续跑** —— 只补缺失的
+    #  **断点续跑** —— 只补缺失的
     todo = [
         (scene_id, scheme_id)
         for scene_id in SCENES
@@ -115,21 +115,21 @@ def main() -> int:
 
         result = call_edits(prompt, references, n=1)
 
-        # ⚠️ **限流退避** ——
+        #  **限流退避** ——
         if is_rate_limited(result):
             consecutive_limits += 1
             wait = min(60 * consecutive_limits, 300)
             print(f"  ⏳ {scene_id}/{scheme_id}: 限流，等 {wait}s")
             time.sleep(wait)
-            # ⚠️ **重试一次**
+            #  **重试一次**
             result = call_edits(prompt, references, n=1)
             if is_rate_limited(result):
-                print(f"  ❌ {scene_id}/{scheme_id}: 仍然限流")
+                print(f"   {scene_id}/{scheme_id}: 仍然限流")
                 failed += 1
                 continue
 
         if "__error__" in result:
-            print(f"  ❌ {scene_id}/{scheme_id}: {result.get('body', '')[:110]}")
+            print(f"   {scene_id}/{scheme_id}: {result.get('body', '')[:110]}")
             failed += 1
             time.sleep(3)
             continue
@@ -144,12 +144,12 @@ def main() -> int:
         if saved:
             consecutive_limits = 0
             done += 1
-            print(f"  ✅ {scene_id}/{scheme_id}")
+            print(f"   {scene_id}/{scheme_id}")
         else:
             failed += 1
-            print(f"  ⚠️ {scene_id}/{scheme_id}: 无图")
+            print(f"   {scene_id}/{scheme_id}: 无图")
 
-        # ⚠️ **限速** —— 每组之间停一下
+        #  **限速** —— 每组之间停一下
         time.sleep(2)
 
     print("")

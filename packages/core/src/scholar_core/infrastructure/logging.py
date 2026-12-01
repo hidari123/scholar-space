@@ -2,7 +2,7 @@
 
 用 structlog：开发期输出彩色可读格式，生产期输出 JSON。
 
-⚠️ 不打印密钥。`SecretStr` 类型在渲染时自动脱敏。
+ 不打印密钥。`SecretStr` 类型在渲染时自动脱敏。
 """
 
 from __future__ import annotations

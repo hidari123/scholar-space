@@ -1,9 +1,9 @@
 """本地文件系统实现 —— 开发与测试用。
 
-⚠️ **本地实现是「参考实现」** ——
+ **本地实现是「参考实现」** ——
    端口的语义以它为准，其他后端要跟它对齐。
 
-⚠️ **本地没有临时链接** ——
+ **本地没有临时链接** ——
    `presigned_url()` 返回空字符串。
    上层要退回到「后端代理下载」。
 """
@@ -31,7 +31,7 @@ __all__ = ["LocalFileStorage"]
 class LocalFileStorage:
     """本地文件系统存储.
 
-    ⚠️ **所有操作走线程池** ——
+     **所有操作走线程池** ——
     文件 IO 是阻塞的，直接在事件循环里做会卡住整个服务。
     """
 
@@ -56,7 +56,7 @@ class LocalFileStorage:
     ) -> ObjectInfo:
         """写入对象.
 
-        ⚠️ **同键覆盖** —— 幂等。
+         **同键覆盖** —— 幂等。
         """
         validate_key(key)
         path = self._resolve(key)
@@ -155,7 +155,7 @@ class LocalFileStorage:
     ) -> tuple[ObjectInfo, ...]:
         """列出对象.
 
-        ⚠️ **按前缀 + 递归** ——
+         **按前缀 + 递归** ——
         `prefix="papers/"` 会列出 `papers/2024/a.pdf`。
         """
         root = self._root
@@ -198,7 +198,7 @@ class LocalFileStorage:
     ) -> AsyncIterator[bytes]:
         """流式读对象.
 
-        ⚠️ **分块读** —— 大文件不会一次性进内存。
+         **分块读** —— 大文件不会一次性进内存。
         """
         validate_key(key)
         path = self._resolve(key)
@@ -206,7 +206,7 @@ class LocalFileStorage:
         if not await asyncio.to_thread(path.is_file):
             raise StorageNotFoundError(f"对象不存在：{key}")
 
-        # ⚠️ **句柄只开一次** ——
+        #  **句柄只开一次** ——
         # 每次读都重新打开文件的话，永远读到第一块 → **死循环**。
         # 必须在整个流式读取期间保持同一个句柄。
         handle = await asyncio.to_thread(path.open, "rb")
@@ -217,11 +217,11 @@ class LocalFileStorage:
                     break
                 yield chunk
         finally:
-            # ⚠️ **一定要关** —— 异常退出时泄漏文件句柄
+            #  **一定要关** —— 异常退出时泄漏文件句柄
             await asyncio.to_thread(handle.close)
 
     async def presigned_url(self, key: ObjectKey, expires_seconds: int = 3600) -> str:
-        """⚠️ **本地实现没有临时链接** —— 返回空字符串。"""
+        """ **本地实现没有临时链接** —— 返回空字符串。"""
         del key, expires_seconds
         return ""
 
@@ -250,13 +250,13 @@ class LocalFileStorage:
     def _resolve(self, key: ObjectKey) -> Path:
         """把对象键解析成路径.
 
-        ⚠️ **必须再做一次穿越检查** ——
+         **必须再做一次穿越检查** ——
         `validate_key` 已经挡了 `..`，
         但符号链接可能指向根目录外面。
         """
         path = (self._root / key).resolve()
 
-        # ⚠️ **再确认一次没跑出根目录** ——
+        #  **再确认一次没跑出根目录** ——
         root = self._root.resolve()
         if not str(path).startswith(str(root)):
             raise ValueError(f"对象键越界：{key}")

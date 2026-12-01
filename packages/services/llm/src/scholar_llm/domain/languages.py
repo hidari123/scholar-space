@@ -1,6 +1,6 @@
 """内容语言 —— 20 种 + `auto`。
 
-⚠️ **内容语言与界面语言完全解耦**（ADR-0006）。
+ **内容语言与界面语言完全解耦**（ADR-0006）。
 
     界面语言（UI locale）  → 用户看到的菜单、按钮、提示
     内容语言（content）   → LLM 生成的**内容**用什么语言
@@ -36,7 +36,7 @@ __all__ = [
 class ContentLanguage(StrEnum):
     """内容语言。
 
-    ⚠️ **BCP 47 标签** —— 不自己造代码。
+     **BCP 47 标签** —— 不自己造代码。
        `zh-CN` 与 `zh-TW` 是**不同的**内容语言（简繁不同）。
     """
 
@@ -76,7 +76,7 @@ class ContentLanguage(StrEnum):
 
 #: 语言的自称 —— 给 LLM 看的，不能翻译成英文。
 #:
-#: ⚠️ 关键：提示词里要写「用中文（简体）输出」而不是「用 Chinese 输出」——
+#:  关键：提示词里要写「用中文（简体）输出」而不是「用 Chinese 输出」——
 #:    后者对某些模型会理解成「英文里提到 Chinese」。
 LANGUAGE_NAMES: dict[str, str] = {
     "zh-CN": "简体中文（Simplified Chinese）",
@@ -105,7 +105,7 @@ LANGUAGE_NAMES: dict[str, str] = {
 def validate_content_language(language: str) -> ContentLanguage:
     """校验内容语言。
 
-    ⚠️ 抛异常而不是返回 None —— 调用方必须显式处理「不支持的语言」。
+     抛异常而不是返回 None —— 调用方必须显式处理「不支持的语言」。
 
     :param language 语言代码
     :raises ValueError: 不支持的语言
@@ -127,7 +127,7 @@ def resolve_auto_language(
     :param detected 检测到的输入语言（`auto` 时用）
     :return 具体语言代码（不是 `auto`）
 
-    ⚠️ 检测不到时回退到 `en` 而不是 `zh-CN` ——
+     检测不到时回退到 `en` 而不是 `zh-CN` ——
        LLM 对英文的服从度最高，兜底英文最稳。
     """
     if requested is not ContentLanguage.AUTO:
@@ -144,14 +144,14 @@ def resolve_auto_language(
 def _match_language(detected: str) -> str | None:
     """把检测结果匹配到已登记的内容语言。
 
-    ⚠️ 匹配顺序很重要 —— 从最精确到最宽松：
+     匹配顺序很重要 —— 从最精确到最宽松：
 
         ① 完全匹配          "en-GB"  → en-GB
         ② 脚本/区域子标签    "zh-Hans" → zh-CN
         ③ 主语言匹配         "zh-XX"  → zh（没登记就找带该主语言且唯一的那个）
         ④ 匹配不上          → None（调用方兜底到 en）
 
-    ⚠️ 第②步：语言检测器常输出 `zh-Hans` / `zh-Hant` 这种**脚本标签**，
+     第②步：语言检测器常输出 `zh-Hans` / `zh-Hant` 这种**脚本标签**，
        而不是 `zh-CN`。不处理的话中文会掉到英文兜底 —— 结果是「中文论文
        被总结成英文」。
     """
@@ -169,7 +169,7 @@ def _match_language(detected: str) -> str | None:
             return script_map[part]
 
     # ③ 主语言 —— 找**最长前缀匹配**的已登记语言
-    #    ⚠️ 不能直接取 sorted()[0] ——
+    #     不能直接取 sorted()[0] ——
     #    "en-GB-x" 的主语言前缀能匹配到 en / en-GB / en-US 三个，
     #    取最小会得到 "en"，把区域信息丢了。
     #    正确做法：从长到短试，能精确匹配上最长那个。

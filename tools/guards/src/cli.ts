@@ -6,7 +6,7 @@
  *   guards run --only G7,G13      只跑指定护栏
  *   guards list                  列出全部护栏
  *
- * ⚠️ shebang 由 tsup 的 banner 注入。
+ *  shebang 由 tsup 的 banner 注入。
  */
 
 import { resolve } from 'node:path';
@@ -82,7 +82,7 @@ export function main(argv: string[]): number {
   const onlyValue = onlyIndex !== -1 ? argv[onlyIndex + 1] : undefined;
   const only = onlyValue ? onlyValue.split(',').map((id) => id.trim().toUpperCase()) : undefined;
 
-  // ⚠️ `--root` 让 CI 能检查**独立仓** ——
+  //  `--root` 让 CI 能检查**独立仓** ——
   //    独立仓不在主仓目录里，cwd 不对就扫不到东西。
   const rootIndex = argv.indexOf('--root');
   const rootValue = rootIndex !== -1 ? argv[rootIndex + 1] : undefined;
@@ -99,7 +99,7 @@ export function main(argv: string[]): number {
 }
 
 // 直接执行时
-// ⚠️ 入口文件名是 cli.js（package.json 的 bin 指向它）
+//  入口文件名是 cli.js（package.json 的 bin 指向它）
 const entry = process.argv[1]?.replace(/\\/g, '/').split('/').pop();
 if (entry === 'cli.js' || entry === 'cli.mjs' || entry === 'scholarspace-guards') {
   process.exit(main(process.argv.slice(2)));

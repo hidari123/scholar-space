@@ -1,6 +1,6 @@
 """应用用例 —— 「谁能做什么」的编排。
 
-⚠️ 关键设计：**每个写操作都强制产生审计记录**。
+ 关键设计：**每个写操作都强制产生审计记录**。
 
    不是「记得记审计」，而是「不记审计就做不成」——
    用例内部把审计和业务操作绑死，调用方想绕过都绕不过。
@@ -12,7 +12,7 @@
    最初的签名是 `grant_role(request, actor, grants, accounts, audit)` ——
    7 个参数，超过 ruff 的上限（5 个）。
 
-   ⚠️ 这不是「禁用规则」能解决的 —— 参数太多本身就是设计信号：
+    这不是「禁用规则」能解决的 —— 参数太多本身就是设计信号：
    用例要同时依赖三个仓储，反复传它们没有意义。
 
    改成 `AuthContext` 把仓储打包：
@@ -59,7 +59,7 @@ class AuthorizationError(Exception):
 class SelfEscalationError(AuthorizationError):
     """试图给自己授权。
 
-    ⚠️ 这是安全红线 —— 能给自己升权就等于没有权限系统。
+     这是安全红线 —— 能给自己升权就等于没有权限系统。
     """
 
 
@@ -67,7 +67,7 @@ class SelfEscalationError(AuthorizationError):
 class AuthContext:
     """用例上下文 —— 打包三个仓储。
 
-    ⚠️ 用 dataclass(frozen=True) —— 上下文本身不该被改。
+     用 dataclass(frozen=True) —— 上下文本身不该被改。
     """
 
     grants: GrantRepository
@@ -109,7 +109,7 @@ def build_principal(
 ) -> Principal:
     """构造主体。
 
-    ⚠️ **租户作用域由角色决定**：
+     **租户作用域由角色决定**：
       · 平台管理员 → 无租户限制
       · 租户管理员 → 限定在自己租户
       · 其他 → 同样限定（拿到的 tenant_id）
@@ -130,7 +130,7 @@ def build_principal(
 async def build_principal_for(user_id: UUID, context: AuthContext) -> Principal:
     """从存储构造主体。
 
-    ⚠️ **账号被停用时也要构造出来** —— 让下游能返回
+     **账号被停用时也要构造出来** —— 让下游能返回
     「账号已停用」而不是「用户不存在」，避免泄露账号是否存在。
     """
     status = await context.accounts.get_status(user_id) or UserStatus.ACTIVE
@@ -155,7 +155,7 @@ async def grant_role(
 ) -> GrantRoleResult:
     """授予角色。
 
-    ⚠️ 三道检查：
+     三道检查：
       ① actor 自己要有该权限（不能随便授予比自己权限大的角色）
       ② 不能给自己授权（防自举漏洞）
       ③ 租户管理员只能在自己租户内授权
@@ -193,7 +193,7 @@ async def grant_role(
     )
     saved = await context.grants.grant(grant)
 
-    # ⚠️ 审计 —— 与业务操作绑死，绕不过去
+    #  审计 —— 与业务操作绑死，绕不过去
     await context.audit.record(
         AdminAction(
             action=AdminActionType.ROLE_GRANT,
@@ -220,7 +220,7 @@ async def revoke_role(
 ) -> bool:
     """撤销角色。
 
-    ⚠️ 同 grant_role 的检查 + 不能撤自己的。
+     同 grant_role 的检查 + 不能撤自己的。
     """
     if target_user_id == actor.user_id:
         raise SelfEscalationError("不能撤销自己的角色")
@@ -233,7 +233,7 @@ async def revoke_role(
 
     revoked = await context.grants.revoke(target_user_id, role, actor.user_id)
 
-    # ⚠️ 审计 —— **无论是否真的撤销了都要记**
+    #  审计 —— **无论是否真的撤销了都要记**
     #    「尝试撤销一个不存在的角色」也是值得知道的事件
     await context.audit.record(
         AdminAction(
@@ -257,7 +257,7 @@ async def suspend_user(
 ) -> None:
     """封禁用户。
 
-    ⚠️ **封禁不是删除** —— 状态可恢复，审计痕迹完整。
+     **封禁不是删除** —— 状态可恢复，审计痕迹完整。
     """
     if request.target_user_id == actor.user_id:
         raise AuthorizationError("不能封禁自己 —— 请由另一位管理员操作")

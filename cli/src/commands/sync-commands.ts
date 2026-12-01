@@ -46,7 +46,7 @@ export function runSync(
   }
 
   if (checkOnly) {
-    // ⚠️ check 模式 —— 副本过期就报错退出码 1，但**不改文件**
+    //  check 模式 —— 副本过期就报错退出码 1，但**不改文件**
     if (result.changed) {
       log.err(`规范基座副本已过期：${result.copied.join(', ')}`);
       log.info('修复：npx @scholarspace/cli sync --kind python|typescript');

@@ -1,6 +1,6 @@
 """值对象 —— 对象存储的基础类型。
 
-⚠️ **对象键（key）是路径，不是 URL** ——
+ **对象键（key）是路径，不是 URL** ——
    存储服务只管存取，怎么变成 URL 是上层的事。
    （不同后端的 URL 规则不一样：MinIO 是
    `http://host/bucket/key`，S3 是 `https://bucket.s3.region.amazonaws.com/key`）
@@ -24,13 +24,13 @@ __all__ = [
 #: 对象键 —— 路径字符串
 ObjectKey = str
 
-#: ⚠️ **合法的对象键** —— 防止路径穿越
+#:  **合法的对象键** —— 防止路径穿越
 #:
-#: ⚠️ **为什么要防** ——
+#:  **为什么要防** ——
 #: 对象键会拼到 URL 或文件系统路径上。
 #: `../../etc/passwd` 这种键能读到不该读的东西。
 #:
-#: ⚠️ **规则**：
+#:  **规则**：
 #: · 不能有 `..`
 #: · 不能以 `/` 开头（绝对路径）
 #: · 不能有空段（`//`）
@@ -71,7 +71,7 @@ class StorageQuotaExceededError(StorageError):
 def validate_key(key: ObjectKey) -> ObjectKey:
     """校验对象键.
 
-    ⚠️ **必须在写入前校验** ——
+     **必须在写入前校验** ——
     路径穿越的键一旦写进去就可能读到别的租户的数据。
 
     :param key: 对象键
@@ -84,23 +84,23 @@ def validate_key(key: ObjectKey) -> ObjectKey:
     if len(key) > MAX_KEY_LENGTH:
         raise ValueError(f"对象键太长（>{MAX_KEY_LENGTH}）")
 
-    # ⚠️ **控制字符** —— 会搞坏 HTTP 头和日志
+    #  **控制字符** —— 会搞坏 HTTP 头和日志
     if any(ord(char) < CONTROL_CHAR_LIMIT for char in key):
         raise ValueError("对象键不能包含控制字符")
 
-    # ⚠️ **绝对路径** —— 要在「空段」之前检查 ——
+    #  **绝对路径** —— 要在「空段」之前检查 ——
     #    `/etc/passwd` 的第一个段是空的，
     #    如果先查空段，报错信息会是「空段」而不是「绝对路径」，
     #    跟用户的直觉不符。
     if key.startswith("/"):
         raise ValueError(f"对象键不能以 '/' 开头：{key}")
 
-    # ⚠️ **路径穿越** —— `..` 段
+    #  **路径穿越** —— `..` 段
     segments = key.split("/")
     if any(segment == ".." for segment in segments):
         raise ValueError(f"对象键不能包含 '..'：{key}")
 
-    # ⚠️ **空段** —— `a//b`
+    #  **空段** —— `a//b`
     if any(not segment for segment in segments):
         raise ValueError(f"对象键不能有空段：{key}")
 
@@ -113,7 +113,7 @@ def validate_key(key: ObjectKey) -> ObjectKey:
 #: 对象键的最大长度
 MAX_KEY_LENGTH = 1024
 
-#: ⚠️ **控制字符的边界** —— 码位小于这个值的是控制字符
+#:  **控制字符的边界** —— 码位小于这个值的是控制字符
 CONTROL_CHAR_LIMIT = 32
 
 
@@ -121,7 +121,7 @@ CONTROL_CHAR_LIMIT = 32
 class ObjectInfo:
     """对象信息.
 
-    ⚠️ **只含元数据** —— 不含内容。
+     **只含元数据** —— 不含内容。
     内容要单独读（可能很大）。
     """
 

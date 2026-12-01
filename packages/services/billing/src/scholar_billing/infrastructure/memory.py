@@ -1,6 +1,6 @@
 """内存实现 —— 开发与测试用。
 
-⚠️ **并发安全靠锁** ——
+ **并发安全靠锁** ——
    真实实现靠数据库事务。
 """
 
@@ -23,7 +23,7 @@ class InMemoryAccountRepository:
     async def get_or_create(self, owner_id: int, unit: str = "credit") -> Account:
         """取账户（不存在就建）.
 
-        ⚠️ **一个用户一个账户** ——
+         **一个用户一个账户** ——
         同一个 (owner_id, unit) 永远返回同一个账户。
         """
         account_id = f"acc-{owner_id}-{unit}"
@@ -53,12 +53,12 @@ class InMemoryLedgerRepository:
     async def append(self, entry: LedgerEntry) -> LedgerEntry:
         """追加账目.
 
-        ⚠️ **账目 ID 要唯一** ——
+         **账目 ID 要唯一** ——
         重复追加说明幂等没生效，要报错而不是静默接受。
         """
         async with self._lock:
             if any(item.entry_id == entry.entry_id for item in self._entries):
-                # ⚠️ **同 ID 已存在** —— 说明是重复提交，
+                #  **同 ID 已存在** —— 说明是重复提交，
                 # 幂等键没起作用。要报错，不能静默接受。
                 raise ValueError(f"账目 ID 重复：{entry.entry_id}")
 
@@ -74,7 +74,7 @@ class InMemoryLedgerRepository:
         """列出账目（**按时间正序** —— 算余额要按顺序）."""
         matched = [entry for entry in self._entries if entry.account_id == account_id]
 
-        # ⚠️ **正序** —— 冲正是靠「顺序」抵消的
+        #  **正序** —— 冲正是靠「顺序」抵消的
         matched.sort(key=lambda entry: entry.created_at)
 
         return tuple(matched[-limit:])

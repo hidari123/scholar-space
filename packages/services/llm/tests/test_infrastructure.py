@@ -1,6 +1,6 @@
 """基础设施层测试 —— 错误分类与重试。
 
-⚠️ **错误分类是整个 LLM 服务的核心** ——
+ **错误分类是整个 LLM 服务的核心** ——
     对不可重试的错误重试 = 白白烧钱。
 """
 
@@ -64,7 +64,7 @@ def make_provider(client: FakeClient) -> OpenAICompatibleProvider:
 
 
 class TestErrorClassification:
-    """⚠️ 状态码 → 错误分类 → 能不能重试。"""
+    """ 状态码 → 错误分类 → 能不能重试。"""
 
     @pytest.mark.asyncio
     async def test_401_is_not_retryable(self) -> None:
@@ -160,7 +160,7 @@ class TestRequestBuilding:
 
     @pytest.mark.asyncio
     async def test_includes_response_format_when_schema_given(self) -> None:
-        """⚠️ 结构化输出要走 response_format（约束解码）。"""
+        """ 结构化输出要走 response_format（约束解码）。"""
         payload = {"choices": [{"message": {"content": "{}"}}]}
         client = FakeClient(FakeResponse(200, payload))
         provider = make_provider(client)
@@ -189,7 +189,7 @@ class TestRequestBuilding:
 
     @pytest.mark.asyncio
     async def test_raises_on_empty_choices(self) -> None:
-        """⚠️ 200 但没有 choices → 报错。
+        """ 200 但没有 choices → 报错。
 
         某些网关会返回 200 + 空 body，
         让它流到下游会变成 IndexError，难排查。
@@ -223,7 +223,7 @@ class TestRetry:
 
     @pytest.mark.asyncio
     async def test_does_not_retry_non_retryable(self) -> None:
-        """⚠️ 不可重试的错误 → 立刻抛出。
+        """ 不可重试的错误 → 立刻抛出。
 
         这是「不白白烧钱」的关键。
         """
@@ -276,7 +276,7 @@ class TestRetryPolicy:
     """退避计算。"""
 
     def test_delay_grows_exponentially(self) -> None:
-        """⚠️ 指数退避 —— 固定间隔在限流时会火上浇油。"""
+        """ 指数退避 —— 固定间隔在限流时会火上浇油。"""
         policy = RetryPolicy(base_delay=1.0, jitter=False)
         assert policy.delay_for(0) == 1.0
         assert policy.delay_for(1) == 2.0
@@ -288,7 +288,7 @@ class TestRetryPolicy:
         assert policy.delay_for(10) == 5.0
 
     def test_retry_after_wins(self) -> None:
-        """⚠️ 厂商指定的等待时间优先。
+        """ 厂商指定的等待时间优先。
 
         它最清楚自己的限流窗口。
         """

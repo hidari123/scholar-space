@@ -18,7 +18,7 @@ class TestModelRegistry:
         assert registry.get("a").id == "a"
 
     def test_get_unknown_raises(self) -> None:
-        """⚠️ 未注册的模型要报错，并列出可用的。"""
+        """ 未注册的模型要报错，并列出可用的。"""
         registry = ModelRegistry((make_model("a"),))
         with pytest.raises(ModelNotFoundError) as exc_info:
             registry.get("nope")
@@ -32,7 +32,7 @@ class TestModelRegistry:
         assert registry.get("a").id == "a"
 
     def test_register_duplicate_raises(self) -> None:
-        """⚠️ 重复注册要报错 —— 静默覆盖会让路由结果不可预测。"""
+        """ 重复注册要报错 —— 静默覆盖会让路由结果不可预测。"""
         registry = ModelRegistry((make_model("a"),))
         with pytest.raises(ValueError, match="已注册"):
             registry.register(make_model("a"))
@@ -69,7 +69,7 @@ class TestRouting:
     """路由决策。"""
 
     def test_preferred_model_wins(self) -> None:
-        """⚠️ 显式指定的模型优先 —— 不做替换。"""
+        """ 显式指定的模型优先 —— 不做替换。"""
         registry = ModelRegistry(
             (
                 make_model("cheap", ModelOptions(input_price=0.1)),
@@ -80,7 +80,7 @@ class TestRouting:
         assert chosen.id == "explicit"
 
     def test_preferred_model_still_checks_capabilities(self) -> None:
-        """⚠️ 显式指定也要校验能力。
+        """ 显式指定也要校验能力。
 
         用户要结构化输出却指定了不支持的模型 —— 报错比默默降级好。
         """
@@ -125,7 +125,7 @@ class TestRouting:
         assert chosen.id == "big"
 
     def test_same_tier_picks_cheapest(self) -> None:
-        """⚠️ 同档位里挑最便宜的。
+        """ 同档位里挑最便宜的。
 
         这就是「不总是选最强的」的实现 ——
         同档位的模型能力差不多，但价格能差十倍。
@@ -140,7 +140,7 @@ class TestRouting:
         assert chosen.id == "cheap"
 
     def test_falls_back_to_other_tier_when_empty(self) -> None:
-        """⚠️ 该档位没有模型 → 用所有候选里最便宜的，不报错。
+        """ 该档位没有模型 → 用所有候选里最便宜的，不报错。
 
         有能用的模型总比没有强。
         """

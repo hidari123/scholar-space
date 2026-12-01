@@ -1,6 +1,6 @@
 """网关测试。
 
-⚠️ **重点验证「切流语义」**：
+ **重点验证「切流语义」**：
     · 开关关 → 走旧服务
     · 开关开 → 走新服务
     · 路径重写正确
@@ -76,7 +76,7 @@ class TestRouteRule:
         assert rule.rewrite("/a/b") == "/c/d"
 
     def test_rewrite_wildcard(self) -> None:
-        """⚠️ **通配符部分原样带过去**。"""
+        """ **通配符部分原样带过去**。"""
         rule = RouteRule("/api/v2/paperinsight/*", "/api/v1/papers/insight/*", "paper")
 
         assert rule.rewrite("/api/v2/paperinsight/123") == "/api/v1/papers/insight/123"
@@ -86,7 +86,7 @@ class TestRouter:
     """路由器."""
 
     def test_flag_off_keeps_legacy(self, routing: RoutingConfig) -> None:
-        """⚠️ **开关关 → 走旧服务** —— 这是「逐步切流」的关键。"""
+        """ **开关关 → 走旧服务** —— 这是「逐步切流」的关键。"""
         router = Router(config=routing, flags={})
 
         assert router.resolve("/api/v2/agent/flows") is None
@@ -102,7 +102,7 @@ class TestRouter:
         assert resolved[1] == "/api/v1/orchestra/flows"
 
     def test_no_flag_always_switches(self, routing: RoutingConfig) -> None:
-        """⚠️ **没有开关 = 无条件切换**。"""
+        """ **没有开关 = 无条件切换**。"""
         router = Router(config=routing, flags={})
 
         resolved = router.resolve("/api/v2/payment/alipay/callback")
@@ -113,11 +113,11 @@ class TestRouter:
     def test_unknown_flag_is_off(self, routing: RoutingConfig) -> None:
         """不存在的开关 = 关闭。
 
-        ⚠️ 「未知 = 关闭」比「未知 = 开启」安全。
+         「未知 = 关闭」比「未知 = 开启」安全。
         """
         router = Router(config=routing, flags={"community.statuses": True})
 
-        # ⚠️ community.statuses 是开的，但 paper.insight 没设置
+        #  community.statuses 是开的，但 paper.insight 没设置
         assert router.resolve("/api/v2/paperinsight/1") is None
 
     def test_unmatched_path_is_legacy(self, routing: RoutingConfig) -> None:
@@ -132,7 +132,7 @@ class TestLoadRoutingConfig:
     """加载配置."""
 
     def test_loads_rules(self, tmp_path: Path) -> None:
-        """⚠️ **映射表是数据不是代码**。"""
+        """ **映射表是数据不是代码**。"""
         config_file = tmp_path / "routing.yaml"
         config_file.write_text(
             "\n".join(
@@ -163,13 +163,13 @@ class TestLoadRoutingConfig:
         assert config.default_target == "legacy"
 
     def test_real_config_file_parses(self) -> None:
-        """⚠️ **真实的配置文件要能解析** —— 护栏级的检查。"""
+        """ **真实的配置文件要能解析** —— 护栏级的检查。"""
         config_path = Path(__file__).parent.parent / "config" / "routing.yaml"
 
         config = load_routing_config(config_path)
 
         assert len(config.rules) > 0
-        # ⚠️ 每条规则都要有旧路径、新路径、目标服务
+        #  每条规则都要有旧路径、新路径、目标服务
         for rule in config.rules:
             assert rule.legacy_path.startswith("/")
             assert rule.target_path.startswith("/")
@@ -188,7 +188,7 @@ class TestGatewayApp:
         assert response.json() == {"status": "ok"}
 
     def test_lists_routes(self, routing: RoutingConfig) -> None:
-        """⚠️ **路由映射要能查** —— 调试切流问题用。"""
+        """ **路由映射要能查** —— 调试切流问题用。"""
         gateway = Gateway(routing=routing)
         app = create_app(gateway)
 
@@ -212,7 +212,7 @@ class TestGatewayApp:
     def test_unrouted_path_returns_404(self, routing: RoutingConfig) -> None:
         """没匹配到路由 → 404。
 
-        ⚠️ 网关不处理未知路径。
+         网关不处理未知路径。
         """
         gateway = Gateway(routing=routing)
         app = create_app(gateway)
@@ -224,7 +224,7 @@ class TestGatewayApp:
         assert response.json()["code"] == 40400
 
     def test_no_client_returns_503(self, routing: RoutingConfig) -> None:
-        """⚠️ **没配 HTTP 客户端 → 503** —— 不是 500。"""
+        """ **没配 HTTP 客户端 → 503** —— 不是 500。"""
         gateway = Gateway(
             routing=routing,
             flags=StaticFeatureFlags(values={"orchestra.flows": True}),
@@ -239,7 +239,7 @@ class TestGatewayApp:
         assert response.json()["code"] == 50300
 
     def test_proxies_to_target(self, routing: RoutingConfig) -> None:
-        """⚠️ **转发到后端** —— 并重写路径。"""
+        """ **转发到后端** —— 并重写路径。"""
         captured: dict[str, str] = {}
 
         def handler(request: httpx.Request) -> httpx.Response:
@@ -262,5 +262,5 @@ class TestGatewayApp:
 
         assert response.status_code == 200
         assert response.json() == {"ok": True}
-        # ⚠️ **路径被重写了**
+        #  **路径被重写了**
         assert captured["url"] == "http://svc/api/v1/orchestra/flows"
