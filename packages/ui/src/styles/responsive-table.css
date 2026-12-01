@@ -1,0 +1,139 @@
+/*
+ * 响应式数据表 —— 窄屏下「每行一张卡」。
+ *
+ * ======================================================================
+ * 为什么需要这个
+ * ======================================================================
+ *
+ * 实测（600px 视口）——
+ * 表格的列被压到几十像素宽，
+ * 每一格都读不了（「论」一个字一行）。
+ *
+ * 横向滚动能看，但「来回滑」很痛苦。
+ *
+ * ======================================================================
+ * 怎么做的
+ * ======================================================================
+ *
+ * **纯 CSS** —— 不改 DOM 结构，只改布局：
+ *
+ * ```
+ * 桌面：
+ *   <table><thead>...</thead><tbody><tr><td>...</td>...</tr></tbody></table>
+ *
+ * 窄屏：
+ *   每行变成一个块，每格变成「标签 + 值」的一行
+ * ```
+ *
+ * **表头不显示** —— **窄屏下「列名」已经在每格里当标签了**，
+ * 再显示一遍表头是重复。
+ *
+ * **为什么用 CSS 而不是 JS** ——
+ * 服务端不知道客户端宽度。
+ * JS 判断的话，服务端渲染桌面版、客户端是手机版 —— 首屏会闪。
+ * CSS 的话，服务端输出就是「桌面表格」，
+ * 窄屏时浏览器自己重排 —— **零闪烁**。
+ */
+
+/* ══════════════════════════════════════════════════════════
+ * ① 窄屏：表格变卡片
+ * ══════════════════════════════════════════════════════════ */
+
+@media (width < 768px) {
+  /**
+   * 表格本身改成「块布局」——
+   * `table` 的行内布局改成块，单元格才能各占一行。
+   */
+  .ss-data-table[data-responsive="card"] .ant-table,
+  .ss-data-table[data-responsive="card"] .ant-table-container,
+  .ss-data-table[data-responsive="card"] .ant-table-content,
+  .ss-data-table[data-responsive="card"] table,
+  .ss-data-table[data-responsive="card"] tbody,
+  .ss-data-table[data-responsive="card"] tr,
+  .ss-data-table[data-responsive="card"] td {
+    display: block;
+    width: 100%;
+  }
+
+  /**
+   * 表头藏起来 ——
+   * 窄屏下每格自带「标签 + 值」，表头是重复的。
+   */
+  .ss-data-table[data-responsive="card"] thead {
+    display: none;
+  }
+
+  /**
+   * 每行变成一张「卡」。
+   */
+  .ss-data-table[data-responsive="card"] tbody tr {
+    margin-bottom: 8px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-container);
+    overflow: hidden;
+  }
+
+  /**
+   * 每格变成「标签 + 值」的一行。
+   *
+   * **怎么拿到列名** ——
+   * AntD 的 `td` 里没有列名，
+   * **但可以用 CSS 的 `content: attr(data-column)`**——
+   * **所以要在 JS 侧把列名写进 `data-column`**。
+   */
+  .ss-data-table[data-responsive="card"] tbody td {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 8px 14px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border-subtle) 60%, transparent);
+  }
+
+  .ss-data-table[data-responsive="card"] tbody td:last-child {
+    border-bottom: none;
+  }
+
+  /**
+   * 标签列 —— 用 `::before` 把列名显示出来。
+   */
+  .ss-data-table[data-responsive="card"] tbody td::before {
+    content: attr(data-column);
+    flex-shrink: 0;
+    min-width: 72px;
+    color: var(--ant-color-text-tertiary);
+    font-size: 12px;
+  }
+
+  /**
+   * 没有列名的格子（比如操作列）—— 不加标签前缀。
+   */
+  .ss-data-table[data-responsive="card"] tbody td:not([data-column])::before {
+    content: none;
+  }
+
+  /**
+   * 值的部分 —— 撑满剩余宽度，靠右。
+   */
+  .ss-data-table[data-responsive="card"] tbody td > * {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ② 平板
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 平板（768~991px）—— 表格保持原样，但允许横向滚动。
+ *
+ * **为什么不做成卡片** ——
+ * **平板还有足够的宽度**，
+ * **而且「表格」这个形态本身就是可扫读的**。
+ */
+@media (width < 992px) {
+  .ss-data-table[data-responsive="card"] .ant-table-content {
+    overflow-x: auto;
+  }
+}

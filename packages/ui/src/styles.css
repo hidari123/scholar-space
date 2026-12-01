@@ -276,3 +276,6 @@
 
 /** 响应式侧栏 —— 桌面侧栏 + 手机抽屉 */
 @import "./styles/responsive-sidebar.css";
+
+/** 响应式数据表 —— 窄屏下表格变卡片 */
+@import "./styles/responsive-table.css";

@@ -459,6 +459,18 @@ export interface DataTableProps<T> {
   empty?: { illustration?: IllustrationScene | undefined; title?: string | undefined } | undefined;
   /** 紧凑模式。*/
   size?: 'small' | 'middle' | 'large' | undefined;
+  /**
+   * 窄屏形态。
+   *
+   * `'card'` —— 表格变成「每行一张卡」（**默认**）。
+   * `'none'` —— 保持表格，靠横向滚动。
+   *
+   * **为什么默认是 `'card'`** ——
+   * **实测**：**600px 视口下表格的列被压到几十像素**，
+   * **每一格都读不了**。
+   * **横向滚动能看，但「来回滑」很痛苦**。
+   */
+  responsive?: 'card' | 'none' | undefined;
   /** 分页。*/
   pagination?: AntTableProps<T>['pagination'] | false | undefined;
   /** 行点击。*/
@@ -481,29 +493,79 @@ export function DataTable<T>({
   pagination,
   onRow,
   className,
+  responsive = 'card',
 }: DataTableProps<T>) {
+  /**
+   * **给每一列的单元格加 `data-column`（列名）**。
+   *
+   * **为什么需要** ——
+   * **窄屏下表格变成「每行一张卡」**，
+   * **表头藏起来了**（**每格自带标签，重复显示表头是冗余**），
+   * **但每格得知道「自己这一列叫什么」**。
+   *
+   * **CSS 拿 `attr(data-column)` 显示它**。
+   *
+   * **为什么用 `onCell` 而不是改列的 `title`** ——
+   * **`title` 是显示用的**， **`onCell` 才能加 DOM 属性**。
+   */
+  const responsiveColumns = React.useMemo(() => {
+    if (responsive !== 'card' || !columns) return columns;
+
+    /**
+     * ** 为什么整体断言一次 ** ——
+     * AntD 的 `onCell` 返回类型是 `RcCell`，
+     * ** 不允许额外的 DOM 属性**（**比如 `data-column`**）。
+     * ** 但运行时完全支持** —— ** AntD 的文档就是教这么加 `data-*` 的**。
+     *
+     * ** 逐列断言会和 `exactOptionalPropertyTypes` 打架**，
+     * ** 所以在 map 外面断言一次**。
+     */
+    const withColumnLabels = columns.map((column) => {
+      //  ** 已经有 `onCell` 的列不覆盖** ——
+      //  ** 调用方自己写的逻辑优先**。
+      if (typeof column.onCell === 'function') {
+        return column;
+      }
+
+      const label = typeof column.title === 'string' ? column.title : undefined;
+      if (!label) return column;
+
+      return {
+        ...column,
+        onCell: (_record: T, index?: number) => ({
+          'data-column': label,
+          ...(index !== undefined ? { 'data-row-index': index } : {}),
+        }),
+      };
+    });
+
+    return withColumnLabels as typeof columns;
+  }, [columns, responsive]);
+
   return (
-    <Table
-      // **设计语言类**——**规范：「表头深底 + 行悬停 + 选中行左侧渐变条」**
-      className={['ss-table', className ?? ''].filter(Boolean).join(' ')}
-      // **columns / dataSource 条件展开**——
-      //    显式传 `undefined` 在 exactOptionalPropertyTypes 下是类型错误。
-      {...(columns ? { columns } : {})}
-      {...(dataSource ? { dataSource } : {})}
-      rowKey={rowKey}
-      loading={loading}
-      size={size}
-      {...(onRow ? { onRow } : {})}
-      {...(pagination !== undefined ? { pagination } : {})}
-      locale={{
-        emptyText: (
-          <EmptyState
-            {...(empty?.illustration ? { illustration: empty.illustration } : {})}
-            {...(empty?.title ? { title: empty.title } : {})}
-          />
-        ),
-      }}
-    />
+    <div className="ss-data-table" data-responsive={responsive === 'card' ? 'card' : 'none'}>
+      <Table
+        // **设计语言类**——**规范：「表头深底 + 行悬停 + 选中行左侧渐变条」**
+        className={['ss-table', className ?? ''].filter(Boolean).join(' ')}
+        // **columns / dataSource 条件展开**——
+        //    显式传 `undefined` 在 exactOptionalPropertyTypes 下是类型错误。
+        {...(responsiveColumns ? { columns: responsiveColumns } : {})}
+        {...(dataSource ? { dataSource } : {})}
+        rowKey={rowKey}
+        loading={loading}
+        size={size}
+        {...(onRow ? { onRow } : {})}
+        {...(pagination !== undefined ? { pagination } : {})}
+        locale={{
+          emptyText: (
+            <EmptyState
+              {...(empty?.illustration ? { illustration: empty.illustration } : {})}
+              {...(empty?.title ? { title: empty.title } : {})}
+            />
+          ),
+        }}
+      />
+    </div>
   );
 }
 
