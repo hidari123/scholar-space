@@ -65,9 +65,9 @@
  */
 
 /**
- *  ** `ghost`** ——  **透明**。
+ * **`ghost`** ——  **透明**。
  *
- *  ** 什么时候用** ——
+ * 什么时候用** ——
  *    **「已经在卡片里了」** ——  **别再套一层白盒子**。
  *    **比如卡片里的分组、表单分组**。
  */
@@ -78,9 +78,9 @@
 }
 
 /**
- *  ** `outline`** ——  **只有边框，没有底色**。
+ * **`outline`** ——  **只有边框，没有底色**。
  *
- *  ** 什么时候用** ——
+ * 什么时候用** ——
  *    **浅色底上想区分区块**， **但不想「压」下去**。
  */
 .ant-card.ss-card--outline {
@@ -90,9 +90,9 @@
 }
 
 /**
- *  ** `flat`** ——  **底色 + 无边框无阴影**。
+ * **`flat`** ——  **底色 + 无边框无阴影**。
  *
- *  ** 什么时候用** ——
+ * 什么时候用** ——
  *    **页面里已经有别的卡片了**， **这块只想「有底色」不想「是个卡片」**。
  */
 .ant-card.ss-card--flat {
@@ -101,7 +101,7 @@
 }
 
 /**
- *  ** `split`** ——  **头和体之间加分隔线**（ **ProCard 的 `split`**）。
+ * **`split`** ——  **头和体之间加分隔线**（ **ProCard 的 `split`**）。
  */
 .ant-card.ss-card--split .ant-card-head {
   border-bottom-color: var(--color-border-subtle);
@@ -421,7 +421,7 @@
  * ⑧ Callout —— 主题化的说明块
  * ══════════════════════════════════════════════════════════
  *
- *  ** 为什么不能直接用 AntD 的 `Alert` 默认样式** ——
+ * 为什么不能直接用 AntD 的 `Alert` 默认样式** ——
  *
  * **实测根因**——**青色主题下 Callout「太暗太灰」**：
  * ```
@@ -443,12 +443,12 @@
  */
 
 /**
- *  ** 图标本身** ——  **AntD 6 的图标有负偏移**（ **和文字错位**）。
+ * 图标本身** ——  **AntD 6 的图标有负偏移**（ **和文字错位**）。
  *
- *  ** 为什么放在 tone 规则「前面」** ——
+ * 为什么放在 tone 规则「前面」** ——
  *    **Biome 的 `noDescendingSpecificity` 规则**——
  *    **高特异性必须在前**， **否则后面的低特异性规则会「降特异性」**。
- *    ** 所以这条泛型规则  放在所有 tone 规则之前**。
+ *   所以这条泛型规则  放在所有 tone 规则之前**。
  */
 .ant-alert.ss-callout .ant-alert-icon {
   vertical-align: baseline;
@@ -457,11 +457,11 @@
 }
 
 /**
- *  ** `info` 类型** ——  **主色淡染**。
+ * **`info` 类型** ——  **主色淡染**。
  *
- *  ** 为什么不用 AntD 的 `colorInfoBg`** ——
+ * 为什么不用 AntD 的 `colorInfoBg`** ——
  *    **那个是从 `colorInfo` 算的**， **在青色主题下算出灰绿**。
- *    ** 这里用「主色 6% + 表面色」**， **保证跟主题协调**。
+ *   这里用「主色 6% + 表面色」**， **保证跟主题协调**。
  */
 .ant-alert.ss-callout[data-tone="info"] {
   background-color: color-mix(in srgb, var(--ant-color-primary) 6%, var(--color-surface-elevated));
@@ -469,18 +469,24 @@
 }
 
 /**
- *  ** `info` 的图标** ——  **主色 + 淡底**。
+ * **`info` 的图标** ——  **主色圆底 + 反白字**。
  *
- *  **实测**：**AntD 的图标底色用的是 `colorInfoBg`（灰）**，
- *  **在青色主题下就是「一个灰方块里一个暗青图标」**。
+ *  **实测根因**：**AntD 6 的 `info-circle` 本身就是「一个实心圆」**，
+ *  **但我们给 `.ant-alert-icon` 加了 `background-color`**，
+ *  **那个底色是方的**（`border-radius: 0px`），
+ *  **于是「实心圆 + 深色方块」叠在一起**——
+ *  **用户反馈：「icon 这里还有一圈深色的正方形的底色」**。
+ *
+ *  **解法**：**底色改成透明**，**让 AntD 自己的实心圆露出来**。
  */
 .ant-alert.ss-callout[data-tone="info"] .ant-alert-icon {
   color: var(--ant-color-primary);
-  background-color: color-mix(in srgb, var(--ant-color-primary) 14%, transparent);
+  background-color: transparent;
+  border-radius: 50%;
 }
 
 /**
- *  ** `success`** ——  **语义色 + 淡底**。
+ * **`success`** ——  **语义色 + 淡底**。
  */
 .ant-alert.ss-callout[data-tone="success"] {
   background-color: color-mix(in srgb, var(--ant-color-success) 8%, var(--color-surface-elevated));
@@ -489,11 +495,12 @@
 
 .ant-alert.ss-callout[data-tone="success"] .ant-alert-icon {
   color: var(--ant-color-success);
-  background-color: color-mix(in srgb, var(--ant-color-success) 14%, transparent);
+  background-color: transparent;
+  border-radius: 50%;
 }
 
 /**
- *  ** `warning`** ——  **语义色 + 淡底**。
+ * **`warning`** ——  **语义色 + 淡底**。
  */
 .ant-alert.ss-callout[data-tone="warning"] {
   background-color: color-mix(in srgb, var(--ant-color-warning) 9%, var(--color-surface-elevated));
@@ -502,13 +509,14 @@
 
 .ant-alert.ss-callout[data-tone="warning"] .ant-alert-icon {
   color: var(--ant-color-warning);
-  background-color: color-mix(in srgb, var(--ant-color-warning) 16%, transparent);
+  background-color: transparent;
+  border-radius: 50%;
 }
 
 /**
- *  ** `error`** ——  **语义色 + 淡底**。
+ * **`error`** ——  **语义色 + 淡底**。
  *
- *  ** 错误必须保持红** ——  **不能跟主题走**。
+ * 错误必须保持红** ——  **不能跟主题走**。
  */
 .ant-alert.ss-callout[data-tone="error"] {
   background-color: color-mix(in srgb, var(--ant-color-error) 8%, var(--color-surface-elevated));
@@ -517,7 +525,8 @@
 
 .ant-alert.ss-callout[data-tone="error"] .ant-alert-icon {
   color: var(--ant-color-error);
-  background-color: color-mix(in srgb, var(--ant-color-error) 14%, transparent);
+  background-color: transparent;
+  border-radius: 50%;
 }
 
 /**

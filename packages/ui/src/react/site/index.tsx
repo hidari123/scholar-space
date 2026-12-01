@@ -1039,7 +1039,7 @@ export function SiteShell({
               style={{ '--ss-site-content-max': resolvedWidth } as React.CSSProperties}
             >
               {/*  ** 内容内层** ——  **限宽在这层， 不是 `<main>`**。
-                   **`<main>` 要满宽**， **大气层的网格 + 柔光才铺得满**。 */}
+               **`<main>` 要满宽**， **大气层的网格 + 柔光才铺得满**。 */}
               <div className={['ss-site-content', className ?? ''].filter(Boolean).join(' ')}>
                 {children}
               </div>

@@ -1,42 +1,71 @@
-/**
- *底部操作栏—— 「平时融入背景，滚动时毛玻璃吸底」。*
- *======================================================================
- ***为什么需要这个** ——
- *======================================================================
+/*
+ * 底部操作栏 —— 「平时融入背景，滚动时毛玻璃吸底」。
  *
- ***用户反馈**：「这个效果还是不对，**为什么创建这行会凸出来**，***我希望的是日常融入背景不突兀**，**需要滚动的时候毛玻璃fix在最下面**」。*
- ***实测根因**——**sticky定位错了容器**：*```
- *footer的定位链：*  .ss-page-container    position: relative   height: 638
- * .ss-page-shell        position: relative   height: 708     overflow: hidden
+ * ======================================================================
+ * 为什么需要这个
+ * ======================================================================
  *
- *真正的滚动容器：*  .ss-site-main         height: 5600           scrollHeight == height，它不滚*  window才是真正在滚的实测scrollY一直在变*```
+ * 用户反馈：「这个效果还是不对，为什么创建这行会凸出来，
+ * 我希望的是 日常融入背景 不突兀，需要滚动的时候毛玻璃 fix 在最下面」。
  *
- ***所以`position: sticky; bottom: 0`贴的是「708px高的内框底边」**，***不是「用户看到的视口底边」**——
- ***结果它就「凸」在页面中间**，**像一块悬空的板子**。*
- ***解法**——**两件事**：*  ① **`position: fixed`** ——  **贴真正的视口底边**；*  ② **`data-scrolled`状态** ——  **平时完全透明（融入背景），*滚动时才「亮」出毛玻璃**。*/
+ * ======================================================================
+ * 根因：sticky 定位错了容器
+ * ======================================================================
+ *
+ * 实测：
+ * ```
+ * footer 的定位链：
+ *   .ss-page-container    position: relative   height: 638
+ *   .ss-page-shell        position: relative   height: 708   （overflow: hidden）
+ *
+ * 真正的滚动容器：
+ *   .ss-site-main         height: 5600         （scrollHeight == height，它不滚）
+ *   window               才是真正在滚的
+ * ```
+ *
+ * 所以 `position: sticky; bottom: 0` 贴的是「708px 高的内框底边」，
+ * 不是「用户看到的视口底边」——
+ * 结果它就「凸」在页面中间，像一块悬空的板子。
+ *
+ * ======================================================================
+ * 解法：两件事
+ * ======================================================================
+ *
+ * ① `position: fixed` —— 贴真正的视口底边；
+ * ② `data-scrolled` 状态 —— 平时完全透明（融入背景），
+ *    滚动时才「亮」出毛玻璃。
+ */
 
 'use client';
 
 import * as React from 'react';
 
 /**
- ***滚动状态** ——  **返回「是否已经滚下去」**。*
- * **为什么监听的是`window`** ——
- * **实测真正的滚动容器是`window`**（ `.ss-site-main`的*   `scrollHeight == height`，**它根本不滚**）。*   **所以监听`window`的`scroll`**。*   **但也要兜住「内部滚动容器」**—— **各站可能有不同的布局**，*   **所以额外监听捕获阶段的`scroll`**（ **`scroll`不冒泡，但捕获阶段能收到**）。*
- *@param threshold触发阈值（滚过多少像素算「滚动了」）*@returns是否已滚动*/
+ * 滚动状态 —— 返回「是否已经滚下去」。
+ *
+ * 为什么监听的是 `window` ——
+ * 实测真正的滚动容器是 `window`（`.ss-site-main` 的
+ * `scrollHeight == height`，它根本不滚）。
+ * 所以监听 `window` 的 `scroll`。
+ * 但也要兜住「内部滚动容器」——各站可能有不同的布局，
+ * 所以额外监听捕获阶段的 `scroll`（`scroll` 不冒泡，但捕获阶段能收到）。
+ *
+ * @param threshold 触发阈值（滚过多少像素算「滚动了」）
+ * @returns 是否已滚动
+ */
 export function useScrolled(threshold = 8): boolean {
   const [scrolled, setScrolled] = React.useState(false);
 
   React.useEffect(() => {
     const onScroll = (): void => {
-      //**阈值** ——  **避免「差1px也触发」导致的抖动**。
+      // 阈值 —— 避免「差 1px 也触发」导致的抖动。
       if (window.scrollY > threshold) {
         setScrolled(true);
         return;
       }
 
-      //**兜底：内部滚动容器** ——
-      // **有些布局内容区自己滚**（ `overflow-y: auto`）。
+      // 兜底：内部滚动容器 ——
+      // 有些布局内容区自己滚（`overflow-y: auto`）。
       const main = document.querySelector('.ss-site-main');
       if (main && main.scrollTop > threshold) {
         setScrolled(true);
@@ -49,7 +78,7 @@ export function useScrolled(threshold = 8): boolean {
     onScroll();
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    //**捕获阶段** ——  **理由见上面的注释**。
+    // 捕获阶段 —— 理由见上面的注释。
     window.addEventListener('scroll', onScroll, { passive: true, capture: true });
 
     return () => {
@@ -62,11 +91,18 @@ export function useScrolled(threshold = 8): boolean {
 }
 
 /**
- ***底部栏的水平对齐** ——  **返回「内容区的左右边界」**。*
- * **为什么需要这个** ——
- * **`position: fixed`默认是「相对视口」的**，*   **而内容区可能有侧栏、可能限宽居中**。*   **不对齐的话，操作栏会横跨整个屏幕，和内容对不上**。*
- * **解法**——**量出内容区的边界**，**写成CSS变量**，* **CSS拿去做`left` / `right`**。*
- *@param ref内容区的ref（ **要量的是「页头+内容+工具栏」那一列**）*@returns `{ left, right }` ——  **相对视口的像素值**
+ * 底部栏的水平对齐 —— 返回「内容区的左右边界」。
+ *
+ * 为什么需要这个 ——
+ * `position: fixed` 默认是「相对视口」的，
+ * 而内容区可能有侧栏、可能限宽居中。
+ * 不对齐的话，操作栏会横跨整个屏幕，和内容对不上。
+ *
+ * 解法 —— 量出内容区的边界，写成 CSS 变量，
+ * CSS 拿去做 `left` / `right`。
+ *
+ * @param ref 内容区的 ref
+ * @returns 左右边界（相对视口的像素值）
  */
 export function useFooterBounds(ref: React.RefObject<HTMLElement | null>): {
   left: number;
@@ -80,9 +116,9 @@ export function useFooterBounds(ref: React.RefObject<HTMLElement | null>): {
       if (!el) return;
 
       const rect = el.getBoundingClientRect();
-      //**用`viewportWidth - right`而不是`rect.right`** ——
-      // **因为`rect.right`是「元素右边到视口左边」的距离**，
-      // **而我们要的是「右边留多少」**。
+      // 用 `viewportWidth - right` 而不是 `rect.right` ——
+      // 因为 `rect.right` 是「元素右边到视口左边」的距离，
+      // 而我们要的是「右边留多少」。
       setBounds({
         left: Math.round(rect.left),
         right: Math.round(window.innerWidth - rect.right),
@@ -92,11 +128,11 @@ export function useFooterBounds(ref: React.RefObject<HTMLElement | null>): {
     measure();
 
     window.addEventListener('resize', measure);
-    //**捕获阶段** ——  **内部容器滚动/尺寸变化也要重算**。
+    // 捕获阶段 —— 内部容器滚动/尺寸变化也要重算。
     window.addEventListener('scroll', measure, { passive: true, capture: true });
 
-    //**ResizeObserver** ——  **侧栏折叠会改变内容区宽度**，
-    //**但不会触发`window`的`resize`**。
+    // ResizeObserver —— 侧栏折叠会改变内容区宽度，
+    // 但不会触发 `window` 的 `resize`。
     const el = ref.current;
     const observer = el ? new ResizeObserver(measure) : null;
     if (el && observer) observer.observe(el);

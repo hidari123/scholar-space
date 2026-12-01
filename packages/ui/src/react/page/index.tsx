@@ -754,8 +754,8 @@ export function AuthPage({
       ) : null}
 
       {/*  ** z-index 全部提到 3** ——
-           **光斑层是 `z-index: 2`**（ **`mix-blend-mode` 要求它在内容之上**），
-           **内容压到 1 会被光斑盖住**。 */}
+       **光斑层是 `z-index: 2`**（ **`mix-blend-mode` 要求它在内容之上**），
+       **内容压到 1 会被光斑盖住**。 */}
       {topRight ? (
         <div style={{ position: 'absolute', top: space.lg, right: space.lg, zIndex: 3 }}>
           {topRight}

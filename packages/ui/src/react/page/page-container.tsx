@@ -70,8 +70,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import * as React from 'react';
 import { FadeIn } from '../../motion/primitives';
 import { type ContentWidth, resolveContentWidth, space } from '../../tokens';
+import { useFooterBounds, useScrolled } from './use-sticky-footer';
 
 /* *
  *  ** 内容宽度** ——  **和 ProComponents 的 `contentWidth` 对齐**，
@@ -150,11 +152,30 @@ export function PageContainer({
 }: PageContainerProps) {
   const hasHeader = Boolean(title || description || actions || breadcrumb);
 
+  //  ** 滚动状态** ——  **底部操作栏「平时隐形，滚动时吸底」**。
+  //  **理由见 `use-sticky-footer.ts` 的注释**。
+  const scrolled = useScrolled();
+
+  //  ** 内容区 ref** ——  **用来量底部栏的水平对齐**。
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  //  ** 底部栏的水平边界** ——  **`fixed` 默认是「相对视口」的**，
+  //  ** 不对齐的话，操作栏会横跨整个屏幕**。
+  const bounds = useFooterBounds(containerRef);
+
   return (
     <div
+      ref={containerRef}
       className={['ss-page-container', className ?? ''].filter(Boolean).join(' ')}
-      //  ** 宽度走 CSS 变量** ——  **任意值都能传**。
-      style={{ '--ss-content-max': resolveContentWidth(contentWidth) } as React.CSSProperties}
+      style={
+        {
+          //  ** 宽度走 CSS 变量** ——  **任意值都能传**。
+          '--ss-content-max': resolveContentWidth(contentWidth),
+          //  ** 底部栏的水平对齐** ——  **理由见上面 `bounds` 的注释**。
+          '--ss-footer-left': `${bounds.left}px`,
+          '--ss-footer-right': `${bounds.right}px`,
+        } as React.CSSProperties
+      }
     >
       {hasHeader ? (
         <FadeIn>
@@ -193,7 +214,11 @@ export function PageContainer({
         </div>
       ) : null}
 
-      {footer ? <div className="ss-page-footer">{footer}</div> : null}
+      {footer ? (
+        <div className="ss-page-footer" data-scrolled={scrolled ? 'true' : 'false'}>
+          <div className="ss-page-footer-inner">{footer}</div>
+        </div>
+      ) : null}
     </div>
   );
 }

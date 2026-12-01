@@ -415,31 +415,97 @@
 }
 
 /**
- **底部固定操作栏**——**真毛玻璃**。
+ **底部固定操作栏**——**平时融入背景，滚动时毛玻璃吸底**。
  *
- ** 为什么底色要大幅透明** ——
- **实测**：**原来是 `color-mix(base 78%, transparent)`**，
- ** 78% 的不透明底色压在 `blur` 上面**， **模糊出来的内容被白底盖住**，
- **毛玻璃等于没有**，**看着很僵硬**。
- ** 现在**：**底色降到 45%**， **让 `blur(24px)` 真正起作用**。
+ **为什么改成 `fixed` 而不是 `sticky`** ——
+ **用户反馈：「为什么创建这行会凸出来」**。
+ **实测根因**——**sticky 贴错了容器**：
+ * ```
+ * footer 的定位链：
+ *   .ss-page-container    position: relative   height: 638
+ *   .ss-page-shell        position: relative   height: 708   （overflow: hidden）
  *
- ** 为什么阴影改成「底部一道」** ——
+ * 真正的滚动容器：
+ *   .ss-site-main         height: 5600         （scrollHeight == height，它不滚）
+ *   window               才是真正在滚的
+ * ```
+ * **`position: sticky; bottom: 0` 贴的是「708px 高的内框底边」**，
+ * **不是「用户看到的视口底边」**——
+ * **结果它「凸」在页面中间**，**像一块悬空的板子**。
+ * **解法**——**`position: fixed`**，**贴真正的视口底边**。
+ *
+ **为什么平时是全透明的** ——
+ **用户反馈：「我希望的是 日常融入背景 不突兀」**。
+ **平时**：**没有底色、没有边框、没有阴影**——
+ **就是一行按钮浮在背景上**，**完全融进去**。
+ **滚动时**：**才「亮」出毛玻璃**，
+ **告诉用户「下面还有内容，你可以滚」**。
+ *
+ **为什么底色要大幅透明** ——
+ **实测**：**78% 的不透明底色压在 `blur` 上面**，
+ **模糊出来的内容被白底盖住**，**毛玻璃等于没有**。
+ **滚动态**：**底色 45%**，**让 `blur(24px)` 真正起作用**。
+ *
+ **为什么阴影改成「底部一道」** ——
  **用户反馈：「上面还有一道灰色阴影，很丑」**。
  **实测**：**原来是 `box-shadow: 0 -8px 24px -12px`**，
-  **负 Y 值 = 阴影往上洇**， **正好落在操作栏上方**， **形成那道灰影**。
- ** 现在**：**阴影只往下**（ **内容被压住的感觉**），
-  **加上顶部一道内高光**， **玻璃有厚度**。
+ **负 Y 值 = 阴影往上洇**，**正好落在操作栏上方**，**形成那道灰影**。
+ **现在**：**阴影只往下**（**内容被压住的感觉**），
+ **加上顶部一道内高光**，**玻璃有厚度**。
  */
 .ss-page-footer {
-  position: sticky;
+  position: fixed;
+  /**
+   * **水平对齐**——
+   * **`fixed` 默认是「相对视口」的**，**而内容区可能有侧栏、可能限宽居中**。
+   * **不对齐的话，操作栏会横跨整个屏幕**，**和内容对不上**。
+   * **JS 量出内容区边界**（`useFooterBounds`），**写进这两个变量**。
+   */
+  left: var(--ss-footer-left, 0px);
+  right: var(--ss-footer-right, 0px);
   bottom: 0;
   z-index: 5;
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  /** **平时完全透明**——**融入背景，不突兀** */
+  background-color: transparent;
+  border-bottom: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /** **过渡**——**滚动时「亮」出来要平滑** */
+  transition:
+    background-color var(--duration-base) var(--ease-swift),
+    box-shadow var(--duration-base) var(--ease-swift),
+    backdrop-filter var(--duration-base) var(--ease-swift);
+}
+
+/**
+ **内层** —— **真正放按钮的地方**。
+ *
+ **为什么要有内层** ——
+ **外层要铺满整个内容区宽度**（**毛玻璃要「一整条」**），
+ **但按钮要「贴着内容右边缘」**（**和上面的表单对齐**）。
+ **外层负责背景，内层负责排版**。
+ */
+.ss-page-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  width: 100%;
   padding: 12px 0;
-  /** **底色大幅透明**—— **理由见上面的注释** */
+}
+
+/**
+ **滚动态** —— **毛玻璃吸底**。
+ *
+ **为什么用 `data-scrolled` 而不是 JS 直接改样式** ——
+ **属性切换比 JS 改 inline style 快**，**而且好维护**。
+ */
+.ss-page-footer[data-scrolled="true"] {
+  /** **底色大幅透明**——**理由见上面的注释** */
   background-color: color-mix(in srgb, var(--color-surface-elevated) 45%, transparent);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -1287,8 +1353,8 @@
   /**  **光斑叠在内容之上** ——  **才是真的氛围**（ **和 `.ss-site-main::after` 同理**） */
   mix-blend-mode: plus-lighter;
   /**  ** z-index 要高于内容** ——
-       **`mix-blend-mode` 只对「同层叠上下文里、 在它下面」的元素生效**，
-       **光斑在内容下面 = 看不到效果**。 */
+   **`mix-blend-mode` 只对「同层叠上下文里、 在它下面」的元素生效**，
+   **光斑在内容下面 = 看不到效果**。 */
   z-index: 2;
 }
 
