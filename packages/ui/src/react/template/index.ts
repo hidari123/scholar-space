@@ -24,6 +24,18 @@
  * - `ProSkeleton` —— 页面级骨架屏。
  */
 
+export type { GridColProps, GridContentProps, GridGutter, GridRowProps } from './grid-content';
+export { GridCol, GridContent, GridRow } from './grid-content';
+export type {
+  CheckCardOption,
+  CheckCardProps,
+  ProCardGroupProps,
+  ProCardProps,
+  ProCardRatio,
+  ProCardSplit,
+  StatisticCardProps,
+} from './pro-card';
+export { CheckCard, ProCard, ProCardGroup, StatisticCard } from './pro-card';
 export type {
   ProDescriptionsProps,
   ProDescriptionsRequest,

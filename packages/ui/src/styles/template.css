@@ -112,3 +112,207 @@
 .ss-pro-form-group-body {
   width: 100%;
 }
+
+/* ── ProCard ──────────────────────────────────────────── */
+
+.ss-pro-card {
+  width: 100%;
+}
+
+/* 卡片头 —— 标题在左，操作在右 */
+.ss-pro-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ss-pro-card-head-main {
+  min-width: 0;
+}
+
+.ss-pro-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ant-color-text);
+}
+
+.ss-pro-card-subtitle {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ant-color-text-secondary);
+}
+
+.ss-pro-card-extra {
+  flex-shrink: 0;
+}
+
+.ss-pro-card-footer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* 切分 —— 两块卡片并排 */
+.ss-pro-card-split {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  align-items: start;
+}
+
+.ss-pro-card-split--horizontal {
+  grid-template-columns: 1fr 1fr;
+}
+
+.ss-pro-card-split--vertical {
+  grid-template-columns: 1fr;
+}
+
+.ss-pro-card-split--ghost .ss-pro-card {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* 卡片组 */
+.ss-pro-card-group {
+  display: grid;
+  width: 100%;
+}
+
+.ss-pro-card-group--flex {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* 统计卡 */
+.ss-statistic-card {
+  width: 100%;
+}
+
+.ss-statistic-card-title {
+  font-size: 13px;
+  color: var(--ant-color-text-secondary);
+  margin-bottom: 6px;
+}
+
+.ss-statistic-card-value-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ss-statistic-card-value {
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--ant-color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ss-statistic-card-prefix,
+.ss-statistic-card-suffix {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ant-color-text-tertiary);
+  margin-inline: 2px;
+}
+
+.ss-statistic-card-sparkline {
+  width: 72px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--ant-color-primary);
+}
+
+.ss-statistic-card-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ss-statistic-card-trend[data-direction="up"] {
+  color: var(--color-success);
+}
+
+.ss-statistic-card-trend[data-direction="down"] {
+  color: var(--color-error);
+}
+
+.ss-statistic-card-footer {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ant-color-text-tertiary);
+}
+
+/* 可选卡 */
+.ss-check-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.ss-check-card-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-container);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-swift),
+    background-color var(--duration-fast) var(--ease-swift),
+    box-shadow var(--duration-fast) var(--ease-swift);
+}
+
+.ss-check-card-item:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-hover);
+}
+
+.ss-check-card-item[data-active="true"] {
+  border-color: var(--ant-color-primary);
+  background-color: var(--ant-color-primary-bg);
+  box-shadow: 0 0 0 1px var(--ant-color-primary);
+}
+
+.ss-check-card-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ss-check-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ant-color-text);
+}
+
+.ss-check-card-desc {
+  font-size: 12px;
+  color: var(--ant-color-text-secondary);
+}
+
+/* ── GridContent ──────────────────────────────────────── */
+
+.ss-grid-content {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+@media (width < 768px) {
+  .ss-grid-content {
+    padding-inline: 16px;
+  }
+}

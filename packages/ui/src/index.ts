@@ -608,6 +608,16 @@ export {
  *   **同一份字段配置，在表格 / 表单 / 详情里都能用**。
  */
 export type {
+  CheckCardOption,
+  CheckCardProps,
+  GridColProps,
+  GridContentProps,
+  GridGutter,
+  GridRowProps,
+  ProCardGroupProps,
+  ProCardProps,
+  ProCardRatio,
+  ProCardSplit,
   ProDescriptionsProps,
   ProDescriptionsRequest,
   ProDescriptionsRequestResult,
@@ -627,8 +637,15 @@ export type {
   ProTableSearchConfig,
   ProTableSort,
   ProTableToolbarConfig,
+  StatisticCardProps,
 } from './react/template';
 export {
+  CheckCard,
+  GridCol,
+  GridContent,
+  GridRow,
+  ProCard,
+  ProCardGroup,
   ProDescriptions,
   ProForm,
   ProFormAvatar,
@@ -660,6 +677,7 @@ export {
   ProFormTimeRangePicker,
   ProFormTreeSelect,
   ProTable,
+  StatisticCard,
 } from './react/template';
 export type { BrandConfig, UserPreferences } from './theme/brand';
 export {

@@ -12,10 +12,17 @@
 import {
   Button,
   Card,
+  CheckCard,
   type FieldConfig,
+  ProCard,
+  ProCardGroup,
+  ProDescriptions,
+  ProForm,
+  ProFormGroup,
   ProTable,
   type ProTableActionRef,
   type ProTableRequest,
+  StatisticCard,
 } from '@scholarspace/ui';
 import { useRef, useState } from 'react';
 
@@ -223,6 +230,77 @@ export function TemplateLab() {
             ),
           }}
         />
+      </Card>
+
+      <Card title="ProDescriptions（和 ProTable 共用同一份列定义）" bordered>
+        <ProDescriptions<PaperRow> columns={columns} data={ALL_ROWS[0]} />
+      </Card>
+
+      <Card title="ProForm" bordered>
+        <ProForm<PaperRow>
+          columns={columns.filter((column) => column.dataIndex !== 'id')}
+          layout="two"
+          onFinish={(values) => {
+            setLastParams(`表单提交：${JSON.stringify(values)}`);
+          }}
+        />
+      </Card>
+
+      <Card title="ProCard —— 任意比例切分" bordered>
+        <ProCard split="horizontal" ratio="2:1">
+          <ProCard title="主内容" subTitle="占 2/3">
+            <p className="m-0 text-body ss-text-secondary">
+              ratio=&quot;2:1&quot; —— ProComponents 的 split 只有固定的 1:1， 我们的 ratio
+              支持任意比例。
+            </p>
+          </ProCard>
+          <ProCard title="侧栏" subTitle="占 1/3">
+            <p className="m-0 text-body ss-text-secondary">
+              详情页 2:1，仪表盘 3:1，编辑器 4:1 —— 写死一个比例每个页面都要改 CSS。
+            </p>
+          </ProCard>
+        </ProCard>
+      </Card>
+
+      <Card title="StatisticCard" bordered>
+        <ProCardGroup columns={3}>
+          <StatisticCard
+            title="总引用量"
+            value="128,450"
+            trend={12.4}
+            sparkline={[12, 18, 15, 24, 22, 31, 28, 36]}
+            footer="较上月"
+          />
+          <StatisticCard
+            title="录用率"
+            value="88.5%"
+            trend={-2.1}
+            trendDirection="down"
+            sparkline={[30, 28, 31, 27, 26, 24, 25, 22]}
+            footer="较上季"
+          />
+          <StatisticCard title="新增论文" value="1,204" suffix="篇" footer="本月" />
+        </ProCardGroup>
+      </Card>
+
+      <Card title="CheckCard" bordered>
+        <CheckCard
+          options={[
+            { value: 'all', title: '全部', description: '所有论文' },
+            { value: 'mine', title: '我的', description: '我参与的' },
+            { value: 'cited', title: '被引用', description: '被引用过的' },
+          ]}
+          value="mine"
+          onChange={(value) => setLastParams(`CheckCard 选中：${value}`)}
+        />
+      </Card>
+
+      <Card title="ProFormGroup —— 可折叠分组" bordered>
+        <ProFormGroup title="高级选项" description="很少用到的" collapsible>
+          <p className="m-0 text-body ss-text-secondary">
+            表单超过 10 个字段就很难读了 —— 分组把字段切成块。
+          </p>
+        </ProFormGroup>
       </Card>
 
       <Card title="最近一次请求的参数" bordered>
