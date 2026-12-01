@@ -14,47 +14,18 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Flex, Spin } from '../../antd';
+import { Spin } from '../../antd';
 import type { IllustrationScene } from '../../illustrations';
 import { FadeIn, Stagger, StaggerItem } from '../../motion/primitives';
 import { space } from '../../tokens';
 import { EmptyState } from '../composite';
 
+import { PageContainer } from './page-container';
 import { PageTransition, type PageTransitionProps } from './page-transition';
 
 // ══════════════════════════════════════════════════════════
 // ① 内部工具
 // ══════════════════════════════════════════════════════════
-
-/* *
- * 内部—— 页面标题栏。
- *
- * **所有页面骨架共用**—— 保证标题的字号、间距、按钮位置完全一致。
- */
-function PageHeader({
-  title,
-  description,
-  actions,
-}: {
-  title: ReactNode;
-  description?: ReactNode | undefined;
-  actions?: ReactNode | undefined;
-}) {
-  return (
-    <div className="ss-page-header">
-      <div style={{ minWidth: 0, flex: 1 }}>
-        <div className="ss-page-title">{title}</div>
-        {description ? <div className="ss-page-description">{description}</div> : null}
-      </div>
-
-      {actions ? (
-        <Flex gap={space.sm} align="center" style={{ flexShrink: 0 }}>
-          {actions}
-        </Flex>
-      ) : null}
-    </div>
-  );
-}
 
 /* *
  * 内部—— 加载遮罩。
@@ -141,32 +112,24 @@ export function ListPage({
 }: ListPageProps) {
   return (
     <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
-      <FadeIn>
-        <PageHeader title={title} description={description} actions={actions} />
-      </FadeIn>
-
-      {toolbar ? (
-        <FadeIn delay={60}>
-          <div className="ss-page-toolbar">{toolbar}</div>
-        </FadeIn>
-      ) : null}
-
-      <div className="ss-page-content">
+      {/* ⚠️ **⭐ 组合 `PageContainer`** —— ⚠️ **页头/工具栏/底部栏都归它管**。 */}
+      <PageContainer
+        title={title}
+        description={description}
+        actions={actions}
+        toolbar={toolbar}
+        footer={footer}
+      >
         <ListPageContent loading={loading} empty={empty}>
           {children}
         </ListPageContent>
-      </div>
 
-      {pagination ? (
-        <FadeIn delay={120}>
-          <div className="ss-page-pagination">{pagination}</div>
-        </FadeIn>
-      ) : null}
-
-      {footer ? (
-        /** 用 `.ss-page-footer`**——**它有真毛玻璃 + 向下阴影**/
-        <div className="ss-page-footer">{footer}</div>
-      ) : null}
+        {pagination ? (
+          <FadeIn delay={120}>
+            <div className="ss-page-pagination">{pagination}</div>
+          </FadeIn>
+        ) : null}
+      </PageContainer>
     </div>
   );
 }
@@ -264,33 +227,31 @@ export function DetailPage({
 }: DetailPageProps) {
   return (
     <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
-      {breadcrumb ? (
-        <FadeIn>
-          <div className="ss-page-breadcrumb">{breadcrumb}</div>
-        </FadeIn>
-      ) : null}
+      {/* ⚠️ **⭐ 组合 `PageContainer`** —— ⚠️ **面包屑/页头/底部栏都归它管**。 */}
+      <PageContainer
+        title={title}
+        description={description}
+        breadcrumb={breadcrumb}
+        actions={actions}
+        footer={footer}
+      >
+        {/**两栏布局**——**见 `styles/pages.css` 的 `.ss-page-detail`**/}
+        <div className="ss-page-detail">
+          <div className="ss-page-detail-main">
+            {loading ? (
+              <PageLoading>{children}</PageLoading>
+            ) : (
+              <FadeIn delay={80}>{children}</FadeIn>
+            )}
+          </div>
 
-      <FadeIn delay={40}>
-        <PageHeader title={title} description={description} actions={actions} />
-      </FadeIn>
-
-      {/**两栏布局**——**见 `styles/pages.css` 的 `.ss-page-detail`**/}
-      <div className="ss-page-detail">
-        <div className="ss-page-detail-main">
-          {loading ? <PageLoading>{children}</PageLoading> : <FadeIn delay={80}>{children}</FadeIn>}
+          {aside ? (
+            <aside className="ss-page-detail-aside">
+              <FadeIn delay={120}>{aside}</FadeIn>
+            </aside>
+          ) : null}
         </div>
-
-        {aside ? (
-          <aside className="ss-page-detail-aside">
-            <FadeIn delay={120}>{aside}</FadeIn>
-          </aside>
-        ) : null}
-      </div>
-
-      {footer ? (
-        /** 用 `.ss-page-footer`**——**它有真毛玻璃 + 向下阴影**/
-        <div className="ss-page-footer">{footer}</div>
-      ) : null}
+      </PageContainer>
     </div>
   );
 }
@@ -341,22 +302,26 @@ export function FormPage({
 }: FormPageProps) {
   return (
     <div className={['ss-page', 'ss-page-form', className ?? ''].filter(Boolean).join(' ')}>
-      <FadeIn>
-        <PageHeader title={title} description={description} actions={actions} />
-      </FadeIn>
-
-      {/**窄栏居中**——**见 `styles/pages.css` 的 `.ss-page-form-body`**/}
-      <div className="ss-page-form-body">
-        <FadeIn delay={60}>{children}</FadeIn>
-      </div>
-
-      {footer ? (
-        /** 真毛玻璃的底部操作栏**/
-        <div className="ss-page-footer">
-          {submitting ? <Spin size="small" /> : null}
-          {footer}
+      {/* ⚠️ **⭐ 组合 `PageContainer`** —— ⚠️ **`contentWidth="narrow"`（窄栏居中）**。 */}
+      <PageContainer
+        title={title}
+        description={description}
+        actions={actions}
+        contentWidth="narrow"
+        footer={
+          footer ? (
+            <>
+              {submitting ? <Spin size="small" /> : null}
+              {footer}
+            </>
+          ) : undefined
+        }
+      >
+        {/**窄栏居中**——**见 `styles/pages.css` 的 `.ss-page-form-body`**/}
+        <div className="ss-page-form-body">
+          <FadeIn delay={60}>{children}</FadeIn>
         </div>
-      ) : null}
+      </PageContainer>
     </div>
   );
 }
@@ -422,30 +387,29 @@ export function DashboardPage({
 }: DashboardPageProps) {
   return (
     <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
-      <FadeIn>
-        <PageHeader title={title} description={description} actions={actions} />
-      </FadeIn>
+      {/* ⚠️ **⭐ 组合 `PageContainer`** —— ⚠️ **`contentWidth="fluid"`（仪表盘满宽）**。 */}
+      <PageContainer title={title} description={description} actions={actions} contentWidth="fluid">
+        {stats && stats.length > 0 ? (
+          <Stagger>
+            <div className="ss-dashboard-grid">
+              {stats.map((stat) => (
+                <StaggerItem key={stat.label}>
+                  <StatCard stat={stat} />
+                </StaggerItem>
+              ))}
+            </div>
+          </Stagger>
+        ) : null}
 
-      {stats && stats.length > 0 ? (
-        <Stagger>
-          <div className="ss-dashboard-grid">
-            {stats.map((stat) => (
-              <StaggerItem key={stat.label}>
-                <StatCard stat={stat} />
-              </StaggerItem>
-            ))}
-          </div>
-        </Stagger>
-      ) : null}
+        {charts ? (
+          <FadeIn delay={160}>
+            {/**图表区**——**自适应两列**/}
+            <div className="ss-page-grid-2">{charts}</div>
+          </FadeIn>
+        ) : null}
 
-      {charts ? (
-        <FadeIn delay={160}>
-          {/**图表区**——**自适应两列**/}
-          <div className="ss-page-grid-2">{charts}</div>
-        </FadeIn>
-      ) : null}
-
-      {list ? <FadeIn delay={220}>{list}</FadeIn> : null}
+        {list ? <FadeIn delay={220}>{list}</FadeIn> : null}
+      </PageContainer>
     </div>
   );
 }
@@ -600,37 +564,36 @@ export function SettingsPage({
 }: SettingsPageProps) {
   return (
     <div className={['ss-page', className ?? ''].filter(Boolean).join(' ')}>
-      <FadeIn>
-        <PageHeader title={title} />
-      </FadeIn>
+      {/* ⚠️ **⭐ 组合 `PageContainer`** —— ⚠️ **页头归它管**。 */}
+      <PageContainer title={title}>
+        {/**左分组 + 右内容**——**见 `styles/pages.css` 的 `.ss-page-settings`**/}
+        <div className="ss-page-settings">
+          {sections && sections.length > 0 ? (
+            <nav className="ss-page-settings-nav">
+              {sections.map((section) => {
+                const active = section.key === activeSection;
+                return (
+                  <button
+                    key={section.key}
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => onSectionChange?.(section.key)}
+                    className="ss-site-nav-item"
+                    data-active={active ? 'true' : 'false'}
+                  >
+                    {section.icon}
+                    {section.label}
+                  </button>
+                );
+              })}
+            </nav>
+          ) : null}
 
-      {/**左分组 + 右内容**——**见 `styles/pages.css` 的 `.ss-page-settings`**/}
-      <div className="ss-page-settings">
-        {sections && sections.length > 0 ? (
-          <nav className="ss-page-settings-nav">
-            {sections.map((section) => {
-              const active = section.key === activeSection;
-              return (
-                <button
-                  key={section.key}
-                  type="button"
-                  aria-current={active ? 'page' : undefined}
-                  onClick={() => onSectionChange?.(section.key)}
-                  className="ss-site-nav-item"
-                  data-active={active ? 'true' : 'false'}
-                >
-                  {section.icon}
-                  {section.label}
-                </button>
-              );
-            })}
-          </nav>
-        ) : null}
-
-        <div className="ss-page-settings-body">
-          <FadeIn delay={60}>{children}</FadeIn>
+          <div className="ss-page-settings-body">
+            <FadeIn delay={60}>{children}</FadeIn>
+          </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }
