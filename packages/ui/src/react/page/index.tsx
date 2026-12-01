@@ -635,20 +635,23 @@ export function AuthPage({
       {background ? (
         <div
           aria-hidden
-          style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }}
+          style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1 }}
         >
           {background}
         </div>
       ) : null}
 
+      {/* ⚠️ **⭐ z-index 全部提到 3** ——
+          ⚠️ **光斑层是 `z-index: 2`**（⚠️ **`mix-blend-mode` 要求它在内容之上**），
+          ⚠️ **内容压到 1 会被光斑盖住**。 */}
       {topRight ? (
-        <div style={{ position: 'absolute', top: space.lg, right: space.lg, zIndex: 1 }}>
+        <div style={{ position: 'absolute', top: space.lg, right: space.lg, zIndex: 3 }}>
           {topRight}
         </div>
       ) : null}
 
       {brand ? (
-        <div style={{ position: 'relative', zIndex: 1 }}>
+        <div style={{ position: 'relative', zIndex: 3 }}>
           <FadeIn>{brand}</FadeIn>
         </div>
       ) : null}
@@ -661,7 +664,7 @@ export function AuthPage({
         <div
           style={{
             position: 'relative',
-            zIndex: 1,
+            zIndex: 3,
             fontSize: 12,
             color: 'var(--ant-color-text-tertiary)',
           }}

@@ -505,6 +505,20 @@ export interface NumberInputProps {
   size?: ButtonSize | undefined;
   disabled?: boolean | undefined;
   label?: string | undefined;
+  /**
+   * ⚠️ **⭐ 是否显示上下调节按钮** —— ⚠️ **默认 `false`**。
+   *
+   * ⚠️ **⚠️⚠️ 为什么默认关掉** ——
+   *   ⚠️ **用户反馈：「数字在聚焦的时候，⚠️ 里面那两条浅色的竖线不要」**。
+   *   ⚠️ **实测**：⚠️ **AntD 6 的 `.ant-input-number-actions` ⚠️ 平时 `width: 0`**，
+   *   ⚠️ **聚焦时展开**，⚠️ **露出上下两个调节按钮的边框**——
+   *   ⚠️ **看起来就是「两条浅色的竖线」**。
+   *   ⚠️ **✅ 传 `controls={false}` ⚠️ AntD 直接不渲染它**。
+   *
+   * ⚠️ **⚠️ 为什么不写死** ——
+   *   ⚠️ **「所有组件都要可配置」** —— ⚠️ **要的时候传 `true` 开回来**。
+   */
+  controls?: boolean | undefined;
   className?: string | undefined;
 }
 
@@ -520,6 +534,7 @@ export function NumberInput({
   size = 'lg',
   disabled = false,
   label,
+  controls = false,
   className,
 }: NumberInputProps) {
   return (
@@ -535,6 +550,10 @@ export function NumberInput({
       {...(max !== undefined ? { max } : {})}
       {...(step !== undefined ? { step } : {})}
       {...(label ? { 'aria-label': label } : {})}
+      // **⚠️ `controls` 默认关掉** ——
+      //    **实测**：**AntD 6 的调节按钮 ⚠️ 聚焦时展开，⚠️ 露出两条竖线**。
+      //    **理由见 `NumberInputProps.controls` 的注释**。
+      controls={controls}
       // **onChange 要包一层**——
       //    AntD 的 InputNumber 签名是 `(value: number | null) => void`，
       //    我们的是 `(value: number | undefined) => void`—— 类型不兼容。

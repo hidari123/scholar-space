@@ -347,6 +347,13 @@
  **参考 ProComponents**：**PageContainer 的工具栏就是一条线**，**没有底色**。
  **实测**：**页头 + 工具栏 + 内容各一个白盒子**，**页面被切成三段**，**看着「散」**。
  **✅ 现在**：**页头、工具栏、内容都透明**，**靠渐隐线分层**。
+ *
+ **⚠️⚠️ 为什么分隔线改成「渐隐」而不是「实线」**——
+ **用户反馈：「操作区下面不需要分割线」**。
+ **实测**：**`box-shadow: inset 0 -1px 0` 是一条「实线」**，
+ **不管多淡都还是「一条线」**，**横贯整个工具栏**，**看着「硬」**。
+ **✅ 现在**：**和页头用同一套「从有到无」的渐变**——
+ **左边实、到右边虚**，**弱化成「过渡」而不是「切割」**。
  */
 .ss-page-toolbar {
   display: flex;
@@ -354,8 +361,16 @@
   gap: 8px;
   flex-wrap: wrap;
   padding-bottom: 12px;
-  /** **渐隐分隔线**——**和页头一致，是「过渡」不是「切割」** */
-  box-shadow: inset 0 -1px 0 0 var(--color-border-subtle);
+  /** **渐隐分隔线**——**和页头一致，⚠️ 是「过渡」不是「切割」** */
+  background-image: linear-gradient(
+    to right,
+    var(--color-border-subtle) 0%,
+    color-mix(in srgb, var(--color-border-subtle) 40%, transparent) 55%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  background-position: bottom left;
 }
 
 .ss-page-content {
@@ -370,15 +385,20 @@
 }
 
 /**
- **底部固定操作栏**——**真毛玻璃 + 顶部分隔线**。
+ **底部固定操作栏**——**真毛玻璃**。
  *
- **为什么 blur 要加大 + 加向下的阴影**——
- **用户反馈：「按钮在里面的，显示出来有点僵硬」**。
- **原来只有 `blur(12px)`，且没有阴影**——
- **底下滚过去的内容还是能看清**，**栏像「压在内容上的横条」**。
- **现在**：
- **blur 提到 16px + saturate 160%**——**内容「化着」透上来**；
- **加一层向下的阴影**——**强化「浮起来」的层次**。
+ **⚠️⚠️⚠️ 为什么底色要大幅透明** ——
+ **实测**：**原来是 `color-mix(base 78%, transparent)`**，
+ **⚠️ 78% 的不透明底色压在 `blur` 上面**，⚠️ **模糊出来的内容被白底盖住**，
+ **毛玻璃等于没有**，**看着很僵硬**。
+ **✅ 现在**：**底色降到 45%**，⚠️ **让 `blur(24px)` 真正起作用**。
+ *
+ **⚠️⚠️⚠️ 为什么阴影改成「底部一道」** ——
+ **用户反馈：「上面还有一道灰色阴影，很丑」**。
+ **实测**：**原来是 `box-shadow: 0 -8px 24px -12px`**，
+ ⚠️ **负 Y 值 = 阴影往上洇**，⚠️ **正好落在操作栏上方**，⚠️ **形成那道灰影**。
+ **✅ 现在**：**阴影只往下**（⚠️ **内容被压住的感觉**），
+ ⚠️ **加上顶部一道内高光**，⚠️ **玻璃有厚度**。
  */
 .ss-page-footer {
   position: sticky;
@@ -389,11 +409,14 @@
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 0;
-  border-top: 1px solid var(--color-border-subtle);
-  background-color: color-mix(in srgb, var(--color-surface-base) 78%, transparent);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  box-shadow: 0 -8px 24px -12px color-mix(in srgb, var(--ant-color-text) 18%, transparent);
+  /** **底色大幅透明**——⚠️ **理由见上面的注释** */
+  background-color: color-mix(in srgb, var(--color-surface-elevated) 45%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  /** **顶部一道内高光 + 底部一道阴影**——⚠️ **不再往上洇** */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent),
+    0 12px 28px -18px color-mix(in srgb, var(--ant-color-text) 22%, transparent);
 }
 
 /* *
@@ -1123,6 +1146,22 @@
 
 /* ---------- ⑤ AuthPage ---------- */
 
+/**
+ * ⚠️ **⭐ 登录页外壳** —— ⚠️ **自带一套大气层**。
+ *
+ * ⚠️ **⚠️⚠️ 为什么不能靠 `SiteShell` 的大气层** ——
+ *   ⚠️ **实测**：**登录页通常「不在 `SiteShell` 里面」**（⚠️ **它自己就是整站壳**），
+ *   ⚠️ **所以拿不到 `.ss-site-main` 的网格 + 柔光**。
+ *   ⚠️ **结果**：**背景一片纯色**，⚠️ **用户反馈：「AuthPage 页面背景过于单调」**。
+ *
+ * ⚠️ **⚠️ 实测根因** —— ⚠️ **`.ss-auth` ⚠️ 连背景色都没有**（⚠️ **全透明**），
+ * ⚠️ **露出来的是父级的纯白**。
+ *
+ * **✅ 现在**：**补一套完整的大气层** ——
+ *   ① **底色**（⚠️ **不再是透明**）
+ *   ② **网格底纹**（⚠️ **和 `.ss-site-main` 同一套**）
+ *   ③ **中心聚光 + 双角光晕**（⚠️ **让面板从背景里「浮」出来**）
+ */
 .ss-auth {
   /* 竖排：品牌区在上、表单面板在中、页脚在下。
      之前是 row（横排），品牌 logo 会被卡片压住。 */
@@ -1135,40 +1174,87 @@
   padding: 32px 20px;
   position: relative;
   overflow: hidden;
+  /** ⭐ 底色** —— ⚠️ **不再全透明 */
+  background-color: var(--color-surface-base);
+  isolation: isolate;
 }
 
-/* 背景光晕—— 登录页要有氛围 */
-.ss-auth::before,
+/**
+ * ⚠️ **⭐ 网格底纹** —— ⚠️ **和 `.ss-site-main::before` 同一套**。
+ *
+ * ⚠️ **⚠️ 为什么很淡（3%）** ——
+ *   ⚠️ **登录页内容少**，⚠️ **网格太重会「抢戏」**。
+ */
+.ss-auth::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ant-color-primary) 3%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ant-color-primary) 3%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    28px 28px,
+    28px 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 96%);
+}
+
+/**
+ * ⚠️ **⭐ 光晕** —— ⚠️ **中心聚光 + 双角柔光**。
+ *
+ * ⚠️ **⚠️ 为什么要有「中心聚光」** ——
+ *   ⚠️ **实测**：**原来只有两个角落的光晕**，⚠️ **面板周围是暗的**，
+ *   ⚠️ **面板「贴」在背景上**，⚠️ **看着平**。
+ *   ⚠️ **✅ 中心加一团**，⚠️ **面板从光里「浮」出来**。
+ */
 .ss-auth::after {
   content: "";
   position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  pointer-events: none;
+  inset: 0;
   z-index: 0;
-}
-
-.ss-auth::before {
-  width: 460px;
-  height: 460px;
-  top: -140px;
-  left: -100px;
-  background-image: var(--gradient-primary);
-  opacity: 0.28;
-}
-
-.ss-auth::after {
-  width: 380px;
-  height: 380px;
-  bottom: -120px;
-  right: -80px;
-  background-image: var(--gradient-fade);
-  opacity: 0.22;
+  pointer-events: none;
+  background-image:
+    /* ⭐ 中心聚光 */
+    radial-gradient(
+      ellipse 42% 36% at 50% 44%,
+      color-mix(in srgb, var(--ant-color-primary) 20%, transparent) 0%,
+      transparent 72%
+    ),
+    /* 左上角 */
+    radial-gradient(
+      ellipse 34% 30% at 6% 4%,
+      color-mix(in srgb, var(--ant-color-primary) 26%, transparent) 0%,
+      transparent 68%
+    ),
+    /* 右下角 */
+    radial-gradient(
+      ellipse 30% 28% at 96% 98%,
+      color-mix(in srgb, var(--ant-color-primary) 20%, transparent) 0%,
+      transparent 66%
+    );
+  filter: blur(70px);
+  /** ⚠️ **光斑叠在内容之上** —— ⚠️ **才是真的氛围**（⚠️ **和 `.ss-site-main::after` 同理**） */
+  mix-blend-mode: plus-lighter;
+  /** ⚠️ **⭐ z-index 要高于内容** ——
+      ⚠️ **`mix-blend-mode` 只对「同层叠上下文里、⚠️ 在它下面」的元素生效**，
+      ⚠️ **光斑在内容下面 = 看不到效果**。 */
+  z-index: 2;
 }
 
 .ss-auth-panel {
   position: relative;
-  z-index: 1;
+  /** ⚠️ **⭐ 要高于光斑层（z-index: 2）** —— ⚠️ **否则面板被光斑盖住** */
+  z-index: 3;
   /* 面板在竖排布局里居中 */
   margin: auto;
   width: 100%;
