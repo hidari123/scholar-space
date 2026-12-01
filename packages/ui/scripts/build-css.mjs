@@ -69,6 +69,17 @@ function binPath(name) {
 }
 
 try {
+  // **⓪ 先生成断点 CSS**——
+  // **为什么要在编译前**——
+  //   **断点 CSS 是从 `tokens/breakpoints.ts` 生成的**，
+  //   **而那个文件可能刚被改过**（**开发时经常改**）。
+  //   **先生成再编译**，**保证产物和源码一致**。
+  {
+    const { execFileSync: exec } = await import('node:child_process');
+    const gen = resolve(root, 'scripts/gen-breakpoints.mjs');
+    exec(process.execPath, [gen], { cwd: root, stdio: 'inherit' });
+  }
+
   // **① 编译到临时文件**
   // **`shell: true` 是必须的**——
   // **Windows 上 `spawnSync('tailwindcss.cmd')` 会报 `EINVAL`**，

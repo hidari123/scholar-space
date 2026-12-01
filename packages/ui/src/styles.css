@@ -19,6 +19,9 @@
 @import "./styles/reset.css";
 @import "./styles/theme.css";
 
+/** 断点 —— 构建期从 tokens/breakpoints.ts 生成 */
+@import "./styles/breakpoints.css";
+
 /** 语义工具层**—— ss-glass / ss-focus-ring / ss-brand-mark… */
 @import "./styles/utilities.css";
 

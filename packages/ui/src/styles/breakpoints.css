@@ -1,0 +1,76 @@
+/*
+ * 断点 —— 由 `scripts/gen-breakpoints.mjs` 生成，**不要手改**。
+ *
+ * 数据源：`src/tokens/breakpoints.ts`
+ * 重新生成：`node scripts/gen-breakpoints.mjs`
+ *
+ * 为什么不用 `@custom-media` ——
+ *   Lightning CSS 不处理它（实测：原样输出，浏览器不认）。
+ *   所以改成构建期生成普通 CSS。
+ *
+ * 这个文件的作用 ——
+ *   提供「当前断点」的 CSS 变量，
+ *   让纯 CSS 的布局能根据断点切换，
+ *   不必为了一个「换方向」就改成 JS 渲染。
+ */
+
+:root {
+  /* 当前断点的名字（用于调试和 `attr()` 之类）*/
+  --ss-breakpoint: lg;
+}
+
+@media (width < 576px) {
+  :root {
+    --ss-breakpoint: sm;
+  }
+}
+@media (width < 768px) {
+  :root {
+    --ss-breakpoint: md;
+  }
+}
+@media (width < 992px) {
+  :root {
+    --ss-breakpoint: lg;
+  }
+}
+@media (width < 1200px) {
+  :root {
+    --ss-breakpoint: xl;
+  }
+}
+@media (width < 1600px) {
+  :root {
+    --ss-breakpoint: xxl;
+  }
+}
+@media (width >= 0px) {
+  :root {
+    --ss-breakpoint: xs;
+  }
+}
+@media (width >= 576px) {
+  :root {
+    --ss-breakpoint: sm;
+  }
+}
+@media (width >= 768px) {
+  :root {
+    --ss-breakpoint: md;
+  }
+}
+@media (width >= 992px) {
+  :root {
+    --ss-breakpoint: lg;
+  }
+}
+@media (width >= 1200px) {
+  :root {
+    --ss-breakpoint: xl;
+  }
+}
+@media (width >= 1600px) {
+  :root {
+    --ss-breakpoint: xxl;
+  }
+}

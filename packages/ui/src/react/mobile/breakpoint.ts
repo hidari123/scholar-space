@@ -27,35 +27,24 @@
 
 import * as React from 'react';
 
-/** 断点名称。*/
-export type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
-
-/* *
- * 各断点的最小宽度（px）。
+/*
+ * 断点定义搬到了 `tokens/breakpoints.ts`——
  *
- * **和 AntD 对齐**——
- * AntD 的 `xs=480` `sm=576` `md=768` `lg=992` `xl=1200` `xxl=1600`。
- * **但我们的 `xs` 起点是 0**—— 因为「小于 480」也是手机，
- *   只是超大手机。
- */
-export const BREAKPOINTS: Record<Breakpoint, number> = {
-  xs: 0,
-  sm: 576,
-  md: 768,
-  lg: 992,
-  xl: 1200,
-  xxl: 1600,
-};
-
-/* *
- *「移动端」的判定阈值。
+ * 为什么——
+ * 断点要在两个地方用，而且必须一致：
+ *   JS 判断（`useBreakpoint()`）—— 决定「渲染什么结构」；
+ *   CSS 查询（`@media`）—— 决定「怎么排版」。
  *
- * **为什么是 `md`（768px）**——
- * 768px 以下是平板竖屏和手机，**表格放不下、侧栏太挤**，
- * 应该用移动形态。
- * **768px 以上是平板横屏和电脑**，桌面形态够用。
+ * 之前定义在这里，结果页面层和布局层不敢用——
+ * 「移动端组件」是可选的，「布局」是必须的，
+ * 把地基放在一个可选模块里，架构上说不通。
+ *
+ * 这里只做转发，保持原有 import 路径可用。
  */
-export const MOBILE_MAX_WIDTH = BREAKPOINTS.md;
+import { BREAKPOINTS, type Breakpoint, MOBILE_MAX_WIDTH } from '../../tokens/breakpoints';
+
+export type { Breakpoint };
+export { BREAKPOINTS, MOBILE_MAX_WIDTH };
 
 /* *
  * 断点查询结果。

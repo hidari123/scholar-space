@@ -7,6 +7,14 @@
  */
 
 export {
+  BREAKPOINT_VALUES,
+  BREAKPOINTS,
+  type Breakpoint,
+  CONTENT_MAX_WIDTHS,
+  MOBILE_MAX_WIDTH,
+  TABLET_MAX_WIDTH,
+} from './breakpoints';
+export {
   type ControlSizeToken,
   control,
   controlValue,
