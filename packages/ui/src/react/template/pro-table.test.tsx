@@ -47,7 +47,8 @@ describe('ProTable', () => {
       expect(request).toHaveBeenCalledTimes(1);
     });
 
-    const [params] = request.mock.calls[0];
+    const call = request.mock.calls[0];
+    const params = call?.[0] ?? {};
     expect(params.current).toBe(1);
     expect(params.pageSize).toBe(20);
   });

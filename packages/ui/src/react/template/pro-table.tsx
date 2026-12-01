@@ -296,7 +296,7 @@ export function ProTable<T, U = Record<string, unknown>>({
         if (id === requestId.current) setLoading(false);
       }
     },
-    //  ⚠️ searchValues / sort / filter 是依赖，⚠️ 变了就要重发 ⚠️
+    //  searchValues / sort / filter 是依赖，变了就要重发
     [
       request,
       params,
@@ -313,7 +313,7 @@ export function ProTable<T, U = Record<string, unknown>>({
   //  ** 首次加载 **。
   React.useEffect(() => {
     void doRequest();
-    //  ⚠️ 只在挂载时跑一次 ⚠️
+    //  只在挂载时跑一次
     //  eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

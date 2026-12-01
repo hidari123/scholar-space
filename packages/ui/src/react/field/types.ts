@@ -214,9 +214,15 @@ export interface FieldConfig<T = any> {
   render?: ((dom: React.ReactNode, record: T, index: number) => React.ReactNode) | undefined;
   /** 值的额外描述 —— **给 `progress` / `money` 用的**。 */
   valueTypeProps?: FieldValueObject | undefined;
-  /** 搜索配置 —— **`false` 表示不在搜索表单里出现**。 */
+  /**
+   * 搜索配置。
+   *
+   * - **`true`** —— 出现在搜索表单里（**最常用**）。
+   * - **`false`** —— 不出现在搜索表单里。
+   * - **对象** —— 出现在搜索表单里，**并且带值转换**。
+   */
   search?:
-    | false
+    | boolean
     | {
         /** 值转换。 */
         transform?: FieldSearchTransform | undefined;
