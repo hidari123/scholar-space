@@ -1,0 +1,185 @@
+/*
+ * 响应式侧栏 —— 三态的样式。
+ *
+ * ======================================================================
+ * 三态
+ * ======================================================================
+ *
+ * | 断点      | 形态          | 实现                       |
+ * | --------- | ------------- | -------------------------- |
+ * | lg+ 桌面  | 展开 / 图标条 | 正常 flex 子项             |
+ * | md 平板   | 图标条 64px   | 收窄 + 只留首字            |
+ * | <md 手机  | 抽屉          | `display: none` + 抽屉接管 |
+ *
+ * ======================================================================
+ * 为什么「手机隐藏侧栏」而不是「侧栏收窄」
+ * ======================================================================
+ *
+ * 60px 的图标条在手机上还是占地方，
+ * 而且手机上没有「折叠」这个概念的操作入口。
+ * 手机上侧栏的唯一入口是顶栏的汉堡按钮。
+ *
+ * ======================================================================
+ * 为什么用 CSS 隐藏而不是 JS 判断
+ * ======================================================================
+ *
+ * 服务端不知道客户端宽度。
+ * JS 判断的话，服务端渲染桌面版、客户端是手机版 —— 首屏会闪一下。
+ * CSS 隐藏的话，服务端输出就是「侧栏 + 关着的抽屉」，客户端不匹配。
+ */
+
+/* ══════════════════════════════════════════════════════════
+ * ① 汉堡按钮
+ * ══════════════════════════════════════════════════════════
+ *
+ * 桌面端隐藏 —— 桌面有完整的侧栏，不需要汉堡。
+ */
+.ss-site-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--ant-color-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-swift),
+    color var(--duration-fast) var(--ease-swift);
+}
+
+.ss-site-menu-btn:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--ant-color-text);
+}
+
+/* 键盘可达 —— 聚焦时要有明显的环 */
+.ss-site-menu-btn:focus-visible {
+  outline: 2px solid var(--ant-color-primary);
+  outline-offset: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ② 桌面：侧栏正常显示
+ * ══════════════════════════════════════════════════════════
+ *
+ * 宽度由里面的 `SiteSidebar` 自己控制（它有 JS 折叠态），
+ * 这里只负责「显示 / 隐藏」。
+ */
+.ss-site-sidebar-wrap {
+  display: flex;
+  flex-shrink: 0;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ③ 平板：收成 64px 图标条
+ * ══════════════════════════════════════════════════════════
+ *
+ * 为什么平板也收窄 ——
+ * 768~991px 减去侧栏 200px，正文只剩 570px，
+ * 而正文通常还要留边距。
+ * 收到 64px，正文能多拿 136px。
+ */
+/* ══════════════════════════════════════════════════════════
+ * ③ 平板：侧栏收成 64px 图标条
+ * ══════════════════════════════════════════════════════════
+ *
+ * 宽度和「文字换成首字」都由 `SiteSidebar` 自己的 JS 状态管，
+ * 这里不需要额外规则 —— JS 那边已经按 `useViewportWidth() < 992` 切了。
+ */
+
+/* ══════════════════════════════════════════════════════════
+ * ④ 手机：侧栏隐藏，汉堡按钮出现
+ * ══════════════════════════════════════════════════════════ */
+
+@media (width < 768px) {
+  .ss-site-sidebar-wrap {
+    display: none;
+  }
+
+  .ss-site-menu-btn {
+    display: inline-flex;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑤ 抽屉
+ * ══════════════════════════════════════════════════════════ */
+
+/**
+ * 抽屉面板 —— 玻璃质感，和侧栏一套。
+ */
+.ss-site-drawer .ant-drawer-content {
+  background-color: var(--color-surface-container);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+.ss-site-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.ss-site-drawer-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ant-color-text);
+}
+
+.ss-site-drawer-body {
+  padding: 8px;
+  overflow-y: auto;
+}
+
+/**
+ * 抽屉里的菜单按钮 —— 抽屉内是显示的。
+ *
+ * 上面 `display: none` 是给顶栏的，
+ * 抽屉里这个要显示出来。
+ */
+.ss-site-drawer .ss-site-menu-btn {
+  display: inline-flex;
+}
+
+/* ══════════════════════════════════════════════════════════
+ * ⑥ 顶栏分档
+ * ══════════════════════════════════════════════════════════
+ *
+ * 手机顶栏只留「汉堡 + 品牌 + 用户」，
+ * 导航和搜索都进抽屉。
+ */
+
+@media (width < 768px) {
+  .ss-site-header {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+
+  .ss-site-nav {
+    display: none;
+  }
+
+  .ss-site-actions {
+    gap: 4px;
+  }
+}
+
+/**
+ * 平板 —— 导航还在，但收窄。
+ */
+@media (width < 992px) {
+  .ss-site-header {
+    gap: 12px;
+  }
+
+  .ss-site-nav {
+    gap: 2px;
+  }
+}

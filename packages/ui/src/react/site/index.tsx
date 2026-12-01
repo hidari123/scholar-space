@@ -16,9 +16,11 @@ import { type ContentWidth, resolveContentWidth, space } from '../../tokens';
 import { Kbd } from '../atomic';
 import { SearchInput } from '../control';
 import { useSafeTranslate } from '../i18n-safe';
+import { useViewportWidth } from '../mobile/breakpoint';
 import { Backdrop, type BackdropVariant } from './backdrop';
 import type { HeaderNavItem, SidebarGroup, SidebarNavItem, SiteConfig, SiteId } from './config';
 import { SITE_REGISTRY } from './config';
+import { ResponsiveSidebar, SidebarDrawerProvider, SidebarToggle } from './responsive-sidebar';
 
 export type { BackdropProps, BackdropVariant } from './backdrop';
 export { Backdrop, getBackdropStyle, gridBackdropStyle } from './backdrop';
@@ -344,15 +346,32 @@ export function SiteSidebar({
   const site = config ?? SITE_REGISTRY.main;
   const groups = site.sidebar ?? [];
 
+  /**
+   * **平板（< 992px）自动折叠成图标条**。
+   *
+   * **为什么这里要用 JS 而不是纯 CSS** ——
+   * **折叠态不只是「变窄」**， **它还要「把文字换成图标/首字」**，
+   * **那是 DOM 结构的改变，CSS 做不到**。
+   *
+   * **为什么阈值是 992px** ——
+   * **768~991px 减去侧栏 200px**， **正文只剩 570px**，
+   * **太挤了**。收到 64px 之后正文能多拿 136px。
+   *
+   * **为什么手机（< 768px）不算** ——
+   * **手机上侧栏整个隐藏**， **走抽屉**， **不占宽度**。
+   */
+  const isTablet = useViewportWidth() < 992;
+  const effectivelyCollapsed = collapsed || isTablet;
+
   return (
     <aside
       {...(className ? { className } : {})}
       aria-label={t('ui.site.nav.sidebar')}
       // **站点层的完整设计**——**见 `styles/site.css`**
       className="ss-site-sidebar"
-      data-collapsed={collapsed ? 'true' : 'false'}
+      data-collapsed={effectivelyCollapsed ? 'true' : 'false'}
       style={{
-        width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH,
+        width: effectivelyCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH,
       }}
     >
       <nav className="ss-site-sidebar-nav">
@@ -361,7 +380,7 @@ export function SiteSidebar({
             key={group.title ?? 'default'}
             group={group}
             activeKey={activeKey}
-            collapsed={collapsed}
+            collapsed={effectivelyCollapsed}
             onSelect={onSelect}
           />
         ))}
@@ -462,11 +481,33 @@ function SidebarItemBlock({
   // **悬停交给 CSS**——**不用 JS 改 style**。
   const cls = sidebarItemClass(item.disabled);
 
+  const label = resolveLabel(item.label, t);
+
   const content = (
     <>
       {item.icon}
 
-      {collapsed ? null : <span style={{ flex: 1 }}>{resolveLabel(item.label, t)}</span>}
+      {/**
+       * 折叠态（图标条）**——
+       * **没有图标就退化成「首字」**。
+       *
+       * **为什么需要这个** ——
+       * **实测**：**平板窄屏时侧栏收成 64px**，
+       * **如果条目没有图标，** **这一条就变成一个空按钮**，
+       * **用户完全看不出是什么**。
+       *
+       * **有图标就显示图标**， **没图标就显示首字**，
+       * **再配 `title` 属性**， **鼠标悬停能看到全名**。
+       */}
+      {collapsed ? (
+        item.icon ? null : (
+          <span aria-hidden style={{ fontSize: 13, fontWeight: 600 }}>
+            {label.slice(0, 1)}
+          </span>
+        )
+      ) : (
+        <span style={{ flex: 1 }}>{label}</span>
+      )}
 
       {item.badge !== undefined ? (
         <span className="px-1.5 rounded-full text-caption leading-4 bg-surface-hover ss-text-tertiary">
@@ -1005,24 +1046,44 @@ export function SiteShell({
       {/**背景层在最外层**——
           光晕/网格要在所有内容「下面」， **不能包在壳内部**。 */}
       <Backdrop variant={backdrop}>
-        <div {...(className ? { className } : {})} className="flex flex-col min-h-screen">
-          {banner}
+        {/**
+         * 抽屉状态提供者 ——
+         * 包住顶栏和内容区，
+         * 因为汉堡按钮（顶栏）和抽屉（内容区）要共享同一个状态。
+         */}
+        <SidebarDrawerProvider>
+          <div {...(className ? { className } : {})} className="flex flex-col min-h-screen">
+            {banner}
 
-          {/**顶栏也要知道「当前项」**——
-           **之前 `activeNavKey` 只传给了侧栏**，**顶栏的指示条永远不亮**。
-           **现在两边共用同一个 key**。*/}
-          <SiteHeader
-            config={site}
-            {...headerProps}
-            {...(activeNavKey ? { activeKey: activeNavKey } : {})}
-          />
+            {/**顶栏也要知道「当前项」**——
+             **之前 `activeNavKey` 只传给了侧栏**，**顶栏的指示条永远不亮**。
+             **现在两边共用同一个 key**。*/}
+            <SiteHeader
+              config={site}
+              {...headerProps}
+              {...(activeNavKey ? { activeKey: activeNavKey } : {})}
+              {...(hasSidebar ? { menuButton: <SidebarToggle /> } : {})}
+            />
 
-          <div className="flex flex-1 min-h-0">
-            {hasSidebar ? (
-              <SiteSidebar config={site} collapsed={sidebarCollapsed} {...sidebarProps} />
-            ) : null}
+            <div className="flex flex-1 min-h-0">
+              {/**
+               * 响应式侧栏 ——
+               * 桌面（lg+）是侧栏，手机（<md）是抽屉。
+               *
+               * 为什么要包一层组件而不是直接改 SiteSidebar ——
+               * 抽屉要能在顶栏被打开，而顶栏在侧栏外面，
+               * 两边需要共享状态，所以要在上面有一层。
+               */}
+              <ResponsiveSidebar
+                config={site}
+                hasSidebar={hasSidebar}
+                activeKey={activeNavKey}
+                onSelect={onNavSelect}
+              >
+                <SiteSidebar config={site} collapsed={sidebarCollapsed} {...sidebarProps} />
+              </ResponsiveSidebar>
 
-            {/**内容区**——
+              {/**内容区**——
 **`min-w-0` 是关键**—— flex 子项默认 `min-width: auto`，
 **内容一宽就会把侧栏挤爆**（横向溢出）。
 **内边距用响应式**：窄屏 16px，宽屏 24px。
@@ -1033,21 +1094,22 @@ export function SiteShell({
 **而 L4 骨架有大气层，两处不一致**。
 **现在**：**业务页也拿到同一套大气层**——
 **网格底纹 + 柔光斑**，**全站统一**。*/}
-            <main
-              className={['ss-site-main flex-1 min-w-0 overflow-auto p-4 lg:p-6'].join(' ')}
-              //  ** 内容宽度** ——  **布局层统一管**， **走 CSS 变量**。
-              style={{ '--ss-site-content-max': resolvedWidth } as React.CSSProperties}
-            >
-              {/*  ** 内容内层** ——  **限宽在这层， 不是 `<main>`**。
-               **`<main>` 要满宽**， **大气层的网格 + 柔光才铺得满**。 */}
-              <div className={['ss-site-content', className ?? ''].filter(Boolean).join(' ')}>
-                {children}
-              </div>
-            </main>
-          </div>
+              <main
+                className={['ss-site-main flex-1 min-w-0 overflow-auto p-4 lg:p-6'].join(' ')}
+                //  ** 内容宽度** ——  **布局层统一管**， **走 CSS 变量**。
+                style={{ '--ss-site-content-max': resolvedWidth } as React.CSSProperties}
+              >
+                {/*  ** 内容内层** ——  **限宽在这层， 不是 `<main>`**。
+                 **`<main>` 要满宽**， **大气层的网格 + 柔光才铺得满**。 */}
+                <div className={['ss-site-content', className ?? ''].filter(Boolean).join(' ')}>
+                  {children}
+                </div>
+              </main>
+            </div>
 
-          {showFooter ? <SiteFooter config={site} /> : null}
-        </div>
+            {showFooter ? <SiteFooter config={site} /> : null}
+          </div>
+        </SidebarDrawerProvider>
       </Backdrop>
     </SiteProvider>
   );
