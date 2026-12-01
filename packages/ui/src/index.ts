@@ -354,6 +354,44 @@ export {
 export type { CalloutProps, ConfirmDialogProps, ProgressBannerProps } from './react/feedback';
 // ── T6 反馈 ───────────────────────────────────────────
 export { Callout, ConfirmDialog, ProgressBanner } from './react/feedback';
+// ── T5.5 模板层 · Field ─────────────────────────────────
+/* *
+ * **Field 是模板层的地基** ——
+ *   同一份字段配置，在表格里是只读文本、
+ *   在表单里是可编辑控件、在详情里是描述项。
+ *
+ * **`valueType` 的取值完全对齐 ProComponents**
+ *   （`@ant-design/pro-utils` 的 `ProFieldValueTypeWithFieldProps`，**46 种**），
+ *   **这样从 ProComponents 迁移过来的列定义不用改**。
+ */
+export type {
+  FieldConfig,
+  FieldMode,
+  FieldOption,
+  FieldRequest,
+  FieldRule,
+  FieldSearchTransform,
+  FieldSearchTransformKeyFn,
+  FieldStatus,
+  FieldValueEnum,
+  FieldValueEnumItem,
+  FieldValueObject,
+  FieldValueType,
+} from './react/field';
+export {
+  enumToOptions,
+  Field,
+  FieldEditor,
+  FieldText,
+  flattenOptions,
+  formatDate,
+  formatFromNow,
+  formatMoney,
+  formatNumber,
+  pickValue,
+  renderValueEnum,
+  useFieldOptions,
+} from './react/field';
 /* *
  * **安全版文案 hook**——
  *   没有 `I18nProvider` 时不抛错（返回 key 本身）。
