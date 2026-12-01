@@ -438,8 +438,142 @@
   }
 }
 
+/* ══════════════════════════════════════════════════════════
+ * 入场动效 —— SSR 安全版
+ * ══════════════════════════════════════════════════════════
+ *
+ * ⚠️ **⚠️⚠️ 为什么这里用 CSS 动画，而不是 motion 的 initial/animate** ——
+ *
+ * **实测根因**——**服务端渲染出来整页是白的**：
+ * ```
+ * 禁用 JS 打开页面（= 纯服务端输出）：
+ *   .ant-btn 背景 = rgba(0, 0, 0, 0)
+ *   .ant-btn 圆角 = 0px
+ *   内联样式总量  = 5.5 KB
+ *
+ * 启用 JS（hydration 之后）：
+ *   .ant-btn 背景 = rgb(97, 31, 106)
+ *   .ant-btn 圆角 = 10px
+ *   内联样式总量  = 94 KB（17 个 <style>）
+ * ```
+ *
+ * **⚠️ 两个问题叠在一起**——
+ *   1. **AntD 的样式是 cssinjs 运行时注入的**，⚠️ **服务端根本没有**；
+ *   2. **motion 的 `initial={{ opacity: 0 }}`**，⚠️ **服务端渲染出来就是透明的**。
+ *
+ * **第 2 条是关键**——**即使 AntD 的样式 SSR 修好了**，
+ * ⚠️ **只要 motion 还在服务端渲染 opacity: 0**，⚠️ **首屏照样是空白**。
+ *
+ * **✅ 解法**——**改用 CSS `@keyframes`**：
+ *   ⚠️ **CSS 动画在服务端渲染的 HTML 里就能生效**，
+ *   ⚠️ **不需要 JS**，⚠️ **不需要 hydration 之后才「补上」**。
+ */
+
 /**
- **呼吸（降级版）**——**只闪透明度，不缩放**。
+ * ⚠️ **⭐ 淡入** —— `FadeIn` 组件用。
+ *
+ * ⚠️ **⚠️ `animation-fill-mode: backwards` 是关键** ——
+ *   ⚠️ **没有它**：⚠️ **动画开始前元素是「最终态」（可见）**，
+ *   ⚠️   ⚠️ **然后突然跳回起点**，⚠️ **会「闪一下」**；
+ *   ⚠️ **有了它**：⚠️ **延迟期间就应用 `from` 状态**，
+ *   ⚠️   ⚠️ **「延迟 → 淡入」是连续的**，⚠️ **没有闪烁**。
+ */
+.ss-fade-in {
+  animation: ss-fade-in var(--duration-base) var(--ease-swift) backwards;
+  animation-delay: var(--ss-fade-in-delay, 0ms);
+}
+
+@keyframes ss-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--ss-fade-in-distance, 8px));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/**
+ * ⚠️ **⭐ 错峰容器** —— `Stagger` 组件用。
+ *
+ * ⚠️ **⭐ `counter-reset`** —— ⚠️ **CSS 侧的「计数器」**。
+ *   ⚠️ **父容器开计数器**，⚠️ **子项 `counter-increment`**，
+ *   ⚠️ **然后用 `calc()` 把序号换算成延迟**。
+ *   ⚠️ **纯 CSS**，⚠️ **服务端就能算**，⚠️ **不需要 JS 编排**。
+ */
+.ss-stagger {
+  counter-reset: ss-stagger;
+}
+
+/**
+ * ⚠️ **⭐ 错峰子项** —— `StaggerItem` 组件用。
+ *
+ * ⚠️ **⚠️ `min()` 是「上限」** ——
+ *   ⚠️ **错峰最多 8 项**，⚠️ **否则第 20 项要等 800ms**。
+ *   ⚠️ **延迟 = `父延迟 + 序号 × 步长`，⚠️ 但封顶在 280ms**。
+ */
+.ss-stagger-item {
+  counter-increment: ss-stagger;
+  animation: ss-stagger-item var(--duration-base) var(--ease-swift) backwards;
+  animation-delay: min(
+    calc(var(--ss-stagger-delay, 0ms) + var(--ss-stagger-step, 40ms) * (counter(ss-stagger) - 1)),
+    var(--duration-base)
+  );
+}
+
+@keyframes ss-stagger-item {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/**
+ * ⚠️ **⭐ 降级** —— **用户要求「减弱动态」时**。
+ *
+ * ⚠️ **为什么不能简单地 `animation: none`** ——
+ *   ⚠️ **`animation: none` 会让元素停在「初始样式」**，
+ *   ⚠️ **也就是 `opacity: 0`** —— ⚠️ **内容直接消失了**！
+ *   ⚠️ **✅ 所以降级版要「从一开始就可见」**。
+ */
+@media (prefers-reduced-motion: reduce) {
+  .ss-fade-in {
+    animation: ss-fade-in-reduced var(--duration-fast) var(--ease-swift) backwards;
+    animation-delay: 0ms;
+  }
+
+  .ss-stagger-item {
+    animation: ss-fade-in-reduced var(--duration-fast) var(--ease-swift) backwards;
+    animation-delay: 0ms;
+  }
+}
+
+/**
+ * ⚠️ **⭐ 降级版的淡入** —— **只淡入，不位移**。
+ *
+ * ⚠️ **为什么保留淡入** ——
+ *   ⚠️ **用户反馈：「关掉动画，⚠️ 会让人以为页面卡了」**。
+ *   ⚠️ **去掉「位移」，⚠️ 保留「变化」**。
+ */
+@keyframes ss-fade-in-reduced {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/**
+ * 呼吸（降级版）——**只闪透明度，不缩放**。
  */
 @keyframes ss-breathe-reduced {
   0%,
