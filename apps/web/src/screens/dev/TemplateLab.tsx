@@ -13,6 +13,7 @@ import {
   Button,
   Card,
   CheckCard,
+  Code,
   type FieldConfig,
   ProCard,
   ProCardGroup,
@@ -331,19 +332,7 @@ export function TemplateLab() {
       </Card>
 
       <Card title="最近一次请求的参数" bordered>
-        <pre
-          style={{
-            margin: 0,
-            padding: '12px 14px',
-            borderRadius: 'var(--radius-control)',
-            background: 'var(--color-surface-sunken)',
-            fontSize: 12,
-            overflow: 'auto',
-            maxHeight: 260,
-          }}
-        >
-          {lastParams}
-        </pre>
+        <Code block>{lastParams}</Code>
       </Card>
     </div>
   );
