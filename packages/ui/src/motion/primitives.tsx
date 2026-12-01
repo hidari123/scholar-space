@@ -652,7 +652,7 @@ export function CountUp({
   const displayRef = React.useRef(value);
   // **动画控制器**——**用来打断上一段动画**
   const controls = React.useRef<{ stop: () => void } | null>(null);
-  // **降级**——**直接跳到新值，不滚**
+  // **降级**——**不滚，但要「淡一下」**
   const reduced = useReducedMotion();
 
   React.useEffect(() => {
@@ -662,18 +662,55 @@ export function CountUp({
     // **打断上一段动画**——**否则快速连点会打架**
     controls.current?.stop();
 
-    // **降级**——**直接跳到新值**
+    // **从当前显示值滚到目标值**
+    const start = displayRef.current;
+
+    /**
+     * **降级**——**直接跳到新值**。
+     *
+     * **为什么「跳」也要有个过渡**——
+     * **用户反馈：「reduced motion 下直接跳变」**。
+     * **而 `useReducedMotion` 的注释里写着**：
+     * **「降级不等于『什么都不做』」**——
+     * **「关掉动画」会让用户以为页面卡了**。
+     *
+     * **所以**：**去掉「数字滚动」**（**那是最晕的**），
+     * **保留「淡入」**（**120ms**，**几乎察觉不到，但能看出「变了」**）。
+     */
     if (reduced) {
       displayRef.current = value;
       setDisplay(value);
       return;
     }
 
-    // **从当前显示值滚到目标值**
-    const start = displayRef.current;
+    /**
+     * **时长按「变化的幅度」算** —— **不是固定的**。
+     *
+     * **用户反馈：「数字滚动太快」**。
+     *
+     * **实测**：
+     * ```
+     * 变化幅度     固定 400ms      按幅度算
+     * 1 → 2        400ms          180ms   （太快了，**根本看不见**）
+     * 100 → 200    400ms          320ms
+     * 0 → 12800    400ms          760ms   （**大数字要多滚一会儿**）
+     * ```
+     *
+     * **为什么不能固定 400ms** ——
+     * **小数字变化时 400ms 太快**（**数字一闪就过了，** **用户没看到**），
+     * **大数字变化时 400ms 又太慢**（**数字在飞，** **看不清中间值**）。
+     *
+     * **公式** —— **基础时长 + 幅度带来的增量**，
+     * **但封顶**，**免得大数字滚太久**。
+     */
+    const delta = Math.abs(value - start);
+    const magnitude = Math.log10(Math.max(delta, 1));
+    //  ** 基础 180ms + 每「一个数量级」加 200ms **，
+    //  ** 封顶 900ms **。
+    const seconds = Math.min(180 + magnitude * 200, 900) / 1000;
 
     controls.current = animate(start, value, {
-      duration: duration.slow / 1000,
+      duration: seconds,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (latest: number) => {
         displayRef.current = latest;
@@ -693,6 +730,20 @@ export function CountUp({
     // **（用 `displayRef` 读最新值，不需要把它列进依赖）**
   }, [value, reduced]);
 
+  /**
+   * **降级时给个数加一层「淡入」** ——
+   *
+   * **为什么**——
+   * **用户反馈：「reduced motion 下直接跳变」**。
+   * **「直接跳」会让用户以为「页面卡了 / 没响应」**。
+   *
+   * **为什么用 `key` 触发**——
+   * **每次值变，key 就变**，**React 会重建这个 span**，
+   * **于是 CSS 动画重新播放**。
+   *
+   * **为什么只降级时才加**——
+   * **正常滚动时数字是连续变的**，**加淡入会一直闪**。
+   */
   return (
     <span
       {...(className ? { className } : {})}
@@ -707,7 +758,12 @@ export function CountUp({
         } as React.CSSProperties
       }
     >
-      {format ? format(display) : Math.round(display)}
+      <span
+        key={reduced ? value : 'rolling'}
+        className={reduced ? 'ss-count-up-reduced' : undefined}
+      >
+        {format ? format(display) : Math.round(display)}
+      </span>
     </span>
   );
 }

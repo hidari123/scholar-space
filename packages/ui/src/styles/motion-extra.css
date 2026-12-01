@@ -614,3 +614,30 @@
     background-color: color-mix(in srgb, var(--ant-color-error) 12%, transparent);
   }
 }
+
+/**
+ * 数字滚动的「降级淡入」——
+ *
+ * **什么时候用**——
+ * **用户开了「减弱动态效果」**（`prefers-reduced-motion: reduce`）时，
+ * **数字不再滚动**，**直接跳到新值**。
+ *
+ * **但「直接跳」会让用户以为页面卡了**——
+ * `useReducedMotion` 的注释里写着：
+ * **「降级不等于『什么都不做』」**。
+ *
+ * **所以给个数加一层 120ms 的淡入**——
+ * **几乎察觉不到**，**但能看出「变了」**。
+ */
+@keyframes ss-count-up-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ss-count-up-reduced {
+  animation: ss-count-up-fade 120ms var(--ease-swift, ease-out);
+}
