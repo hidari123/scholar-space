@@ -8,6 +8,96 @@
  * 本文件给出「页面骨架类」，CSS 统一接管视觉。
  */
 
+/* ══════════════════════════════════════════════════════════
+ * ⭐ PageContainer —— 唯一的页面内容容器
+ * ══════════════════════════════════════════════════════════
+ *
+ * ⚠️ **⚠️⚠️ 参考 Ant Design Pro 的做法** ——
+ *
+ * **读了 `@ant-design/pro-layout@7.22.7` 的源码**，
+ * **ProComponents 的 `GridContent` 完整样式是**：
+ * ```js
+ * { width: '100%', '&-wide': { maxWidth: 1152, margin: '0 auto' } }
+ * ```
+ * **没有背景、没有边框、没有阴影、没有圆角。**
+ *
+ * **⚠️ 所以我们的容器也一样** —— ⚠️ **背景由布局层（`SiteShell`）提供**，
+ * ⚠️ **页面容器只负责「排版」，不负责「画盒子」**。
+ */
+
+/**
+ * ⚠️ **⭐ 页面内容容器** —— ⚠️ **透明，不画盒子**。
+ */
+.ss-page-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/**
+ * ⚠️ **⭐ 内容宽度三档** —— ⚠️ **和 ProComponents 的 `contentWidth` 对齐**。
+ *
+ * ⚠️ **⚠️ 为什么默认 1152px** ——
+ *   ⚠️ **实测**：⚠️ **列表页铺满 1900px 时，⚠️ 表格列间距被拉到极开**，
+ *   ⚠️ **眼睛要从左扫到右**，⚠️ **很难读**。
+ *   ⚠️ **1152px 是 ProComponents 的默认值** —— ⚠️ **一行能读完**。
+ */
+.ss-page-container--fluid {
+  max-width: none;
+}
+
+.ss-page-container--fixed {
+  max-width: 1152px;
+  margin-inline: auto;
+}
+
+.ss-page-container--narrow {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+/**
+ * ⚠️ **⭐ 面包屑** —— ⚠️ **在页头上面**。
+ */
+.ss-page-breadcrumb {
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--ant-color-text-tertiary);
+}
+
+/**
+ * ⚠️ **⭐ 操作区** —— ⚠️ **页头右上角**。
+ */
+.ss-page-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+/**
+ * ⚠️ **⭐ 标签页** —— ⚠️ **页头下面**。
+ *
+ * ⚠️ **⚠️ 为什么有底部分隔线** —— ⚠️ **标签和内容是「两件事」**，
+ * ⚠️ **需要一条线分开**（⚠️ **和页头的渐隐线一样**）。
+ */
+.ss-page-tabs {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+/**
+ * ⚠️ **⭐ 内容内层** —— ⚠️ **给错峰入场留个容器**。
+ */
+.ss-page-content-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
 /* ---------- ① 页面通用 ---------- */
 
 /* ══════════════════════════════════════════════════════════
@@ -251,29 +341,21 @@
 }
 
 /**
- **工具栏**——**表面层的「操作台」**。
+ **工具栏**——**透明，只有分隔线**。
  *
- **为什么原来是「一条线 + 一排按钮」**——
- **实测**：**按钮浮在页面背景上，没有「操作区」的感觉**，
- **而且下面的分隔线把页面「切成两段」，显得割裂**。
- **现在**：**工具栏成「一条操作台」**——
- **淡底 + 圆角 + 描边**，**和下面的内容有明确的「界面」**；
- **分隔线改成渐隐的**（**和页头一致**）。
+ **⚠️⚠️ 为什么不再是「操作台」（有底色 + 圆角 + 描边）**——
+ **参考 ProComponents**：**PageContainer 的工具栏就是一条线**，**没有底色**。
+ **实测**：**页头 + 工具栏 + 内容各一个白盒子**，**页面被切成三段**，**看着「散」**。
+ **✅ 现在**：**页头、工具栏、内容都透明**，**靠渐隐线分层**。
  */
 .ss-page-toolbar {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 10px 14px;
-  border-radius: var(--radius-card);
-  background-color: color-mix(in srgb, var(--color-surface-container) 72%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 70%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent),
-    0 1px 2px color-mix(in srgb, var(--ant-color-text) 4%, transparent);
-  backdrop-filter: blur(10px) saturate(150%);
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  padding-bottom: 12px;
+  /** **渐隐分隔线**——**和页头一致，是「过渡」不是「切割」** */
+  box-shadow: inset 0 -1px 0 0 var(--color-border-subtle);
 }
 
 .ss-page-content {

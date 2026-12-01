@@ -476,6 +476,8 @@ export type {
   EditorPageProps,
   FormPageProps,
   ListPageProps,
+  PageContainerProps,
+  PageContentWidth,
   PageTransitionProps,
   SettingsPageProps,
   StatItem,
@@ -490,6 +492,7 @@ export {
   EditorPage,
   FormPage,
   ListPage,
+  PageContainer,
   PageTransition,
   SettingsPage,
 } from './react/page';

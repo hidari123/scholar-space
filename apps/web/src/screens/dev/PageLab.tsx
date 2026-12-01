@@ -1,4 +1,4 @@
-﻿/**
+/**
  **页面骨架实验室**—— L4 页面骨架 7 个的可视化验证页。
  *
  **不是示例页，是「视觉回归测试页」**（**和 OverlayLab / ControlLab / CompositeLab 一个思路**）。
@@ -24,6 +24,7 @@ import {
   FormPage,
   Input,
   ListPage,
+  PageContainer,
   PageTransition,
   SettingsPage,
   Switch,
@@ -56,6 +57,44 @@ export function PageLab() {
           L4 页面骨架 7 个 + PageTransition —— 标题区、工具栏、统计磁贴、登录页氛围。
         </p>
       </header>
+
+      {/* ⚠️ **⭐ PageContainer** —— ⚠️ **唯一的页面内容容器** */}
+      <section>
+        <h2 className="text-title mb-1 font-semibold">PageContainer</h2>
+        <p className="ss-text-tertiary mb-4 text-small">
+          透明容器 + ghost 页头 + 渐隐工具栏 + 窄栏（1152px）—— 参考 Ant Design Pro。
+        </p>
+        <Shell>
+          <PageContainer
+            title="论文库"
+            description="共 128 篇论文，最后同步于 3 分钟前。"
+            actions={<Button type="primary">导入论文</Button>}
+            toolbar={
+              <>
+                <Button>搜索</Button>
+                <Button>筛选</Button>
+                <Button>视图</Button>
+              </>
+            }
+          >
+            <div className="ss-page-surface ss-page-surface-bordered overflow-hidden">
+              {[
+                ['基于多模态检索的学术问答系统', '张三、李四 · 2026 · 12 引用'],
+                ['Attention Is All You Need', 'Vaswani 等 · 2017 · 128 引用'],
+                ['检索增强生成的可靠性评估', '王五 · 2025 · 8 引用'],
+              ].map(([title, meta]) => (
+                <div key={title} className="ss-page-row">
+                  <div className="min-w-0">
+                    <div className="truncate text-body font-medium">{title}</div>
+                    <div className="text-small ss-text-tertiary">{meta}</div>
+                  </div>
+                  <Tag>已读</Tag>
+                </div>
+              ))}
+            </div>
+          </PageContainer>
+        </Shell>
+      </section>
 
       {/**① ListPage**/}
       <section>

@@ -728,5 +728,7 @@ export type { DocTocItem, DocTocProps } from './doc-toc';
  **否则用户会以为是两个东西**。
  */
 export { DocToc, useScrollSpy } from './doc-toc';
+export type { PageContainerProps, PageContentWidth } from './page-container';
+export { PageContainer } from './page-container';
 export type { PageTransitionProps };
 export { PageTransition };
