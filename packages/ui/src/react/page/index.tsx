@@ -13,9 +13,9 @@
 
 'use client';
 
-import type * as React from 'react';
 import type { ReactNode } from 'react';
-import { Spin } from '../../antd';
+import * as React from 'react';
+import { Button, Drawer, Spin } from '../../antd';
 import type { IllustrationScene } from '../../illustrations';
 import { FadeIn, Stagger, StaggerItem } from '../../motion/primitives';
 import {
@@ -24,7 +24,10 @@ import {
   resolveContentWidth,
   space,
 } from '../../tokens';
+import { IconMenu, IconSettings } from '../atomic/icons';
 import { EmptyState } from '../composite';
+import { useSafeTranslate } from '../i18n-safe';
+import { useIsMobile } from '../mobile/breakpoint';
 
 import { PageContainer } from './page-container';
 import { PageTransition, type PageTransitionProps } from './page-transition';
@@ -541,10 +544,20 @@ export interface EditorPageProps {
   toolbar?: ReactNode | undefined;
   /** 左侧工具面板。*/
   leftPanel?: ReactNode | undefined;
+  /**
+   *  ** 左侧面板标题** ——  ** 抽屉标题用**。
+   *
+   *  ** 为什么单独一个 prop** ——
+   *  ** 桌面侧栏里通常自带标题**， ** 但抽屉里没有 **，
+   *  ** 而面板内容是调用方给的**， ** 组件不知道它叫什么**。
+   */
+  leftPanelTitle?: string | undefined;
   /** 中间画布/编辑区。*/
   children?: ReactNode;
   /** 右侧属性面板。*/
   rightPanel?: ReactNode | undefined;
+  /** 右侧面板标题 —— 抽屉标题用。理由同 `leftPanelTitle`。 */
+  rightPanelTitle?: string | undefined;
   /** 底部状态栏。*/
   statusBar?: ReactNode | undefined;
   /**
@@ -593,14 +606,43 @@ export function EditorPage({
   title,
   toolbar,
   leftPanel,
+  leftPanelTitle,
   children,
   rightPanel,
+  rightPanelTitle,
   statusBar,
   leftWidth = '240px',
   rightWidth = '280px',
   mainWidth,
   className,
 }: EditorPageProps) {
+  //  ** 手机上侧栏变抽屉 ** ——
+  //  ** 「打开」是交互**， **CSS 拦不住**。
+  const isMobile = useIsMobile();
+  const [leftOpen, setLeftOpen] = React.useState(false);
+  const [rightOpen, setRightOpen] = React.useState(false);
+
+  //  ** 文案走 i18n** ——  **我们支持 12 种 UI 语言**。
+  const t = useSafeTranslate();
+
+  /**
+   *  ** 抽屉宽度** ——
+   *
+   *  ** 为什么算出来而不是写死 300px** ——
+   *  ** 320px 的手机减去 48px 只剩 272px**， ** 抽屉不能比屏幕还宽**。
+   *
+   *  ** 为什么要留 48px 边距** ——
+   *  ** 抽屉全屏的话看不到底下的内容**， ** 不知道「关掉」能回到哪**。
+   */
+  const drawerWidth = Math.min(
+    300,
+    Math.max(200, (typeof window === 'undefined' ? 375 : window.innerWidth) - 48),
+  );
+
+  //  ** 抽屉里的标题 ** ——  ** 桌面侧栏自己有标题**， ** 抽屉里也要有**。
+  const leftTitle = leftPanelTitle ?? t('ui.editor.leftPanel');
+  const rightTitle = rightPanelTitle ?? t('ui.editor.rightPanel');
+
   return (
     <div
       className={['ss-page', 'ss-page--flush', className ?? ''].filter(Boolean).join(' ')}
@@ -609,8 +651,34 @@ export function EditorPage({
       {toolbar || title ? (
         /** 工具条**——**sticky，滚动时一直可见**/
         <div className="ss-page-editor-toolbar">
+          {/**
+           * 手机上多两个「打开侧栏」的按钮 ——
+           * **宽屏时由 CSS 藏起来**。
+           */}
+          {leftPanel ? (
+            <Button
+              className="ss-page-editor-panel-btn ss-page-editor-panel-btn--left"
+              size="small"
+              icon={<IconMenu size={15} />}
+              onClick={() => setLeftOpen(true)}
+            >
+              {leftTitle}
+            </Button>
+          ) : null}
+
           {toolbar}
           {title ? <span className="ss-page-editor-title">{title}</span> : null}
+
+          {rightPanel ? (
+            <Button
+              className="ss-page-editor-panel-btn ss-page-editor-panel-btn--right"
+              size="small"
+              icon={<IconSettings size={15} />}
+              onClick={() => setRightOpen(true)}
+            >
+              {rightTitle}
+            </Button>
+          ) : null}
         </div>
       ) : null}
 
@@ -641,6 +709,39 @@ export function EditorPage({
       </div>
 
       {statusBar ? <div className="ss-page-editor-status">{statusBar}</div> : null}
+
+      {/**
+       * 手机上的左右抽屉。
+       *
+       * **宽屏时 `isMobile` 是 false**，**根本不渲染**。
+       */}
+      {isMobile && leftPanel ? (
+        <Drawer
+          open={leftOpen}
+          onClose={() => setLeftOpen(false)}
+          placement="left"
+          width={drawerWidth}
+          title={leftTitle}
+          className="ss-page-editor-drawer"
+          styles={{ body: { padding: 12 } }}
+        >
+          {leftPanel}
+        </Drawer>
+      ) : null}
+
+      {isMobile && rightPanel ? (
+        <Drawer
+          open={rightOpen}
+          onClose={() => setRightOpen(false)}
+          placement="right"
+          width={drawerWidth}
+          title={rightTitle}
+          className="ss-page-editor-drawer"
+          styles={{ body: { padding: 12 } }}
+        >
+          {rightPanel}
+        </Drawer>
+      ) : null}
     </div>
   );
 }

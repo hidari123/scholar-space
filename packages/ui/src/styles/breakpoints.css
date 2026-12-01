@@ -20,35 +20,57 @@
 }
 
 @media (width < 576px) {
-  :root { --ss-breakpoint: sm; }
+  :root {
+    --ss-breakpoint: sm;
+  }
 }
 @media (width < 768px) {
-  :root { --ss-breakpoint: md; }
+  :root {
+    --ss-breakpoint: md;
+  }
 }
 @media (width < 992px) {
-  :root { --ss-breakpoint: lg; }
+  :root {
+    --ss-breakpoint: lg;
+  }
 }
 @media (width < 1200px) {
-  :root { --ss-breakpoint: xl; }
+  :root {
+    --ss-breakpoint: xl;
+  }
 }
 @media (width < 1600px) {
-  :root { --ss-breakpoint: xxl; }
+  :root {
+    --ss-breakpoint: xxl;
+  }
 }
 @media (width >= 0px) {
-  :root { --ss-breakpoint: xs; }
+  :root {
+    --ss-breakpoint: xs;
+  }
 }
 @media (width >= 576px) {
-  :root { --ss-breakpoint: sm; }
+  :root {
+    --ss-breakpoint: sm;
+  }
 }
 @media (width >= 768px) {
-  :root { --ss-breakpoint: md; }
+  :root {
+    --ss-breakpoint: md;
+  }
 }
 @media (width >= 992px) {
-  :root { --ss-breakpoint: lg; }
+  :root {
+    --ss-breakpoint: lg;
+  }
 }
 @media (width >= 1200px) {
-  :root { --ss-breakpoint: xl; }
+  :root {
+    --ss-breakpoint: xl;
+  }
 }
 @media (width >= 1600px) {
-  :root { --ss-breakpoint: xxl; }
+  :root {
+    --ss-breakpoint: xxl;
+  }
 }

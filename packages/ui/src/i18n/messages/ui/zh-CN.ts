@@ -62,6 +62,8 @@ export const zhCNUi = {
   // ── 移动端 ────────────────────────────────────────────
   'ui.mobile.nav.label': '底部导航',
   'ui.mobile.filter.title': '筛选',
+  'ui.editor.leftPanel': '工具面板',
+  'ui.editor.rightPanel': '属性面板',
   'ui.mobile.filter.apply': '应用',
   'ui.mobile.filter.reset': '重置',
   'ui.mobile.pull.idle': '',

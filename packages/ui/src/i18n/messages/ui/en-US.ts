@@ -59,6 +59,8 @@ export const enUSUi = {
   // ── Mobile ────────────────────────────────────────────
   'ui.mobile.nav.label': 'Bottom navigation',
   'ui.mobile.filter.title': 'Filters',
+  'ui.editor.leftPanel': 'Tools',
+  'ui.editor.rightPanel': 'Properties',
   'ui.mobile.filter.apply': 'Apply',
   'ui.mobile.filter.reset': 'Reset',
   'ui.mobile.pull.idle': '',

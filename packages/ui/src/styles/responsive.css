@@ -186,11 +186,20 @@
 }
 
 /**
- * 手机（< 768px）—— 侧栏收到图标条，正文全宽。
+ * 手机（< 768px）—— 侧栏变抽屉，正文全宽。
+ *
+ * 为什么不是「侧栏收到图标条」——
+ * 上一版是收到 56px 图标条，
+ * 但编辑器的侧栏是「工具面板」，
+ * **56px 装不下任何工具**，
+ * 而手机上有 600px 的宽度可以给抽屉。
  *
  * 为什么不是「侧栏移到下面」——
- * 编辑器的侧栏是「工具面板」，是操作区不是阅读区，
- * 移到下面反而碍事。
+ * 编辑器的侧栏是「操作区」不是「阅读区」，
+ * 移到下面反而碍事，而且用户要操作时还得滚到底。
+ *
+ * 抽屉由 `EditorPage` 用 JS 渲染（**「打开」是交互，CSS 拦不住**），
+ * 这里负责「把桌面侧栏藏起来」。
  */
 @media (width < 768px) {
   .ss-page-editor {
@@ -198,16 +207,34 @@
   }
 
   .ss-page-editor-side {
-    --ss-side-width: 56px;
-    padding: 8px;
-  }
-
-  .ss-page-editor-side--right {
-    --ss-side-width-right: 56px;
+    display: none;
   }
 
   .ss-page-editor-main {
     padding: 16px 14px;
+  }
+}
+
+/**
+ * 手机（< 768px）—— 工具条上的「打开侧栏」按钮。
+ *
+ * 宽屏时藏起来（**桌面侧栏本来就在**）。
+ *
+ * **为什么选择器写两遍** ——
+ * AntD 的 `.ant-btn { display: inline-flex }` 是**运行时注入**的
+ * （**cssinjs**），**注入时机在我的样式表之后**，
+ * **同优先级时它赢**（**实测：宽屏下按钮还是显示**）。
+ *
+ * **提高一级特异性**（**选择器写两遍**）**就一定压得住**，
+ * **不用 `!important`**。
+ */
+.ss-page-editor-panel-btn.ss-page-editor-panel-btn {
+  display: none;
+}
+
+@media (width < 768px) {
+  .ss-page-editor-panel-btn.ss-page-editor-panel-btn {
+    display: inline-flex;
   }
 }
 
