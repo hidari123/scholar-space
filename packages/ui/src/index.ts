@@ -244,6 +244,7 @@ export {
 // ── L3 复合组件 ─────────────────────────────────────────
 export type {
   CardProps as CompositeCardProps,
+  CardVariant,
   DataTableProps as CompositeDataTableProps,
   DrawerProps as CompositeDrawerProps,
   EmptyStateProps,

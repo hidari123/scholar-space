@@ -145,6 +145,18 @@ export function EmptyState({
 // ② 卡片
 // ══════════════════════════════════════════════════════════
 
+/* *
+ * ⭐ 卡片变体 —— 对齐 ProCard。
+ *
+ * | 值 | 效果 | 什么时候用 |
+ * |---|---|---|
+ * | `'surface'` | 白底 + 淡边框 + 柔和阴影 | **默认**，**表格/图表/表单分组** |
+ * | `'ghost'` | 透明 | **已经在卡片里**（**别再套一层**） |
+ * | `'outline'` | 只有边框，没有底色 | 浅色底上想区分区块 |
+ * | `'flat'` | 底色 + 无边框无阴影 | 已经很「重」的页面里 |
+ */
+export type CardVariant = 'surface' | 'ghost' | 'outline' | 'flat';
+
 export interface CardProps {
   /** 卡片内容。*/
   children?: ReactNode;
@@ -160,8 +172,33 @@ export interface CardProps {
   hoverable?: boolean | undefined;
   /** 是否聚光灯。*/
   spotlight?: boolean | undefined;
-  /** 是否有边框。*/
+  /** 是否��边框。*/
   bordered?: boolean | undefined;
+  /**
+   * ⚠️ **⭐ 卡片变体** —— ⚠️ **默认 `surface`**。
+   *
+   * ⚠️ **⚠️⚠️ 为什么要有这个** ——
+   *   ⚠️ **实测**：⚠️ **页面里到处都是白盒子**，⚠️ **看着「散」**。
+   *   ⚠️ **参考 ProCard**（⚠️ **`@ant-design/pro-card@2.0.6`**）：
+   *   ⚠️ ```
+   *   ⚠️   // @ant-design/pro-card/es/components/Card/style.js
+   *   ⚠️   backgroundColor: token.colorBgContainer,
+   *   ⚠️   borderRadius: token.borderRadiusLG,
+   *   ⚠️   '&-border': { ... },      // 边框
+   *   ⚠️   '&-box-shadow': { ... },  // 阴影
+   *   ⚠️   '&&-ghost': { backgroundColor: 'transparent' },  // ⭐ 透明变体
+   *   ⚠ * ```
+   *   ⚠️ **⭐ 关键**：`ghost` 变体让「卡片」成为**显式选择**，
+   *   ⚠️ **而不是「所有容器都长成卡片」**。
+   */
+  variant?: CardVariant | undefined;
+  /**
+   * ⚠️ **⭐ 头体之间加分隔线** —— ⚠️ **ProCard 的 `split`**。
+   *
+   * ⚠️ **⚠️ 为什么需要** ——
+   *   ⚠️ **卡片里的「头」和「体」是两块内容**，⚠️ **需要一条线分开**。
+   */
+  split?: boolean | undefined;
   /** 内部留白。*/
   bodyPadding?: number | undefined;
   className?: string | undefined;
@@ -183,6 +220,8 @@ export function Card({
   hoverable = true,
   spotlight = false,
   bordered = true,
+  variant = 'surface',
+  split = false,
   bodyPadding,
   className,
   style,
@@ -208,15 +247,29 @@ export function Card({
       : {}),
   };
 
+  // ⚠️ **⭐ 变体 → AntD 的 `variant` / `bordered`** ——
+  //   ⚠️ **`ghost` / `outline` = 透明**，⚠️ **`flat` = 无边框**。
+  const isGhost = variant === 'ghost';
+  const isOutline = variant === 'outline';
+  const isFlat = variant === 'flat';
+
   return (
     <AntCard
       {...(style ? { style } : {})}
       // **设计语言类**——**规范：「顶部渐变条 + 悬停扫光 + 抬升」**
-      className={['ss-card', className ?? ''].filter(Boolean).join(' ')}
+      className={['ss-card', `ss-card--${variant}`, split ? 'ss-card--split' : '', className ?? '']
+        .filter(Boolean)
+        .join(' ')}
       {...(title ? { title } : {})}
       {...(extra ? { extra } : {})}
       {...(footer ? { footer } : {})}
-      {...(bordered ? { bordered } : { variant: 'borderless' })}
+      {...(isFlat
+        ? { variant: 'borderless' }
+        : isGhost || isOutline
+          ? { variant: 'borderless' }
+          : bordered
+            ? { bordered }
+            : { variant: 'borderless' })}
       hoverable={hoverable && Boolean(onClick)}
       // **显式边框色**——
       // **AntD 默认的边框色在 cssVar 模式下太淡**，

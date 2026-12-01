@@ -272,6 +272,23 @@ export default function GalleryPage() {
             卡片内容。
           </Card>
         </Cell>
+        {/**⭐ 卡片变体 —— 对齐 ProCard**/}
+        <Cell label="Card 变体">
+          <div className="grid grid-cols-2 gap-3">
+            <Card variant="surface" title="surface">
+              白底 + 淡边框（默认）。
+            </Card>
+            <Card variant="ghost" title="ghost">
+              透明 —— 已经在卡片里时别再套一层。
+            </Card>
+            <Card variant="outline" title="outline">
+              只有边框，没有底色。
+            </Card>
+            <Card variant="flat" title="flat">
+              底色 + 无边框无阴影。
+            </Card>
+          </div>
+        </Cell>
         <Cell label="EntityCard">
           <EntityCard
             title="基于多模态检索的学术问答系统"

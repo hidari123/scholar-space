@@ -48,8 +48,71 @@
  *      · 聚焦光晕（`:focus-within`）
  */
 
+/* *
+ * **⭐ 卡片变体** —— ⚠️ **对齐 ProCard**（⚠️ **`@ant-design/pro-card@2.0.6`**）。
+ *
+ * **⭐ 为什么需要变体** ——
+ *   ⚠️ **实测**：⚠️ **页面里到处都是白盒子**，⚠️ **看着「散」**。
+ *   ⚠️ **ProCard 的 `&&-ghost { backgroundColor: 'transparent' }`** ——
+ *   ⚠️ **让「卡片」成为显式选择，⚠️ 而不是「所有容器都长成卡片」**。
+ *
+ * | 变体 | 效果 |
+ * |---|---|
+ * | `surface` | 白底 + 淡边框（**默认**） |
+ * | `ghost` | **透明**（⚠️ **已经在卡片里时用**） |
+ * | `outline` | 只有边框，没有底色 |
+ * | `flat` | 底色 + 无边框无阴影 |
+ */
+
 /**
- **抬升**——**规范：「`ss-hover-lift`」**。
+ * ⚠️ **⭐ `ghost`** —— ⚠️ **透明**。
+ *
+ * ⚠️ **⚠️ 什么时候用** ——
+ *   ⚠️ **「已经在卡片里了」** —— ⚠️ **别再套一层白盒子**。
+ *   ⚠️ **比如卡片里的分组、表单分组**。
+ */
+.ant-card.ss-card--ghost {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/**
+ * ⚠️ **⭐ `outline`** —— ⚠️ **只有边框，没有底色**。
+ *
+ * ⚠️ **⚠️ 什么时候用** ——
+ *   ⚠️ **浅色底上想区分区块**，⚠️ **但不想「压」下去**。
+ */
+.ant-card.ss-card--outline {
+  background-color: transparent;
+  border-color: var(--color-border-subtle);
+  box-shadow: none;
+}
+
+/**
+ * ⚠️ **⭐ `flat`** —— ⚠️ **底色 + 无边框无阴影**。
+ *
+ * ⚠️ **⚠️ 什么时候用** ——
+ *   ⚠️ **页面里已经有别的卡片了**，⚠️ **这块只想「有底色」不想「是个卡片」**。
+ */
+.ant-card.ss-card--flat {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/**
+ * ⚠️ **⭐ `split`** —— ⚠️ **头和体之间加分隔线**（⚠️ **ProCard 的 `split`**）。
+ */
+.ant-card.ss-card--split .ant-card-head {
+  border-bottom-color: var(--color-border-subtle);
+}
+
+.ant-card.ss-card--split .ant-card-body {
+  padding-top: 16px;
+}
+
+/**
+ * **抬升**——**规范：「`ss-hover-lift`」**。
  */
 .ant-card.ss-card.ant-card-hoverable:hover {
   transform: translateY(-2px);
