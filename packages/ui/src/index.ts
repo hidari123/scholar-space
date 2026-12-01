@@ -520,7 +520,6 @@ export type {
   SettingsPageProps,
   StatItem,
 } from './react/page';
-
 export {
   AuthPage,
   DashboardPage,
@@ -551,7 +550,6 @@ export {
   InlineError,
   LoadingState,
 } from './react/primitives';
-
 // ── L5 站点层 ─────────────────────────────────────────
 /* *
  * **配置驱动**——
@@ -580,7 +578,6 @@ export type {
   SiteUserMenuProps,
   UserMenuItem,
 } from './react/site';
-
 export {
   Backdrop,
   CommandPalette,
@@ -600,6 +597,27 @@ export {
   SiteUserMenu,
   useSite,
 } from './react/site';
+// ── T5.5 模板层 ─────────────────────────────────────────
+/* *
+ * **模板层是「会自己干活」的组件**——
+ *   `ProTable` 自己取数、自己分页、自己生成搜索表单；
+ *   `ProForm` 自己校验、自己提交；
+ *   `ProList` 复用 `ProTable` 的 request。
+ *
+ * **它们的地基是 `Field`**（**上面那组导出**）——
+ *   **同一份字段配置，在表格 / 表单 / 详情里都能用**。
+ */
+export type {
+  ProTableActionRef,
+  ProTableFilter,
+  ProTableProps,
+  ProTableRequest,
+  ProTableRequestResult,
+  ProTableSearchConfig,
+  ProTableSort,
+  ProTableToolbarConfig,
+} from './react/template';
+export { ProTable } from './react/template';
 export type { BrandConfig, UserPreferences } from './theme/brand';
 export {
   applyPreferences,

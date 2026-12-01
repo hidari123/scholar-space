@@ -1,0 +1,45 @@
+/*
+ * ProTable —— 模板表格的样式。
+ *
+ * ======================================================================
+ * 为什么单独一个文件
+ * ======================================================================
+ *
+ * **模板层有自己的布局需求**——
+ * **工具栏、搜索条、错误提示、表格** 的间距是「一套」，
+ * **跟别的组件没关系**。
+ *
+ * **所以不混进 `pages.css`** ——  **那是页面骨架的样式**。
+ */
+
+.ss-pro-table {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+/* 工具栏 —— 标题在左，操作在右 */
+.ss-pro-table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ss-pro-table-toolbar-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ant-color-text);
+}
+
+/* 错误提示 —— 请求失败时显示 */
+.ss-pro-table-error {
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-container);
+  color: var(--ant-color-error);
+  font-size: 13px;
+}

@@ -79,5 +79,8 @@ export const enUS = {
   'common.action.privacy': 'Privacy',
   'common.action.terms': 'Terms of Service',
   'common.action.add': 'Add',
+  'common.action.columnSetting': 'Columns',
+  'common.action.submit': 'Submit',
+  'common.action.saveAndContinue': 'Save and continue',
   'common.label.selected': 'Selected filters',
 } as const;

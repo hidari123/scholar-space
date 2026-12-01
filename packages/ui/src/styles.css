@@ -279,3 +279,11 @@
 
 /** 响应式数据表 —— 窄屏下表格变卡片 */
 @import "./styles/responsive-table.css";
+
+/**
+ * 模板层 —— ProTable / ProForm / ProList 这些「会自己干活」的组件。
+ *
+ * **放在最后** —— 模板层可能会覆盖下面几层的样式，
+ * **同优先级时后面的赢**。
+ */
+@import "./styles/template.css";

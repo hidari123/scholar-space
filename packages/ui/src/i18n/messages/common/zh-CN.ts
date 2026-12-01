@@ -79,5 +79,8 @@ export const zhCN = {
   'common.action.privacy': '隐私',
   'common.action.terms': '服务条款',
   'common.action.add': '添加',
+  'common.action.columnSetting': '列设置',
+  'common.action.submit': '提交',
+  'common.action.saveAndContinue': '保存并继续',
   'common.label.selected': '已选条件',
 } as const;
