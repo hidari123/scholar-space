@@ -16,7 +16,7 @@ import { type ContentWidth, resolveContentWidth, space } from '../../tokens';
 import { Kbd } from '../atomic';
 import { SearchInput } from '../control';
 import { useSafeTranslate } from '../i18n-safe';
-import { useViewportWidth } from '../mobile/breakpoint';
+import { useIsHydrated, useViewportWidth } from '../mobile/breakpoint';
 import { Backdrop, type BackdropVariant } from './backdrop';
 import type { HeaderNavItem, SidebarGroup, SidebarNavItem, SiteConfig, SiteId } from './config';
 import { SITE_REGISTRY } from './config';
@@ -370,7 +370,32 @@ export function SiteSidebar({
    * **为什么手机（< 768px）不算** ——
    * **手机上侧栏整个隐藏**， **走抽屉**， **不占宽度**。
    */
-  const isTablet = useViewportWidth() < 992;
+  /**
+   *  ** 平板（< 992px）自动折叠成图标条 **。
+   *
+   *  ** `useIsHydrated()` 兜底是必须的 **
+   *
+   *  ** 服务端不知道客户端屏幕宽度 **：
+   * ```
+   * 服务端 getServerWidth() = 992 → 992 < 992 = false → 展开（完整文字）
+   * 客户端 innerWidth = 600      → 600 < 992 = true  → 折叠（只留首字）
+   * ```
+   *
+   *  ** 「折叠时只留首字」是 DOM 结构的变化 **，
+   *  ** CSS 做不到 **（文字内容变了）。
+   *
+   *  ** 不兜底的话 hydration 会报 React #418 **。
+   *
+   *  ** 代价 **：** 首帧是展开版，hydration 后才折叠 **。
+   *  ** 但比 hydration 报错强 **。
+   */
+  const hydrated = useIsHydrated();
+  //  ** 一定要先无条件调用 hook **——
+  //  ** `hydrated && useViewportWidth()` 会短路，**不调 hook **→
+  //  ** React 报 #310（渲染的 hook 数比上次多）**。
+  const viewportWidth = useViewportWidth();
+  //  ** 再用 hydration 状态 gate 住结果 **。
+  const isTablet = hydrated && viewportWidth < 992;
   const effectivelyCollapsed = collapsed || isTablet;
 
   return (

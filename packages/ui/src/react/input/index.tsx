@@ -13,7 +13,7 @@ import { Button, Flex, Input, Select, Space, Tag, Typography } from '../../antd'
 import { IconFilter } from '../atomic/icons';
 import { useSafeTranslate } from '../i18n-safe';
 import { FilterSheet } from '../mobile';
-import { useIsMobile } from '../mobile/breakpoint';
+import { useIsHydrated, useIsMobile } from '../mobile/breakpoint';
 
 export interface SearchBarProps {
   /** 当前值。*/
@@ -164,11 +164,20 @@ export function FilterBar({
 
   //  ** 窄屏时筛选控件进弹层** ——
   //  ** 「打开」是交互**， **CSS 拦不住**。
+  //  ** `useIsHydrated()` 兜底 ** ——
+  //  ** 「弹层 vs 直接显示」是 DOM 结构的变化 **，
+  //  ** 服务端不知道客户端宽度 **，** 不兜底会 hydration 不匹配 **。
+  const hydrated = useIsHydrated();
+  //  ** 一定要先无条件调用 hook **——
+  //  ** `hydrated && useIsMobile()` 会短路，**不调 hook **→
+  //  ** React 报 #310（渲染的 hook 数比上次多）**。
   const isMobile = useIsMobile();
+  //  ** 再用 hydration 状态 gate 住结果 **。
+  const mobile = hydrated && isMobile;
   const [sheetOpen, setSheetOpen] = React.useState(false);
 
   //  ** 窄屏用弹层，** 宽屏直接显示。
-  const useSheet = responsive === 'sheet' && isMobile;
+  const useSheet = responsive === 'sheet' && mobile;
 
   //  ** 筛选控件** ——  ** 两个形态共用一份内容 **。
   const controls = (

@@ -19,7 +19,7 @@ import { Button as AntButton } from '../../antd';
 import { duration } from '../../motion/config';
 import { space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
-import { SAFE_AREA_BOTTOM_PADDING, useIsMobile } from './breakpoint';
+import { SAFE_AREA_BOTTOM_PADDING, useIsHydrated, useIsMobile } from './breakpoint';
 
 export type { Breakpoint, BreakpointState } from './breakpoint';
 /* *
@@ -32,6 +32,7 @@ export {
   SAFE_AREA,
   SAFE_AREA_BOTTOM_PADDING,
   useBreakpoint,
+  useIsHydrated,
   useIsMobile,
   useViewportWidth,
 } from './breakpoint';
@@ -262,9 +263,18 @@ export interface StickyActionBarProps {
  * **只在移动端出现**—— 桌面端用别的形态。
  */
 export function StickyActionBar({ children, left, className }: StickyActionBarProps) {
+  //  ** `useIsHydrated()` 兜底 ** ——
+  //  ** 「整个条子出现 / 消失」是 DOM 结构的变化 **，
+  //  ** 服务端不知道客户端宽度 **，** 不兜底会 hydration 不匹配 **。
+  const hydrated = useIsHydrated();
+  //  ** 一定要先无条件调用 hook **——
+  //  ** `hydrated && useIsMobile()` 会短路，**不调 hook **→
+  //  ** React 报 #310（渲染的 hook 数比上次多）**。
   const isMobile = useIsMobile();
+  //  ** 再用 hydration 状态 gate 住结果 **。
+  const mobile = hydrated && isMobile;
 
-  if (!isMobile) return null;
+  if (!mobile) return null;
 
   return (
     <div
@@ -338,9 +348,18 @@ export function ResponsiveDialog({
   width = 520,
   className,
 }: ResponsiveDialogProps) {
+  //  ** `useIsHydrated()` 兜底 ** ——
+  //  ** 「弹层 vs 对话框」是 DOM 结构的变化 **，
+  //  ** 服务端不知道客户端宽度 **，** 不兜底会 hydration 不匹配 **。
+  const hydrated = useIsHydrated();
+  //  ** 一定要先无条件调用 hook **——
+  //  ** `hydrated && useIsMobile()` 会短路，**不调 hook **→
+  //  ** React 报 #310（渲染的 hook 数比上次多）**。
   const isMobile = useIsMobile();
+  //  ** 再用 hydration 状态 gate 住结果 **。
+  const mobile = hydrated && isMobile;
 
-  if (isMobile) {
+  if (mobile) {
     return (
       <BottomSheet open={open} onClose={onClose} title={title} footer={footer} height="90vh">
         {children}

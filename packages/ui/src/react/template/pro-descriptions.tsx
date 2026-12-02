@@ -41,7 +41,7 @@ import { Descriptions, Empty, Spin, Typography } from '../../antd';
 import type { FieldConfig } from '../field';
 import { Field } from '../field';
 import { useSafeTranslate } from '../i18n-safe';
-import { useViewportWidth } from '../mobile/breakpoint';
+import { useIsHydrated, useViewportWidth } from '../mobile/breakpoint';
 
 /**
  * 请求的返回结果。
@@ -218,8 +218,19 @@ export function ProDescriptions<T>({
 
   //  ** 窄屏降列 ** ——
   //  ** 3 列在手机上每列只有 100 多像素**，** 读不了 **。
+  //
+  //  ** `useIsHydrated()` 兜底 ** ——
+  //  ** 「几列」是 DOM 结构的变化 **，
+  //  ** 服务端不知道客户端宽度 **，** 不兜底会 hydration 不匹配 **。
+  const hydrated = useIsHydrated();
   const viewportWidth = useViewportWidth();
-  const effectiveColumn = viewportWidth < 768 ? 1 : viewportWidth < 1200 ? 2 : column;
+  const effectiveColumn = !hydrated
+    ? column
+    : viewportWidth < 768
+      ? 1
+      : viewportWidth < 1200
+        ? 2
+        : column;
 
   //  ** 要显示的项 **。
   const items = React.useMemo(() => {

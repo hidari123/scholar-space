@@ -154,8 +154,36 @@ export function ScholarThemeProvider({
           // **AntD 组件内部也要用 CSS 变量**（AntD 5.29 的新机制）
           // **AntD 6 改了 `cssVar` 的类型**——
           // **v5 是 `boolean`，**v6 是 `{ prefix?, key? }`（**还支持按需生成**）**。
-          // **传 `{}` =「开 cssVar，但用默认的变量名」**。
-          cssVar: {},
+          //
+          // **`key` 必须显式给 —— 不给会 hydration 不匹配 **
+          //
+          // **实测踩过（/dev/layout 报 React #418）**：
+          // ```
+          // 服务端：class="... css-var-_R_5b_ ..."
+          // 客户端：class="... css-var-_r_0_ ..."
+          // ```
+          //
+          // ** 原因（AntD 6.7.2 源码）**：
+          // - ** `@ant-design/cssinjs/es/theme/Theme.js`**：
+          //   **`let uuid = 0;`**，** `Theme.id = uuid++`** ——
+          //   ** 这是一个「模块级自增计数器」**。
+          // - **`antd/es/theme/useToken.js`**：
+          //   **`useCacheToken(..., [salt, theme.id, tokenStr, ...])`** ——
+          //   ** `theme.id` 进了缓存 key **。
+          // - **`@ant-design/cssinjs/es/hooks/useCacheToken.js`**：
+          //   **`hashCls = css-var-${hash(mergedSalt)}`**。
+          //
+          // ** 服务端进程里计数器早就被别的请求推进了 **，
+          // ** 客户端第一次跑是 0 **，
+          // ** 于是 hash 不一样 → 类名不一样 → React 认为 HTML 不匹配 **。
+          //
+          // ** `hashed: false` 救不了 ** ——
+          // ** cssVar 的类名走的是 `hash(css-var-${key})` **，
+          // ** 不受 `hashed` 影响 **。
+          //
+          // ** 修法 **：** 给一个固定的 `key` **，
+          // ** 两边算出来的 hash 就一样了 **。
+          cssVar: { key: 'scholarspace' },
           // **不用 hash 类名**—— `css-dev-only-do-not-override-xxx`
           //   这种类名会让调试和覆盖样式都很痛苦。
           hashed: false,

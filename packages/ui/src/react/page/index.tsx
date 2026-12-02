@@ -27,7 +27,7 @@ import {
 import { IconMenu, IconSettings } from '../atomic/icons';
 import { EmptyState } from '../composite';
 import { useSafeTranslate } from '../i18n-safe';
-import { useIsMobile } from '../mobile/breakpoint';
+import { useIsHydrated, useIsMobile } from '../mobile/breakpoint';
 
 import { PageContainer } from './page-container';
 import { PageTransition, type PageTransitionProps } from './page-transition';
@@ -618,7 +618,15 @@ export function EditorPage({
 }: EditorPageProps) {
   //  ** 手机上侧栏变抽屉 ** ——
   //  ** 「打开」是交互**， **CSS 拦不住**。
+  //  ** `useIsHydrated()` 兜底 ** ——
+  //  ** 「左右面板换成上下」是 DOM 结构的变化 **。
+  const hydrated = useIsHydrated();
+  //  ** 一定要先无条件调用 hook **——
+  //  ** `hydrated && useIsMobile()` 会短路，**不调 hook **→
+  //  ** React 报 #310（渲染的 hook 数比上次多）**。
   const isMobile = useIsMobile();
+  //  ** 再用 hydration 状态 gate 住结果 **。
+  const mobile = hydrated && isMobile;
   const [leftOpen, setLeftOpen] = React.useState(false);
   const [rightOpen, setRightOpen] = React.useState(false);
 
@@ -715,7 +723,7 @@ export function EditorPage({
        *
        * **宽屏时 `isMobile` 是 false**，**根本不渲染**。
        */}
-      {isMobile && leftPanel ? (
+      {mobile && leftPanel ? (
         <Drawer
           open={leftOpen}
           onClose={() => setLeftOpen(false)}
@@ -729,7 +737,7 @@ export function EditorPage({
         </Drawer>
       ) : null}
 
-      {isMobile && rightPanel ? (
+      {mobile && rightPanel ? (
         <Drawer
           open={rightOpen}
           onClose={() => setRightOpen(false)}

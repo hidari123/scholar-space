@@ -258,27 +258,44 @@ export function PopoverCard({
       {...(className ? { className } : {})}
       style={{ position: 'relative', display: 'inline-flex' }}
     >
-      {/**用 <button> 而不是 <span onMouseEnter>**——
-          span 不可聚焦，键盘用户没法触发。
-          这个组件的语义就是「一个可以悬停/点击触发的触发器」。 */}
-      <button
-        type="button"
+      {/**
+       * **触发器用 `<span>`，不用 `<button>`**。
+       *
+       * **用 `<button>` 会造成 hydration 不匹配 **
+       *
+       * ** 调用方传进来的 `children` 常常本身就是一个 `<button>`**，
+       * ** 再包一层就是「按钮套按钮」** —— ** 非法 HTML **。
+       *
+       * ** 后果 **：
+       * - ** 浏览器解析器自动闭合外层 `<button>` **，
+       *   ** DOM 结构跟 React 渲染的不一样 **。
+       * - ** 服务端发原始 HTML **，** 客户端 React 按自己的结构 hydration **，
+       *   ** 对不上 → React 报 #418 **。
+       *
+       * ** 解法 **：
+       * - ** 用 `<span>` 当触发器 **（** 和 `AtomicTooltip` / `AtomicPopover` 一致 **）。
+       * - ** 补 `tabIndex={0}` + `role="button"` + 键盘事件 **，
+       *   ** 保证键盘用户也能用 **。
+       */}
+      <span
+        role="button"
+        tabIndex={0}
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
         onClick={() => setOpen(!visible)}
+        onKeyDown={(event) => {
+          //  ** Enter / 空格 = 点击 **。
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            setOpen(!visible);
+          }
+        }}
         style={{
           display: 'inline-flex',
-          padding: 0,
-          border: 'none',
-          background: 'transparent',
-          color: 'inherit',
-          font: 'inherit',
-          cursor: 'pointer',
         }}
       >
         {children}
-      </button>
-
+      </span>
       {visible ? (
         <motion.span
           initial={{ opacity: 0, scale: 0.96 }}
