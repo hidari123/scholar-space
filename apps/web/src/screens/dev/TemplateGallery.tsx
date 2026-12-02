@@ -19,6 +19,7 @@ import {
   Button,
   Card,
   CheckCard,
+  CheckCardGroup,
   Code,
   Field,
   type FieldConfig,
@@ -465,12 +466,15 @@ export function TemplateGallery() {
               request={request}
               rowKey="id"
               toolbar={{ title: '论文列表' }}
+              rowSelection={{ type: 'checkbox' }}
+              headerTitle="论文列表"
+              footer={<span className="text-small ss-text-secondary">共 {ROWS.length} 条</span>}
             />
           </section>
 
           <section>
             <h3 className="text-title mb-2 font-semibold">ProDescriptions</h3>
-            <ProDescriptions<PaperRow> columns={tableColumns} data={ROWS[0]} />
+            <ProDescriptions<PaperRow> columns={tableColumns} data={ROWS[0]} copyable />
           </section>
 
           <section>
@@ -508,8 +512,11 @@ export function TemplateGallery() {
           </section>
 
           <section>
-            <h3 className="text-title mb-2 font-semibold">CheckCard</h3>
-            <CheckCard
+            <h3 className="text-title mb-2 font-semibold">CheckCard.Group</h3>
+            <p className="text-body ss-text-secondary mb-3">
+              选中的卡右上角有一个主色折角 —— 纯 CSS 三角，零图标。
+            </p>
+            <CheckCardGroup
               options={[
                 { value: 'all', title: '全部', description: '所有论文' },
                 { value: 'mine', title: '我的', description: '我参与的' },
@@ -517,6 +524,26 @@ export function TemplateGallery() {
               ]}
               value="mine"
             />
+          </section>
+
+          <section>
+            <h3 className="text-title mb-2 font-semibold">CheckCard.Group —— 多选</h3>
+            <CheckCardGroup
+              multiple
+              options={[
+                { value: 'a', title: '甲', description: '第一个' },
+                { value: 'b', title: '乙', description: '第二个' },
+                { value: 'c', title: '丙', description: '第三个', disabled: true },
+              ]}
+              value={['a', 'b']}
+            />
+          </section>
+
+          <section>
+            <h3 className="text-title mb-2 font-semibold">CheckCard —— 单个</h3>
+            <div className="ss-gallery-check-card-single">
+              <CheckCard title="我的" description="我参与的论文" />
+            </div>
           </section>
 
           <section>

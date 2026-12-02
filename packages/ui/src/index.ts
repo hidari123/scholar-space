@@ -617,19 +617,26 @@ export {
  *   **同一份字段配置，在表格 / 表单 / 详情里都能用**。
  */
 export type {
+  CheckCardGroupProps,
   CheckCardOption,
   CheckCardProps,
   GridColProps,
   GridContentProps,
   GridGutter,
   GridRowProps,
+  ProCardBreakpoint,
+  ProCardCollapsible,
+  ProCardColSpan,
   ProCardGroupProps,
+  ProCardGutter,
   ProCardProps,
   ProCardRatio,
   ProCardSplit,
+  ProDescriptionsColumnRenderContext,
   ProDescriptionsProps,
   ProDescriptionsRequest,
   ProDescriptionsRequestResult,
+  ProDescriptionsRowRenderContext,
   ProFormActionRef,
   ProFormFieldProps,
   ProFormFieldTemplateProps,
@@ -640,6 +647,7 @@ export type {
   ProFormRequestResult,
   ProListItem,
   ProListProps,
+  ProListToolbarConfig,
   ProSkeletonPage,
   ProSkeletonProps,
   ProTableActionRef,
@@ -654,6 +662,7 @@ export type {
 } from './react/template';
 export {
   CheckCard,
+  CheckCardGroup,
   DetailPageSkeleton,
   FormPageSkeleton,
   GridCol,

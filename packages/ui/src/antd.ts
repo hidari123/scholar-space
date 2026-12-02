@@ -111,6 +111,7 @@ export {
   List,
   Menu,
   Modal,
+  Pagination,
   Popconfirm,
   Progress,
   Radio,

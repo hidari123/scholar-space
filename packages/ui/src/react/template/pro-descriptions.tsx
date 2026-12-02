@@ -16,6 +16,8 @@
  *   · 用 Field 渲染每一项（**valueType 的逻辑只有一份**）
  *   · 请求数据并回填
  *   · 窄屏自动从 3 列降到 1 列
+ *   · 支持复制按钮（**copyable**）
+ *   · 支持自定义列 / 行 / 标签的渲染
  * ```
  *
  * ======================================================================
@@ -35,7 +37,7 @@
 'use client';
 
 import * as React from 'react';
-import { Descriptions, Spin } from '../../antd';
+import { Descriptions, Empty, Spin, Typography } from '../../antd';
 import type { FieldConfig } from '../field';
 import { Field } from '../field';
 import { useSafeTranslate } from '../i18n-safe';
@@ -61,6 +63,32 @@ export type ProDescriptionsRequest<T> = (
 ) => Promise<ProDescriptionsRequestResult<T>>;
 
 /**
+ * 自定义列渲染的上下文。
+ */
+export interface ProDescriptionsColumnRenderContext<T> {
+  /** 当前记录。 */
+  record: T;
+  /** 当前列。 */
+  column: FieldConfig<T>;
+  /** 默认渲染出来的内容。 */
+  dom: React.ReactNode;
+  /** 当前值。 */
+  value: unknown;
+}
+
+/**
+ * 自定义行渲染的上下文。
+ */
+export interface ProDescriptionsRowRenderContext<T> {
+  /** 当前记录。 */
+  record: T;
+  /** 这一行的所有项。 */
+  dom: React.ReactNode;
+  /** 当前行索引。 */
+  index: number;
+}
+
+/**
  * ProDescriptions 的属性。
  */
 export interface ProDescriptionsProps<T> {
@@ -84,6 +112,55 @@ export interface ProDescriptionsProps<T> {
   bordered?: boolean | undefined;
   /** 自定义渲染。 */
   render?: ((_dom: React.ReactNode, record: T) => React.ReactNode) | undefined;
+  /**
+   *  ** 自定义每一列的渲染 **。
+   *
+   *  ** ProComponents 的 API **：
+   *  ```ts
+   *  columnRender?: (dom, entity) => ReactNode
+   *  ```
+   *  **`entity` 里带 `record` / `index` / `dataIndex`**。
+   */
+  columnRender?:
+    | ((dom: React.ReactNode, context: ProDescriptionsColumnRenderContext<T>) => React.ReactNode)
+    | undefined;
+  /**
+   *  ** 自定义每一行的渲染 **。
+   *
+   *  ** ProComponents 的 API **：
+   *  ```ts
+   *  rowRender?: (dom, entity) => ReactNode
+   *  ```
+   */
+  rowRender?:
+    | ((dom: React.ReactNode, context: ProDescriptionsRowRenderContext<T>) => React.ReactNode)
+    | undefined;
+  /**
+   *  ** 自定义标签的渲染 **。
+   *
+   *  ** ProComponents 的 API **：
+   *  ```ts
+   *  labelRender?: (label, context) => ReactNode
+   *  ```
+   */
+  labelRender?:
+    | ((label: React.ReactNode, context: { record: T; column: FieldConfig<T> }) => React.ReactNode)
+    | undefined;
+  /**
+   *  ** 复制按钮 **。
+   *
+   *  ** ProComponents 的 `copyable` 支持三种写法 **：
+   *  - **`true`** —— ** 所有项都能复制 **。
+   *  - **`{ text }`** —— ** 所有项复制 `text` **。
+   *  - ** 字段级 ** —— ** 在 `FieldConfig` 上写 `copyable` **。
+   *
+   *  ** 字段级的优先 **。
+   */
+  copyable?: boolean | { text?: React.ReactNode | undefined } | undefined;
+  /** 加载中。 */
+  loading?: boolean | undefined;
+  /** 空态。 */
+  empty?: React.ReactNode | undefined;
   /** 额外的 className。 */
   className?: string | undefined;
 }
@@ -105,6 +182,12 @@ export function ProDescriptions<T>({
   size = 'middle',
   bordered = true,
   render,
+  columnRender,
+  rowRender,
+  labelRender,
+  copyable,
+  loading: loadingProp,
+  empty,
   className,
 }: ProDescriptionsProps<T>) {
   const t = useSafeTranslate();
@@ -139,19 +222,68 @@ export function ProDescriptions<T>({
   const effectiveColumn = viewportWidth < 768 ? 1 : viewportWidth < 1200 ? 2 : column;
 
   //  ** 要显示的项 **。
-  const items = React.useMemo(
-    () =>
-      columns
-        .filter((item) => !item.hideInDescriptions)
-        .map((item) => ({
-          key: String(item.dataIndex ?? item.title ?? ''),
-          label: item.title,
-          children: <Field config={item} record={record} mode="text" />,
-        })),
-    [columns, record],
+  const items = React.useMemo(() => {
+    if (!record && empty !== undefined) return [];
+
+    return columns
+      .filter((item) => !item.hideInDescriptions)
+      .map((item) => {
+        const key = String(item.dataIndex ?? item.title ?? '');
+        const dom = <Field config={item} record={record} mode="text" />;
+
+        //  ** 标签 ** ——  ** 可以自定义 **。
+        const rawLabel = item.title;
+        const label = labelRender
+          ? labelRender(rawLabel, { record: record as T, column: item })
+          : rawLabel;
+
+        //  ** 内容 ** ——  ** 可以自定义 **。
+        const content = columnRender
+          ? columnRender(dom, { record: record as T, column: item, dom, value: undefined })
+          : dom;
+
+        //  ** 复制 ** ——  ** 字段级优先 **。
+        const fieldCopyable = (item as { copyable?: boolean | undefined }).copyable;
+        const canCopy = fieldCopyable ?? (copyable !== undefined && copyable !== false);
+
+        return {
+          key,
+          label,
+          children: canCopy ? (
+            <Typography.Text
+              copyable={
+                typeof copyable === 'object' && copyable.text !== undefined
+                  ? { text: String(copyable.text) }
+                  : true
+              }
+            >
+              {content}
+            </Typography.Text>
+          ) : (
+            content
+          ),
+        };
+      });
+  }, [columns, record, columnRender, rowRender, labelRender, copyable, empty]);
+
+  //  ** 自定义行渲染 ** ——  ** 把整行包一层 **。
+  const descriptionsNode = (
+    <Descriptions
+      column={effectiveColumn}
+      layout={layout}
+      size={size}
+      bordered={bordered}
+      items={items}
+    >
+      {render ? render(null as React.ReactNode, record as T) : null}
+    </Descriptions>
   );
 
-  if (loading && record === undefined) {
+  const content = rowRender
+    ? rowRender(descriptionsNode, { record: record as T, dom: descriptionsNode, index: 0 })
+    : descriptionsNode;
+
+  if ((loading || loadingProp) && record === undefined) {
     return (
       <div className={['ss-pro-descriptions', className ?? ''].filter(Boolean).join(' ')}>
         <Spin />
@@ -162,18 +294,20 @@ export function ProDescriptions<T>({
     );
   }
 
+  //  ** 空态 **。
+  if (record === undefined && empty !== undefined) {
+    return (
+      <div className={['ss-pro-descriptions', className ?? ''].filter(Boolean).join(' ')}>
+        {title ? <div className="ss-pro-descriptions-title">{title}</div> : null}
+        <Empty description={empty} />
+      </div>
+    );
+  }
+
   return (
     <div className={['ss-pro-descriptions', className ?? ''].filter(Boolean).join(' ')}>
       {title ? <div className="ss-pro-descriptions-title">{title}</div> : null}
-      <Descriptions
-        column={effectiveColumn}
-        layout={layout}
-        size={size}
-        bordered={bordered}
-        items={items}
-      >
-        {render ? render(null as React.ReactNode, record as T) : null}
-      </Descriptions>
+      {content}
     </div>
   );
 }

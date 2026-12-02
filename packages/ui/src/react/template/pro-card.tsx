@@ -39,7 +39,7 @@
 'use client';
 
 import * as React from 'react';
-import { Card, Collapse, Tabs } from '../../antd';
+import { Card, Collapse, Skeleton, Statistic, Tabs, Tooltip } from '../../antd';
 import type { StatTile } from '../display';
 import type { FieldStatus } from '../field';
 
@@ -54,6 +54,30 @@ export type ProCardSplit = 'horizontal' | 'vertical' | false;
  * **例子**：`'2:1'`（**主内容占 2/3**）、`'1:3'`。
  */
 export type ProCardRatio = `${number}:${number}`;
+
+/**
+ * 折叠方式。
+ *
+ * - **`'icon'`** —— **只显示折叠图标**。
+ * - **`'header'`** —— **整个头部都能点**。
+ * - **`true`** —— **等同 `'icon'`**。
+ */
+export type ProCardCollapsible = 'icon' | 'header' | boolean;
+
+/**
+ * 响应式断点。
+ */
+export type ProCardBreakpoint = 'xxl' | 'xl' | 'lg' | 'md' | 'sm' | 'xs';
+
+/**
+ * 栅格间距 —— **数字**，**或者每个断点一个数字**。
+ */
+export type ProCardGutter = number | Partial<Record<ProCardBreakpoint, number>>;
+
+/**
+ * 栅格宽度 —— **24 栅格**。
+ */
+export type ProCardColSpan = number | string | Partial<Record<ProCardBreakpoint, number | string>>;
 
 /**
  * ProCard 的属性。
@@ -88,12 +112,16 @@ export interface ProCardProps {
   ratio?: ProCardRatio | undefined;
   /** 是否幽灵模式（**透明背景、无边框**）。 */
   ghost?: boolean | undefined;
-  /** 是否可折叠。 */
-  collapsible?: boolean | undefined;
+  /** 可折叠的方式。 */
+  collapsible?: ProCardCollapsible | undefined;
   /** 折叠图标。 */
   collapseIcon?: React.ReactNode | undefined;
+  /** 自定义折叠图标 —— **拿到当前折叠状态**。 */
+  collapsibleIconRender?: ((props: { collapsed: boolean }) => React.ReactNode) | undefined;
   /** 默认折叠。 */
   defaultCollapsed?: boolean | undefined;
+  /** 受控的折叠状态。 */
+  collapsed?: boolean | undefined;
   /** 折叠状态变化。 */
   onCollapse?: ((collapsed: boolean) => void) | undefined;
   /** 标签页。 */
@@ -106,6 +134,34 @@ export interface ProCardProps {
   hoverable?: boolean | undefined;
   /** 是否有边框。 */
   bordered?: boolean | undefined;
+  /** 页头是否有分割线。 */
+  headerBordered?: boolean | undefined;
+  /** 标题说明。 */
+  tooltip?: React.ReactNode | undefined;
+  /** 布局 —— **`'center'` 是垂直居中**。 */
+  layout?: 'default' | 'center' | undefined;
+  /** 卡片类型。 */
+  type?: 'default' | 'inner' | undefined;
+  /** Flex 方向 —— **只在嵌套子卡片时有效**。 */
+  direction?: 'column' | 'row' | undefined;
+  /** 是否自动换行 —— **只在嵌套子卡片时有效**。 */
+  wrap?: boolean | undefined;
+  /** 尺寸。 */
+  size?: 'default' | 'small' | undefined;
+  /** 加载中。 */
+  loading?: boolean | React.ReactNode | undefined;
+  /** 栅格宽度。 */
+  colSpan?: ProCardColSpan | undefined;
+  /** 栅格间距。 */
+  gutter?: ProCardGutter | undefined;
+  /** 操作按钮区。 */
+  actions?: React.ReactNode[] | React.ReactNode | undefined;
+  /** 是否展示选中样式。 */
+  checked?: boolean | undefined;
+  /** 选中状态变化。 */
+  onChecked?: ((event: React.MouseEvent<HTMLDivElement>) => void) | undefined;
+  /** 是否显示阴影。 */
+  boxShadow?: boolean | undefined;
   /** 内部留白。 */
   bodyPadding?: number | undefined;
   /** 额外的 className。 */
@@ -131,19 +187,44 @@ export function ProCard({
   ghost,
   collapsible,
   collapseIcon,
+  collapsibleIconRender,
   defaultCollapsed,
+  collapsed: collapsedProp,
   onCollapse,
   tabs,
   tabContent,
   onClick,
   hoverable,
   bordered,
+  headerBordered,
+  tooltip,
+  layout,
+  type,
+  direction,
+  wrap,
+  size,
+  loading,
+  colSpan,
+  gutter,
+  actions,
+  checked,
+  onChecked,
+  boxShadow,
   bodyPadding,
   className,
   style,
 }: ProCardProps) {
-  //  ** 折叠状态 **。
-  const [, setCollapsed] = React.useState(defaultCollapsed ?? false);
+  //  ** 折叠状态 ** ——  ** 受控优先 **。
+  const [innerCollapsed, setInnerCollapsed] = React.useState(defaultCollapsed ?? false);
+  const collapsed = collapsedProp ?? innerCollapsed;
+
+  const setCollapsed = React.useCallback(
+    (next: boolean) => {
+      setInnerCollapsed(next);
+      onCollapse?.(next);
+    },
+    [onCollapse],
+  );
 
   //  ** 切分的比例 ** ——  ** 解析成 CSS 的 grid 比例 **。
   const gridTemplate = React.useMemo(() => {
@@ -152,6 +233,31 @@ export function ProCard({
     if (!main || !side) return undefined;
     return `${main}fr ${side}fr`;
   }, [ratio]);
+
+  /**
+   *  ** 栅格宽度 **。
+   *
+   *  ** 24 栅格 ** —— ** `colSpan={8}` 就是三分之一宽 **。
+   *  ** 响应式写法 `colSpan={{ xs: 24, md: 12 }}` ** 由外层 `GridRow` 处理 **，
+   *  ** 这里只把「固定的数字」转成百分比 **。
+   */
+  const colSpanValue = React.useMemo(() => {
+    if (colSpan === undefined) return undefined;
+    if (typeof colSpan === 'object') return undefined;
+    const span = Number(colSpan);
+    if (!Number.isFinite(span) || span <= 0) return undefined;
+    return `${(span / 24) * 100}%`;
+  }, [colSpan]);
+
+  /**
+   *  ** 栅格间距 ** —— ** 数字直接用 **，
+   *  ** 响应式的交给外层 `GridRow` **。
+   */
+  const gutterValue = React.useMemo(() => {
+    if (gutter === undefined) return undefined;
+    if (typeof gutter === 'number') return gutter;
+    return undefined;
+  }, [gutter]);
 
   /**
    *  ** 卡片的壳 **。
@@ -165,14 +271,63 @@ export function ProCard({
       {...(onClick ? { onClick } : {})}
       {...(hoverable !== undefined ? { hoverable } : {})}
       {...(bordered !== undefined ? { bordered } : {})}
+      {...(size !== undefined ? { size } : {})}
       {...(bodyPadding !== undefined ? { bodyPadding } : {})}
-      className={['ss-pro-card', extraClass ?? '', className ?? ''].filter(Boolean).join(' ')}
-      {...(style ? { style } : {})}
+      {...(loading === true ? { loading: true } : {})}
+      className={[
+        'ss-pro-card',
+        extraClass ?? '',
+        checked ? 'ss-pro-card--checked' : '',
+        type === 'inner' ? 'ss-pro-card--inner' : '',
+        layout === 'center' ? 'ss-pro-card--center' : '',
+        boxShadow === false ? 'ss-pro-card--no-shadow' : '',
+        direction ? `ss-pro-card--${direction}` : '',
+        wrap ? 'ss-pro-card--wrap' : '',
+        className ?? '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      {...(onChecked
+        ? { onClick: (event: React.MouseEvent<HTMLDivElement>) => onChecked(event) }
+        : {})}
+      style={{
+        ...(style ?? {}),
+        ...(colSpanValue ? { width: colSpanValue, flexBasis: colSpanValue } : {}),
+        ...(gutterValue !== undefined ? { padding: gutterValue } : {}),
+      }}
     >
+      {loading !== undefined && loading !== true ? (
+        <div className="ss-pro-card-loading">{loading}</div>
+      ) : null}
+
       {title !== undefined || subTitle !== undefined || extra !== undefined ? (
-        <div className="ss-pro-card-head">
+        <div
+          className={[
+            'ss-pro-card-head',
+            headerBordered ? 'ss-pro-card-head--bordered' : '',
+            collapsible === 'header' ? 'ss-pro-card-head--clickable' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          {...(collapsible === 'header' && onClick
+            ? { onClick: () => setCollapsed(!collapsed) }
+            : {})}
+        >
           <div className="ss-pro-card-head-main">
-            {title !== undefined ? <div className="ss-pro-card-title">{title}</div> : null}
+            {title !== undefined ? (
+              <div className="ss-pro-card-title">
+                {title}
+                {tooltip !== undefined ? (
+                  <span className="ss-pro-card-tooltip">
+                    <Tooltip title={tooltip}>
+                      <span aria-hidden className="ss-pro-card-tooltip-icon">
+                        ?
+                      </span>
+                    </Tooltip>
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
             {subTitle !== undefined ? <div className="ss-pro-card-subtitle">{subTitle}</div> : null}
           </div>
           {extra !== undefined ? <div className="ss-pro-card-extra">{extra}</div> : null}
@@ -180,6 +335,17 @@ export function ProCard({
       ) : null}
 
       {content}
+
+      {actions !== undefined ? (
+        <div className="ss-pro-card-actions">
+          {Array.isArray(actions)
+            ? actions.map((action, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey:  actions 没有稳定 id
+                <React.Fragment key={index}>{action}</React.Fragment>
+              ))
+            : actions}
+        </div>
+      ) : null}
 
       {footer !== undefined ? <div className="ss-pro-card-footer">{footer}</div> : null}
     </Card>
@@ -202,15 +368,13 @@ export function ProCard({
       <div className="ss-pro-card ss-pro-card--collapsible">
         <Collapse
           ghost
-          defaultActiveKey={defaultCollapsed ? [] : ['card']}
+          {...(collapsedProp === undefined ? { defaultActiveKey: collapsed ? [] : ['card'] } : {})}
+          {...(collapsedProp !== undefined ? { activeKey: collapsed ? ['card'] : [] } : {})}
           items={items}
-          onChange={(keys) => {
-            const next = keys.length === 0;
-            setCollapsed(next);
-            onCollapse?.(next);
-          }}
+          onChange={(keys) => setCollapsed(keys.length === 0)}
           expandIcon={({ isActive }) =>
-            collapseIcon ?? (
+            collapseIcon ??
+            collapsibleIconRender?.({ collapsed: !isActive }) ?? (
               <span
                 aria-hidden
                 style={{
@@ -263,6 +427,10 @@ export interface ProCardGroupProps {
   columns?: number | undefined;
   /** 间距。 */
   gap?: number | undefined;
+  /** Flex 方向。 */
+  direction?: 'row' | 'column' | undefined;
+  /** 是否自动换行。 */
+  wrap?: boolean | undefined;
   /** 额外的 className。 */
   className?: string | undefined;
 }
@@ -278,6 +446,8 @@ export function ProCardGroup({
   layout = 'grid',
   columns = 2,
   gap = 16,
+  direction = 'row',
+  wrap = false,
   className,
 }: ProCardGroupProps) {
   return (
@@ -288,7 +458,7 @@ export function ProCardGroup({
       style={
         layout === 'grid'
           ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap }
-          : { gap }
+          : { gap, flexDirection: direction, flexWrap: wrap ? 'wrap' : 'nowrap' }
       }
     >
       {children}
@@ -318,6 +488,31 @@ export interface StatisticCardProps {
   status?: FieldStatus | undefined;
   /** 脚注。 */
   footer?: React.ReactNode | undefined;
+  /**
+   *  ** AntD `Statistic` 的配置 **。
+   *
+   *  ** ProComponents 的 `StatisticCard` 就是「`Statistic` + 图表」** ——
+   *  ** 给了这个 prop 就走 AntD 的 `Statistic`**，
+   *  ** 没给就用上面的 `title` / `value` / `suffix` / `prefix` **。
+   */
+  statistic?:
+    | {
+        title?: React.ReactNode | undefined;
+        value?: string | number | undefined;
+        precision?: number | undefined;
+        prefix?: React.ReactNode | undefined;
+        suffix?: React.ReactNode | undefined;
+        valueStyle?: React.CSSProperties | undefined;
+      }
+    | undefined;
+  /**
+   *  ** 自定义图表 **。
+   *
+   *  ** ProComponents 的 `StatisticCard` 支持 `chart` + `chartPlacement`**。
+   */
+  chart?: React.ReactNode | undefined;
+  /** 图表相对于数值的位置。 */
+  chartPlacement?: 'right' | 'bottom' | 'left' | undefined;
   /** 额外的 className。 */
   className?: string | undefined;
 }
@@ -342,6 +537,9 @@ export function StatisticCard({
   sparkline,
   status,
   footer,
+  statistic,
+  chart,
+  chartPlacement = 'right',
   className,
 }: StatisticCardProps) {
   //  ** 趋势方向 ** ——  ** 没给就按正负判断 **。
@@ -367,31 +565,52 @@ export function StatisticCard({
       .join(' ');
   }, [sparkline]);
 
-  return (
-    <Card
-      bordered
-      className={['ss-statistic-card', className ?? ''].filter(Boolean).join(' ')}
-      styles={{ body: { padding: 16 } }}
-    >
+  //  ** 数值区 ** ——  ** 优先用 AntD 的 `Statistic` **。
+  const statisticNode = statistic ? (
+    <Statistic
+      title={statistic.title ?? title}
+      value={statistic.value ?? (typeof value === 'number' ? value : 0)}
+      {...(statistic.precision !== undefined ? { precision: statistic.precision } : {})}
+      {...(statistic.prefix !== undefined ? { prefix: statistic.prefix } : {})}
+      {...(statistic.suffix !== undefined ? { suffix: statistic.suffix } : {})}
+      {...(statistic.valueStyle !== undefined ? { valueStyle: statistic.valueStyle } : {})}
+    />
+  ) : (
+    <>
       {title !== undefined ? <div className="ss-statistic-card-title">{title}</div> : null}
-
       <div className="ss-statistic-card-value-row">
         <div className="ss-statistic-card-value">
           {prefix !== undefined ? <span className="ss-statistic-card-prefix">{prefix}</span> : null}
           <span>{value}</span>
           {suffix !== undefined ? <span className="ss-statistic-card-suffix">{suffix}</span> : null}
         </div>
+      </div>
+    </>
+  );
 
-        {sparkPath ? (
-          <svg
-            className="ss-statistic-card-sparkline"
-            viewBox="0 0 100 24"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            <path d={sparkPath} fill="none" strokeWidth="1.5" stroke="currentColor" />
-          </svg>
-        ) : null}
+  //  ** 图表区 **。
+  const chartNode =
+    chart ??
+    (sparkPath ? (
+      <svg
+        className="ss-statistic-card-sparkline"
+        viewBox="0 0 100 24"
+        preserveAspectRatio="none"
+        aria-hidden
+      >
+        <path d={sparkPath} fill="none" strokeWidth="1.5" stroke="currentColor" />
+      </svg>
+    ) : null);
+
+  return (
+    <Card
+      bordered
+      className={['ss-statistic-card', className ?? ''].filter(Boolean).join(' ')}
+      styles={{ body: { padding: 16 } }}
+    >
+      <div className="ss-statistic-card-main" data-chart-placement={chartPlacement}>
+        <div className="ss-statistic-card-statistic">{statisticNode}</div>
+        {chartNode ? <div className="ss-statistic-card-chart">{chartNode}</div> : null}
       </div>
 
       {typeof trend === 'number' ? (
@@ -411,7 +630,7 @@ export function StatisticCard({
 }
 
 /**
- * CheckCard —— 可选卡组。
+ * CheckCard 的选项。
  */
 export interface CheckCardOption {
   /** 值。 */
@@ -420,74 +639,211 @@ export interface CheckCardOption {
   title: React.ReactNode;
   /** 说明。 */
   description?: React.ReactNode | undefined;
+  /** 头像。 */
+  avatar?: React.ReactNode | undefined;
+  /** 封面图。 */
+  cover?: React.ReactNode | undefined;
   /** 禁用。 */
   disabled?: boolean | undefined;
 }
 
 /**
- * CheckCard —— 可选卡组。
+ * CheckCard —— 单个可选卡。
+ *
+ * **ProComponents 的设计** ——
+ * ** `CheckCard` 是「一个卡」，`CheckCard.Group` 才是「一组卡」**。
+ *
+ * ```tsx
+ * <CheckCard title="我的" checked={checked} onChange={setChecked} />
+ * <CheckCard.Group options={options} value={value} onChange={setValue} />
+ * ```
  */
 export interface CheckCardProps {
-  /** 选项。 */
-  options: CheckCardOption[];
-  /** 当前值。 */
+  /** 值。 */
   value?: string | undefined;
-  /** 值变化。 */
-  onChange?: ((value: string) => void) | undefined;
-  /** 单选还是多选。 */
-  multiple?: boolean | undefined;
+  /** 标题。 */
+  title?: React.ReactNode | undefined;
+  /** 说明。 */
+  description?: React.ReactNode | undefined;
+  /** 头像。 */
+  avatar?: React.ReactNode | undefined;
+  /** 封面图。 */
+  cover?: React.ReactNode | undefined;
+  /** 是否选中。 */
+  checked?: boolean | undefined;
+  /** 初始是否选中。 */
+  defaultChecked?: boolean | undefined;
+  /** 选中状态变化。 */
+  onChange?: ((checked: boolean) => void) | undefined;
+  /** 点击。 */
+  onClick?: ((event: React.MouseEvent<HTMLDivElement>) => void) | undefined;
+  /** 禁用。 */
+  disabled?: boolean | undefined;
+  /** 加载中。 */
+  loading?: boolean | undefined;
   /** 额外的 className。 */
   className?: string | undefined;
 }
 
 /**
- * CheckCard —— 可选卡组。
+ * CheckCard —— 单个可选卡。
  *
  * @param props 组件属性
  * @returns 渲染结果
  */
 export function CheckCard({
-  options,
+  value,
+  title,
+  description,
+  avatar,
+  cover,
+  checked: checkedProp,
+  defaultChecked = false,
+  onChange,
+  onClick,
+  disabled = false,
+  loading = false,
+  className,
+}: CheckCardProps) {
+  //  ** 选中状态 ** ——  ** 受控优先 **。
+  const [innerChecked, setInnerChecked] = React.useState(defaultChecked);
+  const checked = checkedProp ?? innerChecked;
+
+  const handleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
+    if (disabled || loading) return;
+    onClick?.(event);
+    const next = !checked;
+    setInnerChecked(next);
+    onChange?.(next);
+  };
+
+  if (loading) {
+    return (
+      <div
+        className={['ss-check-card', 'ss-check-card--loading', className ?? '']
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <Skeleton active paragraph={{ rows: 2 }} />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={['ss-check-card-item', className ?? ''].filter(Boolean).join(' ')}
+      data-active={checked ? 'true' : 'false'}
+      data-value={value}
+      role="checkbox"
+      aria-checked={checked}
+      aria-disabled={disabled || undefined}
+      tabIndex={disabled ? -1 : 0}
+      onClick={handleClick}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          handleClick(event as unknown as React.MouseEvent<HTMLDivElement>);
+        }
+      }}
+    >
+      {cover !== undefined ? <div className="ss-check-card-cover">{cover}</div> : null}
+
+      <div className="ss-check-card-content">
+        {avatar !== undefined ? <div className="ss-check-card-avatar">{avatar}</div> : null}
+
+        <div className="ss-check-card-detail">
+          {title !== undefined ? <div className="ss-check-card-title">{title}</div> : null}
+          {description !== undefined ? (
+            <div className="ss-check-card-desc">{description}</div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * CheckCard.Group 的属性。
+ */
+export interface CheckCardGroupProps {
+  /** 选项。 */
+  options?: CheckCardOption[] | undefined;
+  /** 当前值 —— **单选是字符串**，**多选是数组**。 */
+  value?: string | string[] | undefined;
+  /** 值变化。 */
+  onChange?: ((value: string | string[]) => void) | undefined;
+  /** 多选。 */
+  multiple?: boolean | undefined;
+  /** 是否有边框。 */
+  bordered?: boolean | undefined;
+  /** 加载中。 */
+  loading?: boolean | undefined;
+  /** 额外的 className。 */
+  className?: string | undefined;
+}
+
+/**
+ * CheckCard.Group —— 可选卡组。
+ *
+ * **ProComponents 的做法** ——
+ * ** 用 Context 在父子之间共享「注册 / 取消 / 切换」**，
+ * ** 子卡通过 `useContext` 拿到 `toggleOption`**。
+ *
+ * @param props 组件属性
+ * @returns 渲染结果
+ */
+export function CheckCardGroup({
+  options = [],
   value,
   onChange,
   multiple = false,
+  bordered = true,
+  loading = false,
   className,
-}: CheckCardProps) {
-  const selected = multiple ? (value ? value.split(',') : []) : value ? [value] : [];
+}: CheckCardGroupProps) {
+  //  ** 当前选中的值 ** ——  ** 统一成数组 **。
+  const selected = React.useMemo<string[]>(() => {
+    if (Array.isArray(value)) return value;
+    if (typeof value === 'string') return [value];
+    return [];
+  }, [value]);
 
-  const toggle = (option: CheckCardOption): void => {
-    if (option.disabled) return;
+  const toggle = React.useCallback(
+    (option: CheckCardOption): void => {
+      if (option.disabled) return;
 
-    if (multiple) {
-      const next = selected.includes(option.value)
-        ? selected.filter((item) => item !== option.value)
-        : [...selected, option.value];
-      onChange?.(next.join(','));
-      return;
-    }
-    onChange?.(option.value);
-  };
+      if (multiple) {
+        const next = selected.includes(option.value)
+          ? selected.filter((item) => item !== option.value)
+          : [...selected, option.value];
+        onChange?.(next);
+        return;
+      }
+      onChange?.(option.value);
+    },
+    [multiple, onChange, selected],
+  );
 
   return (
-    <div className={['ss-check-card', className ?? ''].filter(Boolean).join(' ')}>
-      {options.map((option) => {
-        const active = selected.includes(option.value);
-        return (
-          <button
-            key={option.value}
-            type="button"
-            className="ss-check-card-item"
-            data-active={active ? 'true' : 'false'}
-            {...(option.disabled ? { disabled: true } : {})}
-            onClick={() => toggle(option)}
-          >
-            <span className="ss-check-card-title">{option.title}</span>
-            {option.description ? (
-              <span className="ss-check-card-desc">{option.description}</span>
-            ) : null}
-          </button>
-        );
-      })}
+    <div
+      className={['ss-check-card', className ?? ''].filter(Boolean).join(' ')}
+      data-bordered={bordered ? 'true' : 'false'}
+      data-multiple={multiple ? 'true' : 'false'}
+    >
+      {options.map((option) => (
+        <CheckCard
+          key={option.value}
+          value={option.value}
+          title={option.title}
+          {...(option.description !== undefined ? { description: option.description } : {})}
+          {...(option.avatar !== undefined ? { avatar: option.avatar } : {})}
+          {...(option.cover !== undefined ? { cover: option.cover } : {})}
+          {...(option.disabled !== undefined ? { disabled: option.disabled } : {})}
+          checked={selected.includes(option.value)}
+          loading={loading}
+          onChange={() => toggle(option)}
+        />
+      ))}
     </div>
   );
 }

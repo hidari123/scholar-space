@@ -106,6 +106,14 @@ export interface ProTableSearchConfig {
   resetText?: string | undefined;
   /** 额外的参数 —— **会带进 request 的 params **。 */
   params?: Record<string, unknown> | undefined;
+  /** 搜索表单的标题 —— **默认是「筛选条件」**。 */
+  title?: React.ReactNode | undefined;
+  /** 搜索表单是否可折叠。 */
+  collapse?: boolean | undefined;
+  /** 折叠时默认展开的字段数。 */
+  defaultCollapsedCount?: number | undefined;
+  /** 搜索按钮是否在展开时才显示。 */
+  span?: number | undefined;
 }
 
 /**
@@ -162,6 +170,47 @@ export interface ProTableProps<T, U = Record<string, unknown>> {
   onRow?: ((record: T) => React.HTMLAttributes<HTMLElement>) | undefined;
   /** 数据加载完成。 */
   onLoad?: ((data: T[]) => void) | undefined;
+  /**
+   *  ** 行选择 **。
+   *
+   *  ** ProComponents 直接透传 AntD 的 `rowSelection` **。
+   */
+  rowSelection?: React.ComponentProps<typeof Table<T>>['rowSelection'] | undefined;
+  /**
+   *  ** 展开行 **。
+   *
+   *  ** ProComponents 直接透传 AntD 的 `expandable` **。
+   */
+  expandable?: React.ComponentProps<typeof Table<T>>['expandable'] | undefined;
+  /**
+   *  ** 分页配置 **。
+   *
+   *  ** `false` 关闭分页 **。
+   *  ** ProComponents 用这个而不是单独的 `pageSize` **。
+   */
+  pagination?: React.ComponentProps<typeof Table<T>>['pagination'] | false | undefined;
+  /**
+   *  ** 幽灵模式 ** —— ** 表格外面套一层卡片 **。
+   *
+   *  ** ProComponents 的 `ghost` 是「取消卡片区域的背景和 padding」**。
+   */
+  ghost?: boolean | undefined;
+  /**
+   *  ** 表格外面卡片的属性 ** —— **`false` 表示不套卡片**。
+   */
+  cardProps?: Record<string, unknown> | false | undefined;
+  /** 表格上方的标题。 */
+  headerTitle?: React.ReactNode | undefined;
+  /** 表格下方的内容。 */
+  footer?: React.ReactNode | undefined;
+  /** 强制加载中。 */
+  loading?: boolean | undefined;
+  /** 顶部的提示条。 */
+  alert?: React.ReactNode | undefined;
+  /** 列变化回调。 */
+  onColumnChange?: ((columns: FieldConfig<T>[]) => void) | undefined;
+  /** 幽灵模式下是否隐藏卡片边框。 */
+  options?: false | { [key: string]: unknown } | undefined;
   /** 额外的 className。 */
   className?: string | undefined;
 }
@@ -218,6 +267,17 @@ export function ProTable<T, U = Record<string, unknown>>({
   responsive = 'card',
   onRow,
   onLoad,
+  rowSelection,
+  expandable,
+  pagination: paginationProp,
+  ghost = false,
+  cardProps,
+  headerTitle,
+  footer,
+  loading: loadingProp,
+  alert,
+  onColumnChange,
+  options,
   className,
 }: ProTableProps<T, U>) {
   const t = useSafeTranslate();
@@ -368,6 +428,11 @@ export function ProTable<T, U = Record<string, unknown>>({
     [columns, columnKeys],
   );
 
+  //  ** 列变化回调 ** ——  ** ProComponents 的 `onColumnChange` **。
+  React.useEffect(() => {
+    onColumnChange?.(visibleColumns);
+  }, [onColumnChange, visibleColumns]);
+
   //  ** 搜索条件变换 ** ——  ** 有的字段要把值转成后端要的参数 **。
   const applySearch = React.useCallback(
     (values: Record<string, unknown>) => {
@@ -388,8 +453,27 @@ export function ProTable<T, U = Record<string, unknown>>({
     [searchColumns],
   );
 
+  /**
+   *  ** 表格外面要不要套卡片 **。
+   *
+   *  ** ProComponents 的规则 **：
+   *  - **`cardProps === false`** —— ** 不套卡片 **。
+   *  - **`ghost === true`** —— ** 套卡片，但去掉背景和 padding **。
+   *  - ** 其他 ** —— ** 套卡片 **。
+   */
+  const useCard = cardProps !== false && options !== false;
+
   return (
-    <div className={['ss-pro-table', className ?? ''].filter(Boolean).join(' ')}>
+    <div
+      className={[
+        'ss-pro-table',
+        useCard ? 'ss-pro-table--card' : 'ss-pro-table--plain',
+        ghost ? 'ss-pro-table--ghost' : '',
+        className ?? '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       {showToolbar ? (
         <div className="ss-pro-table-toolbar">
           <div className="ss-pro-table-toolbar-title">
@@ -464,6 +548,12 @@ export function ProTable<T, U = Record<string, unknown>>({
         </FilterBar>
       ) : null}
 
+      {headerTitle !== undefined ? (
+        <div className="ss-pro-table-header-title">{headerTitle}</div>
+      ) : null}
+
+      {alert !== undefined ? <div className="ss-pro-table-alert">{alert}</div> : null}
+
       {error ? (
         <div className="ss-pro-table-error" role="alert">
           {error}
@@ -474,23 +564,32 @@ export function ProTable<T, U = Record<string, unknown>>({
         columns={toAntColumns(visibleColumns)}
         dataSource={data}
         rowKey={rowKey}
-        loading={loading}
+        loading={loadingProp ?? loading}
         size={size}
         responsive={responsive}
         empty={empty}
         {...(onRow ? { onRow } : {})}
-        pagination={{
-          current,
-          pageSize: pageSizeState,
-          total,
-          showSizeChanger: true,
-          showTotal: (count) => `${count}`,
-          onChange: (page: number, size: number) => {
-            setCurrent(page);
-            setPageSizeState(size);
-          },
-        }}
+        {...(rowSelection !== undefined ? { rowSelection } : {})}
+        {...(expandable !== undefined ? { expandable } : {})}
+        pagination={
+          paginationProp === false
+            ? false
+            : {
+                current,
+                pageSize: pageSizeState,
+                total,
+                showSizeChanger: true,
+                showTotal: (count) => `${count}`,
+                onChange: (page: number, size: number) => {
+                  setCurrent(page);
+                  setPageSizeState(size);
+                },
+                ...(typeof paginationProp === 'object' ? paginationProp : {}),
+              }
+        }
       />
+
+      {footer !== undefined ? <div className="ss-pro-table-footer">{footer}</div> : null}
     </div>
   );
 }

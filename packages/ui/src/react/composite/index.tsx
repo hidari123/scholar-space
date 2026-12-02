@@ -534,6 +534,18 @@ export interface DataTableProps<T> {
   pagination?: AntTableProps<T>['pagination'] | false | undefined;
   /** 行点击。*/
   onRow?: AntTableProps<T>['onRow'] | undefined;
+  /**
+   *  ** 行选择 **。
+   *
+   *  ** ProComponents 的 `ProTable` 直接透传 AntD 的 `rowSelection` **。
+   */
+  rowSelection?: AntTableProps<T>['rowSelection'] | undefined;
+  /**
+   *  ** 展开行 **。
+   *
+   *  ** ProComponents 的 `ProTable` 直接透传 AntD 的 `expandable` **。
+   */
+  expandable?: AntTableProps<T>['expandable'] | undefined;
   className?: string | undefined;
 }
 
@@ -551,6 +563,8 @@ export function DataTable<T>({
   size = 'middle',
   pagination,
   onRow,
+  rowSelection,
+  expandable,
   className,
   responsive = 'card',
 }: DataTableProps<T>) {
@@ -615,6 +629,8 @@ export function DataTable<T>({
         size={size}
         {...(onRow ? { onRow } : {})}
         {...(pagination !== undefined ? { pagination } : {})}
+        {...(rowSelection !== undefined ? { rowSelection } : {})}
+        {...(expandable !== undefined ? { expandable } : {})}
         locale={{
           emptyText: (
             <EmptyState

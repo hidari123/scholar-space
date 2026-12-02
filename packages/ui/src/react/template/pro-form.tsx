@@ -33,14 +33,30 @@ import { Field } from '../field';
 import { useSafeTranslate } from '../i18n-safe';
 
 /**
- * 表单的布局预设。
+ * 表单的布局预设 —— **和 ProComponents 对齐**。
  *
- * - **`one`** —— 一列。
- * - **`two`** —— 两列（**默认**）。
- * - **`three`** —— 三列。
- * - **`inline`** —— 横排（**一行放不下就换行**）。
+ * - **`horizontal`** —— **标签和控件同一行**（**默认**）。
+ * - **`vertical`** —— **标签在上，控件在下**。
+ * - **`inline`** —— **一行放不下就换行**。
+ * - **`mixed`** —— **混合**。
+ *
+ * **我们额外保留的别名**（**老代码不用改**）：
+ *
+ * - **`one`** —— 等同 **`horizontal`**。
+ * - **`two`** —— 等同 **`horizontal`**，**默认两列**。
+ * - **`three`** —— 等同 **`horizontal`**，**默认三列**。
+ *
+ * **列数不是靠 `layout` 定的** —— **靠 `grid` / `ProFormGrid`**。
  */
-export type ProFormLayout = 'one' | 'two' | 'three' | 'inline';
+export type ProFormLayout =
+  | 'horizontal'
+  | 'vertical'
+  | 'inline'
+  | 'mixed'
+  //  ** 别名 ** ——  ** 老代码兼容 **。
+  | 'one'
+  | 'two'
+  | 'three';
 
 /**
  * 操作句柄。
@@ -121,6 +137,45 @@ export interface ProFormProps<T = any> {
     | undefined;
   /** 布局预设。 */
   layout?: ProFormLayout | undefined;
+  /**
+   *  ** 栅格列数 ** —— **24 栅格**。
+   *
+   *  ** ProComponents 的 `ProFormGrid` 用 `cols` 控制列数 **，
+   *  ** 我们的 `grid` 也支持 **。
+   */
+  gridCols?: number | undefined;
+  /**
+   *  ** 提交按钮的配置 **。
+   *
+   *  - **`false`** —— ** 不显示提交按钮 **。
+   *  - ** 对象 ** —— ** 自定义文案和按钮属性 **。
+   *
+   *  ** ProComponents 的 `submitter` **。
+   */
+  submitter?:
+    | false
+    | {
+        submitText?: React.ReactNode | undefined;
+        resetText?: React.ReactNode | undefined;
+        searchConfig?:
+          | { submitText?: React.ReactNode | undefined; resetText?: React.ReactNode | undefined }
+          | undefined;
+        submitButtonProps?: Record<string, unknown> | undefined;
+        resetButtonProps?: Record<string, unknown> | undefined;
+      }
+    | undefined;
+  /** 提交中。 */
+  loading?: boolean | undefined;
+  /** 值变化。 */
+  onValuesChange?:
+    | ((changed: Record<string, unknown>, values: Record<string, unknown>) => void)
+    | undefined;
+  /** 保留字段值 —— **删掉字段也不清空**。 */
+  preserve?: boolean | undefined;
+  /** 提交失败时滚动到第一个错误。 */
+  scrollToFirstError?: boolean | undefined;
+  /** 同步到 URL —— **表单状态进地址栏**。 */
+  syncToUrl?: boolean | undefined;
   /** 是否用栅格。 */
   grid?: boolean | undefined;
   /** 请求 —— **编辑态自动回填**。 */
@@ -143,10 +198,14 @@ export interface ProFormProps<T = any> {
  * 各布局对应的列数。
  */
 const LAYOUT_COLUMNS: Record<ProFormLayout, number> = {
+  horizontal: 1,
+  vertical: 1,
+  inline: 3,
+  mixed: 2,
+  //  ** 别名 **。
   one: 1,
   two: 2,
   three: 3,
-  inline: 3,
 };
 
 /**
@@ -162,8 +221,15 @@ export function ProForm<T = any>({
   actionRef,
   onFinish,
   onFinishFailed,
-  layout = 'two',
+  layout = 'horizontal',
   grid = true,
+  gridCols,
+  submitter,
+  loading: loadingProp,
+  onValuesChange,
+  preserve,
+  scrollToFirstError,
+  syncToUrl,
   request,
   params,
   labelWidth,
@@ -225,6 +291,42 @@ export function ProForm<T = any>({
     }
   };
 
+  /**
+   *  ** 同步到 URL **。
+   *
+   *  ** ProComponents 的 `syncToUrl` ** ——
+   *  ** 表单值的变化写进地址栏的查询参数 **，
+   *  ** 这样刷新页面 / 分享链接能还原表单 **。
+   *
+   *  ** 实现 ** ——
+   *  ** 监听值变化，把值序列化成 query string **，
+   *  ** 用 `history.replaceState` 更新（** 不刷新页面 **）**。
+   */
+  const serializedRef = React.useRef<string>('');
+
+  const handleValuesChange = React.useCallback(
+    (changed: Record<string, unknown>, values: Record<string, unknown>) => {
+      onValuesChange?.(changed, values);
+
+      if (!syncToUrl) return;
+
+      const search = new URLSearchParams();
+      for (const [key, value] of Object.entries(values)) {
+        if (value === null || value === undefined || value === '') continue;
+        search.set(key, String(value));
+      }
+
+      const next = search.toString();
+      //  ** 没变就不动地址栏 **。
+      if (next === serializedRef.current) return;
+      serializedRef.current = next;
+
+      const url = `${window.location.pathname}${next ? `?${next}` : ''}`;
+      window.history.replaceState(null, '', url);
+    },
+    [onValuesChange, syncToUrl],
+  );
+
   //  ** 要渲染的字段 **。
   const visibleColumns = React.useMemo(
     () => (columns ?? []).filter((column) => !column.hideInForm),
@@ -270,10 +372,15 @@ export function ProForm<T = any>({
     <div className={['ss-pro-form', className ?? ''].filter(Boolean).join(' ')}>
       <Form
         form={formInstance}
-        layout={layout === 'inline' ? 'horizontal' : 'vertical'}
+        layout={
+          layout === 'inline' ? 'horizontal' : layout === 'vertical' ? 'vertical' : 'horizontal'
+        }
         onFinish={handleFinish}
         onFinishFailed={onFinishFailed as never}
         {...(disabled !== undefined ? { disabled } : {})}
+        {...(onValuesChange || syncToUrl ? { onValuesChange: handleValuesChange } : {})}
+        {...(preserve !== undefined ? { preserve } : {})}
+        {...(scrollToFirstError !== undefined ? { scrollToFirstError } : {})}
         {...(layout === 'inline' ? { className: 'ss-pro-form-inline' } : {})}
       >
         {layout === 'inline' ? (
@@ -281,7 +388,9 @@ export function ProForm<T = any>({
         ) : grid ? (
           <div
             className="ss-pro-form-grid"
-            style={{ gridTemplateColumns: `repeat(${LAYOUT_COLUMNS[layout]}, minmax(0, 1fr))` }}
+            style={{
+              gridTemplateColumns: `repeat(${gridCols ?? LAYOUT_COLUMNS[layout]}, minmax(0, 1fr))`,
+            }}
           >
             {formContent}
           </div>
@@ -301,16 +410,36 @@ export function ProForm<T = any>({
          *  ** 让 AntD 把它当成表单项 **，
          *  ** 还能拿到校验状态 **。
          */}
-        {actions !== false ? (
+        {actions !== false && submitter !== false ? (
           <Form.Item className="ss-pro-form-actions" label={undefined}>
             <Space>
               {actions ?? (
                 <>
-                  <Button type="primary" htmlType="submit" loading={submitting || loading}>
-                    {t('common.action.submit')}
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    loading={submitting || loading || loadingProp === true}
+                    {...(submitter && typeof submitter === 'object'
+                      ? (submitter.submitButtonProps ?? {})
+                      : {})}
+                  >
+                    {submitter && typeof submitter === 'object'
+                      ? (submitter.submitText ??
+                        submitter.searchConfig?.submitText ??
+                        t('common.action.submit'))
+                      : t('common.action.submit')}
                   </Button>
-                  <Button onClick={() => formInstance.resetFields()}>
-                    {t('common.action.reset')}
+                  <Button
+                    onClick={() => formInstance.resetFields()}
+                    {...(submitter && typeof submitter === 'object'
+                      ? (submitter.resetButtonProps ?? {})
+                      : {})}
+                  >
+                    {submitter && typeof submitter === 'object'
+                      ? (submitter.resetText ??
+                        submitter.searchConfig?.resetText ??
+                        t('common.action.reset'))
+                      : t('common.action.reset')}
                   </Button>
                 </>
               )}

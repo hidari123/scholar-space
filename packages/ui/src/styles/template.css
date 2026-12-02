@@ -35,6 +35,37 @@
 }
 
 /* 错误提示 —— 请求失败时显示 */
+/* 套卡片模式 —— ProComponents 默认表格外面套一层卡片 */
+.ss-pro-table--card {
+  padding: 16px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-container);
+}
+
+.ss-pro-table--ghost {
+  padding: 0;
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.ss-pro-table-header-title {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ant-color-text);
+}
+
+.ss-pro-table-alert {
+  margin-bottom: 12px;
+}
+
+.ss-pro-table-footer {
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
 .ss-pro-table-error {
   padding: 10px 14px;
   border: 1px solid var(--color-border-subtle);
@@ -251,7 +282,108 @@
   color: var(--ant-color-text-tertiary);
 }
 
-/* 可选卡 */
+/* ── ProCard 扩展 ─────────────────────────────────────── */
+
+.ss-pro-card--inner {
+  background-color: var(--color-surface-sunken);
+}
+
+.ss-pro-card--center .ant-card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ss-pro-card--no-shadow {
+  box-shadow: none;
+}
+
+.ss-pro-card-head--bordered {
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.ss-pro-card-head--clickable {
+  cursor: pointer;
+}
+
+.ss-pro-card-tooltip {
+  margin-left: 4px;
+  color: var(--ant-color-text-tertiary);
+}
+
+.ss-pro-card-tooltip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.ss-pro-card-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.ss-pro-card--checked {
+  border-color: var(--ant-color-primary);
+}
+
+.ss-pro-card--row {
+  display: flex;
+  flex-direction: row;
+}
+
+.ss-pro-card--column {
+  display: flex;
+  flex-direction: column;
+}
+
+.ss-pro-card--wrap {
+  flex-wrap: wrap;
+}
+
+.ss-pro-card-loading {
+  padding: 8px 0;
+}
+
+/* ── StatisticCard 的 statistic + chart 布局 ─────────── */
+
+.ss-statistic-card-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ss-statistic-card-main[data-chart-placement="bottom"] {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ss-statistic-card-main[data-chart-placement="left"] {
+  flex-direction: row-reverse;
+}
+
+.ss-statistic-card-statistic {
+  flex: 1;
+  min-width: 0;
+}
+
+.ss-statistic-card-chart {
+  flex: none;
+  color: var(--ant-color-primary);
+}
+
+/* ── 可选卡（对齐 ProComponents）───────────────────────── */
+
 .ss-check-card {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
@@ -259,43 +391,119 @@
   width: 100%;
 }
 
+/**
+ * 单个卡 —— **ProComponents 的结构**。
+ *
+ * ** 和 `ProCard` 一样的外观 **，** 但多了「右上角折角标记」**。
+ */
 .ss-check-card-item {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  overflow: hidden;
   padding: 14px 16px;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
   background-color: var(--color-surface-container);
   text-align: left;
   cursor: pointer;
-  transition:
-    border-color var(--duration-fast) var(--ease-swift),
-    background-color var(--duration-fast) var(--ease-swift),
-    box-shadow var(--duration-fast) var(--ease-swift);
+  transition: all 0.3s var(--ease-swift);
 }
 
-.ss-check-card-item:hover:not(:disabled) {
-  border-color: var(--color-border-strong);
-  background-color: var(--color-surface-hover);
+/**
+ * 右上角的折角标记 —— **纯 CSS 三角**。
+ *
+ * **为什么用 CSS 三角而不是图标** ——
+ * **ProComponents 就是这么做的**（`CheckCard/style.js`）：
+ * ```
+ * '&:after': {
+ *   position: 'absolute',
+ *   insetBlockStart: 2,
+ *   insetInlineEnd: 2,
+ *   width: 0,
+ *   height: 0,
+ *   opacity: 0,
+ *   borderBlockBottom: '${radius + 4}px solid transparent',
+ *   borderInlineStart: '${radius + 4}px solid transparent',
+ *   borderStartEndRadius: '${radius}px',
+ * }
+ * ```
+ * ** 零 DOM、零图标、零 JS **。
+ */
+.ss-check-card-item::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  border-bottom: 14px solid transparent;
+  border-left: 14px solid transparent;
+  border-top-right-radius: var(--radius-card);
+  transition: opacity 0.3s var(--ease-swift);
+}
+
+.ss-check-card-item:hover:not([aria-disabled="true"]) {
+  border-color: var(--ant-color-primary);
 }
 
 .ss-check-card-item[data-active="true"] {
   border-color: var(--ant-color-primary);
   background-color: var(--ant-color-primary-bg);
-  box-shadow: 0 0 0 1px var(--ant-color-primary);
 }
 
-.ss-check-card-item:disabled {
-  opacity: 0.5;
+.ss-check-card-item[data-active="true"]::after {
+  opacity: 1;
+  border-top: 14px solid var(--ant-color-primary);
+}
+
+.ss-check-card-item[aria-disabled="true"] {
   cursor: not-allowed;
+  background-color: var(--color-surface-sunken);
+  border-color: var(--color-border-subtle);
+}
+
+.ss-check-card-item[aria-disabled="true"] .ss-check-card-title,
+.ss-check-card-item[aria-disabled="true"] .ss-check-card-desc {
+  color: var(--ant-color-text-disabled);
+}
+
+.ss-check-card-item[aria-disabled="true"] .ss-check-card-avatar {
+  opacity: 0.25;
+}
+
+.ss-check-card-cover {
+  overflow: hidden;
+  margin: -14px -16px 12px;
+}
+
+.ss-check-card-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ss-check-card-avatar {
+  flex: none;
+}
+
+.ss-check-card-detail {
+  flex: 1;
+  min-width: 0;
+}
+
+.ss-check-card-detail > div:not(:last-child) {
+  margin-bottom: 4px;
 }
 
 .ss-check-card-title {
+  overflow: hidden;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ant-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ss-check-card-desc {
@@ -495,6 +703,43 @@
   padding: 48px 0;
   text-align: center;
   color: var(--ant-color-text-tertiary);
+}
+
+/* ProList 扩展 */
+.ss-pro-list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ss-pro-list-toolbar-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ss-pro-list-error {
+  padding: 12px;
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-control);
+  color: var(--color-error);
+}
+
+.ss-pro-list--split .ss-pro-list-item {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.ss-pro-list--split .ss-pro-list-item:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.ss-pro-list--ghost {
+  background-color: transparent;
 }
 
 .ss-pro-list-pagination {

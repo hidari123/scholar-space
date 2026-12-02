@@ -27,19 +27,26 @@
 export type { GridColProps, GridContentProps, GridGutter, GridRowProps } from './grid-content';
 export { GridCol, GridContent, GridRow } from './grid-content';
 export type {
+  CheckCardGroupProps,
   CheckCardOption,
   CheckCardProps,
+  ProCardBreakpoint,
+  ProCardCollapsible,
+  ProCardColSpan,
   ProCardGroupProps,
+  ProCardGutter,
   ProCardProps,
   ProCardRatio,
   ProCardSplit,
   StatisticCardProps,
 } from './pro-card';
-export { CheckCard, ProCard, ProCardGroup, StatisticCard } from './pro-card';
+export { CheckCard, CheckCardGroup, ProCard, ProCardGroup, StatisticCard } from './pro-card';
 export type {
+  ProDescriptionsColumnRenderContext,
   ProDescriptionsProps,
   ProDescriptionsRequest,
   ProDescriptionsRequestResult,
+  ProDescriptionsRowRenderContext,
 } from './pro-descriptions';
 export { ProDescriptions } from './pro-descriptions';
 export type {
@@ -83,7 +90,7 @@ export {
   ProFormTreeSelect,
 } from './pro-form-fields';
 export { ProFormGroup } from './pro-form-group';
-export type { ProListItem, ProListProps } from './pro-list';
+export type { ProListItem, ProListProps, ProListToolbarConfig } from './pro-list';
 export { ProList } from './pro-list';
 export type { ProSkeletonPage, ProSkeletonProps } from './pro-skeleton';
 export {

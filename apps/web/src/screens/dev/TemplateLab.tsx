@@ -12,7 +12,7 @@
 import {
   Button,
   Card,
-  CheckCard,
+  CheckCardGroup,
   Code,
   type FieldConfig,
   ProCard,
@@ -287,7 +287,7 @@ export function TemplateLab() {
       </Card>
 
       <Card title="CheckCard" bordered>
-        <CheckCard
+        <CheckCardGroup
           options={[
             { value: 'all', title: '全部', description: '所有论文' },
             { value: 'mine', title: '我的', description: '我参与的' },
