@@ -19,6 +19,7 @@
  * **自己写就是「丑 + 一堆边界情况」**。
  */
 
+import dayjs from 'dayjs';
 import * as React from 'react';
 import {
   Button,
@@ -101,6 +102,63 @@ export function useFieldOptions(
 }
 
 /**
+ *  ** 把字符串 / Date 转成 dayjs 对象 **。
+ *
+ *  ** 为什么必须有这一步 ** ——
+ *  **AntD 的 DatePicker 只认 dayjs 对象**。
+ *
+ *  **实测踩过的坑** ——
+ *  ```
+ *  TypeError: r(...).isValid is not a function
+ *    at Object.isValidate (rc-picker/lib/generate/dayjs.js)
+ *  ```
+ *  ** `rc-picker` 的 `isValidate` 是 `date => getUDayjs(date).isValid()` **，
+ *  ** 而 `getUDayjs` 遇到「不是 dayjs 实例」的值会原样返回 **，
+ *  ** 于是字符串的 `.isValid()` 就不存在了 **。
+ *
+ *  ** 而且这个错误只在 SSR 预渲染时炸** ——
+ *  ** 浏览器里 AntD 会先转换 **，
+ *  ** 所以「本地能跑、构建挂」的坑最难查 **。
+ *
+ *  @param value 原始值
+ * @returns dayjs 对象（**无效时返回 undefined**）
+ */
+function toDayjs(value: unknown): dayjs.Dayjs | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  if (dayjs.isDayjs(value)) return value;
+
+  //  ** 纯时间字符串（`14:30:00`）** ——
+  //  ** `dayjs('14:30:00')` 解析不出来（它要的是日期）**，
+  //  ** 所以补一个「今天」 **。
+  if (typeof value === 'string' && /^\d{1,2}:\d{2}(:\d{2})?$/.test(value)) {
+    const parsed = dayjs(`2000-01-01 ${value}`);
+    return parsed.isValid() ? parsed : undefined;
+  }
+
+  const parsed = dayjs(value as dayjs.ConfigType);
+  return parsed.isValid() ? parsed : undefined;
+}
+
+/**
+ *  ** 把 dayjs 对象转回字符串 **。
+ *
+ *  ** 为什么 ** ——
+ *  ** 表格 / 详情里显示的是字符串 **，
+ *  ** 表单里用的是 dayjs **，
+ *  ** 两者之间要有转换 **。
+ *
+ *  @param value dayjs 对象
+ * @param format 格式
+ * @returns 字符串
+ */
+function fromDayjs(value: unknown, format = 'YYYY-MM-DD'): string | undefined {
+  if (value === null || value === undefined) return undefined;
+  if (dayjs.isDayjs(value)) return value.format(format);
+  if (typeof value === 'string') return value;
+  return undefined;
+}
+
+/**
  * 可编辑控件的属性。
  */
 export interface FieldEditorProps<T = any> {
@@ -164,17 +222,51 @@ export function FieldEditor<T = any>({
       return <Input.TextArea rows={4} {...common} placeholder={placeholder} />;
     }
 
-    case 'code':
-    case 'jsonCode': {
+    case 'code': {
       return (
         <Input.TextArea
           rows={6}
           {...common}
+          placeholder={placeholder}
           style={{ fontFamily: 'var(--font-mono, monospace)' }}
         />
       );
     }
 
+    case 'jsonCode': {
+      /**
+       *  ** JSON 的值可能是对象 **，
+       *  ** 但输入框只能收字符串 **。
+       *
+       *  ** 所以：显示时 JSON 化，** 改动时把字符串解析回对象 **。
+       */
+      const text =
+        typeof value === 'string'
+          ? value
+          : value === undefined || value === null
+            ? ''
+            : JSON.stringify(value, null, 2);
+
+      return (
+        <Input.TextArea
+          rows={6}
+          {...common}
+          value={text}
+          placeholder={placeholder}
+          style={{ fontFamily: 'var(--font-mono, monospace)' }}
+          onChange={(event) => {
+            const raw = event.target.value;
+            //  ** 解析失败就原样存字符串 ** ——  ** 用户正在输入 **，
+            //  ** 中途的半截 JSON 不该报错 **。
+            try {
+              onChange?.(raw.trim() ? JSON.parse(raw) : undefined);
+            } catch {
+              onChange?.(raw);
+            }
+          }}
+        />
+      );
+    }
     case 'money':
     case 'digit':
     case 'percent':
@@ -305,25 +397,39 @@ export function FieldEditor<T = any>({
     case 'date':
     case 'dateTime':
     case 'fromNow': {
+      const format = valueType === 'dateTime' ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD';
       return (
-        <DatePicker showTime={valueType === 'dateTime'} style={{ width: '100%' }} {...common} />
+        <DatePicker
+          showTime={valueType === 'dateTime'}
+          style={{ width: '100%' }}
+          {...common}
+          value={toDayjs(value) ?? null}
+          onChange={(next) => onChange?.(fromDayjs(next, format))}
+        />
       );
     }
 
-    case 'dateWeek': {
-      return <DatePicker picker="week" style={{ width: '100%' }} {...common} />;
-    }
-
-    case 'dateMonth': {
-      return <DatePicker picker="month" style={{ width: '100%' }} {...common} />;
-    }
-
-    case 'dateQuarter': {
-      return <DatePicker picker="quarter" style={{ width: '100%' }} {...common} />;
-    }
-
+    case 'dateWeek':
+    case 'dateMonth':
+    case 'dateQuarter':
     case 'dateYear': {
-      return <DatePicker picker="year" style={{ width: '100%' }} {...common} />;
+      const picker =
+        valueType === 'dateWeek'
+          ? 'week'
+          : valueType === 'dateMonth'
+            ? 'month'
+            : valueType === 'dateQuarter'
+              ? 'quarter'
+              : 'year';
+      return (
+        <DatePicker
+          picker={picker}
+          style={{ width: '100%' }}
+          {...common}
+          value={toDayjs(value) ?? null}
+          onChange={(next) => onChange?.(fromDayjs(next))}
+        />
+      );
     }
 
     case 'dateRange':
@@ -344,12 +450,28 @@ export function FieldEditor<T = any>({
                 : undefined;
       //  ** 范围控件的 placeholder 是「两个」** ——  ** 拆出来单独传 **。
       const { placeholder: _p, ...rangeCommon } = common;
+      const rangeValue = Array.isArray(value)
+        ? ([toDayjs(value[0]), toDayjs(value[1])] as [
+            dayjs.Dayjs | undefined,
+            dayjs.Dayjs | undefined,
+          ])
+        : null;
+
       return (
         <DatePicker.RangePicker
           {...(picker ? { picker } : {})}
           showTime={valueType === 'dateTimeRange'}
           style={{ width: '100%' }}
           {...rangeCommon}
+          value={rangeValue}
+          onChange={(next) => {
+            if (!next) {
+              onChange?.(undefined);
+              return;
+            }
+            const fmt = valueType === 'dateTimeRange' ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD';
+            onChange?.([fromDayjs(next[0], fmt), fromDayjs(next[1], fmt)]);
+          }}
         />
       );
     }
@@ -357,10 +479,55 @@ export function FieldEditor<T = any>({
     case 'time':
     case 'timeRange': {
       if (valueType === 'time') {
-        return <TimePicker style={{ width: '100%' }} {...common} />;
+        return (
+          <TimePicker
+            style={{ width: '100%' }}
+            {...common}
+            value={toDayjs(value) ?? null}
+            onChange={(next) => onChange?.(fromDayjs(next, 'HH:mm:ss'))}
+          />
+        );
       }
       const { placeholder: _tp, ...timeRangeCommon } = common;
-      return <TimePicker.RangePicker style={{ width: '100%' }} {...timeRangeCommon} />;
+      const timeRangeValue = Array.isArray(value)
+        ? ([toDayjs(value[0]), toDayjs(value[1])] as [
+            dayjs.Dayjs | undefined,
+            dayjs.Dayjs | undefined,
+          ])
+        : null;
+      return (
+        <TimePicker.RangePicker
+          style={{ width: '100%' }}
+          {...timeRangeCommon}
+          value={timeRangeValue}
+          onChange={(next) => {
+            if (!next) {
+              onChange?.(undefined);
+              return;
+            }
+            onChange?.([fromDayjs(next[0], 'HH:mm:ss'), fromDayjs(next[1], 'HH:mm:ss')]);
+          }}
+        />
+      );
+    }
+
+    case 'progress': {
+      //  ** 进度条的值是 0~100 **。
+      return (
+        <InputNumber
+          style={{ width: '100%' }}
+          {...common}
+          min={0}
+          max={100}
+          value={typeof value === 'number' ? value : undefined}
+        />
+      );
+    }
+
+    case 'divider': {
+      //  ** 分割线在表单里没有意义 ** ——  ** 给个只读的提示 **。
+      //  ** `common` 里已经有 value 了 ** ——  ** 这里覆盖它 **。
+      return <Input {...common} disabled value="" placeholder="—" />;
     }
 
     case 'avatar': {
