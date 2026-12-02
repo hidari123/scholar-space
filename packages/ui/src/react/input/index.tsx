@@ -9,8 +9,9 @@
 
 import * as React from 'react';
 import { type ReactNode, useState } from 'react';
-import { Button, Flex, Input, Select, Space, Tag, Typography } from '../../antd';
+import { Button, Flex, Select, Space, Tag, Typography } from '../../antd';
 import { IconFilter } from '../atomic/icons';
+import { Input } from '../control';
 import { useSafeTranslate } from '../i18n-safe';
 import { FilterSheet } from '../mobile';
 import { useIsHydrated, useIsMobile } from '../mobile/breakpoint';
@@ -57,7 +58,15 @@ export function SearchBar({
     <Flex gap="small" align="center" style={{ width }}>
       <Input
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        /**
+         *  ** 换成我们自己的 `Input` 之后 **，
+         *  ** `onChange` 给的是「值」**，**不是事件 **。
+         *
+         *  ** 之前用的是 AntD 裸的 `Input` **，
+         *  ** 绕过了我们的组件 ** —— ** 没有 `ss-input` 样式 **、
+         *  ** 没有统一的主题 **、** 没有无障碍标签 **。
+         */
+        onChange={onChange}
         onPressEnter={submit}
         placeholder={placeholder}
         allowClear
@@ -290,7 +299,8 @@ export function TagInput({ value, onChange, placeholder, max = 20 }: TagInputPro
     <Space direction="vertical" size={4} style={{ width: '100%' }}>
       <Input
         value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+        //  ** 我们自己的 `Input` 的 `onChange` 给的是「值」**。
+        onChange={setDraft}
         onPressEnter={add}
         placeholder={placeholder}
         suffix={

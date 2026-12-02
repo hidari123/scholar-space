@@ -140,6 +140,8 @@ export default function LayoutPage() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [popover, setPopover] = useState(false);
   const [selected] = useState('overview');
+  //  ** 搜索框的值 ** —— ** 受控组件的值必须由 state 撑着 **。
+  const [searchValue, setSearchValue] = useState('');
 
   return (
     <div className="ss-gallery">
@@ -196,8 +198,14 @@ export default function LayoutPage() {
       <Group title="输入层 · 组合输入" hint="搜索栏 / 筛选栏 / 筛选下拉">
         <Cell label="搜索栏">
           <SearchBar
-            value=""
-            onChange={() => undefined}
+            /**
+             *  受控 —— 值要由 state 撑着。
+             *
+             *  之前写的是 `value=""`（写死的常量），
+             *  结果打字打不进去。
+             */
+            value={searchValue}
+            onChange={setSearchValue}
             placeholder="搜索论文、作者、项目"
             onSearch={() => undefined}
             width={280}

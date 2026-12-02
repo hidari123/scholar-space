@@ -613,8 +613,16 @@ export interface SelectOption {
 export interface SelectProps {
   /** 选项。*/
   options: SelectOption[];
-  /** 当前值。*/
+  /**
+   *  ** 当前值 **。
+   *
+   *  ** 不写 =「不受控」** —— ** 组件自己管状态 **。
+   */
   value?: string | undefined;
+  /**
+   *  ** 初始值 ** —— ** 不写 `value` 时用它 **。
+   */
+  defaultValue?: string | undefined;
   /** 变更回调。*/
   onChange?: ((value: string) => void) | undefined;
   /** 占位符。*/
@@ -644,6 +652,7 @@ export interface SelectProps {
 export function Select({
   options,
   value,
+  defaultValue,
   onChange,
   placeholder,
   size = 'lg',
@@ -663,6 +672,16 @@ export function Select({
     ...(option.disabled !== undefined ? { disabled: option.disabled } : {}),
   }));
 
+  /**
+   *  ** 受控 / 不受控 **。
+   *
+   *  ** 不受控时组件自己管状态 ** ——
+   *  ** 否则「不传 `value`」的用法会变成「永远选不中」**。
+   */
+  const [innerValue, setInnerValue] = React.useState(defaultValue);
+  const isControlled = value !== undefined;
+  const currentValue = isControlled ? value : innerValue;
+
   return (
     <AntSelect
       className={['ss-select', className ?? ''].filter(Boolean).join(' ')}
@@ -670,7 +689,7 @@ export function Select({
       // **可选属性全部条件展开**——
       //    `value: undefined` / `placeholder: undefined` / `mode: undefined`
 
-      {...(value !== undefined ? { value } : {})}
+      {...(currentValue !== undefined ? { value: currentValue } : {})}
       popupClassName="ss-select-dropdown"
       {...(placeholder !== undefined ? { placeholder } : {})}
       size={size === 'lg' ? 'middle' : 'small'}
@@ -679,18 +698,40 @@ export function Select({
       {...(multiple ? { mode: 'multiple' as const } : {})}
       options={antdOptions}
       {...(label ? { 'aria-label': label } : {})}
-      {...(onChange ? { onChange } : {})}
+      onChange={(next) => {
+        const nextValue = String(next);
+        //  ** 不受控时自己也更新 **。
+        if (!isControlled) setInnerValue(nextValue);
+        onChange?.(nextValue);
+      }}
     />
   );
 }
 
 export interface CheckboxProps {
-  /** 是否选中。*/
-  checked: boolean;
+  /**
+   *  ** 是否选中 **。
+   *
+   *  ** 不写 =「不受控」** —— ** 组件自己管状态 **。
+   *  ** 写了 =「受控」** —— ** 外部说了算 **。
+   */
+  checked?: boolean | undefined;
+  /**
+   *  ** 初始选中状态 ** —— ** 不写 `checked` 时用它 **。
+   */
+  defaultChecked?: boolean | undefined;
   /** 变更回调。*/
-  onChange: (checked: boolean) => void;
+  onChange?: ((checked: boolean) => void) | undefined;
   /** 标签。*/
   label?: ReactNode | undefined;
+  /**
+   *  ** 无障碍名称 ** —— ** 读屏软件读的 **。
+   *
+   *  ** 没有可见标签时必须给 **。
+   */
+  ariaLabel?: string | undefined;
+  /** 表单里的 name。*/
+  name?: string | undefined;
   /** 是否禁用。*/
   disabled?: boolean | undefined;
   /** 是否半选。*/
@@ -703,19 +744,38 @@ export interface CheckboxProps {
  */
 export function Checkbox({
   checked,
+  defaultChecked = false,
   onChange,
   label,
+  ariaLabel,
+  name,
   disabled = false,
   indeterminate = false,
   className,
 }: CheckboxProps) {
+  /**
+   *  ** 受控 / 不受控 **。
+   *
+   *  ** 不受控时组件自己管状态 ** ——
+   *  ** 否则「不传 `checked`」的用法会变成「永远选不中」**。
+   */
+  const [innerChecked, setInnerChecked] = React.useState(defaultChecked);
+  const isControlled = checked !== undefined;
+  const isChecked = isControlled ? checked : innerChecked;
+
   return (
     <AntCheckbox
       className={['ss-checkbox', className ?? ''].filter(Boolean).join(' ')}
-      checked={checked}
+      checked={isChecked}
       disabled={disabled}
       indeterminate={indeterminate}
-      onChange={(event) => onChange(event.target.checked)}
+      {...(name ? { name } : {})}
+      {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
+      onChange={(event) => {
+        //  ** 不受控时自己也更新 **。
+        if (!isControlled) setInnerChecked(event.target.checked);
+        onChange?.(event.target.checked);
+      }}
     >
       {label}
     </AntCheckbox>
@@ -725,12 +785,26 @@ export function Checkbox({
 export interface RadioProps {
   /** 选项组。*/
   options: SelectOption[];
-  /** 当前值。*/
+  /**
+   *  ** 当前值 **。
+   *
+   *  ** 不写 =「不受控」** —— ** 组件自己管状态 **。
+   */
   value?: string | undefined;
+  /**
+   *  ** 初始值 ** —— ** 不写 `value` 时用它 **。
+   */
+  defaultValue?: string | undefined;
   /** 变更回调。*/
   onChange?: ((value: string) => void) | undefined;
   /** 名称。*/
   name?: string | undefined;
+  /**
+   *  ** 无障碍名称 ** —— ** 读屏软件读的 **。
+   *
+   *  ** 单选组没有可见标签时必须给 **。
+   */
+  ariaLabel?: string | undefined;
   /** 是否禁用。*/
   disabled?: boolean | undefined;
   className?: string | undefined;
@@ -739,21 +813,42 @@ export interface RadioProps {
 /* *
  * ⑧ 单选组。
  */
-export function Radio({ options, value, onChange, name, disabled = false, className }: RadioProps) {
+export function Radio({
+  options,
+  value,
+  defaultValue,
+  onChange,
+  name,
+  ariaLabel,
+  disabled = false,
+  className,
+}: RadioProps) {
+  /**
+   *  ** 受控 / 不受控 **。
+   *
+   *  ** 不受控时组件自己管状态 ** ——
+   *  ** 否则「不传 `value`」的用法会变成「永远选不中」**。
+   */
+  const [innerValue, setInnerValue] = React.useState(defaultValue);
+  const isControlled = value !== undefined;
+  const currentValue = isControlled ? value : innerValue;
+
   return (
     <AntRadio.Group
       className={['ss-radio-group', className ?? ''].filter(Boolean).join(' ')}
-      value={value}
+      value={currentValue}
       {...(name ? { name } : {})}
+      {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
       disabled={disabled}
       // **`event.target.value` 可能是 undefined**——
       //    TS 的 RadioChangeEvent 把 target 标成可选。
       //    我们的 value 一定是 string，所以取不到就用空串兜底。
-      {...(onChange
-        ? {
-            onChange: (event: { target: { value?: string } }) => onChange(event.target.value ?? ''),
-          }
-        : {})}
+      onChange={(event: { target: { value?: string } }) => {
+        const next = event.target.value ?? '';
+        //  ** 不受控时自己也更新 **。
+        if (!isControlled) setInnerValue(next);
+        onChange?.(next);
+      }}
     >
       {options.map((option) => (
         <AntRadio
@@ -773,8 +868,16 @@ export function Radio({ options, value, onChange, name, disabled = false, classN
 export interface SegmentedControlProps {
   /** 选项。*/
   options: SelectOption[];
-  /** 当前值。*/
+  /**
+   *  ** 当前值 **。
+   *
+   *  ** 不写 =「不受控」** —— ** 组件自己管状态 **。
+   */
   value?: string | undefined;
+  /**
+   *  ** 初始值 ** —— ** 不写 `value` 时用它 **。
+   */
+  defaultValue?: string | undefined;
   /** 变更回调。*/
   onChange?: ((value: string) => void) | undefined;
   /** 尺寸。*/
@@ -797,21 +900,36 @@ export interface SegmentedControlProps {
 export function SegmentedControl({
   options,
   value,
+  defaultValue,
   onChange,
   size = 'lg',
   block = false,
   label,
   className,
 }: SegmentedControlProps) {
+  /**
+   *  ** 受控 / 不受控 **。
+   *
+   *  ** 不受控时组件自己管状态 **。
+   */
+  const [innerValue, setInnerValue] = React.useState(defaultValue);
+  const isControlled = value !== undefined;
+  const currentValue = isControlled ? value : innerValue;
+
   return (
     <AntSegmented
       className={['ss-segmented', className ?? ''].filter(Boolean).join(' ')}
       options={options.map((option) => ({ label: option.label, value: option.value }))}
-      value={value}
+      {...(currentValue !== undefined ? { value: currentValue } : {})}
       size={size === 'lg' ? 'middle' : 'small'}
       block={block}
       {...(label ? { 'aria-label': label } : {})}
-      {...(onChange ? { onChange: (next) => onChange(String(next)) } : {})}
+      onChange={(next) => {
+        const nextValue = String(next);
+        //  ** 不受控时自己也更新 **。
+        if (!isControlled) setInnerValue(nextValue);
+        onChange?.(nextValue);
+      }}
     />
   );
 }
@@ -853,16 +971,31 @@ export function SearchInput({
   // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
+  /**
+   *  ** 受控 / 不受控 **。
+   *
+   *  ** `value` 是 `undefined` 时不能往下传 **——
+   *  ** 传了 `undefined` 会让 `Input` 以为自己是受控的 **，
+   *  ** 结果就是「打不了字」**。
+   */
+  const [innerValue, setInnerValue] = React.useState('');
+  const isControlled = value !== undefined;
+  const currentValue = isControlled ? value : innerValue;
+
   return (
     <Input
       {...(className ? { className } : {})}
-      value={value}
+      value={currentValue}
       placeholder={placeholder}
       size={size}
       autoFocus={autoFocus}
       label={placeholder ?? t('common.action.search')}
-      {...(onChange ? { onChange } : {})}
-      {...(onSearch ? { onPressEnter: () => onSearch(value ?? '') } : {})}
+      onChange={(next) => {
+        //  ** 不受控时自己也更新 **。
+        if (!isControlled) setInnerValue(next);
+        onChange?.(next);
+      }}
+      {...(onSearch ? { onPressEnter: () => onSearch(currentValue) } : {})}
       prefix={<SearchGlyph />}
       {...(shortcut ? { suffix: <ShortcutBadge text={shortcut} /> } : {})}
     />

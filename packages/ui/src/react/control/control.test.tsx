@@ -124,6 +124,58 @@ describe('L2 控件组件', () => {
       expect(checkbox.checked).toBe(true);
     });
 
+    it('Checkbox 不受控时能自己勾选', () => {
+      // ** 不传 `checked` 就是不受控 **——
+      // ** 组件自己管状态 **，
+      // ** 否则「不传 checked」的用法会变成「永远选不中」**。
+      renderWithI18n(<Checkbox defaultChecked label="同意" />);
+      const checkbox = screen.getByRole('checkbox', { name: '同意' }) as HTMLInputElement;
+      expect(checkbox.checked).toBe(true);
+
+      checkbox.click();
+      expect(checkbox.checked).toBe(false);
+    });
+
+    it('Checkbox 不受控时也会回调 onChange', () => {
+      const onChange = vi.fn();
+      renderWithI18n(<Checkbox label="同意" onChange={onChange} />);
+      const checkbox = screen.getByRole('checkbox', { name: '同意' }) as HTMLInputElement;
+      expect(checkbox.checked).toBe(false);
+
+      checkbox.click();
+      expect(onChange).toHaveBeenCalledWith(true);
+      expect(checkbox.checked).toBe(true);
+    });
+
+    it('Checkbox 受控时以外部值为准', () => {
+      // ** 受控时组件不能自己改 **——
+      // ** 不然就成了「半受控」**，** 状态会两边跑 **。
+      const onChange = vi.fn();
+      renderWithI18n(<Checkbox checked={false} label="同意" onChange={onChange} />);
+      const checkbox = screen.getByRole('checkbox', { name: '同意' }) as HTMLInputElement;
+
+      checkbox.click();
+      expect(onChange).toHaveBeenCalledWith(true);
+      // ** 父组件没改 value **，** 视觉上就不该变 **。
+      expect(checkbox.checked).toBe(false);
+    });
+
+    it('Radio 不受控时能自己选中', () => {
+      renderWithI18n(
+        <Radio
+          options={[
+            { value: 'a', label: 'A' },
+            { value: 'b', label: 'B' },
+          ]}
+        />,
+      );
+      const radio = screen.getByRole('radio', { name: 'B' }) as HTMLInputElement;
+      expect(radio.checked).toBe(false);
+
+      radio.click();
+      expect(radio.checked).toBe(true);
+    });
+
     it('Radio 组渲染所有选项', () => {
       renderWithI18n(
         <Radio
@@ -151,6 +203,26 @@ describe('L2 控件组件', () => {
         />,
       );
       expect(screen.getByLabelText('模式')).toBeTruthy();
+    });
+
+    it('不受控时能自己切换', () => {
+      // ** 不传 `value` 就是不受控 **。
+      renderWithI18n(
+        <SegmentedControl
+          label="模式"
+          options={[
+            { value: 'a', label: 'A' },
+            { value: 'b', label: 'B' },
+          ]}
+        />,
+      );
+      // ** AntD 的 Segmented 用父节点的 `class` 表达选中 **。
+      const optionB = screen.getByText('B');
+      const itemB = optionB.closest('.ant-segmented-item');
+      expect(itemB?.className).not.toContain('ant-segmented-item-selected');
+
+      optionB.click();
+      expect(itemB?.className).toContain('ant-segmented-item-selected');
     });
   });
 
