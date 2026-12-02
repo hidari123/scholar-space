@@ -597,6 +597,15 @@ export function Spotlight({ children, className, style }: MotionPrimitiveProps) 
       style={
         {
           position: 'relative',
+          /**
+           * **`isolation: isolate`** ——
+           * ** 让 `z-index: -1` 的光晕只垫在「这个元素」内部 **，
+           * ** 不会掉到更外层的内容后面去 **。
+           *
+           * ** 没有它的话，光晕会跑到整个页面的最底下 **，
+           * ** 就看不见了 **。
+           */
+          isolation: 'isolate',
           ...(style ?? {}),
         } as MotionStyle
       }

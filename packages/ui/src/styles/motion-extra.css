@@ -357,13 +357,29 @@
  */
 .ss-pointer-glow {
   position: relative;
+  /**
+   * **`isolation: isolate`** ——
+   * ** 让 `z-index: -1` 的光晕只垫在「这个元素」内部 **，
+   * ** 不会掉到更外层的内容后面去 **。
+   */
+  isolation: isolate;
 }
 
 .ss-pointer-glow::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  /**
+   * ** `z-index: -1` —— 垫到最底层 **。
+   *
+   * ** 为什么 ** ——
+   * ** 原来是 `z-index: 0`**，
+   * ** 定位元素 + `z-index: 0` 会盖在「没定位」的内容上面 **，
+   * ** 而文字通常就是没定位的 **。
+   *
+   * ** 用户反馈：「鼠标跟随应该在所有组件的最下面」**。
+   */
+  z-index: -1;
   pointer-events: none;
   border-radius: inherit;
   opacity: 0;
@@ -657,6 +673,29 @@
 .ss-spotlight-glow {
   position: absolute;
   inset: 0;
+  /**
+   * ** `z-index: -1` —— 垫到最底层 **。
+   *
+   * ** 为什么必须是这样 ** ——
+   * ** 用户反馈：「鼠标跟随应该在所有组件的最下面，** ** 现在还是会挡住很多组件 **」。
+   *
+   * ** 实测（垫底之前）**：
+   * ```
+   * /dev/template-gallery => {
+   *   top: "SPAN",
+   *   overlays: [{ cls: "ss-spotlight-glow", op: "1", pos: "absolute" }]
+   * }
+   * ```
+   * ** 悬停时那层扫光就是最上面的元素 **，
+   * **`document.elementFromPoint()` 返回的是它，不是文字 **。
+   *
+   * ** 原因 **`z-index: auto`** —— ** 定位元素但没给 z-index **，
+   * ** 它会盖在「没定位」的内容上面 **，
+   * ** 而文字通常就是没定位的 **。
+   *
+   * ** `-1` 就能保证它在所有内容下面 **。
+   */
+  z-index: -1;
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;

@@ -25,7 +25,7 @@ import {
   Table,
 } from '../../antd';
 import { type IllustrationScene, illustrationUrl } from '../../illustrations';
-import { FadeIn, ScaleIn, Spotlight } from '../../motion/primitives';
+import { FadeIn, ScaleIn } from '../../motion/primitives';
 import { useColorScheme } from '../../theme/provider';
 import { radius, space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
@@ -316,7 +316,30 @@ export function Card({
           它已经处理好了鼠标位置追踪和 CSS 变量注入，
 **不要在这里重复实现**—— 之前的版本把事件挂在
           `pointer-events: none` 的光晕层上，永远收不到鼠标事件。 */}
-      <Spotlight
+      {/**
+       *  ** 不用 `Spotlight` 原语包装 **。
+       *
+       *  ** 为什么 ** ——
+       *  ** `Spotlight` 原语会自己渲染一层扫光 **，
+       *  ** 而且那层的 `data-visible` 绑的是「原语自己的 hovered」**，
+       *  ** 不是 `Card` 的 `spotlight` prop **。
+       *
+       *  ** 所以上次「`spotlight` 默认关」根本没生效 ** ——
+       *  ** 实测 **：
+       *  ```
+       *  /dev/template-gallery => {
+       *    top: "SPAN",
+       *    overlays: [{ cls: "ss-spotlight-glow", op: "1", pos: "absolute" }]
+       *  }
+       *  ```
+       *  ** 悬停时那层扫光盖在文字上面 **。
+       *
+       *  ** 现在：卡片里没有任何扫光层 **，
+       *  ** 悬停反馈只有「边框 + 阴影 + 抬升」**。
+       *
+       *  ** 要扫光的话显式用 `Spotlight` 原语 **（**它已经改成垫在最底层**）。
+       */}
+      <div
         style={{
           position: 'relative',
           // **抬升**—— 2px，配合阴影变化
@@ -347,7 +370,7 @@ export function Card({
          */}
 
         {children}
-      </Spotlight>
+      </div>
     </AntCard>
   );
 }
