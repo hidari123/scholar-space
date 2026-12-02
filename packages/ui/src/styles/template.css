@@ -551,3 +551,78 @@
   color: var(--ant-color-text);
   font-weight: 500;
 }
+
+/* ── 控件总览表（valueType × 3 模式）─────────────────── */
+
+.ss-gallery-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.ss-gallery-table-head,
+.ss-gallery-table-row {
+  display: grid;
+  grid-template-columns: 160px repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 10px 16px;
+  align-items: center;
+}
+
+.ss-gallery-table-head {
+  background-color: var(--color-surface-sunken);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ant-color-text-tertiary);
+}
+
+.ss-gallery-table-row {
+  border-top: 1px solid var(--color-border-subtle);
+  min-height: 44px;
+}
+
+.ss-gallery-table-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ss-gallery-note {
+  font-size: 11px;
+  color: var(--ant-color-text-tertiary);
+}
+
+.ss-gallery-table-cell {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* 窄屏 —— 四列变一列 */
+@media (width < 768px) {
+  .ss-gallery-table-head {
+    display: none;
+  }
+
+  .ss-gallery-table-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .ss-gallery-table-name {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .ss-gallery-table-cell::before {
+    content: attr(data-mode);
+    font-size: 11px;
+    color: var(--ant-color-text-tertiary);
+    min-width: 48px;
+  }
+}

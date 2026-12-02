@@ -73,6 +73,11 @@ const LABS = [
         desc: 'ProTable / ProForm —— 会自己取数、自己联动的模板组件',
       },
       {
+        href: '/dev/template-gallery',
+        title: '模板层控件总览',
+        desc: '46 种 valueType × 3 模式 + 29 个字段模板 + 8 个模板组件',
+      },
+      {
         href: '/dev/overlays',
         title: '浮层实验室',
         desc: 'Modal / Drawer / Sheet / Popover —— 会盖住页面的那些',
