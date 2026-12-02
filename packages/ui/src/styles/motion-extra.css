@@ -83,17 +83,6 @@
  **③ `--duration-slow`（500ms）太慢**——**鼠标已经移开了它还在动**。
  **解法**：**缩一点 + 抬一点 + 快一点 + 缓一点**。
  */
-/**
- **三个放大变体共用一套规则**——**避免特异度混乱**。
- *
- **为什么都用「`.ss-zoom-in-content`」**——
- **Biome 的 `noDescendingSpecificity`**——
- **「`.xx > *`」是 (0,1,0)，「`.xx .yy`」是 (0,2,0)**，
- **两者混着写，低的写在高的后面就永远不生效**。
- **统一成「容器 + 内容类」**，**特异度全部一致 (0,2,0)**。
- *
- **用法**：**把要缩放的内容包进 `.ss-zoom-in-content`**。
- */
 .ss-zoom-in-content {
   display: flex;
   flex-direction: column;
@@ -314,10 +303,6 @@
 /* *
  * 轻微抖动—— 错误时的反馈。
  */
-.ss-shake {
-  animation: ss-shake 380ms var(--ease-swift);
-}
-
 @keyframes ss-shake {
   0%,
   100% {
@@ -435,11 +420,6 @@
   /** 骨架微光 → 改成整体 opacity 呼吸**/
   .ss-skeleton-shimmer::after {
     animation: ss-shimmer-reduced 1.8s var(--ease-swift) infinite;
-  }
-
-  /** 抖动 → 改成背景色闪一下**/
-  .ss-shake {
-    animation: ss-shake-reduced 480ms var(--ease-swift);
   }
 
   /** 悬停 → 只变边框色，不位移**/

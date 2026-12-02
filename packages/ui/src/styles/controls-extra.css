@@ -303,39 +303,8 @@
   gap: 2px;
 }
 
-.ss-rate-star {
-  color: var(--ant-color-text-tertiary);
-  transition:
-    color var(--duration-fast) var(--ease-swift),
-    transform var(--duration-fast) var(--ease-spring);
-}
-
-.ss-rate-star:hover {
-  transform: scale(1.15);
-}
-
 /**
  **选中**——**规范：「选中渐变填充」**。
- */
-.ss-rate-star-active {
-  background-image: var(--gradient-primary);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-.ss-rate-star-preview {
-  color: var(--ant-color-primary);
-  opacity: 0.55;
-}
-
-/**
- **菜单本体**——**我们自己画的菜单**。
- *
- **为什么还有这个类**——
- **组件里 `<div className="ss-dropdown-panel ss-dropdown-menu">`**——
- **两个类都在，是为了「面板样式」和「菜单语义样式」分开**，
- **以后要改菜单排版只动 `.ss-dropdown-menu`**。
  */
 .ss-dropdown-menu {
   display: flex;

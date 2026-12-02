@@ -366,6 +366,16 @@ export function ButtonGroup({
 // ② 输入
 // ══════════════════════════════════════════════════════════
 
+/**
+ *  ** 表单控件的状态 **。
+ *
+ *  ** 「校验错了」必须有视觉反馈 **——
+ *  ** 不然用户根本不知道哪里填错了 **。
+ *
+ *  ** 和 AntD 的 `status` 对齐 **`'error' | 'warning'`**。
+ */
+export type ControlStatus = 'error' | 'warning' | undefined;
+
 export interface InputProps {
   /** 输入值。*/
   value?: string | undefined;
@@ -393,6 +403,15 @@ export interface InputProps {
   onPressEnter?: (() => void) | undefined;
   /** 无障碍标签。*/
   label?: string | undefined;
+  /**
+   *  ** 校验状态 ** —— ** `'error'` / `'warning'` **。
+   *
+   *  ** 「填错了」必须有视觉反馈 **，
+   *  ** 不然用户不知道哪里有问题 **。
+   */
+  status?: ControlStatus;
+  /** 外观变体 —— ** `'outlined'` / `'borderless'` / `'filled'` **。*/
+  variant?: 'outlined' | 'borderless' | 'filled' | undefined;
   className?: string | undefined;
   style?: React.CSSProperties | undefined;
 }
@@ -416,6 +435,8 @@ export function Input({
   autoFocus = false,
   onPressEnter,
   label,
+  status,
+  variant,
   className,
   style,
 }: InputProps) {
@@ -438,6 +459,8 @@ export function Input({
       {...(onChange ? { onChange: (event) => onChange(event.target.value) } : {})}
       {...(onPressEnter ? { onPressEnter } : {})}
       {...(label ? { 'aria-label': label } : {})}
+      {...(status ? { status } : {})}
+      {...(variant ? { variant } : {})}
       // **聚焦光圈**—— 让主题色参与过渡
       style={{
         ...(style ?? {}),
@@ -497,6 +520,10 @@ export interface TextareaProps {
   maxLength?: number | undefined;
   disabled?: boolean | undefined;
   label?: string | undefined;
+  /** 校验状态 —— **`'error'` / `'warning'`**。*/
+  status?: ControlStatus;
+  /** 外观变体 —— **`'outlined'` / `'borderless'` / `'filled'`**。*/
+  variant?: 'outlined' | 'borderless' | 'filled' | undefined;
   className?: string | undefined;
 }
 
@@ -554,6 +581,8 @@ export interface NumberInputProps {
    *    **「所有组件都要可配置」** ——  **要的时候传 `true` 开回来**。
    */
   controls?: boolean | undefined;
+  /** 校验状态 —— **`'error'` / `'warning'`**。*/
+  status?: ControlStatus;
   className?: string | undefined;
 }
 
@@ -570,6 +599,7 @@ export function NumberInput({
   disabled = false,
   label,
   controls = false,
+  status,
   className,
 }: NumberInputProps) {
   return (
@@ -585,6 +615,7 @@ export function NumberInput({
       {...(max !== undefined ? { max } : {})}
       {...(step !== undefined ? { step } : {})}
       {...(label ? { 'aria-label': label } : {})}
+      {...(status ? { status } : {})}
       // ** `controls` 默认关掉** ——
       //    **实测**：**AntD 6 的调节按钮  聚焦时展开， 露出两条竖线**。
       //    **理由见 `NumberInputProps.controls` 的注释**。
@@ -637,6 +668,8 @@ export interface SelectProps {
   multiple?: boolean | undefined;
   /** 无障碍标签。*/
   label?: string | undefined;
+  /** 校验状态 —— **`'error'` / `'warning'`**。*/
+  status?: ControlStatus;
   /** 额外的内联样式——**AntD 兼容**（业务代码传 `width: '100%'`）。*/
   style?: React.CSSProperties | undefined;
   className?: string | undefined;
@@ -660,6 +693,7 @@ export function Select({
   showSearch = false,
   multiple = false,
   label,
+  status,
   style,
   className,
 }: SelectProps) {
@@ -698,6 +732,7 @@ export function Select({
       {...(multiple ? { mode: 'multiple' as const } : {})}
       options={antdOptions}
       {...(label ? { 'aria-label': label } : {})}
+      {...(status ? { status } : {})}
       onChange={(next) => {
         const nextValue = String(next);
         //  ** 不受控时自己也更新 **。
@@ -924,6 +959,7 @@ export function SegmentedControl({
       size={size === 'lg' ? 'middle' : 'small'}
       block={block}
       {...(label ? { 'aria-label': label } : {})}
+      {...(status ? { status } : {})}
       onChange={(next) => {
         const nextValue = String(next);
         //  ** 不受控时自己也更新 **。

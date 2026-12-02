@@ -221,35 +221,6 @@
   overflow: hidden;
 }
 
-.ss-carousel-dots {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-/* 指示点—— 激活时渐变 + 放大 */
-.ss-carousel-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--ant-color-text) 32%, transparent);
-  transition:
-    width var(--duration-base) var(--ease-swift),
-    background-image var(--duration-base) var(--ease-swift),
-    transform var(--duration-base) var(--ease-swift);
-}
-
-.ss-carousel-dot[data-active="true"] {
-  width: 20px;
-  background-image: var(--gradient-primary);
-  transform: scale(1.05);
-}
-
 /* ---------- ⑥ PullToRefresh ---------- */
 
 .ss-pull-refresh {

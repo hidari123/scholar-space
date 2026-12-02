@@ -124,6 +124,19 @@ describe('L2 控件组件', () => {
       expect(checkbox.checked).toBe(true);
     });
 
+    it('Input 的 error 状态会传给 AntD', () => {
+      // ** 「填错了」必须有视觉反馈 **。
+      renderWithI18n(<Input status="error" label="邮箱" />);
+      const input = screen.getByLabelText('邮箱');
+      // ** AntD 的 error 状态会给容器加 `ant-input-status-error` **。
+      expect(input.closest('.ant-input-status-error')).toBeTruthy();
+    });
+
+    it('Select 的 error 状态会传给 AntD', () => {
+      renderWithI18n(<Select label="状态" status="error" options={[{ value: 'a', label: 'A' }]} />);
+      expect(screen.getByLabelText('状态').closest('.ant-select-status-error')).toBeTruthy();
+    });
+
     it('Checkbox 不受控时能自己勾选', () => {
       // ** 不传 `checked` 就是不受控 **——
       // ** 组件自己管状态 **，

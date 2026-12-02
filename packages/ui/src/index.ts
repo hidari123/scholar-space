@@ -282,6 +282,7 @@ export type {
   ButtonVariant,
   CheckboxProps,
   ControlGroupProps,
+  ControlStatus,
   InputProps as ControlInputProps,
   NumberInputProps,
   RadioProps,

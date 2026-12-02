@@ -805,34 +805,12 @@
 }
 
 /* ══════════════════════════════════════════════════════════
- * ⑦ Tabs—— 容器 + 内容区
- * ══════════════════════════════════════════════════════════ */
-/**
- **Tabs 容器**——**规范：「标签行 + 内容区」**。
+ * ⑦ Tabs
+ * ══════════════════════════════════════════════════════════
+ *
+ * ** 已经换成 AntD 的 `Tabs` 了 **。
+ *
+ * ** 原来这里是自研的「标签行 + 内容区」**，
+ * ** 现在由 AntD 自己管 **，
+ * ** 我们只保留渐变指示器 **（** 在 template.css 里 **）。
  */
-.ss-tabs-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/**
- **内容区**——**规范要求「标签页有内容」**。
- */
-.ss-tabs-content {
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--ant-color-text);
-}
-
-/**
- **标签按钮**——**悬停变色 + 选中加粗**。
- */
-.ss-tabs-wrap [role="tablist"] button {
-  position: relative;
-  transition: color var(--duration-fast) var(--ease-swift);
-}
-
-.ss-tabs-wrap [role="tablist"] button:hover {
-  color: var(--ant-color-primary);
-}
