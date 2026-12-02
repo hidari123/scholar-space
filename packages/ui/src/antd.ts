@@ -90,6 +90,7 @@ export {
   Breadcrumb,
   Button,
   Card,
+  Carousel,
   Cascader,
   Checkbox,
   Col,
@@ -137,5 +138,6 @@ export {
   theme,
   Upload,
 } from 'antd';
+export type { StatisticProps } from 'antd/es/statistic';
 //  **`SortOrder` 不在 `antd` 根导出里** ——  **它在 `antd/es/table/interface`**。
 export type { SortOrder } from 'antd/es/table/interface';

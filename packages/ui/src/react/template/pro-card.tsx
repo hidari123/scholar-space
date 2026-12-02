@@ -539,7 +539,13 @@ export function StatisticCard({
   footer,
   statistic,
   chart,
-  chartPlacement = 'right',
+  /**
+   *  ** 图表的位置 **。
+   *
+   *  ** ProComponents 的默认是「上下」** ——
+   *  **`chartPlacement` 默认是 `bottom`**。
+   */
+  chartPlacement = 'bottom',
   className,
 }: StatisticCardProps) {
   //  ** 趋势方向 ** ——  ** 没给就按正负判断 **。
@@ -608,7 +614,12 @@ export function StatisticCard({
       className={['ss-statistic-card', className ?? ''].filter(Boolean).join(' ')}
       styles={{ body: { padding: 16 } }}
     >
-      <div className="ss-statistic-card-main" data-chart-placement={chartPlacement}>
+      <div
+        className="ss-statistic-card-main"
+        //  ** ProComponents 的默认是「上下」** ——
+        //  ** 只有 `chartPlacement` 是 `left` / `right` 时才横向 **。
+        data-chart-placement={chartPlacement === 'bottom' ? 'bottom' : chartPlacement}
+      >
         <div className="ss-statistic-card-statistic">{statisticNode}</div>
         {chartNode ? <div className="ss-statistic-card-chart">{chartNode}</div> : null}
       </div>
@@ -770,6 +781,18 @@ export interface CheckCardGroupProps {
   options?: CheckCardOption[] | undefined;
   /** 当前值 —— **单选是字符串**，**多选是数组**。 */
   value?: string | string[] | undefined;
+  /**
+   *  ** 初始值 ** —— ** 不写 `value` 时用它 **。
+   *
+   *  ** 为什么加 ** ——
+   *  ** ProComponents 的 `CheckCard.Group` 没有这个 **，
+   *  ** 但 `CheckCard` 有 `defaultChecked` **。
+   *
+   *  ** 不写 `value` 又不写 `defaultValue` **，
+   *  ** 就只能看别人给不给 `onChange` **——
+   *  ** 「点击没反应」就是这么来的 **。
+   */
+  defaultValue?: string | string[] | undefined;
   /** 值变化。 */
   onChange?: ((value: string | string[]) => void) | undefined;
   /** 多选。 */
@@ -795,18 +818,44 @@ export interface CheckCardGroupProps {
 export function CheckCardGroup({
   options = [],
   value,
+  defaultValue,
   onChange,
   multiple = false,
   bordered = true,
   loading = false,
   className,
 }: CheckCardGroupProps) {
+  /**
+   *  ** 选项数组要缓存 **。
+   *
+   *  ** 为什么 ** ——
+   *  ** 调用方每次渲染都写 `options={[...]}` **，
+   *  ** 那是新数组 **。
+   *  ** 如果直接依赖它 **，** 每次渲染都会重算 **。
+   *
+   *  ** 按「内容的 JSON」当 key ** —— ** 一样内容就复用 **。
+   */
+  const optionsKey = React.useMemo(() => JSON.stringify(options), [options]);
+  const stableOptions = React.useMemo(
+    () => JSON.parse(optionsKey) as CheckCardOption[],
+    [optionsKey],
+  );
+
+  /**
+   *  ** 内部状态 ** —— ** 只在「不受控」时用 **。
+   *
+   *  ** 受控（有 `value`）时以 `value` 为准 **。
+   */
+  const [innerValue, setInnerValue] = React.useState<string | string[] | undefined>(defaultValue);
+  const isControlled = value !== undefined;
+  const effectiveValue = isControlled ? value : innerValue;
+
   //  ** 当前选中的值 ** ——  ** 统一成数组 **。
   const selected = React.useMemo<string[]>(() => {
-    if (Array.isArray(value)) return value;
-    if (typeof value === 'string') return [value];
+    if (Array.isArray(effectiveValue)) return effectiveValue;
+    if (typeof effectiveValue === 'string') return [effectiveValue];
     return [];
-  }, [value]);
+  }, [effectiveValue]);
 
   const toggle = React.useCallback(
     (option: CheckCardOption): void => {
@@ -816,12 +865,16 @@ export function CheckCardGroup({
         const next = selected.includes(option.value)
           ? selected.filter((item) => item !== option.value)
           : [...selected, option.value];
+        //  ** 不受控时自己也更新 ** —— ** 点了就有反馈 **。
+        if (!isControlled) setInnerValue(next);
         onChange?.(next);
         return;
       }
+
+      if (!isControlled) setInnerValue(option.value);
       onChange?.(option.value);
     },
-    [multiple, onChange, selected],
+    [multiple, onChange, selected, isControlled],
   );
 
   return (
@@ -830,7 +883,7 @@ export function CheckCardGroup({
       data-bordered={bordered ? 'true' : 'false'}
       data-multiple={multiple ? 'true' : 'false'}
     >
-      {options.map((option) => (
+      {stableOptions.map((option) => (
         <CheckCard
           key={option.value}
           value={option.value}

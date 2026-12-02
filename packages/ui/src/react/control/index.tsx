@@ -14,7 +14,6 @@
 
 'use client';
 
-import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';
 import {
@@ -25,6 +24,7 @@ import {
   Radio as AntRadio,
   Segmented as AntSegmented,
   Select as AntSelect,
+  Tabs as AntTabs,
 } from '../../antd';
 import { duration, easing } from '../../motion/config';
 import { radius, space } from '../../tokens';
@@ -198,7 +198,42 @@ export function Button({
       block={block}
       loading={loading}
       disabled={disabled || loading}
-      danger={danger}
+      /**
+       * ** `danger` 传给 AntD ** —— ** AntD 自己有完整的 danger 变量体系 **。
+       *
+       * ** 为什么还额外传 `color="danger"` ** ——
+       * ** AntD 6 的 `Button` 有 `color` 属性 **，
+       * ** 它是「一等公民语义色」**（**`'default' | 'primary' | 'danger' | 'blue' | ...`**），
+       * ** 比 `danger` 布尔更细 **。
+       *
+       * ** 传了它 **，** AntD 会生成 `ant-btn-color-danger` **，
+       * ** 我们就能拿到 AntD 的 `--ant-btn-*-danger` 那一套变量 **，
+       * ** 不用再靠选择器特异度去跟 AntD 抢 **。
+       */
+      /**
+       * ** `danger` 传 `isDanger` 而不是原始的 `danger` 属性 **。
+       *
+       * ** 为什么 ** ——
+       * ** 「危险」有三条路 **：`variant="danger"` / `variant="danger-solid"` / `danger` 属性 **。
+       * ** 原始 `danger` 属性只覆盖第三条 **，
+       * ** `variant="danger"` 的人拿到的 `danger` 是 `false` **。
+       *
+       * ** AntD 的逻辑 **（`node_modules/antd/es/button/Button.js`）：
+       * ```js
+       * if (color && variant) return [color, variant];
+       * if (type || danger) {
+       *   const colorVariantPair = ButtonTypeMap[mergedType] || [];
+       *   if (danger) return ['danger', colorVariantPair[1]];
+       *   return colorVariantPair;
+       * }
+       * ```
+       * ** `color` 单独给是走不到的 ** —— ** 必须有 `variant` 才行 **。
+       *
+       * ** 所以传 `isDanger` ** ——
+       * ** AntD 会生成 `ant-btn-color-dangerous` **，
+       * ** 我们就能拿到 AntD 的 danger 变量 **。
+       */
+      danger={isDanger}
       {...(icon ? { icon } : {})}
       onClick={onClick}
       htmlType={htmlType}
@@ -905,74 +940,6 @@ export interface TabItem {
   children?: React.ReactNode | undefined;
 }
 
-/* *
- * 内部—— 单个标签按钮。
- *
- * **为什么拆出来**——
- *   拆出来能把 `Tabs` 的认知复杂度降到 Biome 的上限（15）以内。
- */
-function TabButton({
-  item,
-  active,
-  fontSizeValue,
-  registerRef,
-  onSelect,
-}: {
-  /** 标签数据。*/
-  item: TabItem;
-  /** 是否选中。*/
-  active: boolean;
-  /** 字号。*/
-  fontSizeValue: number;
-  /** 注册 ref（用于指示条定位）。*/
-  registerRef: (element: HTMLButtonElement | null) => void;
-  /** 点击回调。*/
-  onSelect: () => void;
-}) {
-  return (
-    <button
-      ref={registerRef}
-      type="button"
-      role="tab"
-      aria-selected={active}
-      disabled={item.disabled}
-      onClick={onSelect}
-      style={{
-        position: 'relative',
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 6,
-        padding: `${space.sm}px 0`,
-        border: 'none',
-        background: 'transparent',
-        cursor: item.disabled ? 'not-allowed' : 'pointer',
-        opacity: item.disabled ? 0.5 : 1,
-        color: active ? 'var(--ant-color-primary)' : 'var(--ant-color-text-secondary)',
-        fontSize: fontSizeValue,
-        fontWeight: active ? 500 : 400,
-        transition: `color ${duration.fast}ms ${easing.swift}`,
-      }}
-    >
-      {item.icon}
-      {item.label}
-      {item.count !== undefined ? (
-        <span
-          style={{
-            padding: '0 4px',
-            borderRadius: radius.full,
-            background: active ? 'var(--ant-color-primary-bg)' : 'var(--ant-color-fill-quaternary)',
-            color: active ? 'var(--ant-color-primary)' : 'var(--ant-color-text-tertiary)',
-            fontSize: 11,
-            lineHeight: '16px',
-          }}
-        >
-          {item.count}
-        </span>
-      ) : null}
-    </button>
-  );
-}
-
 export interface TabsProps {
   /** 标签项。*/
   items: TabItem[];
@@ -993,6 +960,29 @@ export interface TabsProps {
  * **自己画指示条**—— AntD 的 Tabs 指示条是 CSS 过渡，
  *    我们用 motion 的弹簧动画，滑动更跟手。
  */
+/**
+ * 标签页 —— **基于 AntD 的 `Tabs`**。
+ *
+ * ======================================================================
+ * 为什么改成 AntD
+ * ======================================================================
+ *
+ * **之前自研的是「指示条跟随选中项」** —— ** 用 `ResizeObserver` 量位置 **，
+ * ** 再用 `motion` 的 `layout` 让它滑过去 **。
+ *
+ * **AntD 6 的 `Tabs` 自带 `ink` 指示器 **：
+ * - ** 宽度跟着标签文字宽度变 **（** 和我们自研的一样 **）。
+ * - ** 自己处理 `ResizeObserver` **（** 标签换行、容器变化 **）。
+ * - ** 键盘导航 **（** 左右方向键切换 **）。
+ * - ** `role="tablist"` / `aria-selected` ** —— ** 不用自己写 **。
+ *
+ * ** 视觉差异 **：
+ * - ** AntD 的指示器用主色 **，** 我们自研的用「主渐变 + 光晕」**。
+ * - ** 可以用 CSS 覆盖 AntD 的指示器 **，** 保留渐变效果 **。
+ *
+ * @param props 组件属性
+ * @returns 渲染结果
+ */
 export function Tabs({
   items,
   activeKey,
@@ -1001,105 +991,21 @@ export function Tabs({
   block = false,
   className,
 }: TabsProps) {
-  const [indicator, setIndicator] = React.useState<{ left: number; width: number } | null>(null);
-  const listRef = React.useRef<HTMLDivElement>(null);
-  const itemRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
-
-  // **指示条跟随选中项**—— 首次渲染和窗口变化时重算
-  // **重算触发器**——
-  //   标签列表变化时把它 +1，触发下面的 effect 重算指示条位置。
-  // **为什么不用 `items` 做依赖**——
-  //   数组每次渲染都是新引用 → effect 会无限重跑。
-  // **为什么不用 `items.length`**——
-  //   Biome 的 useExhaustiveDependencies 判定它是「多余依赖」
-  //（它分析不出标签数量变化也需要重算）。
-  // **用一个显式的 tick 状态**，语义清晰。
-  const [measureTick, setMeasureTick] = React.useState(0);
-  const itemCount = items.length;
-
-  // **标签数量变化时触发重算**——
-  // biome-ignore lint/correctness/useExhaustiveDependencies: itemCount 是刻意的依赖
-  React.useEffect(() => {
-    setMeasureTick((tick) => tick + 1);
-  }, [itemCount]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: measureTick 是刻意的依赖
-  React.useEffect(() => {
-    const update = () => {
-      const element = itemRefs.current[activeKey];
-      const list = listRef.current;
-      if (!element || !list) return;
-      const listRect = list.getBoundingClientRect();
-      const itemRect = element.getBoundingClientRect();
-      setIndicator({
-        left: itemRect.left - listRect.left,
-        width: itemRect.width,
-      });
-    };
-
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, [activeKey, measureTick]);
-
-  const fontSizeValue = size === 'lg' ? 14 : 13;
-
-  // 当前选中的标签—— 用来渲染内容区
-  const activeItem = items.find((item) => item.key === activeKey);
-
   return (
-    <div className={['ss-tabs-wrap', className ?? ''].filter(Boolean).join(' ')}>
-      <div
-        ref={listRef}
-        role="tablist"
-        style={{
-          position: 'relative',
-          display: 'flex',
-          gap: space.lg,
-          borderBottom: '1px solid var(--ant-color-border-secondary)',
-          width: block ? '100%' : undefined,
-        }}
-      >
-        {items.map((item) => (
-          <TabButton
-            key={item.key}
-            item={item}
-            active={item.key === activeKey}
-            fontSizeValue={fontSizeValue}
-            registerRef={(element) => {
-              itemRefs.current[item.key] = element;
-            }}
-            onSelect={() => onChange(item.key)}
-          />
-        ))}
-
-        {indicator ? (
-          <motion.span
-            layout
-            aria-hidden
-            style={{
-              position: 'absolute',
-              bottom: -1,
-              left: indicator.left,
-              width: indicator.width,
-              height: 3,
-              borderRadius: '3px 3px 0 0',
-              // 规范: 滑动下划线带主渐变 + 光晕
-              backgroundImage: 'var(--gradient-primary)',
-              boxShadow: 'var(--glow-primary-sm)',
-            }}
-            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-          />
-        ) : null}
-      </div>
-
-      {/* 内容区—— TabItem.children */}
-      {activeItem?.children ? (
-        <div className="ss-tabs-content" role="tabpanel">
-          {activeItem.children}
-        </div>
-      ) : null}
-    </div>
+    <AntTabs
+      activeKey={activeKey}
+      onChange={(key) => onChange(String(key))}
+      items={items.map((item) => ({
+        key: item.key,
+        label: item.label,
+        children: item.children,
+        ...(item.disabled !== undefined ? { disabled: item.disabled } : {}),
+        ...(item.count !== undefined ? { label: item.label } : {}),
+      }))}
+      size={size === 'lg' ? 'middle' : 'small'}
+      {...(block ? { className: 'ss-tabs--block' } : {})}
+      className={['ss-tabs', className ?? ''].filter(Boolean).join(' ')}
+    />
   );
 }
 

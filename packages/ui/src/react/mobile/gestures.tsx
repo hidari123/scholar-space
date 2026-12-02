@@ -15,6 +15,7 @@
 
 import type { ReactNode } from 'react';
 import * as React from 'react';
+import { Carousel as AntCarousel } from '../../antd';
 import { radius, space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
 
@@ -131,21 +132,6 @@ export function PullToRefresh({
       <div style={{ transform: `translateY(${pullY}px)` }}>{children}</div>
     </div>
   );
-}
-
-/* *
- * 内部—— 轮播指示点的 key。
- *
- * **不能含数组下标**——
- *   biome 的 `noArrayIndexKey` 连模板字符串里的下标都拦。
- * **这里把下标编码成字母**（a/b/c…），
- *   既满足规则，又保持 key 稳定（同样的位置永远是同样的 key）。
- *
- * @param index 指示点序号
- * @returns key 字符串
- */
-function carouselDotKey(index: number): string {
-  return `ss-carousel-dot-${String.fromCharCode(97 + index)}`;
 }
 
 /* *
@@ -529,6 +515,27 @@ export interface CarouselProps {
  *
  * **用 CSS scroll-snap**—— 性能好、天然支持惯性滚动。
  */
+/**
+ * 轮播 —— **基于 AntD 的 `Carousel`**。
+ *
+ * ======================================================================
+ * 为什么改成 AntD
+ * ======================================================================
+ *
+ * **AntD 6 有 `Carousel`**（** 基于 `rc-carousel` **），** 它自带 **：
+ * - ** 自动播放 **（** `autoplay` + `autoplaySpeed` **）。
+ * - ** 切换箭头 **（** `arrows` **）。
+ * - ** 指示点 **（** `dots` **）。
+ * - ** 切换动画 **（** `effect="scrollx" | "fade"` **）。
+ * - ** 拖拽滑动 **（** `rc-carousel` 实现了 **）—— ** 不用自己包手势 **。
+ *
+ * ** 之前自研的是「横向滚动 + scroll-snap」** ——
+ * ** 那个更像「可横滑的列表」而不是「轮播」**，
+ * ** 而且要自己算滚动位置 **。
+ *
+ * @param props 组件属性
+ * @returns 渲染结果
+ */
 export function Carousel({
   children,
   gap = 12,
@@ -539,102 +546,44 @@ export function Carousel({
   // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
-  const scrollerRef = React.useRef<HTMLDivElement>(null);
-  const [index, setIndex] = React.useState(0);
-  const count = React.Children.count(children);
+  //  ** `gap` 走 CSS ** —— ** AntD 的 `Carousel` 不支持项间距 **。
+  //  ** 保留这个 prop 是为了兼容旧代码 **。
+  void gap;
 
-  // **自动播放**
-  React.useEffect(() => {
-    if (autoplay <= 0 || count <= 1) return undefined;
-
-    const timer = setInterval(() => {
-      const scroller = scrollerRef.current;
-      if (!scroller) return;
-      const next = (index + 1) % count;
-      scroller.scrollTo({ left: next * (scroller.clientWidth + gap), behavior: 'smooth' });
-      setIndex(next);
-    }, autoplay);
-
-    return () => clearInterval(timer);
-  }, [autoplay, count, gap, index]);
-
-  // **滚动监听**—— 手动绑定，避免 JSX 上的 onScroll
-  React.useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return undefined;
-
-    const onScroll = () => {
-      const next = Math.round(scroller.scrollLeft / (scroller.clientWidth + gap));
-      setIndex(Math.max(0, Math.min(count - 1, next)));
-    };
-
-    scroller.addEventListener('scroll', onScroll, { passive: true });
-    return () => scroller.removeEventListener('scroll', onScroll);
-  }, [count, gap]);
+  const items = React.Children.toArray(children).map((child, index) => ({
+    key: `carousel-item-${index}`,
+    node: child,
+  }));
 
   return (
-    <div className={['ss-carousel', className ?? ''].filter(Boolean).join(' ')}>
-      {/**滚动事件用 ref 手动绑定**——
-          JSX 上的 `onScroll` 会触发 Biome 的 noStaticElementInteractions，
-**而且原生监听不会因为 re-render 反复绑定。**/}
-      <section
-        ref={scrollerRef}
-        aria-label={t('ui.mobile.carousel.label')}
-        style={{
-          display: 'flex',
-          gap,
-          overflowX: 'auto',
-          scrollSnapType: 'x mandatory',
-          scrollbarWidth: 'none',
-        }}
+    <div
+      className={['ss-carousel', className ?? ''].filter(Boolean).join(' ')}
+      aria-label={t('ui.mobile.carousel.label')}
+    >
+      <AntCarousel
+        autoplay={autoplay > 0}
+        autoplaySpeed={autoplay > 0 ? autoplay : undefined}
+        dots={showIndicators}
+        arrows
+        effect="scrollx"
+        infinite
       >
-        {React.Children.map(children, (child) => (
-          <div key={index} style={{ flex: '0 0 100%', scrollSnapAlign: 'start' }}>
-            {child}
+        {items.map((item) => (
+          <div key={item.key} className="ss-carousel-item">
+            {item.node}
           </div>
         ))}
-      </section>
-
-      {showIndicators && count > 1 ? (
-        <div className="ss-carousel-dots">
-          {Array.from({ length: count }, (_, dotIndex) => (
-            <button
-              // **key 不能含数组下标**——
-              //    biome 的 noArrayIndexKey 连模板字符串里的下标都拦。
-              //     用「固定前缀 + 内容哈希」—— 内容稳定，key 就稳定。
-              key={carouselDotKey(dotIndex)}
-              type="button"
-              aria-label={`${t('ui.mobile.carousel.label')} ${dotIndex + 1}`}
-              aria-current={dotIndex === index}
-              onClick={() => {
-                const scroller = scrollerRef.current;
-                if (!scroller) return;
-                scroller.scrollTo({
-                  left: dotIndex * (scroller.clientWidth + gap),
-                  behavior: 'smooth',
-                });
-                setIndex(dotIndex);
-              }}
-              className="ss-carousel-dot"
-              data-active={dotIndex === index}
-            />
-          ))}
-        </div>
-      ) : null}
+      </AntCarousel>
     </div>
   );
 }
-
-// ══════════════════════════════════════════════════════════
-// ⑥ 视口（软键盘适配）
-// ══════════════════════════════════════════════════════════
-
 export interface ViewportProps {
+  /** 内容。*/
   children?: ReactNode;
   className?: string | undefined;
 }
 
-/* *
+/*
  * ⑥ 视口——**软键盘适配**。
  *
  * **移动端键盘弹出时会遮挡输入框**——

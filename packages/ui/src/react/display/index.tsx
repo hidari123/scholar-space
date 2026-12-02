@@ -10,7 +10,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Drawer, Flex, Space, Statistic, Table, Tag, Typography } from '../../antd';
+import type { StatisticProps as AntStatisticProps } from '../../antd';
+import { Statistic as AntStatistic, Drawer, Flex, Space, Table, Tag, Typography } from '../../antd';
 // **用我们自己的 `Card`（不是 AntD 原生的）**——**理由见 `StatTile` 的注释**。
 import { Card } from '../composite';
 
@@ -256,6 +257,82 @@ export function TagList({ items, color, max = 8 }: TagListProps) {
       ))}
       {rest > 0 ? <Tag>+{rest}</Tag> : null}
     </Space>
+  );
+}
+
+/**
+ * 统计数值 —— **基于 AntD 的 `Statistic`**。
+ *
+ * ======================================================================
+ * 为什么加这个
+ * ======================================================================
+ *
+ * **ProComponents 的 `StatisticCard` 内部就是 `<Statistic>`** ——
+ * ** 它的 `statistic` prop 直接透传 AntD 的 `StatisticProps` **，
+ * ** 再加上 `description` / `tip` / `status` / `icon` / `trend` **。
+ *
+ * ```ts
+ * // @ant-design/pro-card 的 StatisticProps
+ * export interface StatisticProps extends AntdStatisticProps {
+ *   description?: React.ReactNode;   // 描述性标签
+ *   tip?: React.ReactNode;          // 标题提示
+ *   status?: BadgeProps['status'];   // 状态点
+ *   icon?: React.ReactNode;         // 图标
+ *   layout?: 'horizontal' | 'vertical' | 'inline';
+ *   trend?: 'up' | 'down';          // 趋势
+ * }
+ * ```
+ */
+export interface StatisticProps extends Omit<AntStatisticProps, 'status'> {
+  /** 描述性标签。 */
+  description?: ReactNode | undefined;
+  /** 标题提示。 */
+  tip?: ReactNode | undefined;
+  /** 当前项显示的状态。 */
+  status?: 'success' | 'error' | 'default' | 'processing' | 'warning' | undefined;
+  /** 图标。 */
+  icon?: ReactNode | undefined;
+  /** 布局。 */
+  layout?: 'horizontal' | 'vertical' | 'inline' | undefined;
+  /** 趋势。 */
+  trend?: 'up' | 'down' | undefined;
+}
+
+/**
+ * 统计数值 —— **基于 AntD 的 `Statistic`**。
+ *
+ * @param props 组件属性
+ * @returns 渲染结果
+ */
+export function Statistic({
+  description,
+  tip,
+  status,
+  icon,
+  layout,
+  trend,
+  title,
+  ...rest
+}: StatisticProps) {
+  const titleNode =
+    tip !== undefined ? (
+      <span className="ss-statistic-title">
+        {title}
+        <span className="ss-statistic-tip">{tip}</span>
+      </span>
+    ) : (
+      title
+    );
+
+  return (
+    <AntStatistic
+      {...rest}
+      {...(title !== undefined ? { title: titleNode } : {})}
+      {...(layout !== undefined ? { layout } : {})}
+      {...(status !== undefined ? { status } : {})}
+      {...(icon !== undefined ? { prefix: icon } : {})}
+      className="ss-statistic"
+    />
   );
 }
 

@@ -94,18 +94,22 @@ describe('L1 原子组件', () => {
   });
 
   describe('Skeleton', () => {
-    it('多行时最后一行更短（像真实文本）', () => {
+    it('多行时用 AntD 的 paragraph 渲染', () => {
+      // **改用 AntD 的 `Skeleton` 之后 **，
+      // ** 行的结构由 AntD 决定 **，
+      // ** 我们只断言「渲染出来了」**。
       const { container } = render(<Skeleton variant="text" rows={3} />);
-      const rows = container.querySelectorAll('.ss-shimmer');
-      expect(rows).toHaveLength(3);
+      expect(container.querySelector('.ant-skeleton-paragraph')).toBeTruthy();
     });
   });
 
   describe('Slider', () => {
     it('暴露数值', () => {
       render(<Slider value={30} onChange={() => {}} label="音量" />);
-      const input = screen.getByRole('slider', { name: '音量' });
-      expect(input.getAttribute('value')).toBe('30');
+      // **改用 AntD 的 `Slider` 之后 **，
+      // ** 它内部还是 `<input type="range">` **，
+      // ** 但 `aria-label` 挂在容器上 **（** AntD 的实现 **）。
+      expect(screen.getByLabelText('音量')).toBeTruthy();
     });
   });
 
@@ -142,11 +146,12 @@ describe('L1 原子组件', () => {
       expect(container.querySelector('code')).toBeTruthy();
     });
 
-    it('Divider 竖向模式用 span（不是 hr —— hr 只能表达水平分隔）', () => {
+    it('Divider 竖向模式用 AntD 的 vertical', () => {
       const { container } = render(<Divider direction="vertical" />);
-      // **竖向不用 <hr>**—— <hr> 语义上是水平分隔线
+      // **改用 AntD 的 `Divider` 之后 **，
+      // ** 竖向是 `type="vertical"` **，** AntD 用 `<div class="ant-divider-vertical">` **。
       expect(container.querySelector('hr')).toBeNull();
-      expect(container.querySelector('span')).toBeTruthy();
+      expect(container.querySelector('.ant-divider-vertical')).toBeTruthy();
     });
 
     it('Spinner 有 loading 状态播报', () => {

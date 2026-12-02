@@ -38,6 +38,7 @@ import {
   type ProTableRequest,
   StatisticCard,
 } from '@scholarspace/ui';
+import * as React from 'react';
 import { useState } from 'react';
 
 /**
@@ -256,7 +257,28 @@ const ROWS: PaperRow[] = [
 /**
  * ** 模板层控件总览 **。
  */
+/**
+ * 头像组 / 卡片组的选项。
+ *
+ * **提到模块级 ** —— ** 每次渲染新建数组会让下游的重算 **。
+ */
+const CHECK_CARD_OPTIONS = [
+  { value: 'all', title: '全部', description: '所有论文' },
+  { value: 'mine', title: '我的', description: '我参与的' },
+  { value: 'cited', title: '被引用', description: '被引用过的' },
+];
+
+const CHECK_CARD_MULTI_OPTIONS = [
+  { value: 'a', title: '甲', description: '第一个' },
+  { value: 'b', title: '乙', description: '第二个' },
+  { value: 'c', title: '丙', description: '第三个', disabled: true },
+];
+
 export function TemplateGallery() {
+  //  ** 卡片组的选中状态 ** —— ** 受控 **。
+  const [checkValue, setCheckValue] = React.useState<string>('mine');
+  const [checkMultiValue, setCheckMultiValue] = React.useState<string[]>(['a', 'b']);
+
   const [values, setValues] = useState<Record<string, unknown>>({});
 
   /**
@@ -517,12 +539,9 @@ export function TemplateGallery() {
               选中的卡右上角有一个主色折角 —— 纯 CSS 三角，零图标。
             </p>
             <CheckCardGroup
-              options={[
-                { value: 'all', title: '全部', description: '所有论文' },
-                { value: 'mine', title: '我的', description: '我参与的' },
-                { value: 'cited', title: '被引用', description: '被引用过的' },
-              ]}
-              value="mine"
+              options={CHECK_CARD_OPTIONS}
+              value={checkValue}
+              onChange={(next) => setCheckValue(next as string)}
             />
           </section>
 
@@ -530,12 +549,9 @@ export function TemplateGallery() {
             <h3 className="text-title mb-2 font-semibold">CheckCard.Group —— 多选</h3>
             <CheckCardGroup
               multiple
-              options={[
-                { value: 'a', title: '甲', description: '第一个' },
-                { value: 'b', title: '乙', description: '第二个' },
-                { value: 'c', title: '丙', description: '第三个', disabled: true },
-              ]}
-              value={['a', 'b']}
+              options={CHECK_CARD_MULTI_OPTIONS}
+              value={checkMultiValue}
+              onChange={(next) => setCheckMultiValue(next as string[])}
             />
           </section>
 

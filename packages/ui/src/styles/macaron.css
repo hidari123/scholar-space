@@ -201,7 +201,24 @@
  * 颜色偏深、偏闷。
  * 现在用「浅色档 -> 主色 -> 深色档」，饱和度降下来。
  */
-.ss-avatar-gradient {
+/**
+ * 渐变变体 —— **必须比 AntD 的 `.ant-avatar` 更具体 **。
+ *
+ * **实测踩过**：** 改成 AntD 的 `Avatar` 之后 **，
+ * ** 渐变没了 **，** 全变成灰紫色 **。
+ *
+ * ** 原因 **：
+ * - ** AntD 的 `.ant-avatar` 设了 `background-color` **。
+ * - ** 我们的 `.ss-avatar-gradient` 特异度 (0,1,0) **，
+ *   ** 和 AntD 的 `.ant-avatar` 一样 **，
+ *   ** 后加载的 AntD 样式赢了 **。
+ *
+ * ** 解法 **：
+ * - ** 用 `.ant-avatar.ss-avatar-gradient` **（** (0,2,0) **）。
+ * - ** `background` 简写会同时设 `background-image` 和 `background-color` **，
+ *   ** 用它比分开写更稳 **。
+ */
+.ant-avatar.ss-avatar-gradient {
   background-image: linear-gradient(
     145deg,
     color-mix(in srgb, var(--ant-color-primary) 62%, #fff) 0%,
@@ -217,7 +234,7 @@
 /* *
  * 柔和底—— 淡色背景 + 主色字。
  */
-.ss-avatar-soft {
+.ant-avatar.ss-avatar-soft {
   background: var(--macaron-primary-bg);
   border: 1px solid var(--macaron-primary-border);
 }
@@ -492,94 +509,23 @@
  */
 .ss-avatar-group-rest {
   font-weight: 600;
+  /**
+   * ** 底色 **。
+   *
+   * ** 用户反馈：「头像组最后的 1 是什么」** ——
+   * ** 因为它「透明」**，** 看不出是个圆圈 **，
+   * ** 而且「+」号被前一个头像压住了 **。
+   *
+   * ** 现在**：** 底色 + 边框 **，** 明确是「还有 N 个」**。
+   */
+  background-color: var(--color-surface-sunken);
+  border: 1px solid var(--color-border-subtle);
+  box-sizing: border-box;
 }
 
 /* ══════════════════════════════════════════════════════════
  * Slider—— 轨道 + 手柄
  * ══════════════════════════════════════════════════════════ */
-
-/* *
- * 滑块本体。
- *
- * 为什么不用 input[type=range] 的原生样式
- *   Chrome 的原生手柄是系统蓝色，
- *    不管什么主题都是蓝的—— 而我们的轨道是主题色，
- *    粉色的轨道配蓝色的球，非常刺眼。
- *
- *   所以两条路：
- *   ① accent-color（最简单，但手柄还是系统样式）
- *   ② 完全自己画（::-webkit-slider-thumb + ::-moz-range-thumb）
- *    我们用 ②，两个浏览器都覆盖。
- *
- * 手柄的尺寸要和轨道粗细匹配
- *   轨道 6px -> 手柄 18px（比轨道粗 3 倍，视觉上才抓得住）
- *
- * **为什么 `padding` 和 `margin` 两个都要**——
- * **实测踩过两次坑**：
- * **第一次**：**什么都没做**——**手柄两端各偏 9px**。
- * **第二次**：**只给轨道加 `margin: 0 9px`**——**还是没对齐**！
- * **实测反推出的 Chrome 规则**（**用 CDP 截像素量出来的，不是猜的**）：
- *
- *    ```
- *   * 手柄中心行程 = paddingLeft + 手柄宽/2  …  (宽度 - paddingRight) - 手柄宽/2
- *   * 轨道伪元素   = 内容盒（= paddingLeft … 宽度 - paddingRight）
- *   * ```
- *
- * **所以**：
- * **给 `.ss-slider` 加 `padding: 0 9px`**→**手柄行程 = 18 … 182.5**；
- * **但轨道 = 内容盒 = 9 … 191.5**→**手柄比轨道端点内缩 9px**；
- * **再给轨道加 `margin: 0 9px`**→**轨道 = 18 … 182.5**
- * **正好和手柄行程完全重合**——**手柄中心落在轨道端点上**。
- *
- * **而且渐变断点也自动对上了**——
- * **渐变画在轨道伪元素上**，**轨道和手柄行程是同一个区间**，
- * **所以 `--ss-slider-percent` 直接用百分比就对了**，**不用换算**。
- *
- * **实测数据（滑块宽 200.5px / 手柄 18px）**——
- *    ```
- *   padding: 0 9px + 轨道 margin: 0 9px:
- *     轨道       = 18.0 .. 182.5
- *     手柄中心   = 18.0 .. 182.5    完全重合
- *   ```
- */
-.ss-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  /*
-**盒子高度 = 手柄高度（20px）**——
-**手柄是 `box-sizing: border-box` 的 20px**（**含 2px 白边**）。
-**盒子必须 ≥ 手柄，否则手柄会溢出**。
-   */
-  height: 20px;
-  /* Remove the browser default margin: 2px -- it offsets everything. */
-  margin: 0;
-  /*
-**半手柄的内缩（10px）**——**理由见上面的注释**。
-**手柄从 18px 变成了 20px（含边框），所以内缩也要跟着变**——
-**一半 = 10px**。
-   */
-  padding: 0 10px;
-  /* The track is drawn by the pseudo element, not the background. */
-  background: transparent;
-  outline: none;
-  cursor: pointer;
-  /*
-   * **`line-height` 是关键**——
-   * **用户反馈：「你没发现这个滑块还是不对吗！！！」**
-   * **实测根因**：
-   *    ```
-   *      Chrome 的 `::-webkit-slider-thumb` 是「按基线对齐」的，
-   * **不是「垂直居中」**。
-   *       盒子 20px 高、`line-height` 默认 24px（比盒子高），
-   * **基线落在盒子底部**，**手柄就跟着往下偏**。
-   *    ```
-   * **解法**：**`line-height: 20px`（= 盒子高度）**——
-   * **基线回到盒子底部，手柄就和轨道同心了**。
-   */
-  line-height: 20px;
-  transition: box-shadow var(--duration-base) var(--ease-swift);
-}
 
 .ss-slider::-webkit-slider-runnable-track {
   /*

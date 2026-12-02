@@ -16,7 +16,17 @@
 import { AnimatePresence, type MotionStyle, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';
-import { Badge as AntBadge, Tag as AntTag, Tooltip as AntTooltip } from '../../antd';
+import {
+  Avatar as AntAvatar,
+  Badge as AntBadge,
+  Divider as AntDivider,
+  Progress as AntProgress,
+  Skeleton as AntSkeleton,
+  Slider as AntSlider,
+  Switch as AntSwitch,
+  Tag as AntTag,
+  Tooltip as AntTooltip,
+} from '../../antd';
 import { FadeIn, Magnetic, ScaleIn } from '../../motion/primitives';
 import { radius, space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
@@ -43,29 +53,6 @@ import {
   IconUser,
   IconWarning,
 } from './icons';
-
-/**
- **滑块几何常量**——**必须和 `macaron.css` 里的值一致**。
- *
- **手柄直径**——**20px**（见 `::-webkit-slider-thumb`）。
- **轨道两端内缩**——**10px**（**半个手柄**，见 `::-webkit-slider-runnable-track`）。
- *
- **注意有两处 10px**——
- **① `.ss-slider` 的 `padding: 0 10px`**（**影响手柄行程**）；
- **② 轨道伪元素的 `margin: 0 10px`**（**影响轨道长度**）。
- **算轨道长度时两个都要减**，**少减一个就会差 7.5px**（**实测踩过**）。
- *
- **为什么手柄是 20px 而不是 18px**——
- **用户反馈：「你没发现这个滑块还是不对吗！！！」**。
- **旧值 18px + `border: 2px` = 实际 22px**（**border 不算进 width/height**），
- **而滑块盒子只有 20px**——**溢出 2px，Chrome 把它「向下对齐」**，
- **结果手柄偏下、白圈被切**。
- **现在**：`box-sizing: border-box` +**20px**——**边框算进尺寸，不溢出**。
- */
-const THUMB_SIZE = 20;
-const TRACK_INSET = 10;
-/** 轨道总缩进**——**padding + margin，各 10px × 2**。*/
-const TRACK_TOTAL_INSET = TRACK_INSET * 4;
 
 export type { AtmosphereProps, AtmosphereVariant } from './atmosphere';
 export { Atmosphere } from './atmosphere';
@@ -276,40 +263,16 @@ export function Avatar({
   ].join(' ');
 
   return (
-    <span
+    <AntAvatar
+      size={px}
+      shape={shape}
+      {...(status ? { status } : {})}
+      {...(color ? { style: { background: color } } : {})}
       className={baseClass}
-      style={{
-        width: px,
-        height: px,
-        fontSize,
-        ...(color ? { background: color } : {}),
-      }}
+      style={{ fontSize }}
     >
-      <span
-        className="inline-flex items-center justify-center w-full h-full overflow-hidden"
-        style={{ borderRadius: shape === 'square' ? 'inherit' : '9999px' }}
-      >
-        {children ?? initial}
-      </span>
-
-      {/* 状态点—— 右下角小圆点 + 描边分隔 */}
-      {status ? (
-        <span
-          aria-hidden
-          className="ss-avatar-status"
-          style={{
-            width: Math.max(7, Math.round(px * 0.26)),
-            height: Math.max(7, Math.round(px * 0.26)),
-            background:
-              status === 'online'
-                ? 'var(--ant-color-success)'
-                : status === 'busy'
-                  ? 'var(--ant-color-warning)'
-                  : 'var(--ant-color-text-tertiary)',
-          }}
-        />
-      ) : null}
-    </span>
+      {children ?? initial}
+    </AntAvatar>
   );
 }
 
@@ -362,8 +325,15 @@ export function AvatarGroup({ people, sizeToken = 'sm', max = 4, className }: Av
                      ss-surface-hover ss-text-tertiary text-caption font-medium"
           style={{
             marginLeft: -overlap,
-            width: avatarSize[sizeToken],
+            //  ** z-index 要最高 ** ——
+            //  ** 否则会被前一个头像压住 **，
+            //  ** 只露出右边的「1」**，** 「+」号没了 **。
+            //
+            //  ** 用户反馈：「头像组最后的 1 是什么」**。
+            zIndex: shown.length + 1,
+            minWidth: avatarSize[sizeToken],
             height: avatarSize[sizeToken],
+            padding: '0 4px',
           }}
         >
           {`+${rest}`}
@@ -678,76 +648,15 @@ export function Divider({
   style,
   className,
 }: DividerProps) {
-  const base: React.CSSProperties = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 12,
-    color: 'var(--ant-color-text-tertiary)',
-    fontSize: 12,
-  };
-
-  if (direction === 'vertical') {
-    return (
-      <span
-        {...(className ? { className } : {})}
-        // **竖向分割线用 <span>**——
-        //    <hr> 只能表达水平分隔，竖向的用 span 视觉表达就够了
-        style={{
-          display: 'inline-block',
-          width: 1,
-          height: '1em',
-          margin: '0 4px',
-          verticalAlign: 'middle',
-          borderLeft: dashed
-            ? '1px dashed var(--ant-color-border)'
-            : '1px solid var(--ant-color-border)',
-          ...(style ?? {}),
-        }}
-      />
-    );
-  }
-
   return (
-    <div
-      {...(className ? { className } : {})}
-      style={{
-        ...base,
-        width: '100%',
-        margin: '16px 0',
-        ...(style ?? {}),
-      }}
+    <AntDivider
+      {...(direction === 'vertical' ? { type: 'vertical' } : {})}
+      dashed={dashed}
+      className={['ss-divider', className ?? ''].filter(Boolean).join(' ')}
+      {...(style ? { style } : {})}
     >
-      {children ? (
-        <>
-          <span
-            style={{
-              flex: 1,
-              borderTop: dashed
-                ? '1px dashed var(--ant-color-border)'
-                : '1px solid var(--ant-color-border)',
-            }}
-          />
-          <span>{children}</span>
-          <span
-            style={{
-              flex: 1,
-              borderTop: dashed
-                ? '1px dashed var(--ant-color-border)'
-                : '1px solid var(--ant-color-border)',
-            }}
-          />
-        </>
-      ) : (
-        <span
-          style={{
-            flex: 1,
-            borderTop: dashed
-              ? '1px dashed var(--ant-color-border)'
-              : '1px solid var(--ant-color-border)',
-          }}
-        />
-      )}
-    </div>
+      {children}
+    </AntDivider>
   );
 }
 
@@ -904,6 +813,31 @@ export interface ProgressProps {
  * **环形用 SVG 画**—— AntD 的 `Progress` 环形不支持内容插槽，
  *   而我们要在环中间放数字。
  */
+/**
+ * 进度条 —— **基于 AntD 的 `Progress`**。
+ *
+ * ======================================================================
+ * 为什么改成 AntD
+ * ======================================================================
+ *
+ * **AntD 6 有 `Progress`**，**而且它两种形态都有**：
+ * - **`type="line"`** —— ** 线条 **（** 我们的 `variant="bar"` **）。
+ * - **`type="circle"`** —— ** 环形 **（** 我们的 `variant="ring"` **）。
+ *
+ * ** 之前自研的理由是「AntD 的环形不支持内容插槽」** ——
+ * ** 但 AntD 6 的 `format` 属性就是干这个的 **：
+ * ```tsx
+ * <AntProgress type="circle" format={() => '72%'} />
+ * ```
+ *
+ * ** 而且 AntD 自带 **：
+ * - ** 无障碍属性 **`role="progressbar"` / `aria-valuenow`** —— ** 不用自己写 **。
+ * - ** `status="active"` 的流光 **。
+ * - ** `size` **、** `strokeWidth` **、** `showInfo` **。
+ *
+ * @param props 组件属性
+ * @returns 渲染结果
+ */
 export function Progress({
   percent = 0,
   variant = 'bar',
@@ -918,112 +852,27 @@ export function Progress({
 
   const clamped = Math.max(0, Math.min(100, percent));
 
-  const statusColor =
-    status === 'success'
-      ? 'var(--ant-color-success)'
-      : status === 'exception'
-        ? 'var(--ant-color-error)'
-        : 'var(--ant-color-primary)';
-
-  if (variant === 'ring') {
-    const stroke = Math.max(3, Math.round(size / 12));
-    const radiusValue = (size - stroke) / 2;
-    const circumference = 2 * Math.PI * radiusValue;
-
-    return (
-      <span
-        {...(className ? { className } : {})}
-        role="progressbar"
-        aria-valuenow={clamped}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={label ?? t('ui.atom.progress.label')}
-        style={{ position: 'relative', display: 'inline-flex', width: size, height: size }}
-      >
-        {/**SVG 标记为 aria-hidden**——
-            外层已经有 role="progressbar" + aria-label，
-            SVG 只是纯图形，重复标注反而会让屏幕阅读器念两遍。
-**Biome 的 noSvgWithoutTitle 规则**要求 SVG 有 title 或 role=img，
-            这里用 aria-hidden 表明它是装饰性的。 */}
-        <svg
-          width={size}
-          height={size}
-          aria-hidden="true"
-          focusable="false"
-          style={{ transform: 'rotate(-90deg)' }}
-        >
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radiusValue}
-            fill="none"
-            stroke="var(--ant-color-fill-secondary)"
-            strokeWidth={stroke}
-          />
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radiusValue}
-            fill="none"
-            stroke={statusColor}
-            strokeWidth={stroke}
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={circumference * (1 - clamped / 100)}
-            style={{ transition: 'stroke-dashoffset 280ms cubic-bezier(0.4, 0, 0.2, 1)' }}
-          />
-        </svg>
-        {showInfo ? (
-          <span
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: Math.max(10, Math.round(size / 5)),
-              fontWeight: 600,
-              color: statusColor,
-            }}
-          >
-            {Math.round(clamped)}%
-          </span>
-        ) : null}
-      </span>
-    );
-  }
+  //  ** AntD 的状态名 ** —— ** 我们的 `exception` 和它一样 **。
+  const antdStatus =
+    status === 'active'
+      ? 'active'
+      : status === 'success'
+        ? 'success'
+        : status === 'exception'
+          ? 'exception'
+          : 'normal';
 
   return (
-    <div
-      {...(className ? { className } : {})}
-      role="progressbar"
-      aria-valuenow={clamped}
-      aria-valuemin={0}
-      aria-valuemax={100}
+    <AntProgress
+      type={variant === 'ring' ? 'circle' : 'line'}
+      percent={clamped}
+      status={antdStatus}
+      showInfo={showInfo}
+      {...(size !== undefined ? { size } : {})}
+      {...(variant === 'ring' && showInfo ? { format: () => `${Math.round(clamped)}%` } : {})}
       aria-label={label ?? t('ui.atom.progress.label')}
-      style={{
-        position: 'relative',
-        height: size,
-        borderRadius: radius.full,
-        background: 'var(--ant-color-fill-secondary)',
-        overflow: 'hidden',
-      }}
-    >
-      <div
-        style={{
-          height: '100%',
-          width: `${clamped}%`,
-          borderRadius: radius.full,
-          background: statusColor,
-          // **active 状态加流光**—— 让用户知道还在跑
-          backgroundImage:
-            status === 'active'
-              ? 'linear-gradient(90deg, var(--ant-color-primary), var(--ant-color-primary-hover, var(--ant-color-primary)))'
-              : undefined,
-          transition: 'width 280ms cubic-bezier(0.4, 0, 0.2, 1)',
-        }}
-      />
-    </div>
+      className={['ss-progress', className ?? ''].filter(Boolean).join(' ')}
+    />
   );
 }
 
@@ -1048,6 +897,23 @@ export interface SwitchProps {
  *   AntD 的 `Switch` 尺寸固定，且开/关的颜色是写死的语义色；
  *   我们要让它跟随主题主色。
  */
+/**
+ * 开关 —— **基于 AntD 的 `Switch`**。
+ *
+ * ======================================================================
+ * 为什么改成 AntD
+ * ======================================================================
+ *
+ * **之前自研的理由是「AntD 的 Switch 尺寸固定」** ——
+ * ** 但 AntD 6 有 `size="small"` **，**而且它自带 **：
+ * - ** `role="switch"` + `aria-checked` ** —— ** 不用自己写 **。
+ * - ** 键盘操作 **（** Space 切换 **）。
+ * - ** 加载态 **（** `loading` **）。
+ * - ** 焦点环 **。
+ *
+ * @param props 组件属性
+ * @returns 渲染结果
+ */
 export function Switch({
   checked,
   onChange,
@@ -1059,47 +925,15 @@ export function Switch({
   // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
-  const width = size === 'small' ? 28 : 36;
-  const height = size === 'small' ? 16 : 20;
-  const knob = height - 4;
-
   return (
-    <button
-      {...(className ? { className } : {})}
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label ?? t('ui.atom.switch.on')}
+    <AntSwitch
+      checked={checked}
+      onChange={(next) => onChange(next)}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
-      style={{
-        position: 'relative',
-        display: 'inline-flex',
-        alignItems: 'center',
-        width,
-        height,
-        padding: 0,
-        border: 'none',
-        borderRadius: radius.full,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        opacity: disabled ? 0.5 : 1,
-        background: checked ? 'var(--ant-color-primary)' : 'var(--ant-color-fill-secondary)',
-        transition: 'background 200ms cubic-bezier(0.4, 0, 0.2, 1)',
-      }}
-    >
-      <span
-        style={{
-          position: 'absolute',
-          left: checked ? width - knob - 2 : 2,
-          width: knob,
-          height: knob,
-          borderRadius: '50%',
-          background: '#fff',
-          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.2)',
-          transition: 'left 200ms cubic-bezier(0.4, 0, 0.2, 1)',
-        }}
-      />
-    </button>
+      size={size === 'small' ? 'small' : 'default'}
+      aria-label={label ?? t('ui.atom.switch.on')}
+      className={['ss-switch', className ?? ''].filter(Boolean).join(' ')}
+    />
   );
 }
 
@@ -1142,6 +976,26 @@ export interface SliderProps {
  *   ```
  * **用 ResizeObserver 量轨道实际宽度**，**容器多窄都对**。
  */
+/**
+ * 滑块 —— **基于 AntD 的 `Slider`**。
+ *
+ * ======================================================================
+ * 为什么改成 AntD
+ * ======================================================================
+ *
+ * **之前自研的理由是「原生 `<input type="range">`」** ——
+ * ** 但 AntD 的 `Slider` 底层就是它 **，** 而且多了 **：
+ * - ** `tooltip` **—— ** 数值气泡 **（** 我们之前是自己在旁边写个数 **）。
+ * - ** `marks` **—— ** 刻度 **。
+ * - ** `range` **—— ** 双滑块 **。
+ * - ** 键盘操作 **、** 焦点环 **、** 禁用态 **。
+ *
+ * ** 之前自己算「渐变断点」的那段 JS 也能删了 **——
+ * ** AntD 自己在轨道上画渐变 **。
+ *
+ * @param props 组件属性
+ * @returns 渲染结果
+ */
 export function Slider({
   value,
   onChange,
@@ -1155,76 +1009,23 @@ export function Slider({
   // **文案走 i18n**—— 我们支持 12 种 UI 语言
   const t = useSafeTranslate();
 
-  const percent = ((value - min) / (max - min)) * 100;
-
-  // **轨道实际宽度**——**用 ResizeObserver 量，容器变了自动重算**
-  const trackRef = React.useRef<HTMLInputElement | null>(null);
-  const [trackWidth, setTrackWidth] = React.useState(0);
-
-  React.useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-
-    const measure = (): void => {
-      // **轨道宽度 = 元素宽 - padding(18px) - margin(18px)**
-      // **实测踩过：少减了一次 margin，渐变差了 7.5px**。
-      const w = el.getBoundingClientRect().width - TRACK_TOTAL_INSET;
-      setTrackWidth((prev) => (Math.abs(prev - w) > 0.5 ? w : prev));
-    };
-
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  // **渐变断点**——**换算成「轨道上的百分比」**
-  const fillPercent = React.useMemo(() => {
-    if (trackWidth <= 0) return percent;
-    const travel = trackWidth - THUMB_SIZE;
-    const offset = TRACK_INSET + travel * (percent / 100);
-    return (offset / trackWidth) * 100;
-  }, [percent, trackWidth]);
-
   return (
-    <span
-      {...(className ? { className } : {})}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 12, width: '100%' }}
-    >
-      <input
-        ref={trackRef}
-        type="range"
-        className="ss-slider"
+    <span className="ss-slider-wrap">
+      <AntSlider
+        value={value}
         min={min}
         max={max}
         step={step}
-        value={value}
-        aria-label={label ?? t('ui.atom.progress.label')}
-        onChange={(event) => onChange(Number(event.target.value))}
-        // 进度用 CSS 变量传给伪元素——
-        // 轨道渐变是 ::-webkit-slider-runnable-track 画的，
-        // 那个选择器拿不到 React 的 inline style，只能靠变量继承。
-        style={
-          {
-            flex: 1,
-            '--ss-slider-percent': `${percent}%`,
-            '--ss-slider-fill': `${fillPercent}%`,
-          } as React.CSSProperties
-        }
+        onChange={(next) => onChange(next)}
+        {...(showValue ? { tooltip: { formatter: (v) => `${v ?? ''}` } } : {})}
+        /**
+         * ** AntD 的 `Slider` 用 `ariaLabelForHandle` 给「手柄」加标签 **，
+         * ** 而不是 `aria-label` **（** 后者会挂在容器上 **）。
+         */
+        ariaLabelForHandle={label ?? t('ui.atom.progress.label')}
+        className={['ss-slider', className ?? ''].filter(Boolean).join(' ')}
       />
-      {showValue ? (
-        <span
-          style={{
-            minWidth: 40,
-            fontSize: 12,
-            fontVariantNumeric: 'tabular-nums',
-            color: 'var(--ant-color-text-secondary)',
-            textAlign: 'right',
-          }}
-        >
-          {value}
-        </span>
-      ) : null}
+      {showValue ? <span className="ss-slider-value">{value}</span> : null}
     </span>
   );
 }
@@ -1246,70 +1047,49 @@ export interface SkeletonProps {
  *
  * **微光扫过**—— 静态骨架会让人以为是加载卡住了。
  */
+
 export function Skeleton({ variant = 'text', width, height, rows = 3, className }: SkeletonProps) {
-  const shimmer = (
-    <span
-      style={{
-        display: 'block',
-        width: width ?? (variant === 'text' ? '100%' : 40),
-        height: height ?? (variant === 'text' ? 14 : variant === 'circle' ? 40 : 100),
-        borderRadius: variant === 'text' ? radius.sm : variant === 'circle' ? '50%' : radius.md,
-        background:
-          'linear-gradient(90deg, var(--ant-color-fill-secondary) 25%, var(--ant-color-fill-tertiary) 37%, var(--ant-color-fill-secondary) 63%)',
-        backgroundSize: '400% 100%',
-      }}
-      className="ss-shimmer"
+  const classes = ['ss-skeleton', className ?? ''].filter(Boolean).join(' ');
+
+  //  ** 文字形态用 AntD 的 `paragraph` ** —— ** 它自己处理「最后一行短一点」**。
+  if (variant === 'text') {
+    if (rows <= 1) {
+      return (
+        <AntSkeleton
+          active
+          title={false}
+          paragraph={false}
+          {...(width !== undefined ? { width } : {})}
+          {...(height !== undefined ? { height } : {})}
+          className={classes}
+        />
+      );
+    }
+
+    return <AntSkeleton active title={false} paragraph={{ rows }} className={classes} />;
+  }
+
+  //  ** 圆形 ** —— ** 用 `Skeleton.Avatar` **（** 它就是圆形的 **）。
+  if (variant === 'circle') {
+    return (
+      <AntSkeleton.Avatar
+        active
+        size={typeof width === 'number' ? width : 'default'}
+        shape="circle"
+        className={classes}
+      />
+    );
+  }
+
+  //  ** 矩形 ** —— ** 用 `Skeleton.Image` **（** 它是块状的 **）。
+  return (
+    <AntSkeleton.Image
+      active
+      {...(width !== undefined ? { width } : {})}
+      {...(height !== undefined ? { height } : {})}
+      className={classes}
     />
   );
-
-  if (variant !== 'text' || rows <= 1) {
-    return <span {...(className ? { className } : {})}>{shimmer}</span>;
-  }
-
-  return (
-    <span {...(className ? { className } : {})} style={{ display: 'grid', gap: 8 }}>
-      {/**不用 map + 数组下标做 key**——
-          biome 的 noArrayIndexKey 会拦（连模板字符串里的下标也算），
-          而且下标会随插入变化，React 会误认成同一项。
-**这里的行数是固定的骨架行，内容完全一样**——
-          所以直接用固定 key 的数组最合适。 */}
-      {skeletonRowKeys(rows).map((key, position) => (
-        <span
-          key={key}
-          style={{
-            display: 'block',
-            height: 14,
-            borderRadius: radius.sm,
-            // **最后一行短一点**—— 更像真实文本
-            width: position === rows - 1 ? '60%' : '100%',
-            background:
-              'linear-gradient(90deg, var(--ant-color-fill-secondary) 25%, var(--ant-color-fill-tertiary) 37%, var(--ant-color-fill-secondary) 63%)',
-            backgroundSize: '400% 100%',
-          }}
-          className="ss-shimmer"
-        />
-      ))}
-    </span>
-  );
-}
-
-/* *
- * 生成骨架行的固定 key。
- *
- * **为什么不用数组下标**——
- *   biome 的 `noArrayIndexKey` 会拦（连模板字符串里的下标也算）。
- * **这些 key 是稳定的**—— 骨架行没有业务含义，
- *   行数固定，内容一致，用「第几行」做 key 完全安全。
- *
- * @param rows 行数
- * @returns key 数组
- */
-function skeletonRowKeys(rows: number): string[] {
-  const keys: string[] = [];
-  for (let index = 0; index < rows; index += 1) {
-    keys.push(`ss-skeleton-row-${index}`);
-  }
-  return keys;
 }
 
 export interface AtomicPopoverProps {

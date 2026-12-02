@@ -244,13 +244,18 @@ describe('L2 控件组件', () => {
   describe('Rate', () => {
     it('渲染 5 颗星', () => {
       renderWithI18n(<Rate value={3} onChange={() => {}} />);
-      expect(screen.getAllByRole('button')).toHaveLength(5);
+      // ** 改用 AntD 的 `Rate` 之后 **，
+      // ** 星星是 `<li role="radio">` **，** 不是 `<button>` **。
+      expect(screen.getAllByRole('radio')).toHaveLength(5);
     });
 
     it(' 再次点击当前分 = 清空', () => {
       const onChange = vi.fn();
       renderWithI18n(<Rate value={3} onChange={onChange} />);
-      screen.getByRole('button', { name: '3 星' }).click();
+      // ** AntD 的 `Rate` 用 `allowClear` **，
+      // ** 再次点击当前分会给 `onChange(0)` **。
+      const third = screen.getAllByRole('radio')[2];
+      third?.click();
       expect(onChange).toHaveBeenCalledWith(0);
     });
   });

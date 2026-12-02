@@ -357,15 +357,38 @@
 
 /* ── StatisticCard 的 statistic + chart 布局 ─────────── */
 
+/**
+ * 统计卡的主区 —— **布局对齐 ProComponents**。
+ *
+ * **ProComponents 的 `StatisticCard/style.js`：
+ * ```
+ * '&-chart': {
+ *   display: 'flex',
+ *   flexDirection: 'column',
+ *   marginBlockStart: 8,
+ *   marginBlockEnd: 8,
+ *   '&-left':  { marginBlockStart: 0, marginInlineEnd: '16px' },
+ *   '&-right': { marginBlockStart: 0, marginInlineStart: '16px' },
+ * },
+ * '&-content': {
+ *   display: 'flex',
+ *   flexDirection: 'column',
+ *   '&-horizontal': { flexDirection: 'row' },
+ * },
+ * ```
+ *
+ * **默认是「上下」** —— ** 图表在数值下面 **。
+ */
 .ss-statistic-card-main {
   display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.ss-statistic-card-main[data-chart-placement="bottom"] {
   flex-direction: column;
   align-items: stretch;
+}
+
+.ss-statistic-card-main[data-chart-placement="left"],
+.ss-statistic-card-main[data-chart-placement="right"] {
+  flex-direction: row;
+  align-items: center;
 }
 
 .ss-statistic-card-main[data-chart-placement="left"] {
@@ -378,8 +401,32 @@
 }
 
 .ss-statistic-card-chart {
-  flex: none;
+  display: flex;
+  flex-direction: column;
+  margin-block: 8px;
   color: var(--ant-color-primary);
+}
+
+.ss-statistic-card-main[data-chart-placement="left"] .ss-statistic-card-chart {
+  margin-block: 0;
+  margin-inline-end: 16px;
+}
+
+.ss-statistic-card-main[data-chart-placement="right"] .ss-statistic-card-chart {
+  margin-block: 0;
+  margin-inline-start: 16px;
+}
+
+/* Statistic 组件 */
+.ss-statistic-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ss-statistic-tip {
+  color: var(--ant-color-text-tertiary);
+  font-size: 12px;
 }
 
 /* ── 可选卡（对齐 ProComponents）───────────────────────── */
@@ -509,6 +556,55 @@
 .ss-check-card-desc {
   font-size: 12px;
   color: var(--ant-color-text-secondary);
+}
+
+/* ── 换成 AntD 之后的补充样式 ─────────────────────────── */
+
+/* Slider —— AntD 的滑块 + 我们在旁边显示的数值 */
+.ss-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.ss-slider {
+  flex: 1;
+  min-width: 0;
+}
+
+.ss-slider-value {
+  min-width: 40px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ant-color-text-secondary);
+  text-align: right;
+}
+
+/* Tabs —— AntD 的 ink 指示器 + 我们的主渐变 */
+.ss-tabs .ant-tabs-ink-bar {
+  background-image: var(--gradient-primary);
+  box-shadow: var(--glow-primary-sm);
+}
+
+.ss-tabs--block .ant-tabs-nav-list {
+  width: 100%;
+}
+
+/* Carousel —— AntD 的轮播 + 我们的间距 */
+.ss-carousel .ant-carousel {
+  border-radius: var(--radius-card);
+}
+
+.ss-carousel-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Divider —— AntD 的文字分割线 */
+.ss-divider.ant-divider-with-text {
+  font-size: 12px;
 }
 
 /* ── GridContent ──────────────────────────────────────── */

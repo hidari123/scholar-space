@@ -219,7 +219,59 @@
  *
  **珊瑚红**——**用 `--macaron-error-text`**（**不是 AntD 的砖红**）。
  */
+/**
+ * 危险按钮（浅红底）—— **「次级危险」**（**删除、取消**）。
+ *
+ * ======================================================================
+ * 为什么用「覆盖 AntD 的变量」而不是「自己写 hover 规则」
+ * ======================================================================
+ *
+ * **用户反馈：「按钮的 danger 选中后变成 primary 颜色的边框和文字还有阴影了，
+ * 应该还是红色的边框和文字和阴影」**。
+ *
+ * **实测的病根** ——
+ * ```
+ * color:   rgb(148, 130, 237)   ← 紫色（primary），不是红色
+ * border:  rgb(148, 130, 237)   ← 紫色边框
+ * shadow:  ... 0.65 0.227 0.227 / 0.18   ← 阴影是红的
+ * ```
+ * **一半红一半紫**。
+ *
+ * **规则打架表** ——
+ * | 规则 | 特异度 | 设了什么 |
+ * | --- | --- | --- |
+ * | `.ant-btn.ss-btn-danger` | (0,2,0) | `color: 红`（**只在基态**） |
+ * | `.ant-btn.ss-btn-danger:hover:not(:disabled)` | (0,4,0) | `bg` / `border` / **`box-shadow`**，**但没有 `color`** |
+ * | `.ant-btn:not(:disabled):not(.ant-btn-disabled):hover` | (0,3,0) | **`color: var(--ant-btn-text-color-hover)`**（= primary 紫） |
+ *
+ * **关键**：**我们的 hover 规则没写 `color`** ——
+ * **AntD 的 (0,3,0) 赢了我们的基态 (0,2,0)** → **文字变紫**；
+ * **而 shadow 我们写了** → **(0,4,0) 赢** → **阴影是红的**。
+ *
+ * ======================================================================
+ * 解法
+ * ======================================================================
+ *
+ * **AntD 6 的 `Button` 有 `color` 属性** ——
+ * **它是一等公民语义色**（`'default' | 'primary' | 'danger' | 'blue' | ...`**），
+ * **比 `danger` 布尔更细**。
+ *
+ * **我们已经在组件里传了 `color="danger"`**，
+ * **AntD 会生成 `ant-btn-color-danger`**，
+ * **于是我们可以直接改 AntD 的变量** ——
+ * **AntD 的 `:hover` 规则自己就会拿到红色 **，
+ * **不用再跟它抢特异度 **。
+ */
 .ant-btn.ss-btn-danger {
+  /* **改 AntD 的变量 ** —— ** AntD 的 hover 规则自己会用 **。 */
+  --ant-btn-text-color: var(--macaron-error-text);
+  --ant-btn-text-color-hover: var(--macaron-error-text);
+  --ant-btn-border-color: color-mix(in srgb, var(--macaron-error-text) 26%, transparent);
+  --ant-btn-border-color-hover: color-mix(in srgb, var(--macaron-error-text) 42%, transparent);
+  --ant-btn-bg-color-hover: color-mix(in srgb, var(--macaron-error-text) 14%, transparent);
+  --ant-btn-active-bg-color: color-mix(in srgb, var(--macaron-error-text) 18%, transparent);
+  --ant-btn-active-border-color: color-mix(in srgb, var(--macaron-error-text) 52%, transparent);
+
   background-color: color-mix(in srgb, var(--macaron-error-text) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--macaron-error-text) 26%, transparent);
   color: var(--macaron-error-text);
@@ -232,6 +284,8 @@
 }
 
 .ant-btn.ss-btn-danger:hover:not(:disabled) {
+  /* **颜色也跟着走 AntD 的变量 ** —— ** 保证 hover 时也是红的 **。 */
+  color: var(--macaron-error-text);
   background-color: color-mix(in srgb, var(--macaron-error-text) 14%, transparent);
   border-color: color-mix(in srgb, var(--macaron-error-text) 42%, transparent);
   box-shadow: 0 2px 10px color-mix(in srgb, var(--macaron-error-text) 18%, transparent);
@@ -239,6 +293,7 @@
 }
 
 .ant-btn.ss-btn-danger:active:not(:disabled) {
+  color: var(--macaron-error-text);
   background-color: color-mix(in srgb, var(--macaron-error-text) 18%, transparent);
   border-color: color-mix(in srgb, var(--macaron-error-text) 52%, transparent);
   box-shadow: none;

@@ -12,7 +12,7 @@
 import { type MotionStyle, motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import * as React from 'react';
-import { Menu, type MenuProps, Upload } from '../../antd';
+import { Rate as AntRate, Menu, type MenuProps, Upload } from '../../antd';
 import { duration, easing } from '../../motion/config';
 import { radius, space } from '../../tokens';
 import { useSafeTranslate } from '../i18n-safe';
@@ -601,8 +601,26 @@ export interface RateProps {
   className?: string | undefined;
 }
 
-/* *
- * ⑥ 评分。
+/**
+ * 评分 —— **基于 AntD 的 `Rate`**。
+ *
+ * ======================================================================
+ * 为什么改成 AntD
+ * ======================================================================
+ *
+ * **之前自研的是「五个 `<button>` + `★` 字符」** ——
+ * ** AntD 的 `Rate` 自带 **：
+ * - ** 悬停预览 **（** 半颗星 **）。
+ * - ** 键盘操作 **。
+ * - ** `allowHalf` 半星 **。
+ * - ** `readOnly` **、** `disabled` **。
+ * - ** 正确的 `role="radiogroup"` **。
+ *
+ * ** 视觉差异 **：
+ * - ** 我们的星星是「纯文本 ★」**，** AntD 的是 SVG **，** 更清晰 **。
+ *
+ * @param props 组件属性
+ * @returns 渲染结果
  */
 export function Rate({
   value = 0,
@@ -611,77 +629,22 @@ export function Rate({
   allowClear = true,
   className,
 }: RateProps) {
-  // **文案走 i18n**—— 我们支持 12 种 UI 语言
-  const t = useSafeTranslate();
-
-  const [hovered, setHovered] = React.useState<number | null>(null);
-  const shown = hovered ?? value;
-
   return (
-    /** 用 <fieldset>**—— 这是一组评分按钮，fieldset 语义正确。
-**onMouseLeave 挂在 fieldset 上**—— 有语义角色的元素不会被
-       Biome 的 noStaticElementInteractions 拦。 */
-    <fieldset
-      {...(className ? { className } : {})}
-      // **设计语言类**——**星星容器**
+    <AntRate
+      value={value}
+      allowClear={allowClear}
+      /**
+       * ** AntD 的 `Rate` 没有 `readOnly` ** ——
+       * ** 它只有 `disabled` **。
+       *
+       * ** 但 `disabled` 会把星星变灰 **，
+       * ** 而「只读」应该是「正常显示、只是不能改」**。
+       *
+       * ** 所以只读时用 `keyboard={false}` + 不绑 `onChange` **。
+       */
+      {...(readOnly ? { keyboard: false } : {})}
+      {...(!readOnly && onChange ? { onChange: (next: number) => onChange(next) } : {})}
       className={['ss-rate', className ?? ''].filter(Boolean).join(' ')}
-      onMouseLeave={() => setHovered(null)}
-      style={{
-        display: 'inline-flex',
-        gap: 2,
-        border: 'none',
-        padding: 0,
-        margin: 0,
-      }}
-    >
-      {/**legend 视觉隐藏但保留给读屏**—— 只给读屏软件听 */}
-      <legend
-        style={{
-          position: 'absolute',
-          width: 1,
-          height: 1,
-          overflow: 'hidden',
-          clip: 'rect(0 0 0 0)',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {t('ui.control.rate.label')}
-      </legend>
-      {[1, 2, 3, 4, 5].map((star) => {
-        const filled = star <= shown;
-        return (
-          <button
-            key={star}
-            type="button"
-            // **用 `aria-pressed`**—— 见 SwatchPicker 的说明
-            aria-pressed={value === star}
-            // **star 本身就是 1-based**（`[1,2,3,4,5]`）—— 不要再 +1
-            aria-label={t('ui.control.rate.star', { count: star })}
-            disabled={readOnly}
-            onClick={() => {
-              if (readOnly) return;
-              // **再次点击当前分 = 清空**—— 常见交互习惯
-              onChange?.(allowClear && value === star ? 0 : star);
-            }}
-            onMouseEnter={() => {
-              if (!readOnly) setHovered(star);
-            }}
-            style={{
-              padding: '0 2px',
-              border: 'none',
-              background: 'transparent',
-              cursor: readOnly ? 'default' : 'pointer',
-              fontSize: 18,
-              lineHeight: 1,
-              // **走主题 token**—— 写死 hex 的话切主题时颜色不变
-              color: filled ? 'var(--ant-color-warning)' : 'var(--ant-color-text-tertiary)',
-              transition: `color ${duration.instant}ms ${easing.swift}`,
-            }}
-          >
-            ★
-          </button>
-        );
-      })}
-    </fieldset>
+    />
   );
 }
