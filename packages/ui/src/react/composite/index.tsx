@@ -170,7 +170,24 @@ export interface CardProps {
   onClick?: (() => void) | undefined;
   /** 是否悬停抬升。*/
   hoverable?: boolean | undefined;
-  /** 是否聚光灯。*/
+  /**
+   *  ** 鼠标跟随的扫光 **。
+   *
+   *  ** 默认关 **。
+   *
+   *  ** 为什么默认关 ** ——
+   *  ** 用户反馈：「鼠标跟全都去掉，** **看不清字了 **」。
+   *
+   *  ** 实测的问题 **：
+   *  - ** 光晕 `position: absolute`，** ** 盖在文字上面 **。
+   *    `document.elementFromPoint()` 返回的是**光晕的 SPAN**，不是文字。
+   *  - ** 光晕色很淡，** ** 冲淡底下的深色文字 **。
+   *
+   *  ** 现在的默认反馈 ** ——
+   *  ** 边框变主色 + 阴影加深 + 抬升 2px **（** 零渐变 **）。
+   *
+   *  ** 传 `true` 才开 ** —— ** 需要的时候显式开 **。
+   */
   spotlight?: boolean | undefined;
   /** 是否��边框。*/
   bordered?: boolean | undefined;
@@ -218,18 +235,7 @@ export function Card({
   footer,
   onClick,
   hoverable = true,
-  /**
-   * 鼠标跟随的扫光。
-   *
-   * **`undefined` = 跟着 `hoverable`** ——
-   * **实测**：**之前默认是 `false`**，
-   * **结果全项目没有一处开了它**，**扫光等于死代码**。
-   * **而 `hoverable` 本来就默认 `true`**，
-   * **可交互的卡片本来就应该有这层反馈**。
-   *
-   * **`false` = 明确关掉**（**密集列表里扫光太吵**）。
-   */
-  spotlight,
+  spotlight = false,
   bordered = true,
   variant = 'surface',
   split = false,
@@ -239,9 +245,17 @@ export function Card({
 }: CardProps) {
   const [hovered, setHovered] = React.useState(false);
 
-  //  ** 扫光默认跟着 `hoverable`** ——
-  //  ** 理由见 `spotlight` prop 的注释**。
-  const showSpotlight = spotlight ?? hoverable;
+  /** 扫光默认关 —— 理由见 `spotlight` prop 的注释。要用就显式传 `true`。 */
+  const showSpotlight = spotlight;
+
+  /**
+   *  ** 悬停反馈 **。
+   *
+   *  ** 两种形态 **：
+   *  - ** 默认 **：** 边框变主色 + 阴影加深 + 抬升 2px **（** 零渐变 **）。
+   *  - ** `spotlight` 开着 **：** 额外加一层扫光 **（** 需要时才用 **）。
+   */
+  const hoverFeedback = hovered && hoverable;
 
   // **卡片的 `styles`**——
   // **为什么要「先算再展开」**——
@@ -275,6 +289,9 @@ export function Card({
       className={['ss-card', `ss-card--${variant}`, split ? 'ss-card--split' : '', className ?? '']
         .filter(Boolean)
         .join(' ')}
+      //  ** 悬停状态 ** ——  ** CSS 靠这个属性做反馈 **。
+      data-hovered={hoverFeedback ? 'true' : 'false'}
+      data-spotlight={showSpotlight ? 'true' : 'false'}
       {...(title ? { title } : {})}
       {...(extra ? { extra } : {})}
       {...(footer ? { footer } : {})}
@@ -310,21 +327,24 @@ export function Card({
         {/* 悬停扫光层—— 规范：悬停时渐变从左扫过 */}
 
         {/**
-         * 扫光层 —— ** 用共享的 CSS 类 **，
-         * ** 不再inline style 画一遍 **。
+         *  ** 扫光层去掉了 **。
          *
-         * ** 为什么改 ** ——
-         * ** 主题变了不用改代码 **（** inline style 里的颜色是写死的 **）。
-         * ** 而且两处画法不一样 **（** 一处 200ms 一处 var(--duration-base) **），
-         * ** 视觉不统一 **。
+         *  ** 为什么 ** ——
+         *  ** 用户反馈：「鼠标跟全都去掉，** **看不清字了 **」。
+         *
+         *  ** 实测的问题 **：
+         *  - ** 光晕是 `position: absolute`，** ** 盖在文字上面 **。
+         *    `document.elementFromPoint()` 返回的是**光晕的 SPAN**，不是文字。
+         *  - ** 光晕色是 `rgb(240, 236, 255)`** —— ** 很淡的薰衣草色 **，
+         *    ** 铺在白底上会冲淡底下的深色文字 **。
+         *
+         *  ** 现在的反馈方式 ** ——
+         *  ** 边框变主色 + 阴影加深 + 抬升 2px **。
+         *  ** 零渐变、零跟随 ** —— ** 不会影响可读性 **。
+         *
+         *  ** `spotlight` prop 保留着 ** —— ** 万一以后要展示 **，
+         *  ** 用 `Spotlight` 原语显式用 **，** 不再默认挂在每张卡片上 **。
          */}
-        {showSpotlight ? (
-          <span
-            aria-hidden
-            className="ss-spotlight-glow"
-            data-visible={hovered ? 'true' : 'false'}
-          />
-        ) : null}
 
         {children}
       </Spotlight>

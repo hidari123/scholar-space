@@ -18,7 +18,8 @@
  */
 
 import * as React from 'react';
-import { Progress, Tag, Typography } from '../../antd';
+import { Progress, Typography } from '../../antd';
+import { Tag } from '../atomic';
 import type {
   FieldConfig,
   FieldMode,
@@ -41,6 +42,7 @@ const STATUS_COLOR: Record<FieldStatus, string> = {
   error: 'error',
   processing: 'processing',
   warning: 'warning',
+  info: 'info',
 };
 
 /**
@@ -427,6 +429,14 @@ export function FieldText<T = any>({ config, record, dataIndex, options }: Field
         const found = flat.find((opt) => String(opt.value) === String(value));
         if (found) return <>{found.label}</>;
       }
+
+      //  ** `config.options` ** —— ** 显式给的选项列表 **。
+      if (config.options && config.options.length > 0) {
+        const flat = flattenOptions(config.options);
+        const found = flat.find((opt) => String(opt.value) === String(value));
+        if (found) return <>{found.label}</>;
+      }
+
       return <Typography.Text>{String(value)}</Typography.Text>;
     }
 

@@ -56,6 +56,8 @@ interface Demo {
   value: unknown;
   /** 枚举表。 */
   valueEnum?: FieldConfig['valueEnum'];
+  /** 选项列表。 */
+  options?: FieldConfig['options'];
   /** 备注。 */
   note?: string;
 }
@@ -98,19 +100,28 @@ const DEMOS: Demo[] = [
     valueType: 'checkbox',
     label: 'checkbox',
     value: ['a'],
-    valueEnum: { a: { text: '甲' }, b: { text: '乙' } },
+    options: [
+      { value: 'a', label: '甲' },
+      { value: 'b', label: '乙' },
+    ],
   },
   {
     valueType: 'radio',
     label: 'radio',
     value: 'x',
-    valueEnum: { x: { text: '西' }, y: { text: '东' } },
+    options: [
+      { value: 'x', label: '西' },
+      { value: 'y', label: '东' },
+    ],
   },
   {
     valueType: 'radioButton',
     label: 'radioButton',
     value: 'x',
-    valueEnum: { x: { text: '西' }, y: { text: '东' } },
+    options: [
+      { value: 'x', label: '西' },
+      { value: 'y', label: '东' },
+    ],
   },
   {
     valueType: 'rate',
@@ -168,8 +179,18 @@ const DEMOS: Demo[] = [
   { valueType: 'timeRange', label: 'timeRange', value: ['09:00:00', '18:00:00'] },
   // ── 展示 ──
   { valueType: 'progress', label: 'progress', value: 72 },
-  { valueType: 'avatar', label: 'avatar', value: 'https://example.com/a.png' },
-  { valueType: 'image', label: 'image', value: 'https://example.com/a.png' },
+  {
+    valueType: 'avatar',
+    label: 'avatar',
+    value: 'https://example.com/a.png',
+    note: '配 upload 才有上传按钮',
+  },
+  {
+    valueType: 'image',
+    label: 'image',
+    value: 'https://example.com/a.png',
+    note: '配 upload 才有上传按钮',
+  },
   { valueType: 'divider', label: 'divider', value: '—' },
   // ── 表单专用 ──
   { valueType: 'group', label: 'group（表单专用）', value: null, note: '用 ProFormGroup' },
@@ -307,6 +328,15 @@ export function TemplateGallery() {
               title: demo.label,
               valueType: demo.valueType,
               ...(demo.valueEnum ? { valueEnum: demo.valueEnum } : {}),
+              ...(demo.options ? { options: demo.options } : {}),
+              ...(demo.valueType === 'avatar' || demo.valueType === 'image'
+                ? {
+                    upload: {
+                      //  ** 假的上传 ** ——  ** 演示用 **。
+                      onUpload: async (file: File) => URL.createObjectURL(file),
+                    },
+                  }
+                : {}),
             };
 
             return (
@@ -371,9 +401,33 @@ export function TemplateGallery() {
             { dataIndex: 'h', title: 'ProFormRate', valueType: 'rate' },
             { dataIndex: 'i', title: 'ProFormSwitch', valueType: 'switch' },
             { dataIndex: 'j', title: 'ProFormSegmented', valueType: 'segmented' },
-            { dataIndex: 'k', title: 'ProFormRadio', valueType: 'radio' },
-            { dataIndex: 'l', title: 'ProFormRadioButton', valueType: 'radioButton' },
-            { dataIndex: 'm', title: 'ProFormCheckbox', valueType: 'checkbox' },
+            {
+              dataIndex: 'k',
+              title: 'ProFormRadio',
+              valueType: 'radio',
+              options: [
+                { value: 'x', label: '西' },
+                { value: 'y', label: '东' },
+              ],
+            },
+            {
+              dataIndex: 'l',
+              title: 'ProFormRadioButton',
+              valueType: 'radioButton',
+              options: [
+                { value: 'x', label: '西' },
+                { value: 'y', label: '东' },
+              ],
+            },
+            {
+              dataIndex: 'm',
+              title: 'ProFormCheckbox',
+              valueType: 'checkbox',
+              options: [
+                { value: 'a', label: '甲' },
+                { value: 'b', label: '乙' },
+              ],
+            },
             { dataIndex: 'n', title: 'ProFormSelect', valueType: 'select' },
             { dataIndex: 'o', title: 'ProFormTreeSelect', valueType: 'treeSelect' },
             { dataIndex: 'p', title: 'ProFormCascader', valueType: 'cascader' },
@@ -384,8 +438,18 @@ export function TemplateGallery() {
             { dataIndex: 'u', title: 'ProFormTimeRangePicker', valueType: 'timeRange' },
             { dataIndex: 'v', title: 'ProFormCode', valueType: 'code' },
             { dataIndex: 'w', title: 'ProFormJsonCode', valueType: 'jsonCode' },
-            { dataIndex: 'x', title: 'ProFormImage', valueType: 'image' },
-            { dataIndex: 'y', title: 'ProFormAvatar', valueType: 'avatar' },
+            {
+              dataIndex: 'x',
+              title: 'ProFormImage',
+              valueType: 'image',
+              upload: { onUpload: async (file: File) => URL.createObjectURL(file) },
+            },
+            {
+              dataIndex: 'y',
+              title: 'ProFormAvatar',
+              valueType: 'avatar',
+              upload: { onUpload: async (file: File) => URL.createObjectURL(file) },
+            },
             { dataIndex: 'z', title: 'ProFormColorPicker', valueType: 'select' },
           ]}
         />

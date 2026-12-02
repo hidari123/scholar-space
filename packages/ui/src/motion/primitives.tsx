@@ -504,7 +504,17 @@ export function TextShimmer({ children, className, style }: MotionPrimitiveProps
 export function Magnetic({
   children,
   className,
-  strength = 0.3,
+  /**
+   *  ** 磁吸强度 **。
+   *
+   *  ** 从 0.3 降到 0.08 ** ——
+   *  ** 用户反馈：「鼠标跟全都去掉，** **看不清字了 **」。
+   *  ** 0.3 会让元素跟着鼠标漂移 **，
+   *  ** ** 文字在动比字被冲淡更难受 **。
+   *
+   *  ** 要更强的效果可以显式传 **。
+   */
+  strength = 0.08,
   style,
 }: MotionPrimitiveProps & { strength?: number | undefined }) {
   // **降级**——**不吸引，也不缩放**

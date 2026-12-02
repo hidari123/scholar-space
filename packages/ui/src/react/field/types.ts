@@ -106,7 +106,7 @@ export type FieldMode = 'text' | 'edit' | 'filter';
 /**
  * 状态色 —— 对应 AntD `Badge` 的 `status`。
  */
-export type FieldStatus = 'default' | 'success' | 'error' | 'processing' | 'warning';
+export type FieldStatus = 'default' | 'success' | 'error' | 'processing' | 'warning' | 'info';
 
 /**
  * 枚举项。
@@ -217,6 +217,25 @@ export interface FieldConfig<T = any> {
   valueType?: FieldValueType | undefined;
   /** 枚举表 —— **本地选项**。 */
   valueEnum?: FieldValueEnum | undefined;
+  /**
+   *  ** 选项列表 ** —— **`valueEnum` 的另一种写法**。
+   *
+   *  ** 为什么两个都要有 ** ——
+   *  **`valueEnum` 是「值 → 显示」的映射**（**键就是值**），
+   *  ** 但有些场景下「值」和「键」不一样 **，
+   *  ** 或者需要额外的字段 **（**图标、禁用、描述**）。
+   *
+   *  ```ts
+   *  // valueEnum：键就是值
+   *  { valueEnum: { m: { text: '男' } } }
+   *
+   *  // options：值和键可以分开
+   *  { options: [{ value: 1, label: '一', disabled: true }] }
+   *  ```
+   *
+   *  ** 两者都有时，`options` 优先 **。
+   */
+  options?: FieldOption[] | undefined;
   /** 远程选项 —— **异步拉**。 */
   request?: FieldRequest | undefined;
   /** 自定义渲染 —— **优先级最高**。 */
@@ -271,8 +290,57 @@ export interface FieldConfig<T = any> {
   fieldProps?: Record<string, unknown> | undefined;
   /** 占位符。 */
   placeholder?: string | undefined;
+  /**
+   *  ** 上传配置 ** —— **`avatar` / `image` 用**。
+   *
+   *  ** 为什么需要 ** ——
+   *  ** 之前这两个类型的「上传按钮」点了等于没点 **：
+   *  **`onClick` 就是「把值清空」**。
+   *
+   *  ```ts
+   *  {
+   *    dataIndex: 'cover',
+   *    valueType: 'image',
+   *    upload: {
+   *      action: '/api/upload',
+   *      onUpload: async (file) => {
+   *        const res = await fetch('/api/upload', { method: 'POST', body: file });
+   *        return (await res.json()).url;
+   *      },
+   *    },
+   *  }
+   *  ```
+   */
+  upload?: FieldUploadConfig | undefined;
   /** 是否禁用（**表单里**）。 */
   disabled?: boolean | undefined;
+}
+
+/**
+ * 上传配置。
+ */
+export interface FieldUploadConfig {
+  /**
+   *  ** 上传地址 **。
+   *
+   *  ** 给了就用 AntD 的 `Upload` 走 HTTP 上传 **，
+   *  ** 不给就用 `onUpload` 自己处理 **。
+   */
+  action?: string | undefined;
+  /**
+   *  ** 自定义上传 **。
+   *
+   *  ** 返回值就是存进 value 的东西 **（** 通常是 URL **）。
+   */
+  onUpload?: ((file: File) => Promise<string> | string) | undefined;
+  /** 允许的文件类型。 */
+  accept?: string | undefined;
+  /** 上传中的提示。 */
+  uploadingText?: string | undefined;
+  /** 失败时的提示。 */
+  errorText?: string | undefined;
+  /** 没有值时的按钮文案。 */
+  emptyText?: string | undefined;
 }
 
 /**

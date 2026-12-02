@@ -33,6 +33,27 @@
     border-color var(--duration-base) var(--ease-swift);
 }
 
+/**
+ * 悬停反馈 —— **只改边框和阴影，不加渐变**。
+ *
+ * **为什么不用「鼠标跟随的扫光」** ——
+ * **用户反馈：「鼠标跟全都去掉，** **看不清字了 **」。
+ *
+ * **实测的问题**：
+ * - **光晕 `position: absolute`，** **盖在文字上面**。
+ *   `document.elementFromPoint()` 返回的是**光晕的 SPAN**，不是文字。
+ * - **光晕色是 `rgb(240, 236, 255)`**，**很淡的薰衣草色**，
+ *   **铺在白底上会冲淡底下的深色文字**。
+ *
+ * **现在**：**边框变主色 + 阴影加深 + 抬升 2px**。
+ * **零渐变、零跟随** —— **不会影响可读性**。
+ */
+.ant-card.ss-card[data-hovered="true"] {
+  transform: translateY(-2px);
+  border-color: var(--ant-color-primary);
+  box-shadow: var(--shadow-lift);
+}
+
 /* *
  * **顶部渐变条 + 悬停扫光—— 已移除**——
  *    用户反馈：「卡片 hover 上去不要流光」。

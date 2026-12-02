@@ -36,8 +36,73 @@ import {
   Switch,
   TimePicker,
   TreeSelect,
+  Upload,
 } from '../../antd';
 import type { FieldConfig, FieldOption, FieldRequest, FieldValueEnum } from './types';
+
+/**
+ *  ** 输入类控件的 `onChange` 适配器 **。
+ *
+ *  ======================================================================
+ *  为什么必须有
+ *  ======================================================================
+ *
+ *  **AntD 各控件的 `onChange` 语义不一样** ——
+ *
+ *  | 控件              | `onChange` 给的是   |
+ *  | ----------------- | ------------------- |
+ *  | `Input`           | **事件对象**        |
+ *  | `Input.TextArea`  | **事件对象**        |
+ *  | `Input.Password`  | **事件对象**        |
+ *  | `InputNumber`     | 值                  |
+ *  | `Select`          | 值                  |
+ *  | `DatePicker`      | 值（dayjs）         |
+ *
+ *  **所以「原样透传」会出乱子** ——
+ *  ** 实测 **：
+ *  ```
+ *  赋值记录: ["[object Object]"]
+ *  React props: {"valueType":"string","value":"[object Object]"}
+ *  ```
+ *  ** 文本框输入时，拿到的是 React 事件对象 **，
+ *  ** 存进 state 后 React 把它 stringify 成了 `"[object Object]` **。
+ *
+ *  ======================================================================
+ *  ProComponents 怎么做的
+ *  ======================================================================
+ *
+ *  **ProComponents 的 `ProField` 类型是**：
+ *  ```ts
+ *  onChange?: <T = any>(value: T) => void;
+ *  ```
+ *  ** 永远给「值」，不给事件 **。
+ *
+ *  ** 它靠 AntD `Form.Item` 的 `getValueFromEvent` **：
+ *  ```js
+ *  createField(ProFormUploadButton, {
+ *    getValueFromEvent: (value) => value.fileList,
+ *  })
+ *  ```
+ *  ** 每个字段类型自己声明「怎么从 onChange 参数里取值」 **。
+ *
+ *  ======================================================================
+ *  我们的做法
+ *  ======================================================================
+ *
+ *  ** 和 ProComponents 同思路，但更简单 **：
+ *  ** 在 `FieldEditor` 内部把「事件」翻译成「值」 **，
+ *  ** 对外的 `onChange` 永远只给值 **。
+ *
+ *  ** 对业务代码来说，这是唯一需要记住的约定 **。
+ *
+ * @param handler 外部的 onChange
+ * @returns 给 AntD 输入类控件用的 onChange
+ */
+function inputOnChange(handler?: (value: any) => void) {
+  return (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+    handler?.(event.target.value);
+  };
+}
 
 /**
  * 把枚举表转成 `Select` 的选项。
@@ -58,6 +123,24 @@ export function enumToOptions(valueEnum: FieldValueEnum | undefined): FieldOptio
       ...(normalized.disabled !== undefined ? { disabled: normalized.disabled } : {}),
     };
   });
+}
+
+/**
+ *  ** 把 `FieldOption[]` 转成控件要的格式 **。
+ *
+ *  **`FieldOption` 用 `label`**，**AntD 的 `Select` 也用 `label`**，
+ *  **但 `Radio` / `Checkbox` 用的是 `children`** ——  ** 渲染时自己处理 **。
+ */
+function toControlOptions(options: FieldOption[]): {
+  label: React.ReactNode;
+  value: string | number;
+  disabled?: boolean;
+}[] {
+  return options.map((option) => ({
+    label: option.label,
+    value: option.value,
+    ...(option.disabled !== undefined ? { disabled: option.disabled } : {}),
+  }));
 }
 
 /**
@@ -189,10 +272,19 @@ export function FieldEditor<T = any>({
 }: FieldEditorProps<T>) {
   const { valueType = 'text', valueEnum, request, placeholder, formItemProps } = config;
 
-  //  ** 本地枚举 **。
-  const localOptions = enumToOptions(valueEnum);
+  /**
+   *  ** 选项的三级优先 **：
+   *  1. ** 远程选项 **（**`request` 拉来的**）—— **最新 **。
+   *  2. **`config.options`** —— ** 显式给的列表 **。
+   *  3. **`config.valueEnum`** —— ** 键就是值的映射 **。
+   */
+  const localOptions =
+    config.options && config.options.length > 0 ? config.options : enumToOptions(valueEnum);
+
   //  ** 远程枚举优先（**没给才用本地**）**。
   const selectOptions = options && options.length > 0 ? options : localOptions;
+  //  ** 给控件用的格式 **。
+  const controlOptions = toControlOptions(selectOptions);
 
   /**
    * ** 公共属性 ** ——
@@ -205,9 +297,15 @@ export function FieldEditor<T = any>({
    *
    * ** 所以 undefined 的属性一律不传 **。
    */
+  /**
+   *  ** 公共属性 **。
+   *
+   *  ** 注意 **`onChange` **不在这里** ——
+   *  ** 因为 AntD 各控件给的参数不一样 **，
+   *  ** 每个 case 自己处理 **（** 输入类用 `inputOnChange` 包装 **）。
+   */
   const common = {
     value,
-    ...(onChange ? { onChange } : {}),
     ...(disabled !== undefined ? { disabled } : {}),
     ...(placeholder ? { placeholder } : {}),
     ...(formItemProps ?? {}),
@@ -215,11 +313,18 @@ export function FieldEditor<T = any>({
 
   switch (valueType) {
     case 'password': {
-      return <Input.Password {...common} />;
+      return <Input.Password {...common} onChange={inputOnChange(onChange)} />;
     }
 
     case 'textarea': {
-      return <Input.TextArea rows={4} {...common} placeholder={placeholder} />;
+      return (
+        <Input.TextArea
+          rows={4}
+          {...common}
+          placeholder={placeholder}
+          onChange={inputOnChange(onChange)}
+        />
+      );
     }
 
     case 'code': {
@@ -229,6 +334,7 @@ export function FieldEditor<T = any>({
           {...common}
           placeholder={placeholder}
           style={{ fontFamily: 'var(--font-mono, monospace)' }}
+          onChange={inputOnChange(onChange)}
         />
       );
     }
@@ -271,7 +377,9 @@ export function FieldEditor<T = any>({
     case 'digit':
     case 'percent':
     case 'second': {
-      return <InputNumber style={{ width: '100%' }} {...common} />;
+      return (
+        <InputNumber style={{ width: '100%' }} {...common} onChange={(next) => onChange?.(next)} />
+      );
     }
 
     case 'digitRange': {
@@ -309,8 +417,8 @@ export function FieldEditor<T = any>({
 
       if (valueType === 'radio' || valueType === 'radioButton') {
         return (
-          <Radio.Group {...common}>
-            {selectOptions.map((opt) => (
+          <Radio.Group {...common} onChange={(next) => onChange?.(next)}>
+            {controlOptions.map((opt) => (
               <Radio
                 key={String(opt.value)}
                 value={opt.value}
@@ -325,8 +433,8 @@ export function FieldEditor<T = any>({
 
       if (valueType === 'checkbox') {
         return (
-          <Checkbox.Group {...common}>
-            {selectOptions.map((opt) => (
+          <Checkbox.Group {...common} onChange={(next) => onChange?.(next)}>
+            {controlOptions.map((opt) => (
               <Checkbox
                 key={String(opt.value)}
                 value={opt.value}
@@ -343,29 +451,38 @@ export function FieldEditor<T = any>({
         return (
           <Segmented
             {...common}
-            options={selectOptions.map((opt) => ({
+            options={controlOptions.map((opt) => ({
               label: opt.label,
               value: opt.value,
               ...(opt.disabled !== undefined ? { disabled: opt.disabled } : {}),
             }))}
+            onChange={(next) => onChange?.(next)}
           />
         );
       }
 
       if (valueType === 'cascader') {
         //  ** AntD 的选项类型不含 `disabled?: undefined` ** ——  ** 断言一下 **。
-        return <Cascader options={selectOptions as never} showSearch {...common} />;
+        return (
+          <Cascader
+            options={controlOptions as never}
+            showSearch
+            {...common}
+            onChange={(next) => onChange?.(next)}
+          />
+        );
       }
 
       if (valueType === 'treeSelect') {
         return (
           <TreeSelect
-            treeData={selectOptions as never}
+            treeData={controlOptions as never}
             treeDefaultExpandAll
             allowClear
             showSearch
             treeNodeFilterProp="label"
             {...common}
+            onChange={(next) => onChange?.(next)}
           />
         );
       }
@@ -378,20 +495,21 @@ export function FieldEditor<T = any>({
           optionFilterProp="label"
           loading={loading}
           {...common}
+          onChange={(next) => onChange?.(next)}
         />
       );
     }
 
     case 'rate': {
-      return <Rate {...common} />;
+      return <Rate {...common} onChange={(next) => onChange?.(next)} />;
     }
 
     case 'slider': {
-      return <Slider {...common} />;
+      return <Slider {...common} onChange={(next) => onChange?.(next)} />;
     }
 
     case 'switch': {
-      return <Switch {...common} />;
+      return <Switch {...common} onChange={(next) => onChange?.(next)} />;
     }
 
     case 'date':
@@ -519,7 +637,8 @@ export function FieldEditor<T = any>({
           {...common}
           min={0}
           max={100}
-          value={typeof value === 'number' ? value : undefined}
+          value={typeof value === 'number' ? value : null}
+          onChange={(next) => onChange?.(next)}
         />
       );
     }
@@ -530,24 +649,69 @@ export function FieldEditor<T = any>({
       return <Input {...common} disabled value="" placeholder="—" />;
     }
 
-    case 'avatar': {
-      return (
-        <Button onClick={() => onChange?.(undefined)} {...common}>
-          {value ? String(value) : '选择头像'}
-        </Button>
-      );
-    }
-
+    case 'avatar':
     case 'image': {
+      /**
+       *  ** 上传控件 **。
+       *
+       *  ** 为什么之前是「按钮」** ——
+       *  ** 那个按钮的 `onClick` 就是「把值清空」**，
+       *  ** 点了等于没点 **。
+       *
+       *  ** 现在的流程 **：
+       *  1. ** 点按钮 → 选文件 **
+       *  2. ** `upload.onUpload(file)` → 拿到 URL **
+       *  3. ** URL 存进 value **
+       *
+       *  ** 没有配 `upload` ** ——  ** 退化成「输入框」**，
+       *  ** 至少能手工填 URL **。
+       */
+      const upload = config.upload;
+      const isImage = valueType === 'image';
+
+      //  ** 没配上传 ——  ** 退化成输入框 **。
+      if (!upload) {
+        return (
+          <Input
+            {...common}
+            value={value === null || value === undefined ? '' : String(value)}
+            placeholder={placeholder ?? (isImage ? '图片 URL' : '头像 URL')}
+            onChange={inputOnChange(onChange)}
+          />
+        );
+      }
+
       return (
-        <Button onClick={() => onChange?.(undefined)} {...common}>
-          {value ? String(value) : '选择图片'}
-        </Button>
+        <Upload
+          {...(upload.accept ? { accept: upload.accept } : {})}
+          {...(upload.action ? { action: upload.action } : {})}
+          showUploadList={false}
+          maxCount={1}
+          {...(disabled !== undefined ? { disabled } : {})}
+          customRequest={async (options) => {
+            const { file, onSuccess, onError } = options;
+            try {
+              const url = await upload.onUpload?.(file as File);
+              if (url) {
+                onChange?.(url);
+                onSuccess?.({ url } as never);
+              } else {
+                onError?.(new Error('没有拿到上传地址'));
+              }
+            } catch (error) {
+              onError?.(error as Error);
+            }
+          }}
+        >
+          <Button loading={false}>
+            {value ? (isImage ? '更换图片' : '更换头像') : isImage ? '选择图片' : '选择头像'}
+          </Button>
+        </Upload>
       );
     }
 
     default: {
-      return <Input {...common} />;
+      return <Input {...common} onChange={inputOnChange(onChange)} />;
     }
   }
 }
